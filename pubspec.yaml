@@ -19,7 +19,8 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.7.2
+  sdk: '>=3.1.5 <4.0.0'
+  #sdk: ^3.7.2
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -43,13 +44,16 @@ dependencies:
   geocoding: ^3.0.0
   google_fonts: ^6.2.1
   cloud_firestore: ^5.6.7
+
+  cached_network_image: ^3.4.1
+
+
   flutter_launcher_icons: ^0.14.3
   flutter_local_notifications: ^19.2.0
   shared_preferences: ^2.5.3
   # timezone: ^0.10.1
   # firebase_messaging: ^15.2.5
-  
-
+ 
 dev_dependencies:
   flutter_test:
     sdk: flutter
