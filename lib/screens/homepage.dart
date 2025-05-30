@@ -10,6 +10,7 @@ import 'package:hello_store/controllers/auth_controller.dart';
 import 'package:hello_store/controllers/homepage_controller.dart';
 import 'package:hello_store/screens/category_screen.dart';
 import 'package:hello_store/screens/login_screen2.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 var cartitems = 0.obs;
 
@@ -226,99 +227,115 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _buildmainthings(BuildContext context, var height, var width) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Category header with "See all" text
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 16, 12, 8),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Text(
-                  "Category",
-                  style: GoogleFonts.inter(
-                    fontSize: height * 0.02,
-                    fontWeight: FontWeight.w500,
-                    color: Color(0xff333333),
+    return Obx(
+      ()=> Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Category header with "See all" text
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 16, 12, 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Text(
+                    "Category",
+                    style: GoogleFonts.inter(
+                      fontSize: height * 0.02,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xff333333),
+                    ),
                   ),
                 ),
-              ),
-              Text(
-                "See all",
-                style: GoogleFonts.inter(
-                  fontSize: height * 0.014,
-                  color: Color(0xff666666),
-                  fontWeight: FontWeight.w500,
+                Text(
+                  "See all",
+                  style: GoogleFonts.inter(
+                    fontSize: height * 0.014,
+                    color: Color(0xff666666),
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
 
-        Container(
-          height: height * 0.145,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(8, 0, 0, 8),
-            child: ListView.builder(
-              itemCount: homecontroller.categoryList.length,
-              scrollDirection: Axis.horizontal,
-              itemBuilder: (context, index) {
-                String? title=homecontroller.categoryList[index].description;
-                return Row(
-                  children: [
-                    InkWell(
-                      onTap: () {
-                        Get.to(() => CategoryScreen());
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: Container(
-                          child: Column(
-                            children: [
-                              Container(
-                                height: height * 0.08,
-                                width: height * 0.08, // optional: keeps it square
-                                clipBehavior: Clip.hardEdge, // clips overflowed content
-                                decoration: BoxDecoration(
-                                 borderRadius: BorderRadius.circular(8), // optional: for rounded corners
+          Container(
+            height: height * 0.145,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 0, 0, 8),
+              child: ListView.builder(
+                itemCount: homecontroller.categoryList.length,
+                scrollDirection: Axis.horizontal,
+                itemBuilder: (context, index) {
+                  String? title=homecontroller.categoryList[index].title;
+                  return Row(
+                    children: [
+                      InkWell(
+                        onTap: () {
+                          Get.to(() => CategoryScreen());
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: Container(
+                            child: Column(
+                              children: [
+                                Container(
+                                  height: height * 0.08,
+                                  width: height * 0.08, // optional: keeps it square
+                                  clipBehavior: Clip.hardEdge, // clips overflowed content
+                                  decoration: BoxDecoration(
+                                   borderRadius: BorderRadius.circular(8), // optional: for rounded corners
+                                  ),
+                                  child:CachedNetworkImage(
+                  imageUrl:homecontroller.categoryList[index].img ,
+                                    imageBuilder: (context, imageProvider) => Container(
+                                      decoration: BoxDecoration(
+                                        image: DecorationImage(
+                                            image: imageProvider,
+                                            fit: BoxFit.cover,
+                                            colorFilter:
+                                            ColorFilter.mode(Colors.red, BlendMode.colorBurn)),
+                                      ),
+                                    ),
+                  placeholder: (context, url) => CircularProgressIndicator(),
+                  errorWidget: (context, url, error) => Icon(Icons.error),
+                  ),
+                                  /*Image.network(
+                                    homecontroller.categoryList[index].img,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (context, error, stackTrace) {
+                                      return Image.asset(
+                                        'assets/refrigerator.png',
+                                        fit: BoxFit.cover,
+                                      );
+                                    },
+                                  ),*/
                                 ),
-                                child: Image.network(
-                                  homecontroller.categoryList[index].img,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (context, error, stackTrace) {
-                                    return Image.asset(
-                                      'assets/refrigerator.png',
-                                      fit: BoxFit.cover,
-                                    );
-                                  },
-                                ),
-                              ),
 
-                              SizedBox(height: height * 0.007),
-                              Text(
-                                title != null
-                                    ? (title!.length > 6
-                                    ? '${title!.substring(0, 6)}...'
-                                    : title!)
-                                    : 'No description',
-                                style: GoogleFonts.outfit(fontSize: height * 0.015),
-                              ),
-                            ],
+                                SizedBox(height: height * 0.007),
+                                Text(
+                                  title != null
+                                      ? (title!.length > 6
+                                      ? '${title!.substring(0, 6)}...'
+                                      : title!)
+                                      : 'No description',
+                                  style: GoogleFonts.outfit(fontSize: height * 0.015),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    SizedBox(height: height*0.01,)
-                  ],
-                );
-              },
+                      SizedBox(height: height*0.01,)
+                    ],
+                  );
+                },
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

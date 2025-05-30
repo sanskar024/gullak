@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
@@ -44,7 +45,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: _buildBottomNavBar(screenSize.width),
+     // bottomNavigationBar: _buildBottomNavBar(screenSize.width),
     );
   }
 
@@ -90,7 +91,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
           itemBuilder: (index) => CategoryGridItem(
             screenSize: screenSize,
             image: homePageController.categoryList[index].img,
-            title: homePageController.categoryList[index].description?? "",
+            title: homePageController.categoryList[index].title?? "",
           ),
         ),
       ),
@@ -286,12 +287,37 @@ class CategoryGridItem extends StatelessWidget {
 
             ClipRRect(
               borderRadius: BorderRadius.circular(screenSize.width * 0.03),
-              child: Image.network(
+              child: CachedNetworkImage(
+        imageUrl: image,
+        imageBuilder: (context, imageProvider) => Container(
+          height: screenSize.width * 0.16,
+          width: screenSize.width * 0.16,
+          decoration: BoxDecoration(
+            image: DecorationImage(
+              image: imageProvider,
+              fit: BoxFit.cover,
+              colorFilter: ColorFilter.mode(Colors.red, BlendMode.colorBurn),
+            ),
+          ),
+        ),
+        placeholder: (context, url) => SizedBox(
+          height: screenSize.width * 0.16,
+          width: screenSize.width * 0.16,
+          child: Center(child: CircularProgressIndicator()),
+        ),
+        errorWidget: (context, url, error) => SizedBox(
+          height: screenSize.width * 0.16,
+          width: screenSize.width * 0.16,
+          child: Icon(Icons.error),
+        ),
+      ),
+
+      /* Image.network(
                 image,
                 width: screenSize.width * 0.16,
                 height: screenSize.width * 0.16,
                 fit: BoxFit.cover,
-              ),
+              ),*/
             ),
             SizedBox(height: screenSize.height * 0.005),
             Text(
