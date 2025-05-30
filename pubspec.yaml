@@ -39,17 +39,30 @@ dependencies:
   flutter_svg: ^2.0.17
   firebase_auth: ^5.5.2
   firebase_core: ^3.13.0
-  permission_handler: ^12.0.0
+  permission_handler: ^12.0.0+1
   geolocator: ^14.0.0
   geocoding: ^3.0.0
   google_fonts: ^6.2.1
   cloud_firestore: ^5.6.7
+
   cached_network_image: ^3.4.1
 
 
+  flutter_launcher_icons: ^0.14.3
+  flutter_local_notifications: ^19.2.0
+  shared_preferences: ^2.5.3
+  # timezone: ^0.10.1
+  # firebase_messaging: ^15.2.5
+ 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/app_logo/app_logo.png"
+  
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
@@ -72,6 +85,7 @@ flutter:
   # To add assets to your application, add an assets section, like this:
   assets:
     - assets/
+    - assets/app_logo/
     - assets/brands/
     - assets/icons/bottombar/
     - assets/icons/cart/
@@ -79,6 +93,7 @@ flutter:
     - assets/images/
     - assets/images/home/
     - assets/icons/recently_viewed/
+    
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
