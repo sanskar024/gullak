@@ -140,17 +140,19 @@ class _CategoryScreenState extends State<CategoryScreen> {
   }
 
   Widget _buildProductGrid(Size screenSize) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildFilterRow(screenSize),
-        ListView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: 8,
-          itemBuilder: (context, index) => ProductListItemWidget(screenSize: screenSize),
-        ),
-      ],
+    return Obx(
+      ()=>Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildFilterRow(screenSize),
+          ListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: homePageController.productList.length,
+            itemBuilder: (context, index) => ProductListItemWidget(screenSize: screenSize,product: homePageController.productList[index]),
+          ),
+        ],
+      ),
     );
   }
 

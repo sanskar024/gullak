@@ -51,6 +51,7 @@ dependencies:
   flutter_launcher_icons: ^0.14.3
   flutter_local_notifications: ^19.2.0
   shared_preferences: ^2.5.3
+  intl: ^0.18.1
   # timezone: ^0.10.1
   # firebase_messaging: ^15.2.5
  
@@ -61,7 +62,7 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/app_logo/app_logo.png"
+  image_path: "assets/app_logo/flutter.png"
   
 
   # The "flutter_lints" package below contains a set of recommended lints to

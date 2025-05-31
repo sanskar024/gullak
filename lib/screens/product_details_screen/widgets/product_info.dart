@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:hello_store/controllers/product_details_cotroller.dart';
+import 'package:hello_store/screens/home_menu.dart';
 import 'package:hello_store/screens/homepage.dart';
 import 'package:hello_store/screens/product_details_screen.dart';
 
@@ -17,6 +18,18 @@ class ProductInfo extends StatefulWidget {
 class _ProductInfoState extends State<ProductInfo> {
 
   final ProductDetailsCotroller cotroller=Get.find<ProductDetailsCotroller>();
+
+  int priceofitem=0;
+
+  @override
+  void initState() {
+    super.initState();
+    // Initialize _images from the item if you need to display multiple images
+    priceofitem=widget.item['price']?? 500;
+  }
+
+
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -31,7 +44,9 @@ class _ProductInfoState extends State<ProductInfo> {
           ),
           const SizedBox(height: 8),
           const Text(
-            "Cooking Performance Group OCB110I 10 Pan Half Size Electric Combi Oven with Manual Controls - 208/240V, 3 Phase",
+
+           "Cooking Performance Group OCB110I 10 Pan Half Size Electric Combi Oven with Manual Controls - 208/240V, 3 Phase"
+            ,
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w500,
@@ -90,7 +105,7 @@ class _ProductInfoState extends State<ProductInfo> {
           const SizedBox(height: 12),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
-            children: const [
+            children:  [
               Padding(
                 padding: EdgeInsets.only(right: 12.0),
                 child: Text(
@@ -103,7 +118,7 @@ class _ProductInfoState extends State<ProductInfo> {
                 ),
               ),
               Text(
-                "₹ 14,990",
+                priceofitem.toString(),
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
@@ -171,6 +186,7 @@ class _ProductInfoState extends State<ProductInfo> {
           ElevatedButton(
             onPressed: () {
                cotroller.addToCart(widget.item,context);
+               cartsize.value+=1;
               cartitems.value=cartitems.value+1;
               print(cartitems.value);
             },

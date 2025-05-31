@@ -15,7 +15,7 @@ class ProductDetailsCotroller {
 
     final cartItem = {
       'id': item['uuid'],
-      'title':  item['title']?['tr'] ?? 'No Name',
+      'title':  item['title']?['ar'] ?? 'No Name',
       'price': (item['price'] == null || item['price'] == 0 || item['price'].toString().isEmpty)
           ? 500
           : item['price'],

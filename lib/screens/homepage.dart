@@ -240,7 +240,7 @@ class _HomePageState extends State<HomePage> {
                 Padding(
                   padding: const EdgeInsets.all(8.0),
                   child: Text(
-                    "Category",
+                    "Category ",
                     style: GoogleFonts.inter(
                       fontSize: height * 0.02,
                       fontWeight: FontWeight.w500,

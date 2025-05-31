@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:hello_store/controllers/cart_controller.dart';
 import 'package:hello_store/controllers/category_controller.dart';
 import 'package:hello_store/screens/homepage.dart';
 import 'package:hello_store/screens/payment_screen.dart';
@@ -8,9 +9,10 @@ import 'package:hello_store/screens/category_screen.dart';
 import 'package:hello_store/screens/product_details_screen.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../controllers/product_details_cotroller.dart';
 import 'cart_screen.dart';
 
-
+var cartsize=0.obs;
 class HomeMenu extends StatelessWidget {
   const HomeMenu({super.key});
 
@@ -19,6 +21,7 @@ class HomeMenu extends StatelessWidget {
     var height=MediaQuery.of(context).size.height;
     var width=MediaQuery.of(context).size.width;
     final controller = Get.put(AppScreenController());
+    final cartcontroller=Get.put<CartController>(CartController());
     return Scaffold(
       extendBody: true,
 
@@ -115,6 +118,9 @@ class HomeMenu extends StatelessWidget {
     final isSelected = controller.selectedMenu.value == index;
 
 
+
+
+
     return NavigationDestination(
       label: label,
       icon: Stack(
@@ -152,7 +158,7 @@ class HomeMenu extends StatelessWidget {
                        alignment: Alignment.center,
                        child: Obx(
                          ()=> Text(
-                           "$cartitems",
+                           "${cartsize}",
                            style: const TextStyle(
                              color: Colors.white,
                              fontSize: 8,
