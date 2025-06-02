@@ -19,6 +19,7 @@ class ProductListItemWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+
     return InkWell(
       onTap: ()
       {
@@ -41,7 +42,7 @@ class ProductListItemWidget extends StatelessWidget {
                     borderRadius: BorderRadius.horizontal(
                       left: Radius.circular(screenSize.width * 0.04),
                     ),
-                    child: CachedNetworkImage(
+                    child: /*CachedNetworkImage(
                       imageUrl: product['img'],
                       imageBuilder: (context, imageProvider) => Container(
                         height: screenSize.height * 0.23,
@@ -64,7 +65,19 @@ class ProductListItemWidget extends StatelessWidget {
                         width: screenSize.width * 0.35,
                         child: Icon(Icons.error),
                       ),
-                    )
+                    )*/
+                    Image.network(
+                      product['img'],
+                      height: screenSize.height * 0.23,
+                      width: screenSize.width * 0.35,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Image.asset(
+                          'assets/refrigerator.png',
+                          fit: BoxFit.cover,
+                        );
+                      },
+                    ),
 
                   ),
 

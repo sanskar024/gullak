@@ -40,7 +40,8 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    homecontroller.getCurrentLocation();
+   // homecontroller.getCurrentLocation();
+    homecontroller.fetchCategories();
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -287,7 +288,7 @@ class _HomePageState extends State<HomePage> {
                                   decoration: BoxDecoration(
                                    borderRadius: BorderRadius.circular(8), // optional: for rounded corners
                                   ),
-                                  child:CachedNetworkImage(
+                                  child:/*CachedNetworkImage(
                   imageUrl:homecontroller.categoryList[index].img ,
                                     imageBuilder: (context, imageProvider) => Container(
                                       decoration: BoxDecoration(
@@ -300,8 +301,8 @@ class _HomePageState extends State<HomePage> {
                                     ),
                   placeholder: (context, url) => CircularProgressIndicator(),
                   errorWidget: (context, url, error) => Icon(Icons.error),
-                  ),
-                                  /*Image.network(
+                  ),*/
+                                  Image.network(
                                     homecontroller.categoryList[index].img,
                                     fit: BoxFit.cover,
                                     errorBuilder: (context, error, stackTrace) {
@@ -310,7 +311,7 @@ class _HomePageState extends State<HomePage> {
                                         fit: BoxFit.cover,
                                       );
                                     },
-                                  ),*/
+                                  ),
                                 ),
 
                                 SizedBox(height: height * 0.007),

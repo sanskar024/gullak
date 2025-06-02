@@ -16,11 +16,24 @@ class CartController extends GetxController {
   RxInt platformFee=02.obs;
   RxInt finaltotalPrice=0.obs;
   RxInt totalwithDiscount=0.obs;
+  RxInt cartitemslength=0.obs;
+
+
+
+
+
+  @override
+  void onInit() {
+    // TODO: implement onInit
+    super.onInit();
+   fetchCartItems();
+  }
 
   Future<void> fetchCartItems() async {
     try {
       var cartRef = _firestore.collection('cart').doc(userId);
       var docSnapshot = await cartRef.get();
+
 
       if (docSnapshot.exists) {
         var cartData = docSnapshot.data()?['cart_items'] as List<dynamic>;
@@ -42,7 +55,7 @@ class CartController extends GetxController {
 
         finaltotalPrice.value=totalPrice.value+platformFee.value;
         totalwithDiscount.value=finaltotalPrice.value+discount.value;
-
+        cartitemslength.value=cartItems.length;
       } else {
         throw Exception("Cart data not found for user: $userId");
       }

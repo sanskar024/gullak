@@ -116,7 +116,7 @@ class HomeMenu extends StatelessWidget {
       AppScreenController controller,
       ) {
     final isSelected = controller.selectedMenu.value == index;
-
+   final cartController=Get.find<CartController>();
 
 
 
@@ -158,7 +158,7 @@ class HomeMenu extends StatelessWidget {
                        alignment: Alignment.center,
                        child: Obx(
                          ()=> Text(
-                           "${cartsize}",
+                           "${cartController.cartitemslength.value}",
                            style: const TextStyle(
                              color: Colors.white,
                              fontSize: 8,

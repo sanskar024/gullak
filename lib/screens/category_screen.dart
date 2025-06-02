@@ -289,7 +289,7 @@ class CategoryGridItem extends StatelessWidget {
 
             ClipRRect(
               borderRadius: BorderRadius.circular(screenSize.width * 0.03),
-              child: CachedNetworkImage(
+              child:/* CachedNetworkImage(
         imageUrl: image,
         imageBuilder: (context, imageProvider) => Container(
           height: screenSize.width * 0.16,
@@ -312,14 +312,14 @@ class CategoryGridItem extends StatelessWidget {
           width: screenSize.width * 0.16,
           child: Icon(Icons.error),
         ),
-      ),
+      ),*/
 
-      /* Image.network(
+       Image.network(
                 image,
                 width: screenSize.width * 0.16,
                 height: screenSize.width * 0.16,
                 fit: BoxFit.cover,
-              ),*/
+              ),
             ),
             SizedBox(height: screenSize.height * 0.005),
             Text(
