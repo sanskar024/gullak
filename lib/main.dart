@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:hello_store/controllers/auth_controller.dart';
 import 'package:hello_store/notification_service.dart';
-import 'package:hello_store/screens/login_screen2.dart';
 import 'package:hello_store/screens/home_menu.dart';
+import 'package:hello_store/screens/splash_screen.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -71,10 +71,7 @@ class App extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Hello Stores',
       theme: ThemeData(primarySwatch: Colors.deepPurple),
-      home:
-          (isLoggedIn)
-              ? HomeMenu()
-              : LoginScreen(), // Set your desired starting screen
+      home: SplashScreen(),
     );
   }
 }
