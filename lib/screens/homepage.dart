@@ -11,12 +11,16 @@ import 'package:hello_store/controllers/homepage_controller.dart';
 import 'package:hello_store/controllers/product_details_cotroller.dart';
 import 'package:hello_store/screens/category_product.dart';
 import 'package:hello_store/screens/category_screen.dart';
-import 'package:hello_store/screens/login_screen2.dart';
+// import 'package:hello_store/screens/login_screen2.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+
 import 'package:hello_store/screens/product_details_screen.dart';
 
 import '../controllers/cart_controller.dart';
 import 'home_menu.dart';
+
+import 'package:hello_store/screens/login_screen.dart';
+
 
 var cartitems = 0.obs;
 
