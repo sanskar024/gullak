@@ -8,10 +8,19 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hello_store/controllers/auth_controller.dart';
 import 'package:hello_store/controllers/homepage_controller.dart';
+import 'package:hello_store/controllers/product_details_cotroller.dart';
+import 'package:hello_store/screens/category_product.dart';
 import 'package:hello_store/screens/category_screen.dart';
 // import 'package:hello_store/screens/login_screen2.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+
+import 'package:hello_store/screens/product_details_screen.dart';
+
+import '../controllers/cart_controller.dart';
+import 'home_menu.dart';
+
 import 'package:hello_store/screens/login_screen.dart';
+
 
 var cartitems = 0.obs;
 
@@ -25,23 +34,13 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final authcontroller = Get.find<AuthController>();
   final homecontroller = Get.put(HomePageController());
-
-  var data = [
-    {"img": "assets/images/summer.png", "text": "Trending"},
-    {"img": "assets/images/home/item.png", "text": "Restaurant\n Equpiment"},
-    {
-      "img": "assets/images/home/utensil.png",
-      "text": "Commercial\n Refrigeration",
-    },
-    {"img": "assets/images/home/item.png", "text": "Electronics"},
-    {"img": "assets/images/home/item.png", "text": "Meat"},
-    {"img": "assets/images/home/item.png", "text": "Bridal"},
-    {"img": "assets/images/home/item.png", "text": "Furniture"},
-  ];
+  final CartController cartcontroller=Get.find<CartController>();
+  final ProductDetailsCotroller controller=Get.put<ProductDetailsCotroller>(ProductDetailsCotroller());
 
   @override
   Widget build(BuildContext context) {
-    homecontroller.getCurrentLocation();
+   // homecontroller.getCurrentLocation();
+    homecontroller.fetchCategories();
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -70,26 +69,29 @@ class _HomePageState extends State<HomePage> {
                     height * 0.16, // Combined height of both previous headers
               ),
             ),
-
-            SliverToBoxAdapter(child: _buildmainthings(context, height, width)),
-            SliverToBoxAdapter(
-              child: previouslyBoughtSection(context, height, width),
-            ),
-            SliverToBoxAdapter(
-              child: bestsellerSection(context, height, width),
-            ),
             SliverToBoxAdapter(child: buildStealDealsSection()),
-            SliverToBoxAdapter(child: buildUtensilsAndCookwareSection()),
-            SliverToBoxAdapter(child: buildGroceryAndKitchenSection()),
-            SliverToBoxAdapter(child: shopByStore(context, height, width)),
-            SliverToBoxAdapter(child: buildStealDealsHappyCulturesSection()),
-            SliverToBoxAdapter(child: buildStealDealsFootwearSection()),
-            SliverToBoxAdapter(child: buildStealDealsProtronicsSection()),
-            SliverToBoxAdapter(child: todaysEditSection(context)),
+            SliverToBoxAdapter(child: _buildmainthings(context, height, width)),
+            SliverToBoxAdapter(child: _buildTodaysOffers(context, height, width)),
+            SliverToBoxAdapter(child: Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,)),
+            SliverToBoxAdapter(child: _buildVegetables(context, height, width)),
+            SliverToBoxAdapter(child: Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,)),
+            SliverToBoxAdapter(child: _buildFruits(context, height, width)),
+            SliverToBoxAdapter(child: Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,)),
+          
+         //   SliverToBoxAdapter(child: previouslyBoughtSection(context, height, width),),
+          //  SliverToBoxAdapter(child: bestsellerSection(context, height, width),),
+            //SliverToBoxAdapter(child: buildUtensilsAndCookwareSection()),
+            //SliverToBoxAdapter(child: buildGroceryAndKitchenSection()),
+           // SliverToBoxAdapter(child: shopByStore(context, height, width)),
+            //SliverToBoxAdapter(child: buildStealDealsHappyCulturesSection()),
+            //SliverToBoxAdapter(child: buildStealDealsFootwearSection()),
+            //SliverToBoxAdapter(child: buildStealDealsProtronicsSection()),
+            //SliverToBoxAdapter(child: todaysEditSection(context)),
             SliverToBoxAdapter(child: mostLovedBrandsSection(context)),
-            SliverToBoxAdapter(child: buildmostLovedBrandsSection2()),
-            SliverToBoxAdapter(child: gadgetCentralSection()),
-            SliverToBoxAdapter(child: SizedBox(height: height * 0.04)),
+            SliverToBoxAdapter(child: _buildElectronics(context,height,width)),
+           // SliverToBoxAdapter(child: buildmostLovedBrandsSection2()),
+            //SliverToBoxAdapter(child: gadgetCentralSection()),
+            /*SliverToBoxAdapter(child: SizedBox(height: height * 0.04)),
             SliverToBoxAdapter(child: buildmostLovedBrandsSection2()),
             SliverToBoxAdapter(child: SizedBox(height: height * 0.04)),
             SliverToBoxAdapter(child: buildpinkBannerSection()),
@@ -97,7 +99,7 @@ class _HomePageState extends State<HomePage> {
             SliverToBoxAdapter(child: buildsavingsBannerSection()),
             SliverToBoxAdapter(child: SizedBox(height: height * 0.04)),
             SliverToBoxAdapter(child: recommendedSection(context)),
-            SliverToBoxAdapter(child: recommendedSection2(context)),
+            SliverToBoxAdapter(child: recommendedSection2(context)),*/
 
             SliverToBoxAdapter(child: SizedBox(height: height * 0.15)),
           ],
@@ -113,7 +115,7 @@ class _HomePageState extends State<HomePage> {
         // Header Section
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-          child: Container(
+          child: Container (
             child: Row(
               children: [
                 Column(
@@ -226,6 +228,1695 @@ class _HomePageState extends State<HomePage> {
       ],
     );
   }
+  Widget _buildElectronics(BuildContext context, var height, var width) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 24,8,16),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 0,bottom: 9),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Text('Electronics', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                    color: Color.fromRGBO(51, 51, 51, 1),
+                    fontSize: 17,
+                    letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                    fontWeight: FontWeight.bold,
+                    height: 1.1428571428571428
+                ),),
+
+              ],
+            ),
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 13),
+                child: Container(
+                  width: width*0.45,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        height: height * 0.19,
+                        width: width * 0.44,
+                        decoration: BoxDecoration(
+                          color: Color(0xFFF5F5F5),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Stack(
+                          children: [
+                            Center(
+                              child: Container(
+
+                                  child: Image.asset("assets/images/doughmixer.png"),
+                                height: height*0.13,
+                                width: width*0.29,
+                              ),
+                            ),
+                            Positioned(
+                              top: 0,
+                              left: 0,
+                              child: Container(
+                                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: Colors.green,
+                                  borderRadius: BorderRadius.only(topLeft: Radius.circular(8)),
+                                ),
+                                child: Text(
+                                  "10%\nOFF",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: height * 0.013,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              bottom: 0,
+
+                              right: 0,
+                              child: Center(
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(color: Colors.green),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    "ADD",
+                                    style: TextStyle(
+                                      color: Color.fromRGBO(11, 144, 97, 1),
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: height * 0.016,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: height*0.01,),
+                      Text('Stainless Steel Dough Mixer', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                          color: Color.fromRGBO(25, 25, 25, 1),
+                          fontSize: 11,
+                          letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                          fontWeight: FontWeight.w700,
+                          height: 1
+                      ),),
+                      SizedBox(height: height*0.006,),
+                     /* Padding(
+                        padding: const EdgeInsets.only(right: 10),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Text('1kg', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                                color: Color.fromRGBO(102, 102, 102, 1),
+                                fontSize: 10,
+                                letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                                fontWeight: FontWeight.normal,
+                                height: 1
+                            ),),
+                            Spacer(),
+                            Text('Option', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                                color: Color.fromRGBO(31, 121, 211, 1),
+
+                                fontSize: 10,
+                                letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                                fontWeight: FontWeight.normal,
+                                height: 1
+                            ),)
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: height*0.006,),*/
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          Text('4.4', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                              color: Color.fromRGBO(25, 25, 25, 1),
+
+                              fontSize: 11,
+                              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                              fontWeight: FontWeight.normal,
+                              height: 1
+                          ),),
+                          SizedBox(width: width*0.01,),
+                          SvgPicture.asset("assets/images/Star_light.svg",height: 13,),
+                          SizedBox(width: width*0.01,),
+                          Text('(21,002)', textAlign: TextAlign.left, style: GoogleFonts.inter(
+
+
+                              fontSize: 11,
+                              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                              fontWeight: FontWeight.w300,
+                              height: 1
+                          ),),
+                        ],
+                      ),
+                      SizedBox(height: height*0.006,),
+                      Row(
+                        children: [
+                          Text(
+                            "₹3189",
+                            style: TextStyle(
+                              fontSize: height*0.017,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(width:width*0.02),
+                          Text(
+                            "₹4199",
+                            style: TextStyle(
+                              fontSize: height*0.014,
+                              color: Colors.grey,
+                              decoration: TextDecoration.lineThrough,
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: height*0.006,),
+                      Text('20k+ bought in past month', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                          color: Color.fromRGBO(25, 25, 25, 1),
+                          fontSize: 12,
+                          letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                          fontWeight: FontWeight.normal,
+                          height: 1
+                      ),)
+
+
+                    ],
+                  ),
+                ),
+              ),
+              Spacer(),
+              Padding(
+                padding: const EdgeInsets.only(top: 13),
+                child: Container(
+                  width: width*0.45,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        height: height * 0.19,
+                        width: width * 0.44,
+                        decoration: BoxDecoration(
+                          color: Color(0xFFF5F5F5),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Stack(
+                          children: [
+                            Center(
+                              child: Container(
+
+                                child: Image.asset("assets/images/doughmixer.png"),
+                                height: height*0.13,
+                                width: width*0.29,
+                              ),
+                            ),
+                            Positioned(
+                              top: 0,
+                              left: 0,
+                              child: Container(
+                                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: Colors.green,
+                                  borderRadius: BorderRadius.only(topLeft: Radius.circular(8)),
+                                ),
+                                child: Text(
+                                  "10%\nOFF",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: height * 0.013,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              bottom: 0,
+
+                              right: 0,
+                              child: Center(
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(color: Colors.green),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    "ADD",
+                                    style: TextStyle(
+                                      color: Color.fromRGBO(11, 144, 97, 1),
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: height * 0.016,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: height*0.01,),
+                      Text('Stainless Steel Dough Mixer', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                          color: Color.fromRGBO(25, 25, 25, 1),
+                          fontSize: 11,
+                          letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                          fontWeight: FontWeight.w700,
+                          height: 1
+                      ),),
+                      SizedBox(height: height*0.006,),
+                      /* Padding(
+                        padding: const EdgeInsets.only(right: 10),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Text('1kg', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                                color: Color.fromRGBO(102, 102, 102, 1),
+                                fontSize: 10,
+                                letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                                fontWeight: FontWeight.normal,
+                                height: 1
+                            ),),
+                            Spacer(),
+                            Text('Option', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                                color: Color.fromRGBO(31, 121, 211, 1),
+
+                                fontSize: 10,
+                                letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                                fontWeight: FontWeight.normal,
+                                height: 1
+                            ),)
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: height*0.006,),*/
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          Text('4.4', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                              color: Color.fromRGBO(25, 25, 25, 1),
+
+                              fontSize: 11,
+                              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                              fontWeight: FontWeight.normal,
+                              height: 1
+                          ),),
+                          SizedBox(width: width*0.01,),
+                          SvgPicture.asset("assets/images/Star_light.svg",height: 13,),
+                          SizedBox(width: width*0.01,),
+                          Text('(21,002)', textAlign: TextAlign.left, style: GoogleFonts.inter(
+
+
+                              fontSize: 11,
+                              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                              fontWeight: FontWeight.w300,
+                              height: 1
+                          ),),
+                        ],
+                      ),
+                      SizedBox(height: height*0.006,),
+                      Row(
+                        children: [
+                          Text(
+                            "₹3189",
+                            style: TextStyle(
+                              fontSize: height*0.017,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(width:width*0.02),
+                          Text(
+                            "₹4199",
+                            style: TextStyle(
+                              fontSize: height*0.014,
+                              color: Colors.grey,
+                              decoration: TextDecoration.lineThrough,
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: height*0.006,),
+                      Text('20k+ bought in past month', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                          color: Color.fromRGBO(25, 25, 25, 1),
+                          fontSize: 12,
+                          letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                          fontWeight: FontWeight.normal,
+                          height: 1
+                      ),)
+
+
+                    ],
+                  ),
+                ),
+              ),
+
+
+            ],
+          ),
+          SizedBox(height: height*0.016,),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 13),
+                child: Container(
+                  width: width*0.45,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        height: height * 0.19,
+                        width: width * 0.44,
+                        decoration: BoxDecoration(
+                          color: Color(0xFFF5F5F5),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Stack(
+                          children: [
+                            Center(
+                              child: Container(
+
+                                child: Image.asset("assets/images/doughmixer.png"),
+                                height: height*0.13,
+                                width: width*0.29,
+                              ),
+                            ),
+                            Positioned(
+                              top: 0,
+                              left: 0,
+                              child: Container(
+                                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: Colors.green,
+                                  borderRadius: BorderRadius.only(topLeft: Radius.circular(8)),
+                                ),
+                                child: Text(
+                                  "10%\nOFF",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: height * 0.013,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              bottom: 0,
+
+                              right: 0,
+                              child: Center(
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(color: Colors.green),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    "ADD",
+                                    style: TextStyle(
+                                      color: Color.fromRGBO(11, 144, 97, 1),
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: height * 0.016,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: height*0.01,),
+                      Text('Stainless Steel Dough Mixer', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                          color: Color.fromRGBO(25, 25, 25, 1),
+                          fontSize: 11,
+                          letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                          fontWeight: FontWeight.w700,
+                          height: 1
+                      ),),
+                      SizedBox(height: height*0.006,),
+                      /* Padding(
+                        padding: const EdgeInsets.only(right: 10),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Text('1kg', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                                color: Color.fromRGBO(102, 102, 102, 1),
+                                fontSize: 10,
+                                letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                                fontWeight: FontWeight.normal,
+                                height: 1
+                            ),),
+                            Spacer(),
+                            Text('Option', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                                color: Color.fromRGBO(31, 121, 211, 1),
+
+                                fontSize: 10,
+                                letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                                fontWeight: FontWeight.normal,
+                                height: 1
+                            ),)
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: height*0.006,),*/
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          Text('4.4', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                              color: Color.fromRGBO(25, 25, 25, 1),
+
+                              fontSize: 11,
+                              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                              fontWeight: FontWeight.normal,
+                              height: 1
+                          ),),
+                          SizedBox(width: width*0.01,),
+                          SvgPicture.asset("assets/images/Star_light.svg",height: 13,),
+                          SizedBox(width: width*0.01,),
+                          Text('(21,002)', textAlign: TextAlign.left, style: GoogleFonts.inter(
+
+
+                              fontSize: 11,
+                              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                              fontWeight: FontWeight.w300,
+                              height: 1
+                          ),),
+                        ],
+                      ),
+                      SizedBox(height: height*0.006,),
+                      Row(
+                        children: [
+                          Text(
+                            "₹3189",
+                            style: TextStyle(
+                              fontSize: height*0.017,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(width:width*0.02),
+                          Text(
+                            "₹4199",
+                            style: TextStyle(
+                              fontSize: height*0.014,
+                              color: Colors.grey,
+                              decoration: TextDecoration.lineThrough,
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: height*0.006,),
+                      Text('20k+ bought in past month', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                          color: Color.fromRGBO(25, 25, 25, 1),
+                          fontSize: 12,
+                          letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                          fontWeight: FontWeight.normal,
+                          height: 1
+                      ),)
+
+
+                    ],
+                  ),
+                ),
+              ),
+              Spacer(),
+              Padding(
+                padding: const EdgeInsets.only(top: 13),
+                child: Container(
+                  width: width*0.45,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        height: height * 0.19,
+                        width: width * 0.44,
+                        decoration: BoxDecoration(
+                          color: Color(0xFFF5F5F5),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Stack(
+                          children: [
+                            Center(
+                              child: Container(
+
+                                child: Image.asset("assets/images/doughmixer.png"),
+                                height: height*0.13,
+                                width: width*0.29,
+                              ),
+                            ),
+                            Positioned(
+                              top: 0,
+                              left: 0,
+                              child: Container(
+                                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: Colors.green,
+                                  borderRadius: BorderRadius.only(topLeft: Radius.circular(8)),
+                                ),
+                                child: Text(
+                                  "10%\nOFF",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: height * 0.013,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              bottom: 0,
+
+                              right: 0,
+                              child: Center(
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(color: Colors.green),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    "ADD",
+                                    style: TextStyle(
+                                      color: Color.fromRGBO(11, 144, 97, 1),
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: height * 0.016,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: height*0.01,),
+                      Text('Stainless Steel Dough Mixer', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                          color: Color.fromRGBO(25, 25, 25, 1),
+                          fontSize: 11,
+                          letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                          fontWeight: FontWeight.w700,
+                          height: 1
+                      ),),
+                      SizedBox(height: height*0.006,),
+                      /* Padding(
+                        padding: const EdgeInsets.only(right: 10),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Text('1kg', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                                color: Color.fromRGBO(102, 102, 102, 1),
+                                fontSize: 10,
+                                letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                                fontWeight: FontWeight.normal,
+                                height: 1
+                            ),),
+                            Spacer(),
+                            Text('Option', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                                color: Color.fromRGBO(31, 121, 211, 1),
+
+                                fontSize: 10,
+                                letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                                fontWeight: FontWeight.normal,
+                                height: 1
+                            ),)
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: height*0.006,),*/
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          Text('4.4', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                              color: Color.fromRGBO(25, 25, 25, 1),
+
+                              fontSize: 11,
+                              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                              fontWeight: FontWeight.normal,
+                              height: 1
+                          ),),
+                          SizedBox(width: width*0.01,),
+                          SvgPicture.asset("assets/images/Star_light.svg",height: 13,),
+                          SizedBox(width: width*0.01,),
+                          Text('(21,002)', textAlign: TextAlign.left, style: GoogleFonts.inter(
+
+
+                              fontSize: 11,
+                              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                              fontWeight: FontWeight.w300,
+                              height: 1
+                          ),),
+                        ],
+                      ),
+                      SizedBox(height: height*0.006,),
+                      Row(
+                        children: [
+                          Text(
+                            "₹3189",
+                            style: TextStyle(
+                              fontSize: height*0.017,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(width:width*0.02),
+                          Text(
+                            "₹4199",
+                            style: TextStyle(
+                              fontSize: height*0.014,
+                              color: Colors.grey,
+                              decoration: TextDecoration.lineThrough,
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: height*0.006,),
+                      Text('20k+ bought in past month', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                          color: Color.fromRGBO(25, 25, 25, 1),
+                          fontSize: 12,
+                          letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                          fontWeight: FontWeight.normal,
+                          height: 1
+                      ),)
+
+
+                    ],
+                  ),
+                ),
+              ),
+
+
+            ],
+          ),
+          SizedBox(height: height*0.016,),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 13),
+                child: Container(
+                  width: width*0.45,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        height: height * 0.19,
+                        width: width * 0.44,
+                        decoration: BoxDecoration(
+                          color: Color(0xFFF5F5F5),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Stack(
+                          children: [
+                            Center(
+                              child: Container(
+
+                                child: Image.asset("assets/images/doughmixer.png"),
+                                height: height*0.13,
+                                width: width*0.29,
+                              ),
+                            ),
+                            Positioned(
+                              top: 0,
+                              left: 0,
+                              child: Container(
+                                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: Colors.green,
+                                  borderRadius: BorderRadius.only(topLeft: Radius.circular(8)),
+                                ),
+                                child: Text(
+                                  "10%\nOFF",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: height * 0.013,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              bottom: 0,
+
+                              right: 0,
+                              child: Center(
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(color: Colors.green),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    "ADD",
+                                    style: TextStyle(
+                                      color: Color.fromRGBO(11, 144, 97, 1),
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: height * 0.016,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: height*0.01,),
+                      Text('Stainless Steel Dough Mixer', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                          color: Color.fromRGBO(25, 25, 25, 1),
+                          fontSize: 11,
+                          letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                          fontWeight: FontWeight.w700,
+                          height: 1
+                      ),),
+                      SizedBox(height: height*0.006,),
+                      /* Padding(
+                        padding: const EdgeInsets.only(right: 10),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Text('1kg', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                                color: Color.fromRGBO(102, 102, 102, 1),
+                                fontSize: 10,
+                                letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                                fontWeight: FontWeight.normal,
+                                height: 1
+                            ),),
+                            Spacer(),
+                            Text('Option', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                                color: Color.fromRGBO(31, 121, 211, 1),
+
+                                fontSize: 10,
+                                letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                                fontWeight: FontWeight.normal,
+                                height: 1
+                            ),)
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: height*0.006,),*/
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          Text('4.4', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                              color: Color.fromRGBO(25, 25, 25, 1),
+
+                              fontSize: 11,
+                              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                              fontWeight: FontWeight.normal,
+                              height: 1
+                          ),),
+                          SizedBox(width: width*0.01,),
+                          SvgPicture.asset("assets/images/Star_light.svg",height: 13,),
+                          SizedBox(width: width*0.01,),
+                          Text('(21,002)', textAlign: TextAlign.left, style: GoogleFonts.inter(
+
+
+                              fontSize: 11,
+                              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                              fontWeight: FontWeight.w300,
+                              height: 1
+                          ),),
+                        ],
+                      ),
+                      SizedBox(height: height*0.006,),
+                      Row(
+                        children: [
+                          Text(
+                            "₹3189",
+                            style: TextStyle(
+                              fontSize: height*0.017,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(width:width*0.02),
+                          Text(
+                            "₹4199",
+                            style: TextStyle(
+                              fontSize: height*0.014,
+                              color: Colors.grey,
+                              decoration: TextDecoration.lineThrough,
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: height*0.006,),
+                      Text('20k+ bought in past month', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                          color: Color.fromRGBO(25, 25, 25, 1),
+                          fontSize: 12,
+                          letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                          fontWeight: FontWeight.normal,
+                          height: 1
+                      ),)
+
+
+                    ],
+                  ),
+                ),
+              ),
+              Spacer(),
+              Padding(
+                padding: const EdgeInsets.only(top: 13),
+                child: Container(
+                  width: width*0.45,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        height: height * 0.19,
+                        width: width * 0.44,
+                        decoration: BoxDecoration(
+                          color: Color(0xFFF5F5F5),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Stack(
+                          children: [
+                            Center(
+                              child: Container(
+
+                                child: Image.asset("assets/images/doughmixer.png"),
+                                height: height*0.13,
+                                width: width*0.29,
+                              ),
+                            ),
+                            Positioned(
+                              top: 0,
+                              left: 0,
+                              child: Container(
+                                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: Colors.green,
+                                  borderRadius: BorderRadius.only(topLeft: Radius.circular(8)),
+                                ),
+                                child: Text(
+                                  "10%\nOFF",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: height * 0.013,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              bottom: 0,
+
+                              right: 0,
+                              child: Center(
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(color: Colors.green),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    "ADD",
+                                    style: TextStyle(
+                                      color: Color.fromRGBO(11, 144, 97, 1),
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: height * 0.016,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: height*0.01,),
+                      Text('Stainless Steel Dough Mixer', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                          color: Color.fromRGBO(25, 25, 25, 1),
+                          fontSize: 11,
+                          letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                          fontWeight: FontWeight.w700,
+                          height: 1
+                      ),),
+                      SizedBox(height: height*0.006,),
+                      /* Padding(
+                        padding: const EdgeInsets.only(right: 10),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Text('1kg', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                                color: Color.fromRGBO(102, 102, 102, 1),
+                                fontSize: 10,
+                                letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                                fontWeight: FontWeight.normal,
+                                height: 1
+                            ),),
+                            Spacer(),
+                            Text('Option', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                                color: Color.fromRGBO(31, 121, 211, 1),
+
+                                fontSize: 10,
+                                letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                                fontWeight: FontWeight.normal,
+                                height: 1
+                            ),)
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: height*0.006,),*/
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          Text('4.4', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                              color: Color.fromRGBO(25, 25, 25, 1),
+
+                              fontSize: 11,
+                              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                              fontWeight: FontWeight.normal,
+                              height: 1
+                          ),),
+                          SizedBox(width: width*0.01,),
+                          SvgPicture.asset("assets/images/Star_light.svg",height: 13,),
+                          SizedBox(width: width*0.01,),
+                          Text('(21,002)', textAlign: TextAlign.left, style: GoogleFonts.inter(
+
+
+                              fontSize: 11,
+                              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                              fontWeight: FontWeight.w300,
+                              height: 1
+                          ),),
+                        ],
+                      ),
+                      SizedBox(height: height*0.006,),
+                      Row(
+                        children: [
+                          Text(
+                            "₹3189",
+                            style: TextStyle(
+                              fontSize: height*0.017,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(width:width*0.02),
+                          Text(
+                            "₹4199",
+                            style: TextStyle(
+                              fontSize: height*0.014,
+                              color: Colors.grey,
+                              decoration: TextDecoration.lineThrough,
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: height*0.006,),
+                      Text('20k+ bought in past month', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                          color: Color.fromRGBO(25, 25, 25, 1),
+                          fontSize: 12,
+                          letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                          fontWeight: FontWeight.normal,
+                          height: 1
+                      ),)
+
+
+                    ],
+                  ),
+                ),
+              ),
+
+
+            ],
+          ),
+          SizedBox(height: height*0.016,),
+
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTodaysOffers(BuildContext context, var height, var width) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0,12,16),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.start,
+         children: [
+           Padding(
+             padding: const EdgeInsets.only(left: 0,bottom: 9),
+             child: Row(
+               mainAxisAlignment: MainAxisAlignment.start,
+               children: [
+                 Text('Today’s offer', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                     color: Color.fromRGBO(51, 51, 51, 1),
+                     fontSize: 17,
+                     letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                     fontWeight: FontWeight.bold,
+                     height: 1.1428571428571428
+                 ),),
+                 Spacer(),
+                 Text(
+                   "View all",
+                   style: GoogleFonts.inter(
+                     fontSize: height * 0.017,
+                     color: Color(0xff666666),
+                     fontWeight: FontWeight.w700,
+                   ),
+                 ),
+               ],
+             ),
+           ),
+           Obx(
+           ()=> Container(
+               height: height * 0.34, // enough to fit card content
+               child: ListView.builder(
+                 scrollDirection: Axis.horizontal,
+                 itemCount: homecontroller.firstProductList.length,
+                 itemBuilder: (context, index) {
+                   final product = homecontroller.firstProductList[index];
+                   return InkWell(
+                     onTap: ()
+                     {
+                       Get.to(ProductDetailsScreen(),arguments: product);
+                     },
+                     child: Padding(
+                       padding: const EdgeInsets.only(top: 13, right: 14), // added spacing between items
+                       child: Container(
+                         width: width * 0.4,
+                         child: Column(
+                           crossAxisAlignment: CrossAxisAlignment.start,
+                           children: [
+                             Container(
+                               height: height * 0.19,
+                               width: width * 0.4,
+                               decoration: BoxDecoration(
+                                 color: Color(0xFFF5F5F5),
+                                 borderRadius: BorderRadius.circular(12),
+                               ),
+                               child: Stack(
+                                 children: [
+                                   Center(
+                                     child: Image.network(product['img']),
+                                   ),
+                                   Positioned(
+                                     top: 0,
+                                     left: 0,
+                                     child: Container(
+                                       padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                       decoration: BoxDecoration(
+                                         color: Colors.green,
+                                         borderRadius: BorderRadius.only(topLeft: Radius.circular(8)),
+                                       ),
+                                       child: Text(
+                                         "10%\nOFF",
+                                         style: TextStyle(
+                                           color: Colors.white,
+                                           fontSize: height * 0.013,
+                                           fontWeight: FontWeight.bold,
+                                         ),
+                                       ),
+                                     ),
+                                   ),
+                                   Positioned(
+                                     bottom: 0,
+                                     right: 0,
+                                     child: Center(
+                                       child: InkWell(
+                                         onTap: ()
+                                         {
+                                           controller.addToCart(product,context);
+                                           cartsize.value+=1;
+                                           cartitems.value=cartitems.value+1;
+                                           print(cartitems.value);
+                                         },
+                                         child: Container(
+                                           padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                           decoration: BoxDecoration(
+                                             border: Border.all(color: Colors.green),
+                                             borderRadius: BorderRadius.circular(8),
+                                           ),
+                                           child: Text(
+                                             "ADD",
+                                             style: TextStyle(
+                                               color: Color.fromRGBO(11, 144, 97, 1),
+                                               fontWeight: FontWeight.w600,
+                                               fontSize: height * 0.016,
+                                             ),
+                                           ),
+                                         ),
+                                       ),
+                                     ),
+                                   ),
+                                 ],
+                               ),
+                             ),
+                             SizedBox(height: height * 0.01),
+                             Text(
+                               product['title']['en'] ??'No Name',
+                               textAlign: TextAlign.left,
+                               style: GoogleFonts.inter(
+                                 color: Color.fromRGBO(25, 25, 25, 1),
+                                 fontSize: 13,
+                                 fontWeight: FontWeight.w500,
+                                 height: 1,
+                               ),
+                             ),
+                             SizedBox(height: height * 0.006),
+                             Padding(
+                               padding: const EdgeInsets.only(right: 10),
+                               child: Row(
+                                 mainAxisAlignment: MainAxisAlignment.start,
+                                 children: [
+                                   Text(
+                                     '1kg',
+                                     style: GoogleFonts.inter(
+                                       color: Color.fromRGBO(102, 102, 102, 1),
+                                       fontSize: 10,
+                                       fontWeight: FontWeight.normal,
+                                       height: 1,
+                                     ),
+                                   ),
+                                   Spacer(),
+                                   Text(
+                                     'Option',
+                                     style: GoogleFonts.inter(
+                                       color: Color.fromRGBO(31, 121, 211, 1),
+                                       fontSize: 10,
+                                       fontWeight: FontWeight.normal,
+                                       height: 1,
+                                     ),
+                                   ),
+                                 ],
+                               ),
+                             ),
+                             SizedBox(height: height * 0.006),
+                             Row(
+                               children: [
+                                 Text(
+                                   '4.4',
+                                   style: GoogleFonts.inter(
+                                     color: Color.fromRGBO(25, 25, 25, 1),
+                                     fontSize: 11,
+                                     fontWeight: FontWeight.normal,
+                                     height: 1,
+                                   ),
+                                 ),
+                                 SizedBox(width: width * 0.012),
+                                 SvgPicture.asset("assets/images/Star_light.svg", height: 14),
+                                 SizedBox(width: width * 0.012),
+                                 Text(
+                                   '(21,002)',
+                                   style: GoogleFonts.inter(
+                                     fontSize: 11,
+                                     fontWeight: FontWeight.w300,
+                                     height: 1,
+                                   ),
+                                 ),
+                               ],
+                             ),
+                             SizedBox(height: height * 0.006),
+                             Row(
+                               children: [
+                                 Text(
+                                   "₹${product['price'] ?? '189'}",
+                                   style: TextStyle(
+                                     fontSize: height * 0.017,
+                                     fontWeight: FontWeight.bold,
+                                   ),
+                                 ),
+                                 SizedBox(width: width * 0.02),
+                                 Text(
+                                   "₹${product['old_price'] ?? '199'}",
+                                   style: TextStyle(
+                                     fontSize: height * 0.014,
+                                     color: Colors.grey,
+                                     decoration: TextDecoration.lineThrough,
+                                   ),
+                                 ),
+                               ],
+                             ),
+                             SizedBox(height: height * 0.006),
+                             Text(
+                               'Tomorrow 7Am -11 Am',
+                               style: GoogleFonts.inter(
+                                 color: Color.fromRGBO(25, 25, 25, 1),
+                                 fontSize: 12,
+                                 fontWeight: FontWeight.normal,
+                                 height: 1,
+                               ),
+                             )
+                           ],
+                         ),
+                       ),
+                     ),
+                   );
+                 },
+               ),
+             ),
+           )
+
+         ],
+      ),
+    );
+  }
+  Widget _buildFruits(BuildContext context, var height, var width) {
+    return  Padding(
+      padding: const EdgeInsets.fromLTRB(12, 15,12,20),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 0,bottom: 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Text('Fruits', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                    color: Color.fromRGBO(51, 51, 51, 1),
+                    fontSize: 17,
+                    letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                    fontWeight: FontWeight.bold,
+                    height: 1.1428571428571428
+                ),),
+                Spacer(),
+                Text(
+                  "View all",
+                  style: GoogleFonts.inter(
+                    fontSize: height * 0.017,
+                    color: Color(0xff666666),
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Obx(
+          ()=> Container(
+              height: height * 0.36, // enough to fit card content
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                itemCount: homecontroller.thirdProductList.length,
+                itemBuilder: (context, index) {
+                  final product = homecontroller.thirdProductList[index];
+                  return InkWell(
+                    onTap: () {
+                      Get.to(ProductDetailsScreen(), arguments: product);
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 13, right: 14), // added spacing between items
+                      child: Container(
+                        width: width * 0.4,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              height: height * 0.19,
+                              width: width * 0.4,
+                              decoration: BoxDecoration(
+                                color: Color(0xFFF5F5F5),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Stack(
+                                children: [
+                                  Center(
+                                    child: Image.network(product['img']),
+                                  ),
+                                  Positioned(
+                                    top: 0,
+                                    left: 0,
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        color: Colors.green,
+                                        borderRadius: BorderRadius.only(topLeft: Radius.circular(8)),
+                                      ),
+                                      child: Text(
+                                        "10%\nOFF",
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: height * 0.013,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  Positioned(
+                                    bottom: 0,
+                                    right: 0,
+                                    child: Center(
+                                      child: InkWell(
+                                        onTap: ()
+                                        {
+                                          controller.addToCart(product,context);
+                                          cartsize.value+=1;
+                                          cartitems.value=cartitems.value+1;
+                                          print(cartitems.value);
+                                        },
+                                        child: Container(
+                                          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                          decoration: BoxDecoration(
+                                            border: Border.all(color: Colors.green),
+                                            borderRadius: BorderRadius.circular(8),
+                                          ),
+                                          child: Text(
+                                            "ADD",
+                                            style: TextStyle(
+                                              color: Color.fromRGBO(11, 144, 97, 1),
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: height * 0.016,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            SizedBox(height: height * 0.01),
+                            Text(
+                              product['title']['en'] ??'No Name',
+                              textAlign: TextAlign.left,
+                              style: GoogleFonts.inter(
+                                color: Color.fromRGBO(25, 25, 25, 1),
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                                height: 1,
+                              ),
+                            ),
+                            SizedBox(height: height * 0.006),
+                            Padding(
+                              padding: const EdgeInsets.only(right: 10),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '1kg',
+                                    style: GoogleFonts.inter(
+                                      color: Color.fromRGBO(102, 102, 102, 1),
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.normal,
+                                      height: 1,
+                                    ),
+                                  ),
+                                  Spacer(),
+                                  Text(
+                                    'Option',
+                                    style: GoogleFonts.inter(
+                                      color: Color.fromRGBO(31, 121, 211, 1),
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.normal,
+                                      height: 1,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            SizedBox(height: height * 0.006),
+                            Row(
+                              children: [
+                                Text(
+                                  '4.4',
+                                  style: GoogleFonts.inter(
+                                    color: Color.fromRGBO(25, 25, 25, 1),
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.normal,
+                                    height: 1,
+                                  ),
+                                ),
+                                SizedBox(width: width * 0.012),
+                                SvgPicture.asset("assets/images/Star_light.svg", height: 14),
+                                SizedBox(width: width * 0.012),
+                                Text(
+                                  '(21,002)',
+                                  style: GoogleFonts.inter(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w300,
+                                    height: 1,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: height * 0.006),
+                            Row(
+                              children: [
+                                Text(
+                                  "₹${product['price'] ?? '189'}",
+                                  style: TextStyle(
+                                    fontSize: height * 0.017,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                SizedBox(width: width * 0.02),
+                                Text(
+                                  "₹${product['old_price'] ?? '199'}",
+                                  style: TextStyle(
+                                    fontSize: height * 0.014,
+                                    color: Colors.grey,
+                                    decoration: TextDecoration.lineThrough,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: height * 0.006),
+                            Text(
+                              'Tomorrow 7Am -11 Am',
+                              style: GoogleFonts.inter(
+                                color: Color.fromRGBO(25, 25, 25, 1),
+                                fontSize: 12,
+                                fontWeight: FontWeight.normal,
+                                height: 1,
+                              ),
+                            )
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          )
+        ],
+      ),
+    );
+  }
+  Widget _buildVegetables(BuildContext context, var height, var width) {
+    return  Padding(
+      padding: const EdgeInsets.fromLTRB(12, 15,12,8),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 0,bottom: 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Text('Vegetables', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                    color: Color.fromRGBO(51, 51, 51, 1),
+                    fontSize: 17,
+                    letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                    fontWeight: FontWeight.bold,
+                    height: 1.1428571428571428
+                ),),
+                Spacer(),
+                Text(
+                  "View all",
+                  style: GoogleFonts.inter(
+                    fontSize: height * 0.017,
+                    color: Color(0xff666666),
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Obx(
+          ()=> Container(
+              height: height * 0.34, // enough to fit card content
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                itemCount: homecontroller.secondProductList.length,
+                itemBuilder: (context, index) {
+                  final product = homecontroller.secondProductList[index];
+                  return InkWell(
+                    onTap: ()
+                    {
+                      Get.to(ProductDetailsScreen(),arguments: product);
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 13, right: 14), // added spacing between items
+                      child: Container(
+                        width: width * 0.4,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              height: height * 0.19,
+                              width: width * 0.4,
+                              decoration: BoxDecoration(
+                                color: Color(0xFFF5F5F5),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Stack(
+                                children: [
+                                  Center(
+                                    child: Image.network(product['img']),
+                                  ),
+                                  Positioned(
+                                    top: 0,
+                                    left: 0,
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        color: Colors.green,
+                                        borderRadius: BorderRadius.only(topLeft: Radius.circular(8)),
+                                      ),
+                                      child: Text(
+                                        "10%\nOFF",
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: height * 0.013,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  Positioned(
+                                    bottom: 0,
+                                    right: 0,
+                                    child: Center(
+                                      child: InkWell(
+                                        onTap: ()
+                                        async {
+                                       controller.addToCart(product,context);
+                                          cartsize.value+=1;
+                                          cartitems.value=cartitems.value+1;
+                                          print(cartitems.value);
+                                          await cartcontroller.fetchCartItems();
+                                        },
+                                        child: Container(
+                                          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                          decoration: BoxDecoration(
+                                            border: Border.all(color: Colors.green),
+                                            borderRadius: BorderRadius.circular(8),
+                                          ),
+                                          child: Text(
+                                            "ADD",
+                                            style: TextStyle(
+                                              color: Color.fromRGBO(11, 144, 97, 1),
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: height * 0.016,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            SizedBox(height: height * 0.01),
+                            Text(
+                              product['title']['en'] ??'No Name',
+                              textAlign: TextAlign.left,
+                              style: GoogleFonts.inter(
+                                color: Color.fromRGBO(25, 25, 25, 1),
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                                height: 1,
+                              ),
+                            ),
+                            SizedBox(height: height * 0.006),
+                            Padding(
+                              padding: const EdgeInsets.only(right: 10),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '1kg',
+                                    style: GoogleFonts.inter(
+                                      color: Color.fromRGBO(102, 102, 102, 1),
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.normal,
+                                      height: 1,
+                                    ),
+                                  ),
+                                  Spacer(),
+                                  Text(
+                                    'Option',
+                                    style: GoogleFonts.inter(
+                                      color: Color.fromRGBO(31, 121, 211, 1),
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.normal,
+                                      height: 1,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            SizedBox(height: height * 0.006),
+                            Row(
+                              children: [
+                                Text(
+                                  '4.4',
+                                  style: GoogleFonts.inter(
+                                    color: Color.fromRGBO(25, 25, 25, 1),
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.normal,
+                                    height: 1,
+                                  ),
+                                ),
+                                SizedBox(width: width * 0.012),
+                                SvgPicture.asset("assets/images/Star_light.svg", height: 14),
+                                SizedBox(width: width * 0.012),
+                                Text(
+                                  '(21,002)',
+                                  style: GoogleFonts.inter(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w300,
+                                    height: 1,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: height * 0.006),
+                            Row(
+                              children: [
+                                Text(
+                                  "₹${product['price'] ?? '189'}",
+                                  style: TextStyle(
+                                    fontSize: height * 0.017,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                SizedBox(width: width * 0.02),
+                                Text(
+                                  "₹${product['old_price'] ?? '199'}",
+                                  style: TextStyle(
+                                    fontSize: height * 0.014,
+                                    color: Colors.grey,
+                                    decoration: TextDecoration.lineThrough,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: height * 0.006),
+                            Text(
+                              'Tomorrow 7Am -11 Am',
+                              style: GoogleFonts.inter(
+                                color: Color.fromRGBO(25, 25, 25, 1),
+                                fontSize: 12,
+                                fontWeight: FontWeight.normal,
+                                height: 1,
+                              ),
+                            )
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          )
+
+        ],
+      ),
+    );
+  }
 
   Widget _buildmainthings(BuildContext context, var height, var width) {
     return Obx(
@@ -234,107 +1925,87 @@ class _HomePageState extends State<HomePage> {
         children: [
           // Category header with "See all" text
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 16, 12, 8),
+            padding: const EdgeInsets.fromLTRB(12, 16, 12, 0),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Padding(
-                  padding: const EdgeInsets.all(8.0),
+                  padding: const EdgeInsets.fromLTRB(8,8, 8, 0),
                   child: Text(
-                    "Category",
+                    "Category ",
                     style: GoogleFonts.inter(
                       fontSize: height * 0.02,
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.w900,
                       color: Color(0xff333333),
                     ),
                   ),
                 ),
-                Text(
+                /*Text(
                   "See all",
                   style: GoogleFonts.inter(
                     fontSize: height * 0.014,
                     color: Color(0xff666666),
                     fontWeight: FontWeight.w500,
                   ),
-                ),
+                ),*/
               ],
             ),
           ),
 
           Container(
-            height: height * 0.145,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(8, 0, 0, 8),
-              child: ListView.builder(
-                itemCount: homecontroller.categoryList.length,
-                scrollDirection: Axis.horizontal,
-                itemBuilder: (context, index) {
-                  String? title=homecontroller.categoryList[index].title;
-                  return Row(
+            height: height * 0.29, // Adjust the height as per your need
+            padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+            child: GridView.builder(
+              padding: EdgeInsets.only(top: 9,bottom: 0),
+              physics: NeverScrollableScrollPhysics(), // Disable inner scrolling
+              itemCount: homecontroller.categoryList.length,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 4, // 4 items per row
+                mainAxisSpacing: 5,
+                crossAxisSpacing: 5,
+                childAspectRatio: 0.8, // Adjust for proper aspect
+              ),
+              itemBuilder: (context, index) {
+                String? title = homecontroller.categoryList[index].title;
+                return InkWell(
+                  onTap: () {
+                    Get.to(() => CategoryProductScreen(),arguments:index );
+                  },
+                  child: Column(
                     children: [
-                      InkWell(
-                        onTap: () {
-                          Get.to(() => CategoryScreen());
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: Container(
-                            child: Column(
-                              children: [
-                                Container(
-                                  height: height * 0.08,
-                                  width: height * 0.08, // optional: keeps it square
-                                  clipBehavior: Clip.hardEdge, // clips overflowed content
-                                  decoration: BoxDecoration(
-                                   borderRadius: BorderRadius.circular(8), // optional: for rounded corners
-                                  ),
-                                  child:CachedNetworkImage(
-                  imageUrl:homecontroller.categoryList[index].img ,
-                                    imageBuilder: (context, imageProvider) => Container(
-                                      decoration: BoxDecoration(
-                                        image: DecorationImage(
-                                            image: imageProvider,
-                                            fit: BoxFit.cover,
-                                            colorFilter:
-                                            ColorFilter.mode(Colors.red, BlendMode.colorBurn)),
-                                      ),
-                                    ),
-                  placeholder: (context, url) => CircularProgressIndicator(),
-                  errorWidget: (context, url, error) => Icon(Icons.error),
-                  ),
-                                  /*Image.network(
-                                    homecontroller.categoryList[index].img,
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (context, error, stackTrace) {
-                                      return Image.asset(
-                                        'assets/refrigerator.png',
-                                        fit: BoxFit.cover,
-                                      );
-                                    },
-                                  ),*/
-                                ),
-
-                                SizedBox(height: height * 0.007),
-                                Text(
-                                  title != null
-                                      ? (title!.length > 6
-                                      ? '${title!.substring(0, 6)}...'
-                                      : title!)
-                                      : 'No description',
-                                  style: GoogleFonts.outfit(fontSize: height * 0.015),
-                                ),
-                              ],
-                            ),
-                          ),
+                      Container(
+                        height: height * 0.09,
+                        width: height * 0.09,
+                        clipBehavior: Clip.hardEdge,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Image.network(
+                          homecontroller.categoryList[index].img,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Image.asset(
+                              'assets/refrigerator.png',
+                              fit: BoxFit.cover,
+                            );
+                          },
                         ),
                       ),
-                      SizedBox(height: height*0.01,)
+                      SizedBox(height: height * 0.007),
+                      Text(
+                        title != null
+                            ? (title.length > 10 ? '${title.substring(0, 10)}...' : title)
+                            : 'No title',
+                        style: GoogleFonts.outfit(fontSize: height * 0.015),
+                        textAlign: TextAlign.center,
+                      ),
                     ],
-                  );
-                },
-              ),
+                  ),
+                );
+              },
             ),
           ),
+
         ],
       ),
     );
@@ -703,7 +2374,7 @@ class _HomePageState extends State<HomePage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
+       /* Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
           child: Text(
             'STEAL DEALS: LIMITED UNITS ONLY',
@@ -713,10 +2384,10 @@ class _HomePageState extends State<HomePage> {
               letterSpacing: 0.5,
             ),
           ),
-        ),
+        ),*/
         SizedBox(height: 12),
         SizedBox(
-          height: 160,
+          height: 150,
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -762,7 +2433,7 @@ class _HomePageState extends State<HomePage> {
                   'Limited time\noffer',
                   style: GoogleFonts.outfit(
                     fontSize: 20,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w400,
                     color: Colors.black87,
                   ),
                 ),
@@ -774,9 +2445,9 @@ class _HomePageState extends State<HomePage> {
                       TextSpan(
                         text: 'offer upto ',
                         style: GoogleFonts.outfit(
-                          fontSize: 12,
+                          fontSize: 14,
                           color: Colors.black,
-                          fontWeight: FontWeight.w400,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       TextSpan(
@@ -1561,29 +3232,50 @@ class _HomePageState extends State<HomePage> {
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 12),
           child: Text(
-            "MOST LOVED BRANDS",
+            "Brands related to your search",
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           ),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: GridView.builder(
-            physics: const NeverScrollableScrollPhysics(),
+            padding: EdgeInsets.zero,
+            physics: NeverScrollableScrollPhysics(),
             shrinkWrap: true,
             itemCount: brandLogos.length,
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 3,
-              mainAxisSpacing: 16,
               crossAxisSpacing: 12,
-              childAspectRatio: 2,
+              mainAxisSpacing: 16,
+              childAspectRatio: 1, // This doesn't need to be exact now
             ),
             itemBuilder: (context, index) {
-              return Image.asset(brandLogos[index]);
+              return AspectRatio(
+                aspectRatio: 1.5, // width : height
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Color(0xFFF5F5F5),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(12.0), // adjust this to control image size
+                      child: Image.asset(
+                        brandLogos[index],
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  ),
+
+                ),
+              );
             },
           ),
+
         ),
       ],
     );
+
   }
 
   Widget buildmostLovedBrandsSection2() {

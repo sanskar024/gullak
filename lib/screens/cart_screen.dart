@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:hello_store/controllers/cart_controller.dart';
+import 'package:hello_store/screens/CheckOutScreen.dart';
 import '../models/cart_item.dart';
 import '../utils/app_colors.dart';
 import 'address_screen.dart';
@@ -14,7 +15,7 @@ class CartScreen extends StatefulWidget {
 
 class _CartScreenState extends State<CartScreen> {
 
-  final CartController controller=Get.put<CartController>(CartController());
+  final CartController controller=Get.find<CartController>();
 
   var cartitems = [
     {
@@ -83,40 +84,42 @@ class _CartScreenState extends State<CartScreen> {
     final screenHeight = MediaQuery.of(context).size.height;
 
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
         title: Text('Cart'),
       ),
-      body:  SingleChildScrollView(
-          child: Column(
-
-            children: [
-
-          Obx(
-              ()=> SizedBox(
-              height: MediaQuery.of(context).size.height*0.5,
-              child: ListView.builder(
-              itemCount: controller.cartItems.length,
-                itemBuilder: (context, index) {
-                  var item = controller.cartItems[index];  // Get the current item
-                  return ProductCard(item: item,index: index,);
-                },
-              ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            // Scrollable part: Cart items + Price summary
+            Expanded(
+              child: Obx(() => SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ...List.generate(controller.cartItems.length, (index) {
+                      var item = controller.cartItems[index];
+                      return ProductCard(item: item, index: index);
+                    }),
+                    SizedBox(height: 16),
+                    PriceSummary(),
+                    SizedBox(height: 16), // optional for spacing
+                  ],
+                ),
+              )),
             ),
-          ),
 
-
-            /*  ...items.map((item) => ProductCard(
-                    item: item,
-                    isWishlist: false,
-                    onRemove: () => _handleRemove(item),
-                    onMoveToCart: () => _handleMoveToCart(item),
-                  )),*/
-              _CouponSection(),
-              _PriceSummary(),
-              _ProceedToBuySection(),
-            ],
-          ),
+            // Fixed bottom button with some padding
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
+              child: ProceedToBuySection()
+            ),
+          ],
         ),
+      ),
+
+
+
     );
   }
 }
@@ -152,12 +155,15 @@ class ProductCard extends StatelessWidget {
             Row( // Changed from Flexible to direct Row
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Image.network(
-                  item['image'] != null && item['image'].isNotEmpty
-                      ? item['image']
-                      : 'assets/iron_table', // Provide a default or placeholder image if the URL is null or empty
-                  height: 100,
-                  width: 100,
+                Container(
+                  color: Color(0xFFF5F5F5),
+                  child: Image.network(
+                    item['image'] != null && item['image'].isNotEmpty
+                        ? item['image']
+                        : 'assets/iron_table', // Provide a default or placeholder image if the URL is null or empty
+                    height: 100,
+                    width: 100,
+                  ),
                 ),
 
                 const SizedBox(width: 12),
@@ -550,35 +556,79 @@ class _CouponSection extends StatelessWidget {
   }
 }
 
-class _PriceSummary extends StatelessWidget {
+class PriceSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Obx(
-        ()=> Container(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Price Details',
-              style: AppTextStyles.title(context),
+    return
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16,0,16,8),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border.all( 
+                color: Colors.black.withOpacity(0.2), // Thin black border
+                width: 1, // You can use 0.5 for even thinner
+              ),
+              borderRadius: BorderRadius.circular(10)
             ),
-            const SizedBox(height: 12),
-            _buildPriceRow('Price (${controller.cartItems.length} items)', '₹${controller.totalPrice}', '${controller.totalPrice+300}'),
-            const SizedBox(height: 8),
-            _buildPriceRow('Discount', '-₹${controller.discount}', null),
-            const SizedBox(height: 8),
-            _buildPriceRow('Platform fee', '₹0${controller.platformFee}', null, isUnderlined: true),
-            const SizedBox(height: 8),
-            _buildPriceRow('Shipping fee', 'Free', '-40₹', isUnderlined: true),
-            const SizedBox(height: 12),
-            _DashedDivider(),
-            const SizedBox(height: 12),
-            _buildPriceRow('TOTAL AMOUNT', '₹${controller.finaltotalPrice}', null, isTotal: true),
-          ],
-        ),
-      ),
-    );
+          padding: const EdgeInsets.fromLTRB(1,16,1,0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(left: 16,right: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Price Details',
+                      style: TextStyle(
+                       fontSize: 17,
+                       fontWeight: FontWeight.w700
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    DashedDivider(),
+                    const SizedBox(height: 12),
+                    _buildPriceRow('Price (${controller.cartItems.length} items)', '₹${controller.totalPrice}', '${controller.totalPrice+300}'),
+                    const SizedBox(height: 8),
+                    _buildPriceRow('Discount', '-₹${controller.discount}', null),
+                    const SizedBox(height: 8),
+                    _buildPriceRow('Platform fee', '₹0${controller.platformFee}', null, isUnderlined: true),
+                    const SizedBox(height: 8),
+                    _buildPriceRow('Shipping fee', 'Free', '-40₹', isUnderlined: true),
+                    const SizedBox(height: 12),
+                    DashedDivider(),
+                    const SizedBox(height: 12),
+                    _buildPriceRow('TOTAL AMOUNT', '₹${controller.finaltotalPrice}', null, isTotal: true),
+                    const SizedBox(height: 12),
+                  ],
+                ),
+              ),
+
+              Container(
+                width: 620,
+                padding: const EdgeInsets.all(8),
+                color: const Color(0xFFE4EDE2),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SvgPicture.asset("assets/images/discount_star.svg"),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Saved ₹${controller.discount} on this order',
+                      style: TextStyle(
+                        color: AppColors.primaryGreen,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+                ),
+        );
   }
 
   Widget _buildPriceRow(
@@ -607,6 +657,8 @@ class _PriceSummary extends StatelessWidget {
                   decoration: isUnderlined ? TextDecoration.underline : null,
                   fontWeight: isTotal ? FontWeight.bold : null,
                   fontSize: isTotal ? 16 : 14,
+                  color:   (label=="Discount" ||label=="TOTAL AMOUNT")?  Color.fromRGBO(11, 144, 97, 1):Colors.black
+
                 ),
               ),
             if (value2 != null) ...[
@@ -627,7 +679,7 @@ class _PriceSummary extends StatelessWidget {
   }
 }
 
-class _DashedDivider extends StatelessWidget {
+class DashedDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -641,7 +693,7 @@ class _DashedDivider extends StatelessWidget {
               width: 5,
               height: 1,
               child: DecoratedBox(
-                decoration: BoxDecoration(color: AppColors.borderColor),
+                decoration: BoxDecoration(color:Colors.black.withOpacity(0.3) ),
               ),
             ),
           ),
@@ -651,95 +703,76 @@ class _DashedDivider extends StatelessWidget {
   }
 }
 
-class _ProceedToBuySection extends StatelessWidget {
+class ProceedToBuySection extends StatelessWidget {
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: AppColors.white,
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            color: const Color(0xFFE4EDE2),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                SvgPicture.asset("assets/images/discount_star.svg"),
-                const SizedBox(width: 8),
-                Text(
-                  'Saved ₹${controller.discount} on this order',
-                  style: TextStyle(
-                    color: AppColors.primaryGreen,
-                    fontSize: 14,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '₹${controller.totalwithDiscount}',
-                      style: TextStyle(
-                        color: AppColors.mediumText,
-                        decoration: TextDecoration.lineThrough,
-                        fontSize: 14,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        Text(
-                          '₹${controller.finaltotalPrice}',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
+    return Obx(
+      ()=> Container(
+        color: AppColors.white,
+        child: Column(
+          children: [
+
+            Padding(
+              padding: const EdgeInsets.fromLTRB(15,0,15,0),
+              child: Row(
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '₹${controller.totalwithDiscount}',
+                        style: TextStyle(
+                          color: AppColors.mediumText,
+                          decoration: TextDecoration.lineThrough,
+                          fontSize: 14,
                         ),
-                        const SizedBox(width: 8),
-                        SvgPicture.asset("assets/images/instruct.svg"),
-                      ],
-                    ),
-                  ],
-                ),
-                const Spacer(),
-                InkWell(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => AddressScreen(),
                       ),
-                    );
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryGreen,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      'Proceed to Buy',
-                      style: TextStyle(
-                        color: AppColors.white,
-                        fontSize: 16,
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          Text(
+                            '₹${controller.finaltotalPrice}',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          SvgPicture.asset("assets/images/instruct.svg"),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const Spacer(),
+                  InkWell(
+                    onTap: () {
+                      Get.to(() => CheckoutScreen());
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 12,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryGreen,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        'Proceed to Buy',
+                        style: TextStyle(
+                          color: AppColors.white,
+                          fontSize: 16,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          SizedBox(height:80 ,)
-        ],
+            //SizedBox(height:80 ,)
+          ],
+        ),
       ),
     );
   }

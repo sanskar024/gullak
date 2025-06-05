@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:hello_store/controllers/cart_controller.dart';
 import 'package:hello_store/controllers/category_controller.dart';
 import 'package:hello_store/screens/homepage.dart';
 import 'package:hello_store/screens/payment_screen.dart';
@@ -8,9 +9,11 @@ import 'package:hello_store/screens/category_screen.dart';
 import 'package:hello_store/screens/product_details_screen.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../controllers/product_details_cotroller.dart';
 import 'cart_screen.dart';
+import 'my_orders_screen.dart';
 
-
+var cartsize=0.obs;
 class HomeMenu extends StatelessWidget {
   const HomeMenu({super.key});
 
@@ -19,6 +22,7 @@ class HomeMenu extends StatelessWidget {
     var height=MediaQuery.of(context).size.height;
     var width=MediaQuery.of(context).size.width;
     final controller = Get.put(AppScreenController());
+    final cartcontroller=Get.put<CartController>(CartController());
     return Scaffold(
       extendBody: true,
 
@@ -72,17 +76,18 @@ class HomeMenu extends StatelessWidget {
                     0,
                     controller,
                   ),
-                  buildCustomDestination(
-                    'assets/icons/bottombar/order_again.svg',
-                    'assets/icons/bottombar/order_again_selected.svg',
-                    'Order Again',
-                    1,
-                    controller,
-                  ),
+
                   buildCustomDestination(
                     'assets/icons/bottombar/category.svg',
                     'assets/icons/bottombar/category_selected.svg',
                     'Categories',
+                    1,
+                    controller,
+                  ),
+                  buildCustomDestination(
+                    'assets/icons/bottombar/myorders.svg',
+                    'assets/icons/bottombar/myorders_selected.svg',
+                    'My Orders',
                     2,
                     controller,
                   ),
@@ -113,6 +118,9 @@ class HomeMenu extends StatelessWidget {
       AppScreenController controller,
       ) {
     final isSelected = controller.selectedMenu.value == index;
+   final cartController=Get.find<CartController>();
+
+
 
 
     return NavigationDestination(
@@ -152,7 +160,7 @@ class HomeMenu extends StatelessWidget {
                        alignment: Alignment.center,
                        child: Obx(
                          ()=> Text(
-                           "$cartitems",
+                           "${cartController.cartitemslength.value}",
                            style: const TextStyle(
                              color: Colors.white,
                              fontSize: 8,
@@ -189,8 +197,8 @@ class AppScreenController extends GetxController {
   final screens = [
 
     HomePage(),
-    ProductDetailsScreen(),
     CategoryScreen(),
+    MyOrdersScreen(),
     CartScreen()
   ];
 

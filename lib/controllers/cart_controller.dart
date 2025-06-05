@@ -16,11 +16,43 @@ class CartController extends GetxController {
   RxInt platformFee=02.obs;
   RxInt finaltotalPrice=0.obs;
   RxInt totalwithDiscount=0.obs;
+  RxInt cartitemslength=0.obs;
+
+
+
+
+
+  @override
+  void onInit() {
+    // TODO: implement onInit
+    super.onInit();
+   fetchCartItems();
+  }
+
+
+  Future<void> deleteAllCartItems() async {
+    try {
+      final uid = FirebaseAuth.instance.currentUser?.uid;
+
+      if (uid == null) {
+        print('User is not logged in');
+        return;
+      }
+
+      await FirebaseFirestore.instance.collection('cart').doc(uid).delete();
+      print('Cart items deleted successfully for user $uid');
+      cartitemslength.value=0;
+    } catch (e) {
+      print('Error deleting cart items: $e');
+    }
+  }
+
 
   Future<void> fetchCartItems() async {
     try {
       var cartRef = _firestore.collection('cart').doc(userId);
       var docSnapshot = await cartRef.get();
+
 
       if (docSnapshot.exists) {
         var cartData = docSnapshot.data()?['cart_items'] as List<dynamic>;
@@ -42,7 +74,7 @@ class CartController extends GetxController {
 
         finaltotalPrice.value=totalPrice.value+platformFee.value;
         totalwithDiscount.value=finaltotalPrice.value+discount.value;
-
+        cartitemslength.value=cartItems.length;
       } else {
         throw Exception("Cart data not found for user: $userId");
       }

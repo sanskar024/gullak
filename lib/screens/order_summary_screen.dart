@@ -1,6 +1,10 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
+import 'package:hello_store/screens/home_menu.dart';
+import 'package:hello_store/screens/homepage.dart';
 import 'package:hello_store/screens/track_order_screen.dart';
 
 class OrderSummaryScreen extends StatefulWidget
@@ -21,39 +25,51 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
         .size
         .width;
 
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
-            onPressed: () {
-              Navigator.pop(context);
-            }
+    return WillPopScope(
+      onWillPop: () async {
+        print("App bar back pressed");
+        // Navigate to Home when back is pressed
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (context) => HomeMenu()),
+              (route) => false,
+        );
+        return false; // prevent default back
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+              icon: const Icon(Icons.arrow_back),
+              onPressed: () {
+                Get.offAll(() => HomeMenu());
+              }
+          ),
+          title: Text(
+            'Order Summary', textAlign: TextAlign.left, style: TextStyle(
+              color: Color.fromRGBO(25, 25, 25, 1),
+              fontFamily: 'regular',
+              fontSize: height * 0.022,
+              letterSpacing: 0,
+              fontWeight: FontWeight.normal,
+              height: 1
+          ),),
         ),
-        title: Text(
-          'Order Summary', textAlign: TextAlign.left, style: TextStyle(
-            color: Color.fromRGBO(25, 25, 25, 1),
-            fontFamily: 'regular',
-            fontSize: height * 0.022,
-            letterSpacing: 0,
-            fontWeight: FontWeight.normal,
-            height: 1
-        ),),
-      ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildOrderPlaced(height, width, context),
-              _buildExpectedDelivery(height, width, context),
-              Divider(),
-              _buildShippingtoCustomer(height,width,context),
-              Divider(),
-              _buildContinueShopping(height,width,context),
-              Divider(),
-              _buildTopPicksForYou(height,width,context)
-            ],
+        body: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildOrderPlaced(height, width, context),
+                _buildExpectedDelivery(height, width, context),
+                Divider(),
+                _buildShippingtoCustomer(height,width,context),
+                Divider(),
+                _buildContinueShopping(height,width,context),
+                Divider(),
+                _buildTopPicksForYou(height,width,context)
+              ],
+            ),
           ),
         ),
       ),

@@ -29,12 +29,14 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   // int _selectedIndex = 0;
   final item = Get.arguments;
 
-  final controller=Get.put<ProductDetailsCotroller>(ProductDetailsCotroller());
+
+  final controller=Get.find<ProductDetailsCotroller>();
 
 
 
   @override
   Widget build(BuildContext context) {
+    print(item);
     return Scaffold(
       backgroundColor: Colors.grey[100],
       appBar: PreferredSize(

@@ -203,7 +203,7 @@ Widget buildPriceDropdown() {
               Icon(Icons.info, color: Colors.grey, size: 20),
             ],
           ),
-          ProductListItemWidget(screenSize: screenSize),
+          //ProductListItemWidget(screenSize: screenSize),
           
         ],
       ),

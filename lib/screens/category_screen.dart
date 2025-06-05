@@ -87,7 +87,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
         scrollDirection: Axis.horizontal,
         child: GridRowBuilder(
           itemCount: homePageController.categoryList.length,
-          crossAxisCount: 2,
+          crossAxisCount: 1,
           itemBuilder: (index) => CategoryGridItem(
             screenSize: screenSize,
             image: homePageController.categoryList[index].img,
@@ -140,17 +140,19 @@ class _CategoryScreenState extends State<CategoryScreen> {
   }
 
   Widget _buildProductGrid(Size screenSize) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildFilterRow(screenSize),
-        ListView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: 8,
-          itemBuilder: (context, index) => ProductListItemWidget(screenSize: screenSize),
-        ),
-      ],
+    return Obx(
+      ()=>Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildFilterRow(screenSize),
+          ListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: homePageController.productList.length,
+            itemBuilder: (context, index) => ProductListItemWidget(screenSize: screenSize,product: homePageController.productList[index]),
+          ),
+        ],
+      ),
     );
   }
 
@@ -287,7 +289,7 @@ class CategoryGridItem extends StatelessWidget {
 
             ClipRRect(
               borderRadius: BorderRadius.circular(screenSize.width * 0.03),
-              child: CachedNetworkImage(
+              child:/* CachedNetworkImage(
         imageUrl: image,
         imageBuilder: (context, imageProvider) => Container(
           height: screenSize.width * 0.16,
@@ -310,14 +312,14 @@ class CategoryGridItem extends StatelessWidget {
           width: screenSize.width * 0.16,
           child: Icon(Icons.error),
         ),
-      ),
+      ),*/
 
-      /* Image.network(
+       Image.network(
                 image,
                 width: screenSize.width * 0.16,
                 height: screenSize.width * 0.16,
                 fit: BoxFit.cover,
-              ),*/
+              ),
             ),
             SizedBox(height: screenSize.height * 0.005),
             Text(

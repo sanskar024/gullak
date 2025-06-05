@@ -42,7 +42,7 @@ class _ProductImageDisplayState extends State<ProductImageDisplay> {
                 padding: const EdgeInsets.all(20.0),
                 child: Image.network(
                   _images[index],
-                  fit: BoxFit.contain,
+                  fit: BoxFit.cover,
                 ),
               );
             },

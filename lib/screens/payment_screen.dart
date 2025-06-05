@@ -1,7 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-
+import 'package:hello_store/controllers/payment_controller.dart';
+import 'package:get/get.dart';
 import 'order_summary_screen.dart';
 
 
@@ -12,6 +13,11 @@ class PaymentScreen extends StatefulWidget
 }
 
 class _PaymentScreenState extends State<PaymentScreen> {
+
+  final PaymentController controller=Get.put<PaymentController>(PaymentController());
+
+
+
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery
@@ -597,7 +603,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
   {
     return InkWell(
       onTap: ()
-      {
+      async {
+        await controller.placeOrder(context);
         Navigator.push(
           context,
           MaterialPageRoute(builder: (context) => OrderSummaryScreen()),

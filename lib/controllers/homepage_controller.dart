@@ -14,6 +14,10 @@ class HomePageController extends GetxController {
   var locality="".obs;
   RxList<CategoryModel> categoryList = <CategoryModel>[].obs;
   var productList = <Map<String, dynamic>>[].obs;
+  RxList<Map<String, dynamic>> firstProductList = <Map<String, dynamic>>[].obs;
+  RxList<Map<String, dynamic>> secondProductList = <Map<String, dynamic>>[].obs;
+  RxList<Map<String, dynamic>> thirdProductList = <Map<String, dynamic>>[].obs;
+  var selectedCategoryIndex = 0.obs;
 
 
   @override
@@ -89,21 +93,38 @@ class HomePageController extends GetxController {
   }
 
 
-
   void fetchProducts() async {
     try {
       final querySnapshot = await FirebaseFirestore.instance.collection('T_products').get();
 
-      for (var doc in querySnapshot.docs) {
-        print('Document ID: ${doc.id}');
-        print('Document Data: ${doc.data()}');
-      }
+      final allProducts = querySnapshot.docs.map((doc) => doc.data() as Map<String, dynamic>).toList();
 
-      productList.value = querySnapshot.docs.map((doc) => doc.data()).toList();
+      print("Total products fetched: ${allProducts.length}");
+
+      // Take only first 15 if more
+      final limitedProducts = allProducts.length > 15 ? allProducts.sublist(0, 15) : allProducts;
+
+      productList.value = limitedProducts;
+
+      // Calculate split
+      int total = limitedProducts.length;
+      int first = (total / 3).ceil();
+      int second = ((total - first) / 2).ceil();
+      int third = total - first - second;
+
+      // Assign to the lists
+      firstProductList.value = limitedProducts.sublist(0, first);
+      secondProductList.value = limitedProducts.sublist(first, first + second);
+      thirdProductList.value = limitedProducts.sublist(first + second);
+
+      print("First List: ${firstProductList.length} items");
+      print("Second List: ${secondProductList.length} items");
+      print("Third List: ${thirdProductList.length} items");
     } catch (e) {
       print('Product Error fetching items: $e');
     }
   }
+
 
 
 
