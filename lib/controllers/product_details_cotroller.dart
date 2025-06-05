@@ -15,7 +15,7 @@ class ProductDetailsCotroller {
 
     final cartItem = {
       'id': item['uuid'],
-      'title':  item['title']?['ar'] ?? 'No Name',
+      'title':  item['title']?['en'] ?? 'No Name',
       'price': (item['price'] == null || item['price'] == 0 || item['price'].toString().isEmpty)
           ? 500
           : item['price'],
@@ -37,7 +37,7 @@ class ProductDetailsCotroller {
             'Item added to cart',
             style: TextStyle(color: Colors.white),
           ),
-          backgroundColor: Colors.blue[800],
+          backgroundColor:   Color.fromRGBO(11, 144, 97, 1),
           duration: Duration(seconds: 2),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(

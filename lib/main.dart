@@ -4,9 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:hello_store/controllers/auth_controller.dart';
 import 'package:hello_store/controllers/cart_controller.dart';
+import 'package:hello_store/controllers/homepage_controller.dart';
+import 'package:hello_store/controllers/myorders_controller.dart';
+import 'package:hello_store/screens/CheckOutScreen.dart';
+import 'package:hello_store/screens/address_screen.dart';
+import 'package:hello_store/screens/category_product.dart';
+import 'package:hello_store/screens/coupon_screen.dart';
 
 import 'package:hello_store/screens/login_screen2.dart';
 import 'package:hello_store/screens/home_menu.dart';
+import 'package:hello_store/screens/my_orders_screen.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -29,6 +36,8 @@ class App extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Get.put(AuthController());
+    Get.put(HomePageController());
+    Get.put(MyOrdersController());
    // Get.put(CartController());
     bool isLoggedIn = FirebaseAuth.instance.currentUser != null;
     return GetMaterialApp(
@@ -38,7 +47,8 @@ class App extends StatelessWidget {
       theme: ThemeData(primarySwatch: Colors.deepPurple),
       home:
           (isLoggedIn)
-              ? HomeMenu()
+              ? //CheckoutScreen()
+               HomeMenu()
               : LoginScreen(), // Set your desired starting screen
     );
   }

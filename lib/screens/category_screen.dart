@@ -87,7 +87,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
         scrollDirection: Axis.horizontal,
         child: GridRowBuilder(
           itemCount: homePageController.categoryList.length,
-          crossAxisCount: 2,
+          crossAxisCount: 1,
           itemBuilder: (index) => CategoryGridItem(
             screenSize: screenSize,
             image: homePageController.categoryList[index].img,

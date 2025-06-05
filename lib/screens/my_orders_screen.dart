@@ -3,6 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
+import 'package:hello_store/controllers/myorders_controller.dart';
 
 
 class MyOrdersScreen extends StatefulWidget
@@ -12,13 +15,20 @@ class MyOrdersScreen extends StatefulWidget
 }
 
 class _MyOrdersScreenState extends State<MyOrdersScreen> {
+
+  final myorderscontroller=Get.put<MyOrdersController>(MyOrdersController());
+
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+     myorderscontroller.fetchOrderedProducts();
+
 
     return Scaffold(
+      backgroundColor: Colors.white,
    appBar: AppBar(
+     backgroundColor: Colors.white,
      leading: IconButton(
        icon: Icon(Icons.arrow_back),
        onPressed: () {
@@ -29,25 +39,42 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
        fontSize: height*0.026
      ),),
    ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildSearchAndFilter(height,width,context),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Divider(thickness: 0.5,),
+          _buildSearchAndFilter(height,width,context),
+          _buildListOfDeliveryItems(height,width,context),
 
-            _buildItem(height,width,context,"Arriving Tomorrow",
-                Color.fromRGBO(13, 118, 0, 1)),
+        //  _buildItem(height,width,context,"Arriving Tomorrow",
+          //    Color.fromRGBO(13, 118, 0, 1)),
 
-            _buildplus20(height,width,context),
-            _buildItem(height,width,context,"Cancelled on 12 Mar, 2025",Color.fromRGBO(237, 0, 0, 1)),
-            _buildItem(height,width,context,"Order not placed", Color.fromRGBO(253, 131, 25, 1)),
+          //_buildplus20(height,width,context),
+          //_buildItem(height,width,context,"Cancelled on 12 Mar, 2025",Color.fromRGBO(237, 0, 0, 1)),
+          //_buildItem(height,width,context,"Order not placed", Color.fromRGBO(253, 131, 25, 1)),
 
-            _buildDeliveryItem2(height,width,context),
-            _buildDeliveryItem(height,width,context),
+          //_buildDeliveryItem2(height,width,context),
+          //_buildDeliveryItem(height,width,context),
+          SizedBox(height: 100,)
 
 
-          ],
-        ),
+        ],
+      ),
+    );
+  }
+  Widget _buildListOfDeliveryItems(height,width,context)
+  {
+    print(myorderscontroller.finalProductList.length);
+    return  Obx(
+        ()=> ListView.builder(
+          shrinkWrap: true,
+          itemCount: myorderscontroller.finalProductList.length,
+            itemBuilder: (context, index) {
+              final item = myorderscontroller.finalProductList[index];
+              return _buildItem(height, width, context, "Arriving Tomorrow",
+                  Color.fromRGBO(13, 118, 0, 1),item);
+            }
+
       ),
     );
   }
@@ -55,7 +82,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
   {
     GlobalKey _buttonKey = GlobalKey();
     return Padding(
-      padding: const EdgeInsets.fromLTRB(10, 0,10,15),
+      padding: const EdgeInsets.fromLTRB(10, 10,10,15),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
@@ -224,7 +251,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
       ),
     );
   }
-  Widget _buildItem(height,width,context,string,color)
+  Widget _buildItem(height,width,context,string,color,item)
   {
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 0,8,10),
@@ -233,7 +260,12 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              Image.asset("assets/images/iron_table.png",height: height*0.09
+              Container(
+                height: height*0.1,
+                 width: width*0.2,
+                 color: Color(0xFFF5F5F5),
+                child: Image.network(item['img'],height: height*0.09
+                ),
               ),
               SizedBox(width: width*0.02,),
               Container(
@@ -242,7 +274,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    Text('Travel Steamer Iron for Clothes, 1200W Port...', textAlign: TextAlign.left, style: TextStyle(
+                    Text('${item['title']['en']}', textAlign: TextAlign.left, style: TextStyle(
                         color: Color.fromRGBO(25, 25, 25, 1),
                         fontFamily: 'Inter',
                         fontSize:height*0.015,
@@ -258,7 +290,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                         fontWeight: FontWeight.normal,
                         height: 1
                     ),),
-                    Text('₹ 189', textAlign: TextAlign.left, style: TextStyle(
+                    Text('₹${item['price']*item['quantity']}', textAlign: TextAlign.left, style: TextStyle(
                         color: Color.fromRGBO(25, 25, 25, 1),
                         fontFamily: 'Inter',
                         fontSize: height*0.016,

@@ -6,8 +6,12 @@ import 'package:get/get.dart';
 import 'package:hello_store/controllers/cart_controller.dart';
 import 'package:intl/intl.dart';
 
+import 'myorders_controller.dart';
+
 class PaymentController extends GetxController
 {
+
+  final myorderscontroller=Get.find<MyOrdersController>();
 
 
 
@@ -16,6 +20,7 @@ class PaymentController extends GetxController
     // TODO: implement onInit
     super.onInit();
     getCurrentLatitudeLongitude();
+    initializeproducts();
     deliverydate=getDeliveryDate();
     deliverydatetime=getDeliveryDate()+"17:11:00Z";
     currentdatetime=getCurrentDateTime();
@@ -156,10 +161,10 @@ class PaymentController extends GetxController
 
       "user": {
         "id": uid,
-        "firstname": FirebaseAuth.instance.currentUser?.displayName??"",
+        "firstname": name??"",
         "lastname": null,
         "empty_p": true,
-        "email": FirebaseAuth.instance.currentUser?.email??"",
+        "email": email??"",
         "active": null,
         "role": "user"
       },
@@ -184,7 +189,7 @@ class PaymentController extends GetxController
 
     await FirebaseFirestore.instance.runTransaction((transaction) async {
       final snapshot = await transaction.get(orderRef);
-    //  await FirebaseFirestore.instance.collection('p_transactions').add(transcationdata);
+     await FirebaseFirestore.instance.collection('p_transactions').add(transcationdata);
 
       if (snapshot.exists) {
         // If user already has some orders
@@ -197,13 +202,14 @@ class PaymentController extends GetxController
         transaction.set(orderRef, {'orders': [order]});
         print("Order created");
       }
+      myorderscontroller.fetchOrderedProducts();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
         content: Text(
         'Order Placed',
         style: TextStyle(color: Colors.white),
       ),
-      backgroundColor: Colors.blue[800],
+      backgroundColor: Color.fromRGBO(11, 144, 97, 1),
       duration: Duration(seconds: 2),
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(
@@ -211,6 +217,7 @@ class PaymentController extends GetxController
       ),
         ));
       await FirebaseFirestore.instance.collection('cart').doc(uid).delete();
+      cartcontroller.cartItems.clear();
     });
   }
 }

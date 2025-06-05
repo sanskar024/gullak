@@ -29,6 +29,25 @@ class CartController extends GetxController {
    fetchCartItems();
   }
 
+
+  Future<void> deleteAllCartItems() async {
+    try {
+      final uid = FirebaseAuth.instance.currentUser?.uid;
+
+      if (uid == null) {
+        print('User is not logged in');
+        return;
+      }
+
+      await FirebaseFirestore.instance.collection('cart').doc(uid).delete();
+      print('Cart items deleted successfully for user $uid');
+      cartitemslength.value=0;
+    } catch (e) {
+      print('Error deleting cart items: $e');
+    }
+  }
+
+
   Future<void> fetchCartItems() async {
     try {
       var cartRef = _firestore.collection('cart').doc(userId);

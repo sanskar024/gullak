@@ -25,7 +25,7 @@ class _ProductInfoState extends State<ProductInfo> {
   void initState() {
     super.initState();
     // Initialize _images from the item if you need to display multiple images
-    priceofitem=widget.item['price']?? 500;
+    priceofitem=(widget.item['price'])?? 500;
   }
 
 

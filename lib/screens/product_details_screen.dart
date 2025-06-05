@@ -30,7 +30,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   final item = Get.arguments;
 
 
-  final controller=Get.put<ProductDetailsCotroller>(ProductDetailsCotroller());
+  final controller=Get.find<ProductDetailsCotroller>();
 
 
 

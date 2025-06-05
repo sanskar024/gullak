@@ -11,6 +11,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../controllers/product_details_cotroller.dart';
 import 'cart_screen.dart';
+import 'my_orders_screen.dart';
 
 var cartsize=0.obs;
 class HomeMenu extends StatelessWidget {
@@ -75,17 +76,18 @@ class HomeMenu extends StatelessWidget {
                     0,
                     controller,
                   ),
-                  buildCustomDestination(
-                    'assets/icons/bottombar/order_again.svg',
-                    'assets/icons/bottombar/order_again_selected.svg',
-                    'Order Again',
-                    1,
-                    controller,
-                  ),
+
                   buildCustomDestination(
                     'assets/icons/bottombar/category.svg',
                     'assets/icons/bottombar/category_selected.svg',
                     'Categories',
+                    1,
+                    controller,
+                  ),
+                  buildCustomDestination(
+                    'assets/icons/bottombar/myorders.svg',
+                    'assets/icons/bottombar/myorders_selected.svg',
+                    'My Orders',
                     2,
                     controller,
                   ),
@@ -195,8 +197,8 @@ class AppScreenController extends GetxController {
   final screens = [
 
     HomePage(),
-    ProductDetailsScreen(),
     CategoryScreen(),
+    MyOrdersScreen(),
     CartScreen()
   ];
 
