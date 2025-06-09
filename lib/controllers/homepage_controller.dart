@@ -28,7 +28,7 @@ class HomePageController extends GetxController {
   var selectedCategoryIndex = 0.obs;
   var userhascart=false.obs;
   RxList<Map<String, dynamic>> cartProductList = <Map<String, dynamic>>[].obs;
-
+  var productsByCategory = <dynamic>[].obs;
 
 
   @override
@@ -37,7 +37,8 @@ class HomePageController extends GetxController {
     super.onInit();
 
    fetchCategories();
-   fetchProducts();
+   fetchProductsByCategoryHomePage();
+   fetchProductsByCategory('101d13e1-ae85-4ae5-8c6d-1f7707584c1e');
    getProductIdsFromCart();
    getDetailedAddress();
   }
@@ -241,7 +242,7 @@ class HomePageController extends GetxController {
       final items = querySnapshot.docs
           .map((doc) => CategoryModel.fromJson(doc.data()))
           .toList();
-
+ print(' Categoty Error fetching items: ${items[1]}');
       categoryList.value = items;
     } catch (e) {
       print(' Categoty Error fetching items: $e');
@@ -249,7 +250,7 @@ class HomePageController extends GetxController {
   }
 
 
-  void fetchProducts() async {
+  void fetchProductsByCategoryHomePage() async {
     try {
       final querySnapshot = await FirebaseFirestore.instance.collection('T_products').get();
 
@@ -280,6 +281,18 @@ class HomePageController extends GetxController {
       print('Product Error fetching items: $e');
     }
   }
+
+
+
+    Stream<List<Map<String, dynamic>>> fetchProductsByCategory(String categoryId) {
+      return FirebaseFirestore.instance
+          .collection('T_products')
+          .where('category_id', isEqualTo: categoryId)
+          .snapshots()
+          .map((snapshot) =>
+              snapshot.docs.map((doc) => doc.data() as Map<String, dynamic>).toList());
+    }
+
 
 
 

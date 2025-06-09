@@ -8,6 +8,7 @@ class CategoryModel
   final String title;
   final String ?description;
   final String img;
+  final String category_id;
   CategoryModel( {
     required this.input,
     required this.keywords,
@@ -17,6 +18,7 @@ class CategoryModel
     required this.title,
     required this.description,
     required this.img,
+    required this.category_id,
 });
 
   factory CategoryModel.fromJson(Map<String, dynamic> json) {
@@ -28,7 +30,8 @@ class CategoryModel
       parent: json['parent'],
       shop: json['shop'],
       description: json['description'] ?? '',
-      img: json['img']??''
+      img: json['img']??'',
+      category_id: json['uuid'] ?? ''
     );
   }
 
@@ -41,7 +44,8 @@ class CategoryModel
       'parent': parent,
       'shop': shop,
       'description': description,
-      'img' :img
+      'img' :img,
+      'category_id': category_id
     };
   }
 
