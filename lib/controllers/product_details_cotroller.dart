@@ -8,7 +8,10 @@ import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_navigation/src/snackbar/snackbar.dart';
 
+import 'cart_controller.dart';
+
 class ProductDetailsCotroller {
+  final cartcontroller=Get.find<CartController>();
   void addToCart(Map<String, dynamic> item,BuildContext context) async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
@@ -28,7 +31,9 @@ class ProductDetailsCotroller {
     try {
       await cartRef.set({
         'cart_items': FieldValue.arrayUnion([cartItem])
+
       }, SetOptions(merge: true));
+
 
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -37,6 +42,7 @@ class ProductDetailsCotroller {
             'Item added to cart',
             style: TextStyle(color: Colors.white),
           ),
+
           backgroundColor:   Color.fromRGBO(11, 144, 97, 1),
           duration: Duration(seconds: 2),
           behavior: SnackBarBehavior.floating,
@@ -46,6 +52,7 @@ class ProductDetailsCotroller {
           margin: EdgeInsets.all(16),
         ),
       );
+      cartcontroller.fetchCartItems();
 
     } catch (e) {
 

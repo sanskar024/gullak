@@ -11,6 +11,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../controllers/product_details_cotroller.dart';
 import 'cart_screen.dart';
+import 'category_product.dart';
 import 'my_orders_screen.dart';
 
 var cartsize=0.obs;
@@ -144,7 +145,7 @@ class HomeMenu extends StatelessWidget {
                children: [
                  SvgPicture.asset(
                 isSelected ? selectedIcon : icon,
-                height: 25 ,
+                height: (label=="'My Orders" && isSelected==true)? 40: 25 ,
                  ),
                 Positioned(
                   right: 0,
@@ -160,7 +161,7 @@ class HomeMenu extends StatelessWidget {
                        alignment: Alignment.center,
                        child: Obx(
                          ()=> Text(
-                           "${cartController.cartitemslength.value}",
+                           "${cartController.cartItems.length}",
                            style: const TextStyle(
                              color: Colors.white,
                              fontSize: 8,
@@ -193,11 +194,12 @@ class AppScreenController extends GetxController {
   static AppScreenController get instance => Get.find();
 
   final Rx<int> selectedMenu = 0.obs;
+   RxInt passedIndex = 0.obs;
 
   final screens = [
 
     HomePage(),
-    CategoryScreen(),
+    CategoryProductScreen(),
     MyOrdersScreen(),
     CartScreen()
   ];

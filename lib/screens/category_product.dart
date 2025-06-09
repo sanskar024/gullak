@@ -10,6 +10,9 @@ import 'package:hello_store/controllers/product_details_cotroller.dart';
 import 'package:hello_store/screens/cart_screen.dart';
 import 'package:hello_store/screens/product_details_screen.dart';
 
+import 'home_menu.dart';
+import 'homepage.dart';
+
 class CategoryProductScreen extends StatefulWidget
 {
   @override
@@ -20,7 +23,8 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
 
   final homecontroller=Get.find<HomePageController>();
   final productcontroller=Get.find<ProductDetailsCotroller>();
-  int currentIndexCategory = Get.arguments;
+  final appcontroller = Get.find<AppScreenController>();
+  int currentIndexCategory = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +35,7 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
+        backgroundColor: Colors.white,
         title: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -51,32 +56,33 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
       ),
       body:
          Stack(
-          children: [ SingleChildScrollView(
+          children: [
+            SingleChildScrollView(
             child: Column(
-            
+
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,),
+               // Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,),
                 _buildmainthings(context, height, width),
-                Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,),
+             //   Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,),
              _buildProducts(context, height, width),
                 //_buildFreeDelivery(context, height, width)
                // _buildViewCart(context,height,width)
               ],
             ),
           ),
-            Positioned(
+           /* Positioned(
               left: 0,
               right: 0,
-              bottom: 0,
+              bottom: height * 0.07,
               child: _buildFreeDelivery(context, height, width),
             ),
             Positioned(
               left: 0,
               right: 0,
-              bottom: 100,
+              bottom: 200,
               child: _buildViewCart(context, height, width),
-            ),
+            ),*/
             ]
         ),
     );
@@ -298,7 +304,7 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
                 return InkWell(
                   onTap: ()
                   {
-                    Get.to(ProductDetailsScreen(),arguments: item);
+                 //   Get.to(ProductDetailsScreen(),arguments: item);
                   },
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -343,27 +349,29 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
                                   Positioned(
                                     bottom: 0,
                                     right: 0,
-                                    child: Center(
-                                      child: InkWell(
-                                        onTap: ()
-                                        {
-                                          productcontroller.addToCart(item,context);
-                                         // cartsize.value+=1;
-                                          //cartitems.value=cartitems.value+1;
-                                          //print(cartitems.value);
-                                        },
-                                        child: Container(
-                                          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                                          decoration: BoxDecoration(
-                                            border: Border.all(color: Colors.green),
-                                            borderRadius: BorderRadius.circular(8),
-                                          ),
-                                          child: Text(
-                                            "ADD",
-                                            style: TextStyle(
-                                              color: Color.fromRGBO(11, 144, 97, 1),
-                                              fontWeight: FontWeight.w600,
-                                              fontSize: height * 0.012,
+                                    child: Obx(
+                                          ()=> Center(
+                                        child: homecontroller.isInCart(item['id'])?
+                                        QuantitySelector2(index, item, homecontroller.getQuantity(item['id'])):
+                                        InkWell(
+                                          onTap: ()
+                                          {
+                                            productcontroller.addToCart(item, context);
+                                            homecontroller.getProductIdsFromCart();
+                                          },
+                                          child: Container(
+                                            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                            decoration: BoxDecoration(
+                                              border: Border.all(color: Colors.green),
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                            child: Text(
+                                              "ADD",
+                                              style: TextStyle(
+                                                color: Color.fromRGBO(11, 144, 97, 1),
+                                                fontWeight: FontWeight.w600,
+                                                fontSize: height * 0.016,
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -438,18 +446,18 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
  
   Widget _buildmainthings(BuildContext context, var height, var width) {
     return Obx(() => Container(
-     height: height * 0.11,
+     height: height * 0.127,
       padding: const EdgeInsets.fromLTRB(0, 8, 8, 8),
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         itemCount: homecontroller.categoryList.length,
         itemBuilder: (context, index) {
           String? title = homecontroller.categoryList[index].title;
-          bool isSelected = currentIndexCategory == index;
+          bool isSelected = appcontroller.passedIndex.value == index;
 
           return InkWell(
             onTap: () {
-              currentIndexCategory=index;
+              appcontroller.passedIndex.value=index;
               setState(() {
 
               });
@@ -461,8 +469,8 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
 
                 children: [
                   Container(
-                    height: height * 0.06,
-                    width: height * 0.06,
+                    height: height * 0.07,
+                    width: height * 0.07,
                     padding: EdgeInsets.all(2), // 👈 This adds gap between border and image
                     decoration: BoxDecoration(
                       border: Border.all(

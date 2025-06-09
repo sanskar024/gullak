@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:hello_store/controllers/cart_controller.dart';
+import 'package:hello_store/controllers/homepage_controller.dart';
 import 'package:hello_store/screens/CheckOutScreen.dart';
 import '../models/cart_item.dart';
 import '../utils/app_colors.dart';
 import 'address_screen.dart';
+import 'home_menu.dart';
 final CartController controller=Get.put<CartController>(CartController());
 class CartScreen extends StatefulWidget {
   @override
@@ -16,57 +19,9 @@ class CartScreen extends StatefulWidget {
 class _CartScreenState extends State<CartScreen> {
 
   final CartController controller=Get.find<CartController>();
-
-  var cartitems = [
-    {
-      "image": "assets/product.png",
-      "title": "Samsung Refrigerator 255L",
-      "size":'255L',
-      "rating":4.5,
-      "ratingsCount":"1.2k",
-      "price": '₹32,999',
-      "originalPrice": '₹45,999',
-      "deliveryInfo": 'Delivery by Mon, 25th Sep',
-    },
-    {
-      "image": "assets/product.png",
-      "title": "Samsung Refrigerator 255L",
-      "size":'255L',
-      "rating":4.5,
-      "ratingsCount":"1.2k",
-      "price": '₹32,999',
-      "originalPrice": '₹45,999',
-      "deliveryInfo": 'Delivery by Mon, 25th Sep',
-    },
-    {
-      "image": "assets/product.png",
-      "title": "Samsung Refrigerator 255L",
-      "size":'255L',
-      "rating":4.5,
-      "ratingsCount":"1.2k",
-      "price": '₹32,999',
-      "originalPrice": '₹45,999',
-      "deliveryInfo": 'Delivery by Mon, 25th Sep',
-    },
+  final appcontroller = Get.find<AppScreenController>();
 
 
-  ];
-
-
-  final List<CartItem> items = List.generate(
-    5,
-    (index) => CartItem(
-      // id: 'item$index',
-      image: 'assets/product.png',
-      title: 'Samsung Refrigerator 255L',
-      size: '255L',
-      rating: 4.5,
-      ratingsCount: '1.2k',
-      price: '₹32,999',
-      originalPrice: '₹45,999',
-      deliveryInfo: 'Delivery by Mon, 25th Sep',
-    ),
-  );
 
   void _handleRemove(CartItem item) {
     // Handle remove logic
@@ -86,40 +41,210 @@ class _CartScreenState extends State<CartScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        title: Text('Cart'),
-      ),
-      body: SafeArea(
-        child: Column(
+        backgroundColor: Colors.white,
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            // Scrollable part: Cart items + Price summary
-            Expanded(
-              child: Obx(() => SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ...List.generate(controller.cartItems.length, (index) {
-                      var item = controller.cartItems[index];
-                      return ProductCard(item: item, index: index);
-                    }),
-                    SizedBox(height: 16),
-                    PriceSummary(),
-                    SizedBox(height: 16), // optional for spacing
-                  ],
-                ),
-              )),
-            ),
-
-            // Fixed bottom button with some padding
+            Text('My Cart', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                color: Color.fromRGBO(25, 25, 25, 1),
+                fontSize: 19,
+                letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                fontWeight: FontWeight.w500,
+                height: 1
+            ),),
             Padding(
-              padding: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
-              child: ProceedToBuySection()
-            ),
+              padding: const EdgeInsets.only(right: 8),
+              child: SvgPicture.asset("assets/images/home/search.svg",color: Colors.black,height: 23,),
+            )
           ],
+        ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1.0), // height of the divider
+          child: Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,),
+        ),
+
+      ),
+      body: Obx(
+          ()=> SafeArea(
+          child: (controller.cartItems.isEmpty) ? Center(
+            child: Container(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SvgPicture.asset("assets/images/emptycart.svg"),
+                  Text("Your Cart is empty",style: TextStyle(
+                    fontSize: screenHeight*0.022,
+                    fontWeight: FontWeight.w800
+                  ),),
+                  SizedBox(height: screenHeight*0.005,),
+                  Text("Add items to get started",style: TextStyle(
+                      fontSize: screenHeight*0.017,
+                      fontWeight: FontWeight.w300
+                  ),),
+                  SizedBox(height: screenHeight*0.02,),
+                  InkWell(
+                    onTap:()
+                    {
+                      appcontroller.selectedMenu.value=1;
+                    },
+                    child: Container(
+                      width: screenWidth*0.6,
+                      padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 14),
+                      decoration: BoxDecoration(
+                        color : Color(0xFF0B9061),
+                        borderRadius: BorderRadius.circular(8), // Rounded corners
+                      ),
+                      child: Center(
+                        child: const Text(
+                          "Discover Products",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ),
+                    ),
+                  )
+
+                ],
+              )
+            ),
+          ):
+          Column(
+            children: [
+              // Scrollable part: Cart items + Price summary
+              Expanded(
+                child: Obx(() => SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+
+                      _buildExpectedDelivery(screenHeight, screenWidth, context),
+                      _buildcartItemsText(screenHeight,screenWidth,context),
+                      ...List.generate(controller.cartItems.length, (index) {
+                        var item = controller.cartItems[index];
+                        return ProductCard(item: item, index: index);
+                      }),
+                      SizedBox(height: 16),
+                      PriceSummary(),
+                      SizedBox(height: 16), // optional for spacing
+                    ],
+                  ),
+                )),
+              ),
+        
+              // Fixed bottom button with some padding
+              Container(
+                // margin: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
+                decoration: BoxDecoration(
+                  color: Colors.white, // or match your background
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.2),
+                      blurRadius: 10,
+                      offset: const Offset(0, -4), // shadow upwards
+                    ),
+                  ],
+
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: ProceedToBuySection(),
+                ),
+              ),
+
+
+            ],
+          ),
         ),
       ),
 
 
 
+    );
+  }
+  Widget _buildcartItemsText(height, width, context)
+  {
+    return Padding(
+      padding: const EdgeInsets.only(left: 12,bottom: 5),
+      child: Text("Cart Items  (${controller.cartItems.length})",style: TextStyle(
+          color: Color.fromRGBO(76, 76, 76, 1),
+          // fontFamily: 'regular',
+          fontSize: height*0.022,
+          letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+          fontWeight: FontWeight.w600,
+          height: 1.4
+      )),
+    );
+  }
+  Widget _buildExpectedDelivery(height, width, context)
+  {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 9, 0,15),
+      child: Container(
+        height: height*0.07,
+        width: width*0.93,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          color: Color(0xFFE7F9ED),
+        ),
+
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 12),
+              child: SvgPicture.asset("assets/images/vehicle.svg"),
+            ),
+            SizedBox(width: width*0.04,),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Row(
+                  children: [
+                    Text('Expected', textAlign: TextAlign.left, style: TextStyle(
+                        color: Color.fromRGBO(76, 76, 76, 1),
+                        // fontFamily: 'regular',
+                        fontSize: height*0.017,
+                        letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                        fontWeight: FontWeight.normal,
+                        height: 1
+                    ),),
+                    Text('  multiple delivery ', textAlign: TextAlign.left, style: TextStyle(
+                        color: Color(0XFF2E7D32),
+                        fontFamily: 'semibold',
+                        fontSize: 13,
+                        letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                        fontWeight: FontWeight.normal,
+                        height: 1
+                    ),),
+                    Text(' on this order', textAlign: TextAlign.left, style: TextStyle(
+                        color: Color.fromRGBO(76, 76, 76, 1),
+                        fontFamily: 'regular',
+                        fontSize: 13,
+                        letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                        fontWeight: FontWeight.normal,
+                        height: 1
+                    ),),
+                  ],
+                ),
+                Text('your items will be delivered from 5 differnt stores', textAlign: TextAlign.left, style: TextStyle(
+                    color: Color.fromRGBO(76, 76, 76, 1),
+                    // fontFamily: 'regular',
+                    fontSize: height*0.013,
+                    letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                    fontWeight: FontWeight.normal,
+                    height: 1.4
+                ),),
+
+              ],
+            ),
+
+          ],
+        ),
+      ),
     );
   }
 }
@@ -142,7 +267,7 @@ class ProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+      margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 12),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: AppColors.borderColor),
@@ -318,6 +443,8 @@ class _QuantitySelector extends StatefulWidget {
 class __QuantitySelectorState extends State<_QuantitySelector> {
   int _quantity = 1;
 
+  final homecontroller=Get.find<HomePageController>();
+
   void _increment() => setState(() => _quantity++);
   void _decrement() => setState(() => _quantity = _quantity > 1 ? _quantity - 1 : 1);
 
@@ -338,7 +465,16 @@ class __QuantitySelectorState extends State<_QuantitySelector> {
                   _decrement();
                   await controller.decrementCount(widget.index);
                   await controller.fetchCartItems();
+                  await homecontroller.getProductIdsFromCart();
                 }
+                else
+                  {
+                    _decrement();
+                    await controller.deleteItemFromCartByIndex(widget.index);
+                    await controller.fetchCartItems();
+                    await homecontroller.getProductIdsFromCart();
+                  }
+
               },
               child: Icon(
                 Icons.remove,
@@ -358,6 +494,7 @@ class __QuantitySelectorState extends State<_QuantitySelector> {
                 _increment();
               await  controller.incrementCount(widget.index);
                await controller.fetchCartItems();
+               await homecontroller.getProductIdsFromCart();
               },
               child: Icon(
                 Icons.add,
@@ -377,6 +514,8 @@ class _DeliveryInfo extends StatelessWidget {
 
   const _DeliveryInfo({required this.info, required this.originalPrice});
 
+
+
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
@@ -384,12 +523,16 @@ class _DeliveryInfo extends StatelessWidget {
     return Expanded(  // Changed from Flexible to Expanded
       child: Row(
         children: [
-          Expanded(  // Changed from Flexible to Expanded
-            child: Text(
-              info,
-              style: AppTextStyles.body(context),
-              overflow: TextOverflow.ellipsis,
-            ),
+          Text(
+            info,
+
+            style:// AppTextStyles.body(context)
+            TextStyle(
+             color:  Color(0xFF666666),
+              fontSize: 10
+            )
+            ,
+            overflow: TextOverflow.ellipsis,
           ),
           SizedBox(width: screenWidth * 0.02),
           Container(
@@ -406,15 +549,15 @@ class _DeliveryInfo extends StatelessWidget {
             style: TextStyle(
               color: AppColors.mediumText,
               decoration: TextDecoration.lineThrough,
-              fontSize: screenWidth * 0.035,
+              fontSize: 9,
             ),
           ),
-          SizedBox(width: screenWidth * 0.02),
+          SizedBox(width: screenWidth * 0.01),
           Text(
             'Free',
             style: TextStyle(
               color: AppColors.primaryGreen, 
-              fontSize: screenWidth * 0.035
+              fontSize:9
             ),
           ),
         ],
@@ -583,7 +726,7 @@ class PriceSummary extends StatelessWidget {
                     Text(
                       'Price Details',
                       style: TextStyle(
-                       fontSize: 17,
+                       fontSize: 14,
                        fontWeight: FontWeight.w700
                       ),
                     ),
@@ -645,7 +788,7 @@ class PriceSummary extends StatelessWidget {
           label,
           style: TextStyle(
             fontWeight: isTotal ? FontWeight.bold : null,
-            fontSize: isTotal ? 16 : 14,
+            fontSize: isTotal ? 14 : 12,
           ),
         ),
         Row(

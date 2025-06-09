@@ -36,6 +36,7 @@ class AuthController extends GetxController
     try {
       isLoading.value = true;
       await _auth.signInWithEmailAndPassword(email: email, password: password);
+      await askLocationPermission();
       Get.offAll(()=>HomeMenu());
     } catch (e) {
       snackBarMsg("User not Found");

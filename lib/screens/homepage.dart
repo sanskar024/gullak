@@ -9,6 +9,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:hello_store/controllers/auth_controller.dart';
 import 'package:hello_store/controllers/homepage_controller.dart';
 import 'package:hello_store/controllers/product_details_cotroller.dart';
+import 'package:hello_store/screens/cart_screen.dart';
 import 'package:hello_store/screens/category_product.dart';
 import 'package:hello_store/screens/category_screen.dart';
 import 'package:hello_store/screens/login_screen2.dart';
@@ -16,6 +17,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:hello_store/screens/product_details_screen.dart';
 
 import '../controllers/cart_controller.dart';
+import '../utils/app_colors.dart';
 import 'home_menu.dart';
 
 var cartitems = 0.obs;
@@ -30,6 +32,8 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final authcontroller = Get.find<AuthController>();
   final homecontroller = Get.put(HomePageController());
+  final appcontroller = Get.find<AppScreenController>();
+
   final CartController cartcontroller=Get.find<CartController>();
   final ProductDetailsCotroller controller=Get.put<ProductDetailsCotroller>(ProductDetailsCotroller());
 
@@ -37,13 +41,14 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
    // homecontroller.getCurrentLocation();
     homecontroller.fetchCategories();
+    homecontroller.getDetailedAddress();
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
     return Scaffold(
       backgroundColor: Colors.white,
       body: Padding(
-        padding: const EdgeInsets.only(top: 40),
+        padding: const EdgeInsets.only(top: 0),
         child: CustomScrollView(
           slivers: [
             // Sticky Header
@@ -62,7 +67,7 @@ class _HomePageState extends State<HomePage> {
                 ),
 
                 height:
-                    height * 0.16, // Combined height of both previous headers
+                    height * 0.19, // Combined height of both previous headers
               ),
             ),
             SliverToBoxAdapter(child: buildStealDealsSection()),
@@ -83,8 +88,8 @@ class _HomePageState extends State<HomePage> {
             //SliverToBoxAdapter(child: buildStealDealsFootwearSection()),
             //SliverToBoxAdapter(child: buildStealDealsProtronicsSection()),
             //SliverToBoxAdapter(child: todaysEditSection(context)),
-            SliverToBoxAdapter(child: mostLovedBrandsSection(context)),
-            SliverToBoxAdapter(child: _buildElectronics(context,height,width)),
+          //  SliverToBoxAdapter(child: mostLovedBrandsSection(context)),
+            //SliverToBoxAdapter(child: _buildElectronics(context,height,width)),
            // SliverToBoxAdapter(child: buildmostLovedBrandsSection2()),
             //SliverToBoxAdapter(child: gadgetCentralSection()),
             /*SliverToBoxAdapter(child: SizedBox(height: height * 0.04)),
@@ -110,7 +115,7 @@ class _HomePageState extends State<HomePage> {
       children: [
         // Header Section
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+          padding: const EdgeInsets.fromLTRB(12, 33, 12, 8),
           child: Container (
             child: Row(
               children: [
@@ -143,7 +148,7 @@ class _HomePageState extends State<HomePage> {
                       children: [
                         Obx(
                           () => Text(
-                            '${homecontroller.street} ${homecontroller.sublocality} ${homecontroller.locality}',
+                            '${homecontroller.house} ${homecontroller.street2} ${homecontroller.area2} ${homecontroller.city2}',
                             textAlign: TextAlign.center,
                             style: GoogleFonts.outfit(
                               color: Color.fromRGBO(61, 61, 61, 1),
@@ -1247,7 +1252,7 @@ class _HomePageState extends State<HomePage> {
 
   Widget _buildTodaysOffers(BuildContext context, var height, var width) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 0,12,16),
+      padding: const EdgeInsets.fromLTRB(12, 16,12,16),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.start,
          children: [
@@ -1277,7 +1282,7 @@ class _HomePageState extends State<HomePage> {
            ),
            Obx(
            ()=> Container(
-               height: height * 0.34, // enough to fit card content
+               height: height * 0.27, // enough to fit card content
                child: ListView.builder(
                  scrollDirection: Axis.horizontal,
                  itemCount: homecontroller.firstProductList.length,
@@ -1286,7 +1291,7 @@ class _HomePageState extends State<HomePage> {
                    return InkWell(
                      onTap: ()
                      {
-                       Get.to(ProductDetailsScreen(),arguments: product);
+                      // Get.to(ProductDetailsScreen(),arguments: product);
                      },
                      child: Padding(
                        padding: const EdgeInsets.only(top: 13, right: 14), // added spacing between items
@@ -1329,30 +1334,32 @@ class _HomePageState extends State<HomePage> {
                                    Positioned(
                                      bottom: 0,
                                      right: 0,
-                                     child: Center(
-                                       child: InkWell(
+                                     child: Obx(
+                                         ()=> Center(
+                                         child: homecontroller.isInCart(product['id'])?
+                                          QuantitySelector2(index, product, homecontroller.getQuantity(product['id'])):
+                                         InkWell(
                                          onTap: ()
                                          {
-                                           controller.addToCart(product,context);
-                                           cartsize.value+=1;
-                                           cartitems.value=cartitems.value+1;
-                                           print(cartitems.value);
+                                           controller.addToCart(product, context);
+                                           homecontroller.getProductIdsFromCart();
                                          },
                                          child: Container(
-                                           padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                                           decoration: BoxDecoration(
-                                             border: Border.all(color: Colors.green),
-                                             borderRadius: BorderRadius.circular(8),
-                                           ),
-                                           child: Text(
-                                             "ADD",
-                                             style: TextStyle(
-                                               color: Color.fromRGBO(11, 144, 97, 1),
-                                               fontWeight: FontWeight.w600,
-                                               fontSize: height * 0.016,
+                                             padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                             decoration: BoxDecoration(
+                                               border: Border.all(color: Colors.green),
+                                               borderRadius: BorderRadius.circular(8),
+                                             ),
+                                             child: Text(
+                                               "ADD",
+                                               style: TextStyle(
+                                                 color: Color.fromRGBO(11, 144, 97, 1),
+                                                 fontWeight: FontWeight.w600,
+                                                 fontSize: height * 0.016,
+                                               ),
                                              ),
                                            ),
-                                         ),
+                                                                                ),
                                        ),
                                      ),
                                    ),
@@ -1369,9 +1376,10 @@ class _HomePageState extends State<HomePage> {
                                  fontWeight: FontWeight.w500,
                                  height: 1,
                                ),
+                               overflow: TextOverflow.ellipsis,
                              ),
                              SizedBox(height: height * 0.006),
-                             Padding(
+                          /*   Padding(
                                padding: const EdgeInsets.only(right: 10),
                                child: Row(
                                  mainAxisAlignment: MainAxisAlignment.start,
@@ -1397,9 +1405,9 @@ class _HomePageState extends State<HomePage> {
                                    ),
                                  ],
                                ),
-                             ),
-                             SizedBox(height: height * 0.006),
-                             Row(
+                             ),*/
+                            // SizedBox(height: height * 0.006),
+                             /*Row(
                                children: [
                                  Text(
                                    '4.4',
@@ -1423,7 +1431,7 @@ class _HomePageState extends State<HomePage> {
                                  ),
                                ],
                              ),
-                             SizedBox(height: height * 0.006),
+                             SizedBox(height: height * 0.006),*/
                              Row(
                                children: [
                                  Text(
@@ -1445,7 +1453,7 @@ class _HomePageState extends State<HomePage> {
                                ],
                              ),
                              SizedBox(height: height * 0.006),
-                             Text(
+                           /*  Text(
                                'Tomorrow 7Am -11 Am',
                                style: GoogleFonts.inter(
                                  color: Color.fromRGBO(25, 25, 25, 1),
@@ -1453,7 +1461,7 @@ class _HomePageState extends State<HomePage> {
                                  fontWeight: FontWeight.normal,
                                  height: 1,
                                ),
-                             )
+                             )*/
                            ],
                          ),
                        ),
@@ -1499,16 +1507,17 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
           Obx(
-          ()=> Container(
-              height: height * 0.36, // enough to fit card content
+                ()=> Container(
+              height: height * 0.27, // enough to fit card content
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 itemCount: homecontroller.thirdProductList.length,
                 itemBuilder: (context, index) {
                   final product = homecontroller.thirdProductList[index];
                   return InkWell(
-                    onTap: () {
-                      Get.to(ProductDetailsScreen(), arguments: product);
+                    onTap: ()
+                    {
+                      // Get.to(ProductDetailsScreen(),arguments: product);
                     },
                     child: Padding(
                       padding: const EdgeInsets.only(top: 13, right: 14), // added spacing between items
@@ -1551,27 +1560,29 @@ class _HomePageState extends State<HomePage> {
                                   Positioned(
                                     bottom: 0,
                                     right: 0,
-                                    child: Center(
-                                      child: InkWell(
-                                        onTap: ()
-                                        {
-                                          controller.addToCart(product,context);
-                                          cartsize.value+=1;
-                                          cartitems.value=cartitems.value+1;
-                                          print(cartitems.value);
-                                        },
-                                        child: Container(
-                                          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                                          decoration: BoxDecoration(
-                                            border: Border.all(color: Colors.green),
-                                            borderRadius: BorderRadius.circular(8),
-                                          ),
-                                          child: Text(
-                                            "ADD",
-                                            style: TextStyle(
-                                              color: Color.fromRGBO(11, 144, 97, 1),
-                                              fontWeight: FontWeight.w600,
-                                              fontSize: height * 0.016,
+                                    child: Obx(
+                                          ()=> Center(
+                                        child: homecontroller.isInCart(product['id'])?
+                                        QuantitySelector2(index, product, homecontroller.getQuantity(product['id'])):
+                                        InkWell(
+                                          onTap: ()
+                                          {
+                                            controller.addToCart(product, context);
+                                            homecontroller.getProductIdsFromCart();
+                                          },
+                                          child: Container(
+                                            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                            decoration: BoxDecoration(
+                                              border: Border.all(color: Colors.green),
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                            child: Text(
+                                              "ADD",
+                                              style: TextStyle(
+                                                color: Color.fromRGBO(11, 144, 97, 1),
+                                                fontWeight: FontWeight.w600,
+                                                fontSize: height * 0.016,
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -1590,62 +1601,64 @@ class _HomePageState extends State<HomePage> {
                                 fontSize: 13,
                                 fontWeight: FontWeight.w500,
                                 height: 1,
+
                               ),
+                              overflow: TextOverflow.ellipsis,
                             ),
                             SizedBox(height: height * 0.006),
-                            Padding(
-                              padding: const EdgeInsets.only(right: 10),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '1kg',
-                                    style: GoogleFonts.inter(
-                                      color: Color.fromRGBO(102, 102, 102, 1),
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.normal,
-                                      height: 1,
-                                    ),
-                                  ),
-                                  Spacer(),
-                                  Text(
-                                    'Option',
-                                    style: GoogleFonts.inter(
-                                      color: Color.fromRGBO(31, 121, 211, 1),
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.normal,
-                                      height: 1,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            SizedBox(height: height * 0.006),
-                            Row(
-                              children: [
-                                Text(
-                                  '4.4',
-                                  style: GoogleFonts.inter(
-                                    color: Color.fromRGBO(25, 25, 25, 1),
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.normal,
-                                    height: 1,
-                                  ),
-                                ),
-                                SizedBox(width: width * 0.012),
-                                SvgPicture.asset("assets/images/Star_light.svg", height: 14),
-                                SizedBox(width: width * 0.012),
-                                Text(
-                                  '(21,002)',
-                                  style: GoogleFonts.inter(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w300,
-                                    height: 1,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            SizedBox(height: height * 0.006),
+                            /*   Padding(
+                               padding: const EdgeInsets.only(right: 10),
+                               child: Row(
+                                 mainAxisAlignment: MainAxisAlignment.start,
+                                 children: [
+                                   Text(
+                                     '1kg',
+                                     style: GoogleFonts.inter(
+                                       color: Color.fromRGBO(102, 102, 102, 1),
+                                       fontSize: 10,
+                                       fontWeight: FontWeight.normal,
+                                       height: 1,
+                                     ),
+                                   ),
+                                   Spacer(),
+                                   Text(
+                                     'Option',
+                                     style: GoogleFonts.inter(
+                                       color: Color.fromRGBO(31, 121, 211, 1),
+                                       fontSize: 10,
+                                       fontWeight: FontWeight.normal,
+                                       height: 1,
+                                     ),
+                                   ),
+                                 ],
+                               ),
+                             ),*/
+                            // SizedBox(height: height * 0.006),
+                            /*Row(
+                               children: [
+                                 Text(
+                                   '4.4',
+                                   style: GoogleFonts.inter(
+                                     color: Color.fromRGBO(25, 25, 25, 1),
+                                     fontSize: 11,
+                                     fontWeight: FontWeight.normal,
+                                     height: 1,
+                                   ),
+                                 ),
+                                 SizedBox(width: width * 0.012),
+                                 SvgPicture.asset("assets/images/Star_light.svg", height: 14),
+                                 SizedBox(width: width * 0.012),
+                                 Text(
+                                   '(21,002)',
+                                   style: GoogleFonts.inter(
+                                     fontSize: 11,
+                                     fontWeight: FontWeight.w300,
+                                     height: 1,
+                                   ),
+                                 ),
+                               ],
+                             ),
+                             SizedBox(height: height * 0.006),*/
                             Row(
                               children: [
                                 Text(
@@ -1667,15 +1680,15 @@ class _HomePageState extends State<HomePage> {
                               ],
                             ),
                             SizedBox(height: height * 0.006),
-                            Text(
-                              'Tomorrow 7Am -11 Am',
-                              style: GoogleFonts.inter(
-                                color: Color.fromRGBO(25, 25, 25, 1),
-                                fontSize: 12,
-                                fontWeight: FontWeight.normal,
-                                height: 1,
-                              ),
-                            )
+                            /*  Text(
+                               'Tomorrow 7Am -11 Am',
+                               style: GoogleFonts.inter(
+                                 color: Color.fromRGBO(25, 25, 25, 1),
+                                 fontSize: 12,
+                                 fontWeight: FontWeight.normal,
+                                 height: 1,
+                               ),
+                             )*/
                           ],
                         ),
                       ),
@@ -1720,8 +1733,8 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
           Obx(
-          ()=> Container(
-              height: height * 0.34, // enough to fit card content
+                ()=> Container(
+              height: height * 0.27, // enough to fit card content
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 itemCount: homecontroller.secondProductList.length,
@@ -1730,7 +1743,7 @@ class _HomePageState extends State<HomePage> {
                   return InkWell(
                     onTap: ()
                     {
-                      Get.to(ProductDetailsScreen(),arguments: product);
+                      // Get.to(ProductDetailsScreen(),arguments: product);
                     },
                     child: Padding(
                       padding: const EdgeInsets.only(top: 13, right: 14), // added spacing between items
@@ -1773,28 +1786,29 @@ class _HomePageState extends State<HomePage> {
                                   Positioned(
                                     bottom: 0,
                                     right: 0,
-                                    child: Center(
-                                      child: InkWell(
-                                        onTap: ()
-                                        async {
-                                       controller.addToCart(product,context);
-                                          cartsize.value+=1;
-                                          cartitems.value=cartitems.value+1;
-                                          print(cartitems.value);
-                                          await cartcontroller.fetchCartItems();
-                                        },
-                                        child: Container(
-                                          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                                          decoration: BoxDecoration(
-                                            border: Border.all(color: Colors.green),
-                                            borderRadius: BorderRadius.circular(8),
-                                          ),
-                                          child: Text(
-                                            "ADD",
-                                            style: TextStyle(
-                                              color: Color.fromRGBO(11, 144, 97, 1),
-                                              fontWeight: FontWeight.w600,
-                                              fontSize: height * 0.016,
+                                    child: Obx(
+                                          ()=> Center(
+                                        child: homecontroller.isInCart(product['id'])?
+                                        QuantitySelector2(index, product, homecontroller.getQuantity(product['id'])):
+                                        InkWell(
+                                          onTap: ()
+                                          {
+                                            controller.addToCart(product, context);
+                                            homecontroller.getProductIdsFromCart();
+                                          },
+                                          child: Container(
+                                            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                            decoration: BoxDecoration(
+                                              border: Border.all(color: Colors.green),
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                            child: Text(
+                                              "ADD",
+                                              style: TextStyle(
+                                                color: Color.fromRGBO(11, 144, 97, 1),
+                                                fontWeight: FontWeight.w600,
+                                                fontSize: height * 0.016,
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -1814,61 +1828,62 @@ class _HomePageState extends State<HomePage> {
                                 fontWeight: FontWeight.w500,
                                 height: 1,
                               ),
+                              overflow: TextOverflow.ellipsis,
                             ),
                             SizedBox(height: height * 0.006),
-                            Padding(
-                              padding: const EdgeInsets.only(right: 10),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '1kg',
-                                    style: GoogleFonts.inter(
-                                      color: Color.fromRGBO(102, 102, 102, 1),
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.normal,
-                                      height: 1,
-                                    ),
-                                  ),
-                                  Spacer(),
-                                  Text(
-                                    'Option',
-                                    style: GoogleFonts.inter(
-                                      color: Color.fromRGBO(31, 121, 211, 1),
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.normal,
-                                      height: 1,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            SizedBox(height: height * 0.006),
-                            Row(
-                              children: [
-                                Text(
-                                  '4.4',
-                                  style: GoogleFonts.inter(
-                                    color: Color.fromRGBO(25, 25, 25, 1),
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.normal,
-                                    height: 1,
-                                  ),
-                                ),
-                                SizedBox(width: width * 0.012),
-                                SvgPicture.asset("assets/images/Star_light.svg", height: 14),
-                                SizedBox(width: width * 0.012),
-                                Text(
-                                  '(21,002)',
-                                  style: GoogleFonts.inter(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w300,
-                                    height: 1,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            SizedBox(height: height * 0.006),
+                            /*   Padding(
+                               padding: const EdgeInsets.only(right: 10),
+                               child: Row(
+                                 mainAxisAlignment: MainAxisAlignment.start,
+                                 children: [
+                                   Text(
+                                     '1kg',
+                                     style: GoogleFonts.inter(
+                                       color: Color.fromRGBO(102, 102, 102, 1),
+                                       fontSize: 10,
+                                       fontWeight: FontWeight.normal,
+                                       height: 1,
+                                     ),
+                                   ),
+                                   Spacer(),
+                                   Text(
+                                     'Option',
+                                     style: GoogleFonts.inter(
+                                       color: Color.fromRGBO(31, 121, 211, 1),
+                                       fontSize: 10,
+                                       fontWeight: FontWeight.normal,
+                                       height: 1,
+                                     ),
+                                   ),
+                                 ],
+                               ),
+                             ),*/
+                            // SizedBox(height: height * 0.006),
+                            /*Row(
+                               children: [
+                                 Text(
+                                   '4.4',
+                                   style: GoogleFonts.inter(
+                                     color: Color.fromRGBO(25, 25, 25, 1),
+                                     fontSize: 11,
+                                     fontWeight: FontWeight.normal,
+                                     height: 1,
+                                   ),
+                                 ),
+                                 SizedBox(width: width * 0.012),
+                                 SvgPicture.asset("assets/images/Star_light.svg", height: 14),
+                                 SizedBox(width: width * 0.012),
+                                 Text(
+                                   '(21,002)',
+                                   style: GoogleFonts.inter(
+                                     fontSize: 11,
+                                     fontWeight: FontWeight.w300,
+                                     height: 1,
+                                   ),
+                                 ),
+                               ],
+                             ),
+                             SizedBox(height: height * 0.006),*/
                             Row(
                               children: [
                                 Text(
@@ -1890,15 +1905,15 @@ class _HomePageState extends State<HomePage> {
                               ],
                             ),
                             SizedBox(height: height * 0.006),
-                            Text(
-                              'Tomorrow 7Am -11 Am',
-                              style: GoogleFonts.inter(
-                                color: Color.fromRGBO(25, 25, 25, 1),
-                                fontSize: 12,
-                                fontWeight: FontWeight.normal,
-                                height: 1,
-                              ),
-                            )
+                            /*  Text(
+                               'Tomorrow 7Am -11 Am',
+                               style: GoogleFonts.inter(
+                                 color: Color.fromRGBO(25, 25, 25, 1),
+                                 fontSize: 12,
+                                 fontWeight: FontWeight.normal,
+                                 height: 1,
+                               ),
+                             )*/
                           ],
                         ),
                       ),
@@ -1965,7 +1980,9 @@ class _HomePageState extends State<HomePage> {
                 String? title = homecontroller.categoryList[index].title;
                 return InkWell(
                   onTap: () {
-                    Get.to(() => CategoryProductScreen(),arguments:index );
+                  //  Get.to(() => CategoryProductScreen(),arguments:index );
+                    appcontroller.selectedMenu.value=1;
+                    appcontroller.passedIndex.value=index;
                   },
                   child: Column(
                     children: [
@@ -4100,4 +4117,92 @@ class _StickyHeaderDelegate extends SliverPersistentHeaderDelegate {
   @override
   bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) =>
       false;
+}
+
+class QuantitySelector2 extends StatefulWidget {
+  final int index;
+  final  item;
+   final int count;
+
+  const QuantitySelector2(this.index, this.item,this.count ,{Key? key}) : super(key: key);
+  @override
+  QuantitySelectorState2 createState() => QuantitySelectorState2();
+}
+
+class QuantitySelectorState2 extends State<QuantitySelector2> {
+  int _quantity = 1;
+
+  final homecontroller=Get.find<HomePageController>();
+
+  void _increment()
+  {
+    setState(() => _quantity++);
+
+  }
+
+  void _decrement() => setState(() => _quantity = _quantity > 1 ? _quantity - 1 : 1);
+
+  @override
+  Widget build(BuildContext context) {
+
+    return  Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+
+      decoration: BoxDecoration(
+        color: AppColors.primaryGreen,
+        border: Border.all(color: AppColors.primaryGreen,),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        children: [
+          GestureDetector(
+            onTap: ()
+            async {
+              if(widget.count>=2) {
+                _decrement();
+                await homecontroller.decrementCountForHome(widget.item['id']);
+                await controller.fetchCartItems();
+                await homecontroller.getProductIdsFromCart();
+              }
+              else
+                {
+                  _decrement();
+                  await homecontroller.deleteItemFromCartById(widget.item['id']);
+                  await controller.fetchCartItems();
+                  await homecontroller.getProductIdsFromCart();
+                }
+            },
+            child: Icon(
+              Icons.remove,
+              color: Colors.white,
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            '${widget.count}',
+            style: const TextStyle(fontWeight: FontWeight.bold,color: Colors.white),
+          ),
+          const SizedBox(width: 12),
+          GestureDetector(
+            onTap: ()
+            async {
+
+              setState(() {
+                _increment();
+              });
+              await  homecontroller.incrementCountForHome(widget.item['id']);
+              await controller.fetchCartItems();
+              await homecontroller.getProductIdsFromCart();
+            },
+            child: Icon(
+              Icons.add,
+              color: Colors.white,
+              size: 20,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

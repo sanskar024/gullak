@@ -6,6 +6,11 @@ class MyOrdersController extends GetxController
 {
 
   RxList<Map<String, dynamic>> finalProductList = <Map<String, dynamic>>[].obs;
+  var myorderslist=[].obs;
+
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+
 
   @override
   void onInit() {
@@ -67,7 +72,7 @@ class MyOrdersController extends GetxController
 
       // ✅ Example Output
       for (var item in orderedProductDetails) {
-        print('Title: ${item['title']}, Quantity: ${item['quantity']}');
+     //   print('Title: ${item['title']}, Quantity: ${item['quantity']}');
       }
       finalProductList.value=orderedProductDetails;
 
@@ -78,5 +83,59 @@ class MyOrdersController extends GetxController
       print('Error fetching ordered products: $e');
     }
   }
+
+
+  void fetchOrdersWithProductDetails() async {
+    String uid = _auth.currentUser!.uid;
+
+    DocumentSnapshot doc = await _firestore.collection('p_orders').doc(uid).get();
+
+    if (!doc.exists) {
+      print("No order document for user.");
+      return;
+    }
+
+    List orders = doc['orders'];
+
+    List<Map<String, dynamic>> tempOrders = [];
+
+    for (var order in orders) {
+      // Preserve original order structure
+      Map<String, dynamic> productsMap = Map<String, dynamic>.from(order['products']);
+      List<Map<String, dynamic>> productDetails = [];
+
+      for (String productId in productsMap.keys) {
+        int quantity = productsMap[productId];
+
+        DocumentSnapshot productDoc =
+        await _firestore.collection('T_products').doc(productId).get();
+
+        if (productDoc.exists) {
+          Map<String, dynamic> data = productDoc.data() as Map<String, dynamic>;
+
+          productDetails.add({
+            'productId': productId,
+            'name': data['title']['en'],
+            'img': data['img'],
+            'price': data['price'],
+            'quantity': quantity,
+          });
+        }
+      }
+
+      // Copy the full original order
+      Map<String, dynamic> fullOrder = Map<String, dynamic>.from(order);
+
+      // Add detailed product data in separate field
+      fullOrder['productDetails'] = productDetails;
+
+
+      tempOrders.add(fullOrder);
+    }
+
+    myorderslist.value = tempOrders;
+  }
+
+
 
 }

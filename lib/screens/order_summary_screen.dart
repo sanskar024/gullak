@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
+import 'package:hello_store/controllers/payment_controller.dart';
 import 'package:hello_store/screens/home_menu.dart';
 import 'package:hello_store/screens/homepage.dart';
 import 'package:hello_store/screens/track_order_screen.dart';
+import 'package:intl/intl.dart';
 
 class OrderSummaryScreen extends StatefulWidget
 {
@@ -14,6 +16,11 @@ class OrderSummaryScreen extends StatefulWidget
 }
 
 class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
+  String formatted="";
+
+  final paymentController=Get.find<PaymentController>();
+
+
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery
@@ -24,6 +31,17 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
         .of(context)
         .size
         .width;
+
+
+    String currentDateTimeString = paymentController.currentdatetime;
+
+    // Step 1: Parse the string to DateTime
+    DateTime dateTime = DateTime.parse(currentDateTimeString);
+
+    // Step 2: Format the DateTime
+   formatted = DateFormat("dd MMM, hh:mm a").format(dateTime);
+
+    print(formatted);
 
     return WillPopScope(
       onWillPop: () async {
@@ -38,6 +56,7 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
+          backgroundColor: Colors.white,
           leading: IconButton(
               icon: const Icon(Icons.arrow_back),
               onPressed: () {
@@ -62,16 +81,200 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
               children: [
                 _buildOrderPlaced(height, width, context),
                 _buildExpectedDelivery(height, width, context),
+                //Divider(),
+                //_buildShippingtoCustomer(height,width,context),
+              //  Divider(),
+               // _buildContinueShopping(height,width,context),
+              //  Divider(),
+                _buildOrderDetails(height, width, context),
                 Divider(),
-                _buildShippingtoCustomer(height,width,context),
-                Divider(),
-                _buildContinueShopping(height,width,context),
-                Divider(),
-                _buildTopPicksForYou(height,width,context)
+                SizedBox(height: 40,),
+                InkWell(
+                  onTap: ()
+                  {
+                  //  Navigator.push(
+                    //  context,
+                      //MaterialPageRoute(builder: (context) => TrackOrderScreen()),
+                    //);
+                  },
+                  child: Center(
+                    child: Container(
+                      width: width*0.9,
+                      height: height*0.06,
+                      decoration: BoxDecoration(
+                          color: Color(0XFF2E7D32),
+                          borderRadius: BorderRadius.circular(10)
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text('Track Order', textAlign: TextAlign.left, style: TextStyle(
+                              color: Color.fromRGBO(255, 255, 255, 1),
+                              // fontFamily: 'semibold',
+                              fontSize: height*0.020,
+                              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                              fontWeight: FontWeight.bold,
+                              height: 1
+                          ),),
+                          SizedBox(width: width*0.015,),
+                          Icon(Icons.chevron_right,color: Colors.white,)
+                        ],
+                      ),
+                    ),
+                  ),
+                )
+
+                //_buildTopPicksForYou(height,width,context)
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildOrderDetails(height,width,context)
+  {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12,16,8,8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Order Details', textAlign: TextAlign.left, style: TextStyle(
+              color: Color.fromRGBO(22, 22, 22, 1),
+              fontFamily: 'Inter',
+              fontSize: height*0.02,
+              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+              fontWeight: FontWeight.w800,
+              height: 1
+          ),),
+          SizedBox(height: height*0.03,),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Text('Order ID', textAlign: TextAlign.left, style: TextStyle(
+                    color: Color.fromRGBO(102, 102, 102, 1),
+                    fontFamily: 'Inter',
+                    fontSize: height*0.017,
+                    letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                    fontWeight: FontWeight.normal,
+                    height: 1
+                ),),
+                SizedBox(width: width*0.22,),
+                Text(paymentController.orderId.value, textAlign: TextAlign.left, style: TextStyle(
+                    color: Color.fromRGBO(51, 51, 51, 1),
+                    fontFamily: 'Inter',
+                    fontSize: height*0.017,
+                    letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                    fontWeight: FontWeight.normal,
+                    height: 1
+                ),),
+                SizedBox(width: width*0.02,),
+                Icon(Icons.copy,color:Color.fromRGBO(51, 51, 51, 1),size: height*0.018,)
+              ],
+            ),
+          ),
+          Container(
+              width: width*0.8,
+              child: Divider(
+                thickness: 0.5,
+              )
+          ),
+          SizedBox(height: height*0.02,),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Text('Order Placed', textAlign: TextAlign.left, style: TextStyle(
+                    color: Color.fromRGBO(102, 102, 102, 1),
+                    fontFamily: 'Inter',
+                    fontSize: height*0.017,
+                    letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                    fontWeight: FontWeight.normal,
+                    height: 1
+                ),),
+                SizedBox(width: width*0.13,),
+                Text(formatted, textAlign: TextAlign.left, style: TextStyle(
+                    color: Color.fromRGBO(51, 51, 51, 1),
+                    fontFamily: 'Inter',
+                    fontSize: height*0.017,
+                    letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                    fontWeight: FontWeight.normal,
+                    height: 1
+                ),),
+
+              ],
+            ),
+          ),
+          Container(
+              width: width*0.8,
+              child: Divider(thickness: 0.5,)
+          ),
+          SizedBox(height: height*0.02,),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Text('Arrived at', textAlign: TextAlign.left, style: TextStyle(
+                    color: Color.fromRGBO(102, 102, 102, 1),
+                    fontFamily: 'Inter',
+                    fontSize: height*0.017,
+                    letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                    fontWeight: FontWeight.normal,
+                    height: 1
+                ),),
+                SizedBox(width: width*0.18,),
+                Text('Order Confirmed', textAlign: TextAlign.left, style: TextStyle(
+                    color: Color.fromRGBO(51, 51, 51, 1),
+                    fontFamily: 'Inter',
+                    fontSize: height*0.017,
+                    letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                    fontWeight: FontWeight.normal,
+                    height: 1
+                ),),
+
+              ],
+            ),
+          ),
+          Container(
+              width: width*0.8,
+              child: Divider(thickness: 0.5,)
+          ),
+          SizedBox(height: height*0.02,),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Delivery address', textAlign: TextAlign.left, style: TextStyle(
+                    color: Color.fromRGBO(102, 102, 102, 1),
+                    fontFamily: 'Inter',
+                    fontSize: height*0.017,
+                    letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                    fontWeight: FontWeight.normal,
+                    height: 1
+                ),),
+                SizedBox(width: width*0.07,),
+                Text('${paymentController.defaultAddress.value?.houseNo?? " "} ,${paymentController.defaultAddress.value?.street?? " "}, ${paymentController.defaultAddress.value?.landmark?? ' '} ,${paymentController.defaultAddress.value?.city?? " "},\n${paymentController.defaultAddress.value?.state?? " "} '
+                    ',${paymentController.defaultAddress.value?.pincode?? " "} ,India, ', textAlign: TextAlign.left, style: TextStyle(
+                    color: Color.fromRGBO(51, 51, 51, 1),
+                    fontFamily: 'Inter',
+                    fontSize: height*0.016,
+                    letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                    fontWeight: FontWeight.normal,
+                    height: 1.2
+                ),),
+
+              ],
+            ),
+          ),
+
+        ],
       ),
     );
   }
@@ -87,7 +290,7 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
               padding: const EdgeInsets.only(top: 3),
               child: Container(
                 width: width * 0.1,
-                height: height * 0.03,
+                height: height * 0.022,
                 decoration: BoxDecoration(
                   color: Colors.black,
                   shape: BoxShape.circle,
@@ -106,7 +309,7 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
               style: TextStyle(
                   color: Color.fromRGBO(22, 22, 22, 1),
                   fontFamily: 'inter',
-                  fontSize: height * 0.024,
+                  fontSize: height * 0.019,
                   letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
                   fontWeight: FontWeight.bold,
                   height: 1
@@ -124,14 +327,14 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
               textAlign: TextAlign.left, style: TextStyle(
                 color: Color.fromRGBO(0, 0, 0, 1),
                 //fontFamily: 'regular',
-                fontSize: height * 0.017,
+                fontSize: height * 0.016,
                 letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
                 fontWeight: FontWeight.normal,
                 height: 1.2
             ),)
           ],
         ),
-        SizedBox(height: height*0.03,),
+        SizedBox(height: height*0.02,),
         Divider(),
 
       ],
@@ -194,28 +397,28 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Shipping to Rubika, ', textAlign: TextAlign.left, style: TextStyle(
+          Text('Shipping to ${paymentController.defaultAddress.value?.name?? " "}, ', textAlign: TextAlign.left, style: TextStyle(
               color: Color.fromRGBO(22, 22, 22, 1),
               // fontFamily: 'semibold',
-              fontSize: height*0.024,
+              fontSize: height*0.02,
               letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
               fontWeight: FontWeight.bold,
               height: 1
           ),),
-          SizedBox(height: height*0.01,),
+          SizedBox(height: height*0.014,),
           Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              Text('Rubi', textAlign: TextAlign.center, style: TextStyle(
+              Text('${paymentController.defaultAddress.value?.name?? " "}', textAlign: TextAlign.center, style: TextStyle(
                   color: Color.fromRGBO(25, 25, 25, 1),
                   // fontFamily: 'regular',
-                  fontSize: height*0.022,
+                  fontSize: height*0.018,
                   letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
                   fontWeight: FontWeight.normal,
                   height: 1
               ),),
               SizedBox(width: width*0.04,),
-              Text('Home', textAlign: TextAlign.center, style: TextStyle(
+              Text('${paymentController.defaultAddress.value?.addresstype?? " "}', textAlign: TextAlign.center, style: TextStyle(
                   color: Color.fromRGBO(25, 25, 25, 1),
                   // fontFamily: 'regular',
                   fontSize: height*0.017,
@@ -227,17 +430,17 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
 
             ],
           ),
-          SizedBox(height: height*0.02,),
-          Text('GR homes, 23/12,  Bengaluru, BENGALURU , KARNATAKA 560068 India, ', textAlign: TextAlign.left, style: TextStyle(
+          SizedBox(height: height*0.01,),
+          Text('${paymentController.defaultAddress.value?.houseNo?? " "} ,${paymentController.defaultAddress.value?.street?? " "}, ${paymentController.defaultAddress.value?.landmark?? ' '} ,${paymentController.defaultAddress.value?.city?? " "},\n${paymentController.defaultAddress.value?.state?? " "} ,${paymentController.defaultAddress.value?.pincode?? " "} ,India, ', textAlign: TextAlign.left, style: TextStyle(
               color: Color.fromRGBO(76, 76, 76, 1),
-              // fontFamily: 'regular',
-              fontSize: height*0.016,
+              fontFamily: 'regular',
+              fontSize: height*0.015,
               letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
               fontWeight: FontWeight.normal,
-              height: 1.24
+              height: 1
           ),),
-          SizedBox(height: height*0.02,),
-          Text('Phone number: 9012890134', textAlign: TextAlign.left, style: TextStyle(
+          SizedBox(height: height*0.01,),
+          Text('Phone number: ${paymentController.defaultAddress.value?.phone??" "}', textAlign: TextAlign.left, style: TextStyle(
               color: Color.fromRGBO(76, 76, 76, 1),
               //    fontFamily: 'regular',
               fontSize: height*0.016,
@@ -245,41 +448,8 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
               fontWeight: FontWeight.normal,
               height: 1
           ),),
-          SizedBox(height: height*0.04,),
-          InkWell(
-            onTap: ()
-            {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => TrackOrderScreen()),
-              );
-            },
-            child: Center(
-              child: Container(
-                width: width*0.9,
-                height: height*0.07,
-                decoration: BoxDecoration(
-                    color: Color(0XFF2E7D32),
-                    borderRadius: BorderRadius.circular(10)
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text('Track Order', textAlign: TextAlign.left, style: TextStyle(
-                        color: Color.fromRGBO(255, 255, 255, 1),
-                        // fontFamily: 'semibold',
-                        fontSize: height*0.022,
-                        letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                        fontWeight: FontWeight.bold,
-                        height: 1
-                    ),),
-                    SizedBox(width: width*0.015,),
-                    Icon(Icons.chevron_right,color: Colors.white,)
-                  ],
-                ),
-              ),
-            ),
-          )
+          SizedBox(height: height*0.02,),
+
         ],
 
       ),
