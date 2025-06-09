@@ -125,6 +125,32 @@ class CartController extends GetxController {
       print('Error incrementing count: $e');
     }
   }
+  Future<void> deleteItemFromCartByIndex(int index) async {
+    var userId = FirebaseAuth.instance.currentUser?.uid;
+    if (userId == null) return;
+
+    try {
+      final cartRef = FirebaseFirestore.instance.collection('cart').doc(userId);
+      final snapshot = await cartRef.get();
+
+      if (snapshot.exists) {
+        List<dynamic> cartItems = snapshot.data()?['cart_items'] ?? [];
+
+        if (index >= 0 && index < cartItems.length) {
+          cartItems.removeAt(index);
+
+          await cartRef.update({'cart_items': cartItems});
+          print("Item removed from cart at index $index");
+
+        } else {
+          print("Invalid index");
+        }
+      }
+    } catch (e) {
+      print('Error deleting item from cart: $e');
+    }
+  }
+
 
 
 }

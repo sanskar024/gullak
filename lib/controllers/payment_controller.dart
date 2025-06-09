@@ -6,12 +6,33 @@ import 'package:get/get.dart';
 import 'package:hello_store/controllers/cart_controller.dart';
 import 'package:intl/intl.dart';
 
+import '../models/address_model.dart';
+import 'homepage_controller.dart';
 import 'myorders_controller.dart';
 
 class PaymentController extends GetxController
 {
 
   final myorderscontroller=Get.find<MyOrdersController>();
+  final homecontroller=Get.find<HomePageController>();
+
+  var addressList = <AddressModel>[].obs;
+  final defaultAddress = Rxn<AddressModel>();
+  var defaultAddressIndex=0.obs;
+
+
+  final cartcontroller=Get.find<CartController>();
+  double longitude=0;
+  double latitide=0;
+  String deliverydate="";
+  String deliverydatetime="";
+  String currentdate="";
+  String currenttime="";
+  String currentdatetime="";
+  var orderId="".obs;
+  Map<String, int> productsMap = {};
+
+
 
 
 
@@ -24,20 +45,106 @@ class PaymentController extends GetxController
     deliverydate=getDeliveryDate();
     deliverydatetime=getDeliveryDate()+"17:11:00Z";
     currentdatetime=getCurrentDateTime();
+    getAddressesFromFirestore();
+    getDefaultAddress();
   }
 
 
 
-  final cartcontroller=Get.find<CartController>();
-  double longitude=0;
-  double latitide=0;
-  String deliverydate="";
-  String deliverydatetime="";
-  String currentdate="";
-  String currenttime="";
-  String currentdatetime="";
-  String orderid= DateTime.now().millisecondsSinceEpoch.toString();
-  Map<String, int> productsMap = {};
+
+
+  Future<void> setDefaultAddress(int selectedIndex) async {
+    final uid = FirebaseAuth.instance.currentUser!.uid;
+    final docRef = FirebaseFirestore.instance.collection('address').doc(uid);
+
+    try {
+      final snapshot = await docRef.get();
+      if (!snapshot.exists || snapshot.data() == null) return;
+
+      List<dynamic> existingAddresses = List.from(snapshot.data()!['addresses'] ?? []);
+
+      // Update defaultaddress flags
+      for (var i = 0; i < existingAddresses.length; i++) {
+        existingAddresses[i]['defaultaddress'] = (i == selectedIndex);
+      }
+
+      // Save updated addresses back to Firestore
+      await docRef.set({
+        'addresses': existingAddresses
+      }, SetOptions(merge: true));
+
+      // Update local controller list to reflect the change immediately (optional but recommended)
+     addressList.value = existingAddresses
+          .map((item) => AddressModel.fromMap(item as Map<String, dynamic>))
+          .toList();
+
+    } catch (e) {
+      print("Error updating default address: $e");
+    }
+  }
+
+
+
+  Future<void> getDefaultAddress() async {
+    final uid = FirebaseAuth.instance.currentUser!.uid;
+    final docRef = FirebaseFirestore.instance.collection('address').doc(uid);
+
+    try {
+      final snapshot = await docRef.get();
+
+      if (snapshot.exists && snapshot.data() != null && snapshot.data()!['addresses'] != null) {
+        List<dynamic> addressList = snapshot.data()!['addresses'];
+
+        // Find index of first address with defaultaddress == true
+        int defaultIndex = addressList.indexWhere((e) => e['defaultaddress'] == true);
+
+        if (defaultIndex != -1) {
+          final defaultMap = addressList[defaultIndex];
+          defaultAddress.value = AddressModel.fromMap(defaultMap as Map<String, dynamic>);
+          defaultAddressIndex.value = defaultIndex;  // Save the index in an observable or variable
+        } else {
+          defaultAddress.value = null;
+          defaultAddressIndex.value = -1;  // or -1
+        }
+      } else {
+        defaultAddress.value = null;
+        defaultAddressIndex.value = -1;
+      }
+    } catch (e) {
+      print("Error fetching default address: $e");
+      defaultAddress.value = null;
+      defaultAddressIndex.value = -1;
+    }
+  }
+
+
+
+
+  Future<void> getAddressesFromFirestore() async {
+    final uid = FirebaseAuth.instance.currentUser!.uid;
+    final docRef = FirebaseFirestore.instance.collection('address').doc(uid);
+
+    try {
+      final snapshot = await docRef.get();
+
+      if (snapshot.exists && snapshot.data() != null && snapshot.data()!['addresses'] != null) {
+        List<dynamic> addressData = snapshot.data()!['addresses'];
+
+        // Convert each map to AddressModel
+        addressList.value = addressData
+            .map((item) => AddressModel.fromMap(item as Map<String, dynamic>))
+            .toList();
+      } else {
+        addressList.clear();
+      }
+    } catch (e) {
+      print("Error fetching addresses: $e");
+    }
+  }
+
+
+
+
 
   void initializeproducts()
   {
@@ -90,34 +197,45 @@ class PaymentController extends GetxController
   }
 
   Future<void> placeOrder(BuildContext context) async {
-    final inst=FirebaseAuth.instance.currentUser;
-    final uid = inst?.uid;
-    final name=inst?.displayName;
-    final email=inst?.email;
+    final user = FirebaseAuth.instance.currentUser;
+    final uid = user?.uid;
+    final name = user?.displayName ?? "";
+    final email = user?.email ?? "";
 
-     orderid = DateTime.now().millisecondsSinceEpoch.toString(); // or use a UUID
+    if (defaultAddress.value == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Please select a delivery address")),
+      );
+      return;
+    }
+
+    final address = defaultAddress.value!;
+    final orderid = DateTime.now().millisecondsSinceEpoch.toString();
+    orderId.value=orderid;
+
     final order = {
       'id': orderid,
       'user_id': uid,
-      "total_price": cartcontroller.finaltotalPrice.value+300,
+      "total_price": cartcontroller.finaltotalPrice.value + 300,
       "origin_price": cartcontroller.finaltotalPrice.value,
       "order_details_count": cartcontroller.cartItems.length,
       "tax": 0,
       "commission_fee": 0,
       "status": "new",
       "location": {
-        "latitude":latitide,
-        "longitude": longitude
+        "latitude": latitide,
+        "longitude": longitude,
       },
-
       "address": {
-        "floor": 3,
-        "house": "2-103",
-        "area": "LB Nagar",
-        "city":"Hyderabad",
-        "address" :" Instance of 'AddressInformation",
+        "house": address.houseNo,
+        "name": address.name,
+        "landmark": address.landmark,
+        "street": address.street,
+        "city": address.city,
+        "state": address.state,
+        "pincode": address.pincode,
+        "phone": address.phone,
       },
-
       "delivery_type": "delivery",
       "delivery_fee": 6.95,
       "delivery_date": getDeliveryDate(),
@@ -130,24 +248,23 @@ class PaymentController extends GetxController
       "created_at": currentdatetime,
       "updated_at": currentdatetime,
       "deliveryman": null,
-
       "shop": {
         "id": 501,
         "tax": null,
         "open": false,
         "visibility": null,
-        "logo_img": "https://foodyman.s3.amazonaws.com/public/images/shops/logo/103-07638671-ccef-4822-806f-74a0a4985021.webp",
+        "logo_img":
+        "https://foodyman.s3.amazonaws.com/public/images/shops/logo/103-07638671-ccef-4822-806f-74a0a4985021.webp",
         "avg_rate": 1,
         "invite_link": "/shop/invitation//link",
         "products_count": 0,
         "translation": {
           "id": 52,
           "locale": "en",
-          "title": "Noma Haus"
+          "title": "Noma Haus",
         },
-        "locales": []
+        "locales": [],
       },
-
       "currency": {
         "id": 2,
         "symbol": "₹",
@@ -156,27 +273,23 @@ class PaymentController extends GetxController
         "default": true,
         "position": "before",
         "active": true,
-        "updated_at": currentdatetime
+        "updated_at": currentdatetime,
       },
-
       "user": {
         "id": uid,
-        "firstname": name??"",
+        "firstname": name,
         "lastname": null,
         "empty_p": true,
-        "email": email??"",
+        "email": email,
         "active": null,
-        "role": "user"
+        "role": "user",
       },
-
-
-      "products":productsMap,
-
+      "products": productsMap,
     };
 
-    final transcationdata= {
+    final transactionData = {
       "id": orderid,
-      "userid":uid,
+      "userid": uid,
       "payable_id": 1233,
       "price": cartcontroller.finaltotalPrice.value,
       "note": "1233",
@@ -189,35 +302,40 @@ class PaymentController extends GetxController
 
     await FirebaseFirestore.instance.runTransaction((transaction) async {
       final snapshot = await transaction.get(orderRef);
-     await FirebaseFirestore.instance.collection('p_transactions').add(transcationdata);
+      await FirebaseFirestore.instance.collection('p_transactions').add(transactionData);
 
       if (snapshot.exists) {
-        // If user already has some orders
-        List<dynamic> existingOrders = snapshot.data()!['orders'] ?? [];
+        List<dynamic> existingOrders = snapshot.data()?['orders'] ?? [];
         existingOrders.add(order);
-        print("Order created");
         transaction.update(orderRef, {'orders': existingOrders});
       } else {
-        // First order
         transaction.set(orderRef, {'orders': [order]});
-        print("Order created");
       }
+
+      cartcontroller.cartitemslength.value = 0;
       myorderscontroller.fetchOrderedProducts();
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-        content: Text(
-        'Order Placed',
-        style: TextStyle(color: Colors.white),
-      ),
-      backgroundColor: Color.fromRGBO(11, 144, 97, 1),
-      duration: Duration(seconds: 2),
-      behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(12),
-      ),
-        ));
+          content: Text(
+            'Order Placed',
+            style: TextStyle(color: Colors.white),
+          ),
+          backgroundColor: Color.fromRGBO(11, 144, 97, 1),
+          duration: Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      );
+
+
       await FirebaseFirestore.instance.collection('cart').doc(uid).delete();
       cartcontroller.cartItems.clear();
+      homecontroller.cartProductList.clear();
+      //  homecontroller.getProductIdsFromCart();
     });
   }
+
 }

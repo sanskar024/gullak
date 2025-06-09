@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
@@ -6,76 +9,229 @@ import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:hello_store/models/category_model.dart';
 import 'package:hello_store/models/product_model.dart';
+import 'package:http/http.dart' as http;
 
 class HomePageController extends GetxController {
 
-  var street="".obs;
-  var sublocality="".obs;
-  var locality="".obs;
+  var house="".obs;
+  var street2="".obs;
+  var area2="".obs;
+  var city2="".obs;
+  var state2="".obs;
+  var pincode="".obs;
+
   RxList<CategoryModel> categoryList = <CategoryModel>[].obs;
   var productList = <Map<String, dynamic>>[].obs;
   RxList<Map<String, dynamic>> firstProductList = <Map<String, dynamic>>[].obs;
   RxList<Map<String, dynamic>> secondProductList = <Map<String, dynamic>>[].obs;
   RxList<Map<String, dynamic>> thirdProductList = <Map<String, dynamic>>[].obs;
   var selectedCategoryIndex = 0.obs;
+  var userhascart=false.obs;
+  RxList<Map<String, dynamic>> cartProductList = <Map<String, dynamic>>[].obs;
+
 
 
   @override
   void onInit() {
     // TODO: implement onInit
     super.onInit();
+
    fetchCategories();
    fetchProducts();
+   getProductIdsFromCart();
+   getDetailedAddress();
   }
 
+  bool isInCart(String productId) {
+    return cartProductList.any((item) => item['id'] == productId);
+  }
 
+  Future<void> getDetailedAddress() async {
+    Position position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high);
+    double lat = position.latitude;
+    double lng = position.longitude;
 
-  Future<void> getCurrentLocation() async {
-    try {
-      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-      if (!serviceEnabled) {
-        print("Location services are disabled.");
-        return;
+    final apiKey = 'AIzaSyD7uO6L6we2bXx8zJgdUgXxHcKqwFvW-hE';
+    final url =
+        'https://maps.googleapis.com/maps/api/geocode/json?latlng=$lat,$lng&key=$apiKey';
+
+    final response = await http.get(Uri.parse(url));
+    final data = json.decode(response.body);
+
+    if (data['status'] == 'OK') {
+      var components = data['results'][0]['address_components'];
+
+      String? houseNumber,
+          street,
+          area,
+          city,
+          state,
+          country,
+          postalCode;
+
+      for (var component in components) {
+        var types = component['types'] as List;
+
+        if (types.contains('street_number')) {
+          houseNumber = component['long_name'];
+          house.value=houseNumber?? "";
+        } else if (types.contains('route')) {
+          street = component['long_name'];
+          street2.value=street?? "";
+        } else if (types.contains('sublocality_level_1')) {
+          area = component['long_name'];
+          area2.value=area??"";
+        } else if (types.contains('locality')) {
+          city = component['long_name'];
+          city2.value=city??"";
+        } else if (types.contains('administrative_area_level_1')) {
+          state = component['long_name'];
+          state2.value=state??"";
+        } else if (types.contains('country')) {
+          country = component['long_name'];
+        } else if (types.contains('postal_code')) {
+          postalCode = component['long_name'];
+          pincode.value=postalCode??"";
+        }
       }
 
-      LocationPermission permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied ||
-          permission == LocationPermission.deniedForever) {
-        print("Location permission not granted.");
-        return;
-      }
-
-      Position position = await Geolocator.getCurrentPosition();
-
-      print("Coordinates: ${position.latitude}, ${position.longitude}");
-
-
-
-      List<Placemark> placemarks = await placemarkFromCoordinates(
-       position.latitude
-       //17.385044
-        ,
-        position.longitude,
-        // 78.486671,
-      );
-
-      if (placemarks.isNotEmpty) {
-        Placemark place = placemarks[0];
-
-        String address =
-            "${place.locality}, ${place.administrativeArea}, ${place.country}";
-        print("📍 User Location: $address");
-        street.value=place.street!;
-        sublocality.value=place.subLocality!;
-        locality.value=place.locality!;
-
-      } else {
-        print("No placemark data found.");
-      }
-    } catch (e) {
-      print("Error fetching location/address: $e");
+      print('🏠 House/Flat No: $houseNumber');
+      print('🛣️ Street: $street');
+      print('📍 Area: $area');
+      print('🏙️ City: $city');
+      print('🌆 State: $state');
+      print('📮 Pincode: $postalCode');
+      print('🌍 Country: $country');
+    } else {
+      print('❌ Failed to get address details');
     }
   }
+
+
+
+
+  Future<void> incrementCountForHome( String productId) async {
+    var userId = FirebaseAuth.instance.currentUser?.uid;
+    try {
+      final cartRef = FirebaseFirestore.instance.collection('cart').doc(userId);
+      final snapshot = await cartRef.get();
+
+      if (snapshot.exists) {
+        List<dynamic> cartItems = snapshot.data()?['cart_items'] ?? [];
+
+        int itemIndex = cartItems.indexWhere((item) => item['id'] == productId);
+
+        if (itemIndex != -1) {
+          cartItems[itemIndex]['count'] = (cartItems[itemIndex]['count'] ?? 1) + 1;
+
+          await cartRef.update({'cart_items': cartItems});
+        } else {
+          print("Product not found in cart_items");
+        }
+      }
+    } catch (e) {
+      print('Error incrementing count: $e');
+    }
+  }
+
+  Future<void> decrementCountForHome(String productId) async {
+    var userId = FirebaseAuth.instance.currentUser?.uid;
+    try {
+      final cartRef = FirebaseFirestore.instance.collection('cart').doc(userId);
+      final snapshot = await cartRef.get();
+
+      if (snapshot.exists) {
+        List<dynamic> cartItems = snapshot.data()?['cart_items'] ?? [];
+
+        // Find the index of the product in the cart_items array
+        int itemIndex = cartItems.indexWhere((item) => item['id'] == productId);
+
+        if (itemIndex != -1) {
+          int currentQty = cartItems[itemIndex]['count'] ?? 1;
+
+          if (currentQty > 1) {
+            cartItems[itemIndex]['count'] = currentQty - 1;
+
+            // Update the document with the new cart_items list
+            await cartRef.update({'cart_items': cartItems});
+          } else {
+            print("Quantity is already 1. Not decrementing.");
+          }
+        } else {
+          print("Product not found in cart_items");
+        }
+      }
+    } catch (e) {
+      print('Error decrementing count: $e');
+    }
+  }
+  Future<void> deleteItemFromCartById(String productId) async {
+    var userId = FirebaseAuth.instance.currentUser?.uid;
+    if (userId == null) return;
+
+    try {
+      final cartRef = FirebaseFirestore.instance.collection('cart').doc(userId);
+      final snapshot = await cartRef.get();
+
+      if (snapshot.exists) {
+        List<dynamic> cartItems = snapshot.data()?['cart_items'] ?? [];
+
+        // Filter out the item where id matches the given productId
+        cartItems.removeWhere((item) => item['id'] == productId);
+
+        await cartRef.update({'cart_items': cartItems});
+        print("Item with ID $productId removed from cart.");
+      }
+    } catch (e) {
+      print('Error deleting item from cart: $e');
+    }
+  }
+
+
+
+
+
+
+  Future<void> getProductIdsFromCart() async {
+    String? uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+
+    DocumentSnapshot doc = await FirebaseFirestore.instance
+        .collection('cart')
+        .doc(uid)
+        .get();
+
+    if (!doc.exists) return;
+
+    List<dynamic> cartItems = doc.get('cart_items');
+
+    // Map each item to a clean Map<String, dynamic>
+    List<Map<String, dynamic>> products = cartItems.map((item) {
+      return {
+        'id': item['id'].toString(),
+        'count': item['count'] ?? 1
+      };
+    }).toList();
+
+    cartProductList.value = products;
+  }
+
+  int getQuantity(String productId) {
+    final match = cartProductList.firstWhere(
+          (item) => item['id'] == productId,
+      orElse: () => {'count': 1},
+    );
+    return match['count'];
+  }
+
+
+
+
+
+
+
+
 
   void fetchCategories() async {
     try {

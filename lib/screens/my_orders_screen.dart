@@ -5,7 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:hello_store/controllers/myorders_controller.dart';
+import 'package:hello_store/screens/expandable_item_card2.dart';
+
+import 'home_menu.dart';
 
 
 class MyOrdersScreen extends StatefulWidget
@@ -17,12 +21,14 @@ class MyOrdersScreen extends StatefulWidget
 class _MyOrdersScreenState extends State<MyOrdersScreen> {
 
   final myorderscontroller=Get.put<MyOrdersController>(MyOrdersController());
+  final appcontroller = Get.find<AppScreenController>();
 
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
      myorderscontroller.fetchOrderedProducts();
+     myorderscontroller.fetchOrdersWithProductDetails();
 
 
     return Scaffold(
@@ -38,46 +44,101 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
      title: Text('My Orders',style: TextStyle(
        fontSize: height*0.026
      ),),
+     bottom:  PreferredSize(
+       preferredSize: const Size.fromHeight(1.0), // height of the divider
+       child: Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,),
+     ),
    ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Divider(thickness: 0.5,),
-          _buildSearchAndFilter(height,width,context),
-          _buildListOfDeliveryItems(height,width,context),
+      body: Obx(
+        ()=>  (myorderscontroller.finalProductList.isEmpty)?Center(
+          child: Container(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SvgPicture.asset("assets/images/emptymyorders.svg"),
+                  Text("Oops! You didn't place any\n order yet",style: TextStyle(
+                      fontSize: height*0.022,
+                      fontStyle: FontStyle.italic,
+                      fontWeight: FontWeight.w800
+                  ),),
+                  SizedBox(height: height*0.02,),
+                  InkWell(
+                    onTap:()
+                    {
+                      appcontroller.selectedMenu.value=1;
+                    },
+                    child: Container(
+                      width: width*0.6,
+                      padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 14),
+                      decoration: BoxDecoration(
+                        color : Color(0xFF0B9061),
+                        borderRadius: BorderRadius.circular(8), // Rounded corners
+                      ),
+                      child: Center(
+                        child: const Text(
+                          "Discover Products",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ),
+                    ),
+                  )
 
-        //  _buildItem(height,width,context,"Arriving Tomorrow",
-          //    Color.fromRGBO(13, 118, 0, 1)),
+                ],
+              )
+          ),
+        ): SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+            //  Divider(thickness: 0.5,),
 
-          //_buildplus20(height,width,context),
-          //_buildItem(height,width,context,"Cancelled on 12 Mar, 2025",Color.fromRGBO(237, 0, 0, 1)),
-          //_buildItem(height,width,context,"Order not placed", Color.fromRGBO(253, 131, 25, 1)),
+              _buildSearchAndFilter(height,width,context),
+              _buildOrders(height,width,context),
+            //  _buildListOfDeliveryItems(height,width,context),
 
-          //_buildDeliveryItem2(height,width,context),
-          //_buildDeliveryItem(height,width,context),
-          SizedBox(height: 100,)
+            //  _buildItem(height,width,context,"Arriving Tomorrow",
+              //    Color.fromRGBO(13, 118, 0, 1)),
+
+              //_buildplus20(height,width,context),
+              //_buildItem(height,width,context,"Cancelled on 12 Mar, 2025",Color.fromRGBO(237, 0, 0, 1)),
+              //_buildItem(height,width,context,"Order not placed", Color.fromRGBO(253, 131, 25, 1)),
+
+              //_buildDeliveryItem2(height,width,context),
+              //_buildDeliveryItem(height,width,context),
+              SizedBox(height: 100,)
 
 
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }
-  Widget _buildListOfDeliveryItems(height,width,context)
+
+  Widget  _buildOrders(height,width,context)
   {
-    print(myorderscontroller.finalProductList.length);
-    return  Obx(
-        ()=> ListView.builder(
-          shrinkWrap: true,
-          itemCount: myorderscontroller.finalProductList.length,
-            itemBuilder: (context, index) {
-              final item = myorderscontroller.finalProductList[index];
-              return _buildItem(height, width, context, "Arriving Tomorrow",
-                  Color.fromRGBO(13, 118, 0, 1),item);
-            }
+    return  ListView.builder(
+        physics: ScrollPhysics(),  // add this
+        shrinkWrap: true,
+        itemCount: myorderscontroller.myorderslist.length,
+        itemBuilder: (context, index) {
+          final order = myorderscontroller.myorderslist[index];
+          final products = List<Map<String, dynamic>>.from(order['productDetails']);
 
-      ),
+          final item = myorderscontroller.myorderslist[index];
+          return (products.length>1)? ExpandableItemCard2(products: products, order: order):
+           _buildItem(height, width, context, "Arriving Tomorrow",
+              Color.fromRGBO(13, 118, 0, 1),products,order);
+        }
+
     );
   }
+
+
   Widget _buildSearchAndFilter(height,width,context)
   {
     GlobalKey _buttonKey = GlobalKey();
@@ -251,7 +312,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
       ),
     );
   }
-  Widget _buildItem(height,width,context,string,color,item)
+  Widget _buildItem(height,width,context,string,color,product,order)
   {
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 0,8,10),
@@ -264,7 +325,8 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                 height: height*0.1,
                  width: width*0.2,
                  color: Color(0xFFF5F5F5),
-                child: Image.network(item['img'],height: height*0.09
+                child: //Image.network(item['img'],height: height*0.09
+                Image.network(product[0]['img'],height: height*0.09
                 ),
               ),
               SizedBox(width: width*0.02,),
@@ -274,7 +336,8 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    Text('${item['title']['en']}', textAlign: TextAlign.left, style: TextStyle(
+                    Text('${product[0]['name']}',
+                      textAlign: TextAlign.left, style: TextStyle(
                         color: Color.fromRGBO(25, 25, 25, 1),
                         fontFamily: 'Inter',
                         fontSize:height*0.015,
@@ -290,7 +353,9 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                         fontWeight: FontWeight.normal,
                         height: 1
                     ),),
-                    Text('₹${item['price']*item['quantity']}', textAlign: TextAlign.left, style: TextStyle(
+                //    Text('₹${item['price']*item['quantity']}',
+                    Text('₹${order['origin_price']}',
+                      textAlign: TextAlign.left, style: TextStyle(
                         color: Color.fromRGBO(25, 25, 25, 1),
                         fontFamily: 'Inter',
                         fontSize: height*0.016,

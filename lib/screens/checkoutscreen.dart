@@ -6,6 +6,8 @@ import 'package:get/get_core/src/get_main.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hello_store/controllers/cart_controller.dart';
 import 'package:hello_store/controllers/payment_controller.dart';
+import 'package:hello_store/screens/add_new_address.dart';
+import 'package:hello_store/screens/expandble_item_card.dart';
 import 'package:hello_store/screens/my_orders_screen.dart';
 import 'package:hello_store/screens/payment_sucess_screen.dart';
 
@@ -22,11 +24,14 @@ class CheckoutScreen extends StatefulWidget
 class _CheckoutScreenState extends State<CheckoutScreen> {
 
   final cartController=Get.find<CartController>();
+  bool firsttime=true;
   final paymentController=Get.put<PaymentController>(PaymentController());
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+
+    paymentController.getDefaultAddress();
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -43,7 +48,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
      body:  Stack(
         children: [
           Padding(
-            padding: EdgeInsets.only(bottom: height * 0.08), // Leave space for fixed bottom
+            padding: EdgeInsets.only(bottom:height*0.14), // Leave space for fixed bottom
             child: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -65,9 +70,22 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             left: 0,
             right: 0,
             bottom: 0,
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child:ProceedToBuySection2()
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white, // or match your background
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.2),
+                    blurRadius: 10,
+                    offset: const Offset(0, -4), // shadow upwards
+                  ),
+                ],
+
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child:ProceedToBuySection2()
+              ),
             ),
           )
         ],
@@ -87,7 +105,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     var size=height*0.07;
     return  Container(
       decoration:  BoxDecoration(
-        color: Colors.grey.withOpacity(0.2),
+        color: Colors.white,
         border: Border(
           top: BorderSide(color: Colors.grey.withOpacity(0.3), width: 2),
           bottom: BorderSide(color: Colors.grey.withOpacity(0.3), width: 2),
@@ -96,305 +114,120 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
       ),
 
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(8,12,8,12),
-        child: Column(
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                SizedBox(
-                  width: size + 40, // Adjust depending on overlap
-                  height: size,
-                  child: Stack(
-                    children: [
-                      Positioned(
-                        left: 0,
-                        child: CircleAvatar(
-                          radius: size / 2,
-                          backgroundImage: AssetImage('assets/images/iron_table.png'),
-                        ),
-                      ),
-                      Positioned(
-                        left: size * 0.3,
-                        child: CircleAvatar(
-                          radius: size / 2,
-                          backgroundImage: AssetImage('assets/images/iron_table.png'),
-                        ),
-                      ),
-                      Positioned(
-                        left: size * 0.6,
-                        child: Container(
-                          width: size,
-                          height: size,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.grey[200],
-                            border: Border.all( color: Color.fromRGBO(11, 144, 97, 1), width: 2),
-                          ),
-                          child: Center(
-                            child: Text(
-                              '+20',
-                              style: TextStyle(
-                                color: Color.fromRGBO(11, 144, 97, 1),
-                                fontWeight: FontWeight.bold,
-                                fontSize: size * 0.3,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 8,8,8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('24 items in list', textAlign: TextAlign.left, style: TextStyle(
-                          color: Color.fromRGBO(102, 102, 102, 1),
-                          fontFamily: 'Inter',
-                          fontSize: height*0.016,
-                          letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                          fontWeight: FontWeight.normal,
-                          height: 1
-                      ),),
-                      SizedBox(height: height*0.005,),
-                      Text('Multiple Delivery Expected', textAlign: TextAlign.left, style: TextStyle(
-                          color: Color.fromRGBO(13, 118, 0, 1),
-                          fontFamily: 'Inter',
-                          fontSize: height*0.015,
-                          letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                          fontWeight: FontWeight.normal,
-                          height: 1
-                      ),),
-                      SizedBox(height: height*0.005,),
-                      Text('₹ 3,389', textAlign: TextAlign.left, style: TextStyle(
-                          color: Color.fromRGBO(25, 25, 25, 1),
-                          fontFamily: 'Inter',
-                          fontSize: height*0.018,
-                          letterSpacing: 0,
-                          fontWeight: FontWeight.normal,
-                          height: 1 /*PERCENT not supported*/
-                      ),)
-                    ],
-                  ),
-                ),
-                Spacer(),
-                Padding(
-                  padding: const EdgeInsets.only(right: 15),
-                  child: Icon(Icons.chevron_right,size: height*0.035,color: Colors.black38,),
-                ),
-
-
-              ],
-            )
-          ],
-        ),
-      ),
+      child: ExpandableItemCard(),
     );
   }
    Widget   _buildChooseAddress(context,height,width)
    {
      var isSelected=true;
-     return Padding(
-       padding: const EdgeInsets.fromLTRB(0,0,0,0),
-       child: Column(
-         crossAxisAlignment: CrossAxisAlignment.start,
-         children: [
-           Padding(
-             padding: const EdgeInsets.all(10.0),
-             child: Row(
-               mainAxisAlignment: MainAxisAlignment.start,
-               children: [
-                 Text('Choose address', textAlign: TextAlign.center, style: GoogleFonts.inter(
-                     color: Color.fromRGBO(25, 25, 25, 1),
-                     fontSize: 16,
-                     letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                     fontWeight: FontWeight.normal,
-                     height: 1
-                 ),),
-                 Spacer(),
-                 Text('Add address', textAlign: TextAlign.center, style: GoogleFonts.inter(
-                     color: Color.fromRGBO(11, 144, 97, 1),
-                     fontSize: 14,
-                     letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                     fontWeight: FontWeight.normal,
-                     height: 1
-                 ),),
 
-               ],
-             ),
+     return Obx(
+         ()=> Padding(
+         padding: const EdgeInsets.fromLTRB(0,0,0,0),
+         child:(paymentController.addressList.isEmpty)?
+         Container(
+           width: width,
+           margin: EdgeInsets.all(11), // adjust as needed
+           padding: EdgeInsets.all(12), // optional inner padding
+           decoration: BoxDecoration(
+             border: Border.all( color: Color.fromRGBO(231, 231, 231, 1), width: 1), // border
+             borderRadius: BorderRadius.circular(12), // rounded corners
            ),
-           Padding(
-             padding: const EdgeInsets.only(left:4,right: 10),
-             child: Container(
-               //width: width*0.9,
-               // height: height*0.146,
-               decoration: BoxDecoration(
-                  color:  Color.fromRGBO(241, 253, 249, 1),
-               ),
-               child: Padding(
-                 padding: const EdgeInsets.fromLTRB(0,10,0,15),
-                 child: Column(
-                   children: [
-                     Row(
-                       mainAxisAlignment: MainAxisAlignment.start,
-                       children: [
-                         Container(
-                           width: width*0.1,
-                           height: height*0.027,
-                           decoration: BoxDecoration(
-                             shape: BoxShape.circle,
-                             color: Colors.white,
-                             border: Border.all(color: Colors.green, width: 2),
-                           ),
-                           child: isSelected
-                               ? Center(
-                             child: Container(
-                               width: height*0.05,
-                               height: height*0.015,
-                               decoration: BoxDecoration(
-                                  color : Color.fromRGBO(11, 144, 97, 1),
-                                 shape: BoxShape.circle,
-                               ),
-                             ),
-                           )
-                               : null,
-                         ),
-                         SizedBox(width: width*0.02,),
-                         Row(
-                           mainAxisAlignment: MainAxisAlignment.start,
-                           children: [
-                             Text('Home', textAlign: TextAlign.center, style: TextStyle(
-                                 color: Color.fromRGBO(25, 25, 25, 1),
-                                 fontFamily: 'regular',
-                                 fontSize: height*0.02,
-                                 letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                                 fontWeight: FontWeight.w600,
-                                 height: 1
-                             ),),
-
-                           ],
-                         ),
-                         Spacer(),
-                         Row(
-                           mainAxisAlignment: MainAxisAlignment.start,
-                           children: [
-                             SvgPicture.asset("assets/images/edit.svg",height: 15,),
-                             SizedBox(width: 8,),
-                             Text('Edit', textAlign: TextAlign.center, style: TextStyle(
-                                 color: Color.fromRGBO(25, 25, 25, 1),
-                                 fontFamily: 'regular',
-                                 fontSize:12,
-                                 letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                                 fontWeight: FontWeight.normal,
-                                 height: 1
-                             ),),
-                           ],
-                         )
-
-
-
-                       ],
-                     ),
-                     SizedBox(height: height*0.014,),
-                     Row(
-                       mainAxisAlignment: MainAxisAlignment.start,
-                       children: [
-                         SizedBox(width: width*0.12,),
-                         Text('GR homes, 23/12,  Bengaluru, BENGALURU,\nKARNATAKA 560068 India, ', textAlign: TextAlign.left, style: TextStyle(
-                             color: Color.fromRGBO(76, 76, 76, 1),
-                             fontFamily: 'regular',
-                             fontSize: height*0.015,
-                             letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                             fontWeight: FontWeight.normal,
-                             height: 1
-                         ),)
-                       ],
-                     ),
-                     SizedBox(height: height*0.008,),
-                     Row(
-                       mainAxisAlignment: MainAxisAlignment.start,
-                       children: [
-                         SizedBox(width: width*0.12,),
-                         Text('Phone number  : 9012890134 ', textAlign: TextAlign.left, style: TextStyle(
-                             color: Color.fromRGBO(76, 76, 76, 1),
-                             fontFamily: 'regular',
-                             fontSize: height*0.015,
-                             letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                             fontWeight: FontWeight.normal,
-                             height: 1
-                         ),)
-                       ],
-                     ),
-
-
-                   ],
+           child: Column(
+             crossAxisAlignment: CrossAxisAlignment.start,
+             children: [
+               Text(
+                 'Shipping Address',
+                 textAlign: TextAlign.left,
+                 style: TextStyle(
+                   color: Color.fromRGBO(13, 13, 13, 1),
+                   fontFamily: 'Inter',
+                   fontSize: 14,
+                   fontWeight: FontWeight.w900,
+                   height: 1,
                  ),
                ),
-
-             ),
-           ),
-           SizedBox(height: 10,),
-           Padding(
-             padding: const EdgeInsets.only(right: 10,left: 4),
-             child: Container(
-               //width: width*0.9,
-               // height: height*0.146,
-               decoration: BoxDecoration(
-                // color:  Color.fromRGBO(241, 253, 249, 1),
+               SizedBox(height: height * 0.02),
+               InkWell(
+                 onTap: ()
+                 {
+                   Get.to(()=>AddAdressScreen());
+                 },
+                 child: Container(
+                   width: width * 0.8,
+                   padding: EdgeInsets.symmetric(vertical: 12, horizontal: 20),
+                   decoration: BoxDecoration(
+                     color: AppColors.primaryGreen,
+                     borderRadius: BorderRadius.circular(10),
+                   ),
+                   child: Center(
+                     child: Text(
+                       'Add Address',
+                       style: TextStyle(
+                         color: Colors.white,
+                         fontSize: 16,
+                         fontWeight: FontWeight.bold,
+                       ),
+                     ),
+                   ),
+                 ),
                ),
-               child: Padding(
-                 padding: const EdgeInsets.fromLTRB(0,10,0,15),
-                 child: Column(
-                   children: [
-                     Row(
-                       mainAxisAlignment: MainAxisAlignment.start,
-                       children: [
-                         Container(
-                           width: width*0.1,
-                           height: height*0.027,
-                           decoration: BoxDecoration(
-                             shape: BoxShape.circle,
-                             color: Colors.white,
-                             border: Border.all(color: Colors.green, width: 2),
-                           ),
-                           child: (isSelected==false)
-                               ? Center(
-                             child: Container(
-                               width: height*0.05,
-                               height: height*0.015,
-                               decoration: BoxDecoration(
-                                 color : Color.fromRGBO(11, 144, 97, 1),
-                                 shape: BoxShape.circle,
-                               ),
+             ],
+           ),
+         )
+
+             :  Container(
+           width: width,
+           margin: EdgeInsets.all(11), // adjust as needed
+           padding: EdgeInsets.all(12), // optional inner padding
+           decoration: BoxDecoration(
+             border: Border.all(color: Colors.grey.shade300, width: 1), // border
+             borderRadius: BorderRadius.circular(12), // rounded corners
+           ),
+           child: Column(
+             crossAxisAlignment: CrossAxisAlignment.start,
+             children: [
+               Text(
+                 'Shipping Address',
+                 textAlign: TextAlign.left,
+                 style: TextStyle(
+                   color: Color.fromRGBO(13, 13, 13, 1),
+                   fontFamily: 'Inter',
+                   fontSize: 14,
+                   fontWeight: FontWeight.w900,
+                   height: 1,
+                 ),
+               ),
+               SizedBox(height: height * 0.02),
+
+             Padding(
+               padding: const EdgeInsets.fromLTRB(0,10,0,10),
+               child: Column(
+                 children: [
+                   Row(
+                     mainAxisAlignment: MainAxisAlignment.start,
+                     children: [
+
+                       Row(
+                         mainAxisAlignment: MainAxisAlignment.start,
+                         children: [
+                           Text(paymentController.defaultAddress.value?.name?? " ", textAlign: TextAlign.center, style: TextStyle(
+                               color: Color.fromRGBO(25, 25, 25, 1),
+                               fontFamily: 'regular',
+                               fontSize: height*0.02,
+                               letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                               fontWeight: FontWeight.w600,
+                               height: 1
+                           ),),
+                           Container(
+                             decoration: BoxDecoration(
+                                 borderRadius: BorderRadius.circular(7),
+                                 color: Colors.black.withOpacity(0.06)
                              ),
-                           )
-                               : null,
-                         ),
-                         SizedBox(width: width*0.02,),
-                         Row(
-                           mainAxisAlignment: MainAxisAlignment.start,
-                           children: [
-                             Text('Others', textAlign: TextAlign.center, style: TextStyle(
-                                 color: Color.fromRGBO(25, 25, 25, 1),
-                                 fontFamily: 'regular',
-                                 fontSize: height*0.02,
-                                 letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                                 fontWeight: FontWeight.w600,
-                                 height: 1
-                             ),),
-                             SizedBox(width: 7,),
-                             Container(
-                               decoration: BoxDecoration(
-                                   borderRadius: BorderRadius.circular(7),
-                                   color: Colors.black.withOpacity(0.06)
-                               ),
-                               child:Padding(
+                             child:Obx(
+                                 ()=> Padding(
                                  padding: const EdgeInsets.all(8.0),
-                                 child: Text('Home', textAlign: TextAlign.center, style: TextStyle(
+                                 child: Text(paymentController.defaultAddress.value?.addresstype?? "Home", textAlign: TextAlign.center, style: TextStyle(
                                      color: Color.fromRGBO(25, 25, 25, 1),
                                      fontFamily: 'regular',
                                      fontSize: height*0.015,
@@ -404,12 +237,25 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                  ),),
                                ),
                              ),
+                           ),
 
-
-                           ],
-                         ),
-                         Spacer(),
-                         Row(
+                         ],
+                       ),
+                       Spacer(),
+                       InkWell(
+                         onTap: ()
+                         {
+                         /*  Navigator.push(
+                             context,
+                             MaterialPageRoute(
+                               builder: (context) => AddAdressScreen(
+                                 addressModel: paymentController.defaultAddress.value,
+                                 index: paymentController.defaultAddressIndex.value,
+                               ),
+                             ),
+                           );*/
+                         },
+                         child: Row(
                            mainAxisAlignment: MainAxisAlignment.start,
                            children: [
                              SvgPicture.asset("assets/images/edit.svg",height: 15,),
@@ -423,51 +269,349 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                  height: 1
                              ),),
                            ],
-                         )
+                         ),
+                       )
 
 
 
-                       ],
+                     ],
+                   ),
+                   SizedBox(height: height*0.014,),
+                   Row(
+                     mainAxisAlignment: MainAxisAlignment.start,
+                     children: [
+
+                       Text('${paymentController.defaultAddress.value?.houseNo?? " "} ,${paymentController.defaultAddress.value?.street?? " "}, ${paymentController.defaultAddress.value?.landmark?? ' '} ,${paymentController.defaultAddress.value?.city?? " "},\n${paymentController.defaultAddress.value?.state?? " "} ,${paymentController.defaultAddress.value?.pincode?? " "} ,India, ',
+                         textAlign: TextAlign.left, style: TextStyle(
+                           color: Color.fromRGBO(76, 76, 76, 1),
+                           fontFamily: 'regular',
+                           fontSize: height*0.015,
+                           letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                           fontWeight: FontWeight.normal,
+                           height: 1
+                       ),)
+                     ],
+                   ),
+                   SizedBox(height: height*0.008,),
+                   Row(
+                     mainAxisAlignment: MainAxisAlignment.start,
+                     children: [
+
+                       Text('Phone number  : ${paymentController.defaultAddress.value?.phone ?? " "} ', textAlign: TextAlign.left, style: TextStyle(
+                           color: Color.fromRGBO(76, 76, 76, 1),
+                           fontFamily: 'regular',
+                           fontSize: height*0.015,
+                           letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                           fontWeight: FontWeight.normal,
+                           height: 1
+                       ),)
+                     ],
+                   ),
+                   SizedBox(height: height*0.01,),
+                   InkWell(
+                     onTap: ()
+                     {
+                      showBottomPopup(context,height,width);
+                     },
+                     child: Container(
+                       width: width*0.85,
+                       padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                       decoration: BoxDecoration(
+                         color: Colors.white,
+                         border: Border.all( color: Color.fromRGBO(231, 231, 231, 1),),
+                         borderRadius: BorderRadius.circular(8),
+                       ),
+                       child: Center(
+                         child: Text(
+                           'Change Shipping Address',
+                           style: TextStyle(
+                             color: Color.fromRGBO(109, 109, 109, 1),
+                             fontSize: 16,
+                             fontWeight: FontWeight.w500,
+                           ),
+                         ),
+                       ),
                      ),
-                     SizedBox(height: height*0.014,),
-                     Row(
-                       mainAxisAlignment: MainAxisAlignment.start,
-                       children: [
-                         SizedBox(width: width*0.12,),
-                         Text('GR homes, 23/12,  Bengaluru, BENGALURU,\nKARNATAKA 560068 India, ', textAlign: TextAlign.left, style: TextStyle(
-                             color: Color.fromRGBO(76, 76, 76, 1),
-                             fontFamily: 'regular',
-                             fontSize: height*0.015,
-                             letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                             fontWeight: FontWeight.normal,
-                             height: 1
-                         ),)
-                       ],
-                     ),
-                     SizedBox(height: height*0.008,),
-                     Row(
-                       mainAxisAlignment: MainAxisAlignment.start,
-                       children: [
-                         SizedBox(width: width*0.12,),
-                         Text('Phone number  : 9012890134 ', textAlign: TextAlign.left, style: TextStyle(
-                             color: Color.fromRGBO(76, 76, 76, 1),
-                             fontFamily: 'regular',
-                             fontSize: height*0.015,
-                             letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                             fontWeight: FontWeight.normal,
-                             height: 1
-                         ),)
-                       ],
-                     ),
+                   )
 
-
-                   ],
-                 ),
-               ),
-
+                 ]
              ),
+         ),
+
+
+
+                 ],
            ),
-         ],
+         )
+           /*Column(
+           crossAxisAlignment: CrossAxisAlignment.start,
+           children: [
+             Padding(
+               padding: const EdgeInsets.all(10.0),
+               child: Row(
+                 mainAxisAlignment: MainAxisAlignment.start,
+                 children: [
+                   Text('Choose address', textAlign: TextAlign.center, style: GoogleFonts.inter(
+                       color: Color.fromRGBO(25, 25, 25, 1),
+                       fontSize: 16,
+                       letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                       fontWeight: FontWeight.normal,
+                       height: 1
+                   ),),
+                   Spacer(),
+                   Text('Add address', textAlign: TextAlign.center, style: GoogleFonts.inter(
+                       color: Color.fromRGBO(11, 144, 97, 1),
+                       fontSize: 14,
+                       letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                       fontWeight: FontWeight.normal,
+                       height: 1
+                   ),),
+
+                 ],
+               ),
+             ),
+             Padding(
+               padding: const EdgeInsets.only(left:4,right: 10),
+               child: Container(
+                 //width: width*0.9,
+                 // height: height*0.146,
+                 decoration: BoxDecoration(
+                    color:  Color.fromRGBO(241, 253, 249, 1),
+                 ),
+                 child: Padding(
+                   padding: const EdgeInsets.fromLTRB(0,10,0,15),
+                   child: Column(
+                     children: [
+                       Row(
+                         mainAxisAlignment: MainAxisAlignment.start,
+                         children: [
+                           Container(
+                             width: width*0.1,
+                             height: height*0.027,
+                             decoration: BoxDecoration(
+                               shape: BoxShape.circle,
+                               color: Colors.white,
+                               border: Border.all(color: Colors.green, width: 2),
+                             ),
+                             child: isSelected
+                                 ? Center(
+                               child: Container(
+                                 width: height*0.05,
+                                 height: height*0.015,
+                                 decoration: BoxDecoration(
+                                    color : Color.fromRGBO(11, 144, 97, 1),
+                                   shape: BoxShape.circle,
+                                 ),
+                               ),
+                             )
+                                 : null,
+                           ),
+                           SizedBox(width: width*0.02,),
+                           Row(
+                             mainAxisAlignment: MainAxisAlignment.start,
+                             children: [
+                               Text('Home', textAlign: TextAlign.center, style: TextStyle(
+                                   color: Color.fromRGBO(25, 25, 25, 1),
+                                   fontFamily: 'regular',
+                                   fontSize: height*0.02,
+                                   letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                                   fontWeight: FontWeight.w600,
+                                   height: 1
+                               ),),
+
+                             ],
+                           ),
+                           Spacer(),
+                           Row(
+                             mainAxisAlignment: MainAxisAlignment.start,
+                             children: [
+                               SvgPicture.asset("assets/images/edit.svg",height: 15,),
+                               SizedBox(width: 8,),
+                               Text('Edit', textAlign: TextAlign.center, style: TextStyle(
+                                   color: Color.fromRGBO(25, 25, 25, 1),
+                                   fontFamily: 'regular',
+                                   fontSize:12,
+                                   letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                                   fontWeight: FontWeight.normal,
+                                   height: 1
+                               ),),
+                             ],
+                           )
+
+
+
+                         ],
+                       ),
+                       SizedBox(height: height*0.014,),
+                       Row(
+                         mainAxisAlignment: MainAxisAlignment.start,
+                         children: [
+                           SizedBox(width: width*0.12,),
+                           Text('GR homes, 23/12,  Bengaluru, BENGALURU,\nKARNATAKA 560068 India, ', textAlign: TextAlign.left, style: TextStyle(
+                               color: Color.fromRGBO(76, 76, 76, 1),
+                               fontFamily: 'regular',
+                               fontSize: height*0.015,
+                               letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                               fontWeight: FontWeight.normal,
+                               height: 1
+                           ),)
+                         ],
+                       ),
+                       SizedBox(height: height*0.008,),
+                       Row(
+                         mainAxisAlignment: MainAxisAlignment.start,
+                         children: [
+                           SizedBox(width: width*0.12,),
+                           Text('Phone number  : 9012890134 ', textAlign: TextAlign.left, style: TextStyle(
+                               color: Color.fromRGBO(76, 76, 76, 1),
+                               fontFamily: 'regular',
+                               fontSize: height*0.015,
+                               letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                               fontWeight: FontWeight.normal,
+                               height: 1
+                           ),)
+                         ],
+                       ),
+
+
+                     ],
+                   ),
+                 ),
+
+               ),
+             ),
+             SizedBox(height: 10,),
+             Padding(
+               padding: const EdgeInsets.only(right: 10,left: 4),
+               child: Container(
+                 //width: width*0.9,
+                 // height: height*0.146,
+                 decoration: BoxDecoration(
+                  // color:  Color.fromRGBO(241, 253, 249, 1),
+                 ),
+                 child: Padding(
+                   padding: const EdgeInsets.fromLTRB(0,10,0,15),
+                   child: Column(
+                     children: [
+                       Row(
+                         mainAxisAlignment: MainAxisAlignment.start,
+                         children: [
+                           Container(
+                             width: width*0.1,
+                             height: height*0.027,
+                             decoration: BoxDecoration(
+                               shape: BoxShape.circle,
+                               color: Colors.white,
+                               border: Border.all(color: Colors.green, width: 2),
+                             ),
+                             child: (isSelected==false)
+                                 ? Center(
+                               child: Container(
+                                 width: height*0.05,
+                                 height: height*0.015,
+                                 decoration: BoxDecoration(
+                                   color : Color.fromRGBO(11, 144, 97, 1),
+                                   shape: BoxShape.circle,
+                                 ),
+                               ),
+                             )
+                                 : null,
+                           ),
+                           SizedBox(width: width*0.02,),
+                           Row(
+                             mainAxisAlignment: MainAxisAlignment.start,
+                             children: [
+                               Text('Others', textAlign: TextAlign.center, style: TextStyle(
+                                   color: Color.fromRGBO(25, 25, 25, 1),
+                                   fontFamily: 'regular',
+                                   fontSize: height*0.02,
+                                   letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                                   fontWeight: FontWeight.w600,
+                                   height: 1
+                               ),),
+                               SizedBox(width: 7,),
+                               Container(
+                                 decoration: BoxDecoration(
+                                     borderRadius: BorderRadius.circular(7),
+                                     color: Colors.black.withOpacity(0.06)
+                                 ),
+                                 child:Padding(
+                                   padding: const EdgeInsets.all(8.0),
+                                   child: Text('Home', textAlign: TextAlign.center, style: TextStyle(
+                                       color: Color.fromRGBO(25, 25, 25, 1),
+                                       fontFamily: 'regular',
+                                       fontSize: height*0.015,
+                                       letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                                       fontWeight: FontWeight.normal,
+                                       height: 1
+                                   ),),
+                                 ),
+                               ),
+
+
+                             ],
+                           ),
+                           Spacer(),
+                           Row(
+                             mainAxisAlignment: MainAxisAlignment.start,
+                             children: [
+                               SvgPicture.asset("assets/images/edit.svg",height: 15,),
+                               SizedBox(width: 8,),
+                               Text('Edit', textAlign: TextAlign.center, style: TextStyle(
+                                   color: Color.fromRGBO(25, 25, 25, 1),
+                                   fontFamily: 'regular',
+                                   fontSize:12,
+                                   letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                                   fontWeight: FontWeight.normal,
+                                   height: 1
+                               ),),
+                             ],
+                           )
+
+
+
+                         ],
+                       ),
+                       SizedBox(height: height*0.014,),
+                       Row(
+                         mainAxisAlignment: MainAxisAlignment.start,
+                         children: [
+                           SizedBox(width: width*0.12,),
+                           Text('GR homes, 23/12,  Bengaluru, BENGALURU,\nKARNATAKA 560068 India, ', textAlign: TextAlign.left, style: TextStyle(
+                               color: Color.fromRGBO(76, 76, 76, 1),
+                               fontFamily: 'regular',
+                               fontSize: height*0.015,
+                               letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                               fontWeight: FontWeight.normal,
+                               height: 1
+                           ),)
+                         ],
+                       ),
+                       SizedBox(height: height*0.008,),
+                       Row(
+                         mainAxisAlignment: MainAxisAlignment.start,
+                         children: [
+                           SizedBox(width: width*0.12,),
+                           Text('Phone number  : 9012890134 ', textAlign: TextAlign.left, style: TextStyle(
+                               color: Color.fromRGBO(76, 76, 76, 1),
+                               fontFamily: 'regular',
+                               fontSize: height*0.015,
+                               letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                               fontWeight: FontWeight.normal,
+                               height: 1
+                           ),)
+                         ],
+                       ),
+
+
+                     ],
+                   ),
+                 ),
+
+               ),
+             ),
+           ],
+         ),*/
        ),
      );
    }
@@ -579,8 +723,8 @@ class PriceSummary2 extends StatelessWidget {
                     Text(
                       'Price Details',
                       style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700
+                          fontSize: 14,
+                          fontWeight: FontWeight.w900
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -641,7 +785,7 @@ class PriceSummary2 extends StatelessWidget {
           label,
           style: TextStyle(
             fontWeight: isTotal ? FontWeight.bold : null,
-            fontSize: isTotal ? 16 : 14,
+            fontSize: isTotal ? 13 : 12,
           ),
         ),
         Row(
@@ -674,3 +818,202 @@ class PriceSummary2 extends StatelessWidget {
     );
   }
 }
+
+void showBottomPopup(BuildContext context,var height,var width) {
+  final paymentController=Get.find<PaymentController>();
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.white,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    builder: (context) {
+      return FractionallySizedBox(
+        heightFactor: 0.62, // 50% of screen height
+        widthFactor: 1,
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Choose a Delivery Address', textAlign: TextAlign.center, style: TextStyle(
+                  color: Color.fromRGBO(25, 25, 25, 1),
+                  fontFamily: 'Inter',
+                  fontSize: 14,
+                  letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                  fontWeight: FontWeight.w700,
+                  height: 1
+              ),),
+              SizedBox(height:height*0.02),
+              InkWell(
+                onTap: ()
+                {
+                  Get.to(()=>AddAdressScreen());
+                },
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                     SvgPicture.asset("assets/images/addressplus.svg"),
+                    SizedBox(width: 15,),
+                    Text('Add address', textAlign: TextAlign.center, style: TextStyle(
+                        color: Color.fromRGBO(11, 144, 97, 1),
+                        fontFamily: 'Inter',
+                        fontSize: 14,
+                        letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                        fontWeight: FontWeight.w600,
+                        height: 1
+                    ),)
+                  ],
+                ),
+              ),
+              SizedBox(height: 25,),
+              Text('Select Delivery Address', textAlign: TextAlign.left, style: TextStyle(
+                  color: Color.fromRGBO(25, 25, 25, 1),
+                  fontFamily: 'Inter',
+                  fontSize: 14,
+                  letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                  fontWeight: FontWeight.w700,
+                  height: 1
+              ),),
+
+
+              Obx(
+                ()=> ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: paymentController.addressList.length,
+                  itemBuilder: (context, index) {
+                    final address = paymentController.addressList[index];
+                    return    InkWell(
+                      onTap: ()
+                      async {
+                       await paymentController.setDefaultAddress(index);
+                        paymentController.getDefaultAddress();
+                        Navigator.of(context).pop();
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(0,10,0,10),
+                        child: Column(
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: [
+
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.start,
+                                    children: [
+                                      Text(address?.name?? " ", textAlign: TextAlign.center, style: TextStyle(
+                                          color: Color.fromRGBO(25, 25, 25, 1),
+                                          fontFamily: 'regular',
+                                          fontSize: height*0.02,
+                                          letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                                          fontWeight: FontWeight.w600,
+                                          height: 1
+                                      ),),
+                                      Container(
+                                        decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(7),
+                                            color: Colors.black.withOpacity(0.06)
+                                        ),
+                                        child:Padding(
+                                          padding: const EdgeInsets.all(8.0),
+                                          child: Text(address?.addresstype?? "Home", textAlign: TextAlign.center, style: TextStyle(
+                                              color: Color.fromRGBO(25, 25, 25, 1),
+                                              fontFamily: 'regular',
+                                              fontSize: height*0.015,
+                                              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                                              fontWeight: FontWeight.normal,
+                                              height: 1
+                                          ),),
+                                        ),
+                                      ),
+
+                                    ],
+                                  ),
+                                  Spacer(),
+                                  InkWell(
+                                    onTap: ()
+                                    {
+                                      /*Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => AddAdressScreen(
+                                            addressModel: address,
+                                            index: index,
+                                          ),
+                                        ),
+                                      );*/
+                                    },
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      children: [
+                                        SvgPicture.asset("assets/images/edit.svg",height: 15,),
+                                        SizedBox(width: 8,),
+                                        Text('Edit', textAlign: TextAlign.center, style: TextStyle(
+                                            color: Color.fromRGBO(25, 25, 25, 1),
+                                            fontFamily: 'regular',
+                                            fontSize:12,
+                                            letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                                            fontWeight: FontWeight.normal,
+                                            height: 1
+                                        ),),
+                                      ],
+                                    ),
+                                  )
+
+
+
+                                ],
+                              ),
+                              SizedBox(height: height*0.014,),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: [
+
+                                  Text('${address?.houseNo?? " "} ,${address?.street?? " "}, ${address?.landmark?? ' '} ,${address?.city?? " "},\n${address?.state?? " "} ,${address?.pincode?? " "} ,India, ', textAlign: TextAlign.left, style: TextStyle(
+                                      color: Color.fromRGBO(76, 76, 76, 1),
+                                      fontFamily: 'regular',
+                                      fontSize: height*0.015,
+                                      letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                                      fontWeight: FontWeight.normal,
+                                      height: 1
+                                  ),)
+                                ],
+                              ),
+                              SizedBox(height: height*0.008,),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: [
+
+                                  Text('Phone number  : ${address?.phone ?? " "} ', textAlign: TextAlign.left, style: TextStyle(
+                                      color: Color.fromRGBO(76, 76, 76, 1),
+                                      fontFamily: 'regular',
+                                      fontSize: height*0.015,
+                                      letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                                      fontWeight: FontWeight.normal,
+                                      height: 1
+                                  ),)
+                                ],
+                              ),
+
+
+                            ]
+                        ),
+                      ),
+                    );
+
+                  },
+                ),
+              )
+
+
+
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+
