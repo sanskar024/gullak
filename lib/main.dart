@@ -12,10 +12,13 @@ import 'package:hello_store/screens/address_screen.dart';
 import 'package:hello_store/screens/category_product.dart';
 import 'package:hello_store/screens/coupon_screen.dart';
 
-
+//import 'package:hello_store/screens/login_screen2.dart';
 import 'package:hello_store/screens/home_menu.dart';
+import 'package:hello_store/screens/login_screen.dart';
+import 'package:hello_store/screens/login_screen2.dart';
 import 'package:hello_store/screens/my_orders_screen.dart';
 
+//import 'package:hello_store/notification_service.dart';
 import 'package:hello_store/screens/home_menu.dart';
 import 'package:hello_store/screens/splash_screen.dart';
 
@@ -53,11 +56,12 @@ class App extends StatelessWidget {
 
       home:
           (isLoggedIn)
-              ? //CheckoutScreen()
-               HomeMenu()
-              :// LoginScreen(), // Set your desired starting screen
+             ? //CheckoutScreen()
+              HomeMenu()
+           :
+        LoginScreen2() // Set your desired starting screen
 
-       SplashScreen(),
+      //SplashScreen(),
 
     );
   }

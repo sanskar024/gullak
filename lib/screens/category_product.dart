@@ -5,10 +5,12 @@ import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:hello_store/controllers/cart_controller.dart';
 import 'package:hello_store/controllers/homepage_controller.dart';
 import 'package:hello_store/controllers/product_details_cotroller.dart';
 import 'package:hello_store/screens/cart_screen.dart';
 import 'package:hello_store/screens/product_details_screen.dart';
+import 'package:hello_store/widgets/projectDisplay.dart';
 
 import 'home_menu.dart';
 import 'homepage.dart';
@@ -24,6 +26,8 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
   final homecontroller=Get.find<HomePageController>();
   final productcontroller=Get.find<ProductDetailsCotroller>();
   final appcontroller = Get.find<AppScreenController>();
+  final CartController cartcontroller=Get.find<CartController>();
+
   int currentIndexCategory = 0;
 
   @override
@@ -278,21 +282,36 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Grocery', textAlign: TextAlign.left, style: GoogleFonts.inter(
-              color: Color.fromRGBO(25, 25, 25, 1),
-              fontSize: 16,
-              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-              fontWeight: FontWeight.w600,
-              height: 1
-          ),),
-          SizedBox(height: height*0.015,),
-          SizedBox(
-            width: width,
-            height: calcHeight,
-            child: GridView.builder(
+          // Text('${appcontroller.passedIndex} ${appcontroller.selCategoryKey} c', textAlign: TextAlign.left, style: GoogleFonts.inter(
+          //     color: Color.fromRGBO(25, 25, 25, 1),
+          //     fontSize: 16,
+          //     letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+          //     fontWeight: FontWeight.w600,
+          //     height: 1
+          // ),),
+          // SizedBox(height: height*0.015,),
+           StreamBuilder<List<Map<String, dynamic>>>(
+  stream: homecontroller.fetchProductsByCategory(appcontroller.selCategoryKey.value),
+  builder: (context, snapshot) {
+    if (snapshot.connectionState == ConnectionState.waiting) {
+      return Center(child: CircularProgressIndicator());
+    }
+
+    if (snapshot.hasError) {
+      return Center(child: Text('Error: ${snapshot.error}'));
+    }
+
+    final productList = snapshot.data ?? [];
+
+    if (productList.isEmpty) {
+      return Center(child: Text('No products found'));
+    }
+
+
+return  GridView.builder(
               shrinkWrap: true,
               physics: NeverScrollableScrollPhysics(), // Prevent scroll if inside another scroll
-              itemCount: homecontroller.productList.length,
+              itemCount: productList.length,
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 3, // 3 columns
                 crossAxisSpacing: 10,
@@ -300,7 +319,7 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
                 childAspectRatio: 0.6, // Adjust this to fit your layout nicely
               ),
               itemBuilder: (context, index) {
-                var item = homecontroller.productList[index]; 
+                var item = productList[index]; 
                 return InkWell(
                   onTap: ()
                   {
@@ -337,7 +356,7 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
                                         borderRadius: BorderRadius.only(topLeft: Radius.circular(10)),
                                       ),
                                       child: Text(
-                                        "55%\nOFF",
+                                        "10%\nOFF",
                                         style: TextStyle(
                                           color: Colors.white,
                                           fontSize: height * 0.008,
@@ -382,22 +401,19 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
                               ),
                             ),
                             SizedBox(height: height * 0.01),
+                            // Text(
+                            //   '',
+                            //   textAlign: TextAlign.left,
+                            //   style: GoogleFonts.inter(
+                            //     color: Color.fromRGBO(127, 127, 127, 1),
+                            //     fontSize: 10,
+                            //     fontWeight: FontWeight.normal,
+                            //     height: 1,
+                            //   ),
+                            // ),
+                            // SizedBox(height: height * 0.007),
                             Text(
-                              'HAPPY CULTURES',
-                              textAlign: TextAlign.left,
-                              style: GoogleFonts.inter(
-                                color: Color.fromRGBO(127, 127, 127, 1),
-                                fontSize: 10,
-                                fontWeight: FontWeight.normal,
-                                height: 1,
-                              ),
-                            ),
-                            SizedBox(height: height * 0.007),
-                            Text(
-                              (item['title']['ar'] ?? "No Name").toString().substring(0,
-                                  (item['title']['ar'] ?? "No Name").toString().length > 13 ? 13 : (item['title']['ar'] ?? "No Name").toString().length
-                              ) +
-                                  ((item['title']['ar'] ?? "No Name").toString().length > 13 ? "..." : ""),
+                              '${item['title']['en'] ?? "No Name"}',
                               textAlign: TextAlign.left,
                               style: GoogleFonts.inter(
                                 color: Color.fromRGBO(25, 25, 25, 1),
@@ -405,13 +421,14 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
                                 fontWeight: FontWeight.w500,
                                 height: 1,
                               ),
+
                             ),
 
                             SizedBox(height: height * 0.006),
                             Row(
                               children: [
                                 Text(
-                            "₹${item['price'] ?? '189'}",
+                            "₹${item['price'] ?? '0'}",
                                   style: TextStyle(
                                     fontSize: height * 0.016,
                                     fontWeight: FontWeight.bold,
@@ -419,7 +436,7 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
                                 ),
                                 SizedBox(width: width * 0.02),
                                 Text(
-                                  "₹${((item['price'] ?? 189) + 40)}",
+                                  "₹${((item['price'] ?? 0) + 10)}",
                                   style: TextStyle(
                                     fontSize: height * 0.016,
                                     color: Colors.black.withOpacity(0.4),
@@ -435,10 +452,12 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
                   ),
                 );
               },
-            ),
-          )
-
-    
+            );
+        
+  
+  },
+),
+         
         ],
       ),
     );
@@ -452,12 +471,16 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
         scrollDirection: Axis.horizontal,
         itemCount: homecontroller.categoryList.length,
         itemBuilder: (context, index) {
+          var productDetails = homecontroller.categoryList[index];
           String? title = homecontroller.categoryList[index].title;
+            String? category_id = homecontroller.categoryList[index].category_id;
           bool isSelected = appcontroller.passedIndex.value == index;
 
           return InkWell(
             onTap: () {
               appcontroller.passedIndex.value=index;
+              print('check===> ${productDetails?.title}');
+              appcontroller.selCategoryKey.value=category_id;
               setState(() {
 
               });

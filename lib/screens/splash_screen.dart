@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:hello_store/screens/splash_login_screen.dart';
+import 'package:hello_store/utils/app_colors.dart';
 import 'login_screen.dart';
 import 'home_menu.dart';
 
@@ -22,7 +24,7 @@ class _SplashScreenState extends State<SplashScreen> {
     Timer(const Duration(seconds: 2), () {
       final isLoggedIn = FirebaseAuth.instance.currentUser != null;
       if (isLoggedIn) {
-        Get.off(() => const HomeMenu());
+       Get.off(() => const HomeMenu());
       } else {
         Get.off(() => SplashLoginScreen());
       }
@@ -45,11 +47,11 @@ class _SplashScreenState extends State<SplashScreen> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Colors.teal.withOpacity(0.1),   // Light greenish-blue top
-              Colors.white,                   // White middle
-              Colors.orange.withOpacity(0.1), // Light orangish-yellow bottom
+             Color.fromRGBO(207,244, 252,1),
+              //Colors.white,                   // White middle
+              Color.fromRGBO(250,227,209,1),
             ],
-            stops: const [0, 0.5, 1],
+            stops: const [0.1,1],
           ),
         ),
         child: Center(
@@ -58,19 +60,23 @@ class _SplashScreenState extends State<SplashScreen> {
             text: TextSpan(
               children: [
                 TextSpan(
-                  text: 'Hello',
+                  text: 'HELLO',
                   style: TextStyle(
-                    fontSize: getResponsiveFont(46),
-                    fontWeight: FontWeight.bold,
-                    color: Colors.blue,
+                     fontFamily: 'bold',
+                    fontSize: getResponsiveFont(30),
+                 //   fontWeight: FontWeight.bold,
+
+                    color: AppColors.hellocolor
                   ),
                 ),
                 TextSpan(
-                  text: ' Stores',
+                  text: ' STORES',
                   style: TextStyle(
-                    fontSize: getResponsiveFont(46),
-                    fontWeight: FontWeight.normal,
-                    color: Colors.orange,
+                    fontSize: getResponsiveFont(30),
+                    fontFamily: 'Gilroy',
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.storescolor,
+                    //fontFamily: GoogleFonts.gilr
                   ),
                 ),
               ],

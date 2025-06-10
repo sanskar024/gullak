@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:hello_store/screens/login_screen.dart';
+
+import '../utils/app_colors.dart';
 
 class SplashLoginScreen extends StatelessWidget {
   @override
@@ -55,14 +58,22 @@ class SplashLoginScreen extends StatelessWidget {
         ),
         children: [
           TextSpan(
-            text: "HELLO ",
-            style: TextStyle(color: Colors.blue),
+            text: 'HELLO',
+            style: TextStyle(
+                fontFamily: 'bold2',
+                //   fontWeight: FontWeight.bold,
+                color: AppColors.hellocolor,
+
+            ),
           ),
           TextSpan(
-            text: "STORES",
+            text: ' STORES',
             style: TextStyle(
-              color: Colors.orange,
-              fontWeight: FontWeight.normal,
+
+              fontFamily: 'regular2',
+              fontWeight: FontWeight.w800,
+              color: AppColors.storescolor,
+              //fontFamily: GoogleFonts.gilr
             ),
           ),
         ],
@@ -118,6 +129,7 @@ Widget _buildThreeImages(double screenWidth, double screenHeight) {
           style: TextStyle(
             fontSize: screenWidth * 0.06,
             fontWeight: FontWeight.bold,
+            fontFamily: 'italic2',
             color: Colors.black,
             height: 1.3,
           ),
@@ -125,12 +137,12 @@ Widget _buildThreeImages(double screenWidth, double screenHeight) {
       ),
       SizedBox(height: screenHeight * 0.03),
       Padding(
-        padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.01),
+        padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.03),
         child: Text(
           "Discover everyday fresh and healthy groceries at prices cheaper than your local supermarket — with great discounts and cashbacks too!",
           textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: screenWidth * 0.038,
+          style: GoogleFonts.inter(
+            fontSize: screenWidth * 0.032,
             color: Colors.grey[700],
             height: 1.5,
           ),
@@ -151,14 +163,14 @@ Widget _buildThreeImages(double screenWidth, double screenHeight) {
           decoration: BoxDecoration(
             color: Color(0xFF0B9061),
             borderRadius: BorderRadius.circular(screenWidth * 0.03),
-            boxShadow: [
+           /* boxShadow: [
               BoxShadow(
                 color: Colors.green.withOpacity(0.3),
                 blurRadius: screenWidth * 0.02,
                 spreadRadius: screenWidth * 0.005,
                 offset: Offset(0, screenHeight * 0.005),
               )
-            ],
+            ],*/
           ),
           child: TextButton(
             onPressed: () {
@@ -194,7 +206,7 @@ Widget _buildThreeImages(double screenWidth, double screenHeight) {
             },
             child: Text(
               "Login / Sign up",
-              style: TextStyle(
+              style: GoogleFonts.inter(
                 color: Color(0xFF0B9061),
                 fontSize: screenWidth * 0.045,
                 fontWeight: FontWeight.w600,

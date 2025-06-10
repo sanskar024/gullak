@@ -119,7 +119,43 @@ class SignupScreen extends StatelessWidget {
                       ),
                     ),
                     SizedBox(height: screenHeight * 0.03),
-
+  // Phone Number Input
+                    Text(
+                      "Phone number",
+                      style: TextStyle(
+                        fontSize: screenWidth * 0.042,
+                        color: Colors.grey[600],
+                      ),
+                    ),
+                    SizedBox(height: screenHeight * 0.012),
+                    Container(
+                      height: screenHeight * 0.065,
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Colors.grey.shade400),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Row(
+                        children: [
+                          const Text(
+                            "+91",
+                            style: TextStyle(fontSize: 16),
+                          ),
+                          const Icon(Icons.keyboard_arrow_down),
+                          const VerticalDivider(),
+                          const Expanded(
+                            child: TextField(
+                              keyboardType: TextInputType.phone,
+                              decoration: InputDecoration(
+                                border: InputBorder.none,
+                                hintText: 'Enter phone number',
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(height: screenHeight * 0.03),
                     // OR Separator
                     Row(
                       children: [

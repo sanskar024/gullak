@@ -9,6 +9,8 @@ class AppColors {
   static const borderColor = Color(0xFFE8E8E8);
   static const ratingStar = Color(0xFFFFA500);
   static const white = Color(0xFFFFFFFF);
+  static const hellocolor=Color.fromRGBO(17,139, 171,1);
+  static const storescolor= Color.fromRGBO(241, 90, 41,1);
 }
 
 class AppTextStyles {
