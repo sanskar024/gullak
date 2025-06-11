@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:hello_store/screens/signup_screen.dart';
+
+import '../utils/app_colors.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -20,7 +23,6 @@ class LoginScreen extends StatelessWidget {
         children: [
           // 1) Full-screen white background
           Container(color: Colors.white),
-
           // 2) Gradient Header on top (still rectangular)
           Container(
   height: h * 0.13,
@@ -29,8 +31,9 @@ class LoginScreen extends StatelessWidget {
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
       colors: [
-        Color(0xFFFFE0B2),
-        Colors.white,
+        Color.fromRGBO(207,244, 252,1),
+        //Colors.white,                   // White middle
+        Color.fromRGBO(250,227,209,1),
       ],
     ),
   ),
@@ -52,17 +55,21 @@ class LoginScreen extends StatelessWidget {
                         TextSpan(
                           text: 'HELLO',
                           style: TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.blue,
+                            fontFamily: 'bold2',
+                            fontSize: 23,
+                            //   fontWeight: FontWeight.bold,
+                            color: AppColors.hellocolor,
+
                           ),
                         ),
                         TextSpan(
                           text: ' STORES',
                           style: TextStyle(
                             fontSize: 24,
-                            fontWeight: FontWeight.normal,
-                            color: Colors.orange,
+                            fontFamily: 'regular2',
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.storescolor,
+                            //fontFamily: GoogleFonts.gilr
                           ),
                         ),
                       ],
@@ -86,6 +93,7 @@ class LoginScreen extends StatelessWidget {
             right: 0,
             bottom: 0,
             child: Container(
+
               // <-- move decoration here
               decoration: BoxDecoration(
                 color: Colors.white,
@@ -95,24 +103,24 @@ class LoginScreen extends StatelessWidget {
                 ),
               ),
               child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: w * 0.06, vertical: h * 0.03),
+                padding: EdgeInsets.symmetric(horizontal: w * 0.06, vertical: h * 0.02),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // remove inner Container; content flows directly
-                    SizedBox(height: h * 0.02),
+                    SizedBox(height: h * 0.023),
                     Text(
-                      "Login for the best experience",
-                      style: TextStyle(
+                      "Sign in for the best experience",
+                      style: GoogleFonts.sourceSans3(
                         fontSize: w * 0.05,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                         color: Colors.black87,
                       ),
                     ),
-                    SizedBox(height: h * 0.01),
+                    // SizedBox(height: h * 0.002),
                     Text(
                       "Enter your phone number to continue",
-                      style: TextStyle(
+                      style: GoogleFonts.inter(
                         fontSize: w * 0.04,
                         color: Colors.grey[700],
                       ),
@@ -120,14 +128,14 @@ class LoginScreen extends StatelessWidget {
                     SizedBox(height: h * 0.03),
                     Text(
                       "Phone number",
-                      style: TextStyle(
+                      style: GoogleFonts.inter(
                         fontSize: w * 0.042,
                         color: Colors.grey[600],
                       ),
                     ),
                     SizedBox(height: h * 0.005),
                     Container(
-                      height: h * 0.065,
+                      height: h * 0.058,
                       decoration: BoxDecoration(
                         border: Border.all(color: Colors.grey.shade400),
                         borderRadius: BorderRadius.circular(smallRadius),
@@ -136,8 +144,8 @@ class LoginScreen extends StatelessWidget {
                       child: Row(
                         children: [
                           const Text("+91", style: TextStyle(fontSize: 16)),
-                          const Icon(Icons.keyboard_arrow_down),
-                          const VerticalDivider(),
+                          const Icon(Icons.arrow_drop_down_outlined,size: 25,),
+                         // const VerticalDivider(),
                           const Expanded(
                             child: TextField(
                               keyboardType: TextInputType.phone,
@@ -158,7 +166,8 @@ class LoginScreen extends StatelessWidget {
                         Expanded(child: Divider(color: Colors.grey.shade400)),
                         const Padding(
                           padding: EdgeInsets.symmetric(horizontal: 8.0),
-                          child: Text("OR", style: TextStyle(color: Colors.grey)),
+                          child: Text("OR", style: TextStyle(  color: Color.fromRGBO(105, 137, 150, 1),
+                          fontSize: 16)),
                         ),
                         Expanded(child: Divider(color: Colors.grey.shade400)),
                       ],
@@ -195,14 +204,14 @@ class LoginScreen extends StatelessWidget {
                     Center(
                       child: Wrap(
                         children: [
-                          const Text("Don't have an account? ", style: TextStyle(color: Colors.black87)),
+                          const Text("Don't have an account? ", style: TextStyle(  color: Color.fromRGBO(97, 97, 97, 1),)),
                           GestureDetector(
                             onTap: () => Get.off(() => const SignupScreen()),
                             child: const Text(
                               "Sign Up",
                               style: TextStyle(
-                                color: Colors.green,
-                                fontWeight: FontWeight.w500,
+                                color: Color.fromRGBO(62, 180, 137, 1),
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),
@@ -236,29 +245,31 @@ class LoginScreen extends StatelessWidget {
                       child: Wrap(
                         alignment: WrapAlignment.center,
                         children: [
-                          const Text(
+                          Text(
                             "By continuing you agree to the Hello Store’s ",
-                            style: TextStyle(fontSize: 12, color: Colors.grey),
+                            style: GoogleFonts.inter(fontSize: 11, color: Colors.grey),
                           ),
                           GestureDetector(
                             onTap: () {},
-                            child: const Text(
+                            child: Text(
                               "Terms of Services",
-                              style: TextStyle(
-                                color: Colors.green,
-                                fontSize: 12,
+                              style: GoogleFonts.inter(
+                                color: Color.fromRGBO(62, 180, 137, 1),
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
                                 decoration: TextDecoration.underline,
                               ),
                             ),
                           ),
-                          const Text(" and ", style: TextStyle(fontSize: 12, color: Colors.grey)),
+                          const Text(" and ", style: TextStyle(fontSize: 11, color: Colors.grey)),
                           GestureDetector(
                             onTap: () {},
-                            child: const Text(
+                            child:  Text(
                               "Privacy Policy",
-                              style: TextStyle(
-                                color: Colors.green,
-                                fontSize: 12,
+                              style: GoogleFonts.inter(
+                                color: Color.fromRGBO(62, 180, 137, 1),
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
                                 decoration: TextDecoration.underline,
                               ),
                             ),

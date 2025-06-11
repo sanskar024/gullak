@@ -114,9 +114,18 @@ flutter:
     - family: bold
       fonts:
         - asset: assets/fonts/Inter_18pt-Bold.ttf
+    - family: bold2
+      fonts:
+        - asset: assets/fonts/Gilroy-Bold.ttf
     - family: regular
       fonts:
         - asset: assets/fonts/Inter_18pt-Regular.ttf
+    - family: regular2
+      fonts:
+        - asset: assets/fonts/Gilroy-Regular.ttf
+    - family: italic2
+      fonts:
+        - asset: assets/fonts/Gilroy-Bold-Italic.ttf
     - family: light
       fonts:
         - asset: assets/fonts/Inter_28pt-Light.ttf
@@ -143,6 +152,16 @@ flutter:
         - asset: assets/fonts/Poppins-Bold.ttf
           weight: 800
 
+    - family: Gilroy
+      fonts:
+        - asset: assets/fonts/Gilroy-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Gilroy-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Gilroy-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Gilroy-Bold.ttf
+          weight: 800
 
 
 

@@ -8,6 +8,7 @@ import 'package:get/get_core/src/get_main.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hello_store/controllers/myorders_controller.dart';
 import 'package:hello_store/screens/expandable_item_card2.dart';
+import 'package:intl/intl.dart';
 
 import 'home_menu.dart';
 
@@ -22,13 +23,16 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
 
   final myorderscontroller=Get.put<MyOrdersController>(MyOrdersController());
   final appcontroller = Get.find<AppScreenController>();
+  String formatted="";
 
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-     myorderscontroller.fetchOrderedProducts();
+     //myorderscontroller.fetchOrderedProducts();
      myorderscontroller.fetchOrdersWithProductDetails();
+
+
 
 
     return Scaffold(
@@ -119,13 +123,29 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
     );
   }
 
+
+
+  String getdate(String datefromdb)
+  {
+    String currentDateTimeString =datefromdb;
+
+    // Step 1: Parse the string to DateTime
+    DateTime dateTime = DateTime.parse(currentDateTimeString);
+
+    // Step 2: Format the DateTime
+    return "Ordered At : "+  DateFormat("dd MMM, hh:mm a").format(dateTime);
+  }
+
   Widget  _buildOrders(height,width,context)
   {
     return  ListView.builder(
         physics: ScrollPhysics(),  // add this
         shrinkWrap: true,
+        padding: EdgeInsets.zero,
         itemCount: myorderscontroller.myorderslist.length,
         itemBuilder: (context, index) {
+
+
           final order = myorderscontroller.myorderslist[index];
           final products = List<Map<String, dynamic>>.from(order['productDetails']);
 
@@ -315,7 +335,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
   Widget _buildItem(height,width,context,string,color,product,order)
   {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 0,8,10),
+      padding: const EdgeInsets.fromLTRB(8, 1,24,10),
       child: Column(
         children: [
           Row(
@@ -329,7 +349,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                 Image.network(product[0]['img'],height: height*0.09
                 ),
               ),
-              SizedBox(width: width*0.02,),
+              SizedBox(width: width*0.05,),
               Container(
                 height: height*0.09,
                 child: Column(
@@ -338,7 +358,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                   children: [
                     Text('${product[0]['name']}',
                       textAlign: TextAlign.left, style: TextStyle(
-                        color: Color.fromRGBO(25, 25, 25, 1),
+                          color: Color.fromRGBO(102, 102, 102, 1),
                         fontFamily: 'Inter',
                         fontSize:height*0.015,
                         letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
@@ -362,12 +382,23 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                         letterSpacing: 0,
                         fontWeight: FontWeight.normal,
                         height: 1.5 /*PERCENT not supported*/
-                    ),)
+                    ),),
+                    Text(getdate(order['updated_at']) ?? " ",
+
+                      textAlign: TextAlign.left, style: TextStyle(
+                          color: Color.fromRGBO(102, 102, 102, 1),
+                          fontFamily: 'Inter',
+                          fontSize: height*0.016,
+                          letterSpacing: 0,
+                          fontWeight: FontWeight.normal,
+                          height: 1.5 /*PERCENT not supported*/
+                      ),)
                   ],
                 ),
               ),
+
               Spacer(),
-              Icon(Icons.chevron_right,color: Colors.grey,)
+              Icon(Icons.chevron_right,color: Colors.grey,   size: height * 0.035,)
             ],
           ),
           Container(

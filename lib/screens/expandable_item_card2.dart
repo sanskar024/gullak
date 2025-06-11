@@ -1,6 +1,7 @@
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 class ExpandableItemCard2 extends StatefulWidget {
   final List<Map<String, dynamic>> products;
@@ -15,6 +16,7 @@ class ExpandableItemCard2 extends StatefulWidget {
 }
 
 class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
+  String formatted="";
   bool isExpanded = false;
 
 
@@ -23,8 +25,16 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
     final size = 40.0; // example size
     final height = MediaQuery.of(context).size.height;
 
+    String currentDateTimeString = widget.order['updated_at'];
+
+    // Step 1: Parse the string to DateTime
+    DateTime dateTime = DateTime.parse(currentDateTimeString);
+
+    // Step 2: Format the DateTime
+    formatted = DateFormat("dd MMM, hh:mm a").format(dateTime);
+
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 12, 8, 12),
+      padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -146,6 +156,42 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
             ],
           ),
 
+          Padding(
+            padding: EdgeInsetsGeometry.only(left: 80),
+            child: Row(
+              children: [
+                Text(
+                  ' Ordered At : ${formatted}',
+                  style: TextStyle(
+                    color: Color.fromRGBO(102, 102, 102, 1),
+                    fontFamily: 'Inter',
+                    fontSize: height * 0.016,
+                    fontWeight: FontWeight.normal,
+                    height: 1,
+                  ),
+                ),
+              ],
+            ),
+          ),
+         /* Padding(
+            padding: EdgeInsetsGeometry.only(left: 80),
+            child: Row(
+              children: [
+                Text(
+                  ' Ordered ID : ${widget.}',
+                  style: TextStyle(
+                    color: Color.fromRGBO(102, 102, 102, 1),
+                    fontFamily: 'Inter',
+                    fontSize: height * 0.016,
+                    fontWeight: FontWeight.normal,
+                    height: 1,
+                  ),
+                ),
+              ],
+            ),
+          ),*/
+
+
           // The expandable list
           if (isExpanded)
             Padding(
@@ -173,16 +219,22 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(item['name']??" ", textAlign: TextAlign.left, style: TextStyle(
+                                Text(
+                                  (item['name'] ?? "").toString().length > 50
+                                      ? "${item['name'].toString().substring(0, 50)}..."
+                                      : item['name'].toString(),
+                                  textAlign: TextAlign.left,
+                                  style: TextStyle(
                                     color: Color.fromRGBO(25, 25, 25, 1),
                                     fontFamily: 'Inter',
                                     fontSize: 11,
-                                    letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                                    letterSpacing: 0,
                                     fontWeight: FontWeight.normal,
-                                    height: 1
+                                    height: 1,
+                                  ),
+                                  overflow: TextOverflow.visible,
                                 ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
+
                                 SizedBox(height: 6,),
                                 Row(
                                   children: [
@@ -213,7 +265,9 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                   },
                 ),
               ),
-            )
+            ),
+
+          Divider(thickness: 0.5,),
 
         ],
       ),
