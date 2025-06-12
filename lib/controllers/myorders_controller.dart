@@ -16,7 +16,8 @@ class MyOrdersController extends GetxController
   void onInit() {
     // TODO: implement onInit
     super.onInit();
-    fetchOrderedProducts();
+    //fetchOrderedProducts();
+    fetchOrdersWithProductDetails();
   }
 
   Future<void> fetchOrderedProducts() async {
@@ -72,7 +73,7 @@ class MyOrdersController extends GetxController
 
       // ✅ Example Output
       for (var item in orderedProductDetails) {
-     //   print('Title: ${item['title']}, Quantity: ${item['quantity']}');
+       print('Title: ${item['title']}, Quantity: ${item['quantity']}');
       }
       finalProductList.value=orderedProductDetails;
 
@@ -134,6 +135,8 @@ class MyOrdersController extends GetxController
     }
 
     myorderslist.value = tempOrders;
+    myorderslist.value=myorderslist.reversed.toList();
+
   }
 
 

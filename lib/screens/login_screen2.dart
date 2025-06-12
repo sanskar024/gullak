@@ -21,6 +21,8 @@ class _LoginScreenState extends State<LoginScreen2> {
   final TextEditingController passwordController = TextEditingController();
 
 
+
+
   @override
   Widget build(BuildContext context) {
     double screenHeight = MediaQuery.of(context).size.height;
@@ -69,7 +71,7 @@ class _LoginScreenState extends State<LoginScreen2> {
                                   children: [
                                     SizedBox(height: screenHeight * 0.03),
 
-                                    // Email Field
+                                    //name
                                     TextField(
                                       controller: emailController,
                                       decoration: InputDecoration(
@@ -101,6 +103,13 @@ class _LoginScreenState extends State<LoginScreen2> {
                                         ),
                                       ),
                                     ),
+
+                                 //   SizedBox(height: screenHeight * 0.02),
+
+                                    SizedBox(height: screenHeight * 0.02),
+
+
+
 
 
 

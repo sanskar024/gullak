@@ -19,6 +19,9 @@ class _SignUpScreen2State extends State<SignUpScreen2> {
 
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController mobileController = TextEditingController();
+  final TextEditingController confirmpasswordController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +46,7 @@ class _SignUpScreen2State extends State<SignUpScreen2> {
                         children: [
                           // Black Header (40% of screen)
                           Container(
-                            height: screenHeight * 0.4,
+                            height: screenHeight * 0.25,
                             width: double.infinity,
                             color: Colors.black,
                             padding: EdgeInsets.only(left: 20, bottom: 30),
@@ -68,22 +71,44 @@ class _SignUpScreen2State extends State<SignUpScreen2> {
                                 children: [
                                   SizedBox(height: screenHeight * 0.03),
 
-                                  // Email Field
+
+                                  TextField(
+                                    controller: nameController,
+                                    decoration: InputDecoration(
+                                      hintText: "Shop Name",
+                                      // labelText: "Email",
+                                      border: OutlineInputBorder(),
+                                      suffixIcon: Icon(Icons.person,),
+                                    ),
+                                  ),
+                                  SizedBox(height: screenHeight * 0.02),
+                                  TextField(
+                                    controller: mobileController,
+                                    decoration: InputDecoration(
+                                      hintText: "Mobile Number",
+                                      // labelText: "Email",
+                                      border: OutlineInputBorder(),
+                                      suffixIcon: Icon(Icons.phone,),
+                                    ),
+                                  ),
+                                  SizedBox(height: screenHeight * 0.02),
+
                                   TextField(
                                     controller: emailController,
                                     decoration: InputDecoration(
                                       hintText: "Email",
                                       // labelText: "Email",
                                       border: OutlineInputBorder(),
-                                      suffixIcon: Icon(Icons.check_circle, color: Colors.green),
+                                      suffixIcon: Icon(Icons.email),
                                     ),
                                   ),
 
+
                                   SizedBox(height: screenHeight * 0.02),
 
-                                  // Password Field
+
                                   TextField(
-                                    controller: passwordController,
+                                    controller:passwordController,
                                     obscureText: !_isPasswordVisible,
                                     decoration: InputDecoration(
                                       labelText: "Password",
@@ -100,6 +125,34 @@ class _SignUpScreen2State extends State<SignUpScreen2> {
                                       ),
                                     ),
                                   ),
+
+
+                                  SizedBox(height: screenHeight * 0.02),
+
+
+                                  TextField(
+                                    controller:confirmpasswordController,
+                                    obscureText: !_isPasswordVisible,
+                                    decoration: InputDecoration(
+                                      labelText: "Confirm Password",
+                                      border: OutlineInputBorder(),
+                                      suffixIcon: IconButton(
+                                        icon: Icon(
+                                          _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
+                                        ),
+                                        onPressed: () {
+                                          setState(() {
+                                            _isPasswordVisible = !_isPasswordVisible;
+                                          });
+                                        },
+                                      ),
+                                    ),
+                                  ),
+
+
+
+
+
 
 
                                   SizedBox(height: screenHeight * 0.03),
@@ -119,7 +172,13 @@ class _SignUpScreen2State extends State<SignUpScreen2> {
 
                                         String email = emailController.text.trim();
                                         String password = passwordController.text.trim();
-                                        authController.signup(email, password);
+                                        if(authController.validate(context: context, name: nameController.text
+                                            , mobile: mobileController.text, email: emailController.text,
+                                            password: passwordController.text, confirmPassword: confirmpasswordController.text)
+                                        )
+                                          {
+                                            authController.signup(email, password,nameController.text,mobileController.text);
+                                          }
                                       },
                                       child: Row(
                                         mainAxisAlignment: MainAxisAlignment.center,

@@ -190,7 +190,7 @@ class _ExpandableItemCardState extends State<ExpandableItemCard> {
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                  SizedBox(width:  10),
+                               /*   SizedBox(width:  10),
                                   Text(
                                     "₹${item['old_price'] ?? '199'}",
                                     style: TextStyle(
@@ -198,7 +198,7 @@ class _ExpandableItemCardState extends State<ExpandableItemCard> {
                                       color: Colors.grey,
                                       decoration: TextDecoration.lineThrough,
                                     ),
-                                  ),
+                                  ),*/
                                 ],
                               ),
 
