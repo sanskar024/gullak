@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -45,7 +46,72 @@ class AuthController extends GetxController
     }
   }
 
-  Future<void> signup(String email, String password) async {
+
+  bool validate({
+    required BuildContext context,
+    required String name,
+    required String mobile,
+    required String email,
+    required String password,
+    required String confirmPassword,
+  }) {
+    // Name validation
+    if (name.trim().length < 5) {
+      snackBarMsg("Name must be at least 5 characters");
+      return false;
+    }
+
+    // Mobile validation
+    if (!RegExp(r'^[0-9]{10}$').hasMatch(mobile)) {
+      snackBarMsg("Mobile number must be 10 digits");
+      return false;
+    }
+
+    // Email validation
+    if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w]{2,4}$').hasMatch(email)) {
+      snackBarMsg("Enter a valid email address");
+      return false;
+    }
+
+    // Password validation
+    if (password.length < 6) {
+      snackBarMsg("Password must be at least 6 characters");
+
+      return false;
+    }
+
+    // Confirm password validation
+    if (password != confirmPassword) {
+      snackBarMsg("Passwords do not match");
+      return false;
+    }
+  return true;
+
+  }
+
+  Future<void> storeUserDetails({
+    required String name,
+    required String email,
+    required String mobile,
+  }) async {
+    try {
+      final uid = FirebaseAuth.instance.currentUser!.uid;
+
+      await FirebaseFirestore.instance.collection('users').doc(uid).set({
+        'name': name,
+        'email': email,
+        'mobile': mobile,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+
+      print("✅ User details stored successfully.");
+    } catch (e) {
+      print("❌ Error storing user details: $e");
+    }
+  }
+
+
+  Future<void> signup(String email, String password,String name, String mobile) async {
     if (!isValidEmail(email)) {
       snackBarMsg("Invalid Email ,Please enter a valid email address");
       return;
@@ -61,7 +127,9 @@ class AuthController extends GetxController
       await _auth.createUserWithEmailAndPassword(email: email, password: password);
      await  askLocationPermission();
     //  Get.snackbar("Success", "Signup Successful");
+      storeUserDetails(name: name, email: email, mobile: mobile);
       Get.offAll(()=>HomeMenu());
+
     } catch (e) {
       snackBarMsg(e.toString());
     } finally {

@@ -10,7 +10,14 @@ import 'package:hello_store/screens/track_order_screen.dart';
 import 'package:intl/intl.dart';
 
 class OrderSummaryScreen extends StatefulWidget
+
 {
+  final Map<String, dynamic> order;
+
+
+  const OrderSummaryScreen({Key? key,required this.order}) : super(key: key);
+
+
   @override
   State<OrderSummaryScreen> createState() => _OrderSummaryScreenState();
 }
@@ -92,10 +99,10 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
                 InkWell(
                   onTap: ()
                   {
-                  //  Navigator.push(
-                    //  context,
-                      //MaterialPageRoute(builder: (context) => TrackOrderScreen()),
-                    //);
+                    Navigator.push(
+                     context,
+                    MaterialPageRoute(builder: (context) => TrackOrderScreen(order: widget.order,)),
+                    );
                   },
                   child: Center(
                     child: Container(

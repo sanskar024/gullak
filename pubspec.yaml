@@ -65,7 +65,7 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/app_logo/flutter.png"
+  image_path: "assets/icons/hello_icon.png"
   
 
   # The "flutter_lints" package below contains a set of recommended lints to
@@ -91,6 +91,7 @@ flutter:
     - assets/
     - assets/app_logo/
     - assets/brands/
+    - assets/icons/
     - assets/icons/bottombar/
     - assets/icons/cart/
     - assets/icons/search/

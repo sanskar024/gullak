@@ -20,6 +20,7 @@ import 'package:hello_store/screens/my_orders_screen.dart';
 
 //import 'package:hello_store/notification_service.dart';
 import 'package:hello_store/screens/home_menu.dart';
+import 'package:hello_store/screens/signup_screen2.dart';
 import 'package:hello_store/screens/splash_screen.dart';
 
 import 'package:permission_handler/permission_handler.dart';
@@ -59,7 +60,7 @@ class App extends StatelessWidget {
              ? //CheckoutScreen()
               HomeMenu()
            :
-        LoginScreen2() // Set your desired starting screen
+        SignUpScreen2() // Set your desired starting screen
 
       //SplashScreen(),
 

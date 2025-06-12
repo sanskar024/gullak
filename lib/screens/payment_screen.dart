@@ -604,11 +604,11 @@ class _PaymentScreenState extends State<PaymentScreen> {
     return InkWell(
       onTap: ()
       async {
-        await controller.placeOrder(context);
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => OrderSummaryScreen()),
-        );
+      //  await controller.placeOrder(context);
+        //Navigator.push(
+          //context,
+          //MaterialPageRoute(builder: (context) => OrderSummaryScreen()),
+        //);
       },
       child: Center(
         child: Container(

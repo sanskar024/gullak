@@ -4,12 +4,17 @@ import 'package:flutter_svg/svg.dart';
 
 class TrackOrderScreen extends StatefulWidget
 {
+
+  final Map<String, dynamic> order;
+
+  const TrackOrderScreen({Key? key,required this.order}) : super(key: key);
   @override
   State<TrackOrderScreen> createState() => _TrackOrderScreenState();
 }
 
 class _TrackOrderScreenState extends State<TrackOrderScreen> {
   bool isSelected = true;
+
 
   final List<String> statuses = [
     "Order Confirmed, (Mar 13)",
@@ -101,7 +106,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Order ID: 3354654654526', textAlign: TextAlign.left, style: TextStyle(
+          Text('Order ID: ${widget.order['id'] ?? " "}', textAlign: TextAlign.left, style: TextStyle(
               color: Color.fromRGBO(52, 64, 84, 1),
               fontFamily: 'Inter',
               fontSize: height*0.016,

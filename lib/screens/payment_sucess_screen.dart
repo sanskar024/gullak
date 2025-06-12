@@ -5,12 +5,23 @@ import 'package:get/get_core/src/get_main.dart';
 import 'package:hello_store/screens/my_orders_screen.dart';
 import 'package:hello_store/screens/order_summary_screen.dart';
 
-class PaymentSuccessScreen extends StatelessWidget {
+class PaymentSuccessScreen extends StatefulWidget {
+  final Map<String, dynamic> order;
+
+
+  const PaymentSuccessScreen({Key? key,required this.order}) : super(key: key);
+
+
+  @override
+  State<PaymentSuccessScreen> createState() => _PaymentSuccessScreenState();
+}
+
+class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
   @override
   Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Future.delayed(Duration(seconds: 3), () {
-        Get.to(() => OrderSummaryScreen());
+        Get.to(() => OrderSummaryScreen(order: widget.order,));
       });
     });
 

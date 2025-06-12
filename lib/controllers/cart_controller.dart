@@ -13,7 +13,7 @@ class CartController extends GetxController {
 
   RxInt totalPrice=0.obs;
   RxInt discount=300.obs;
-  RxInt platformFee=02.obs;
+  RxInt platformFee=10.obs;
   RxInt finaltotalPrice=0.obs;
   RxInt totalwithDiscount=0.obs;
   RxInt cartitemslength=0.obs;

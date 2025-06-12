@@ -32,6 +32,14 @@ class AddressController extends GetxController
   String selectedAddressType = "House";
 
 
+
+  @override
+  void onInit() {
+    super.onInit();
+   fetchAndPrintUserDetails();
+  }
+
+
   Future<void> fillTextswithLoction()
   async {
 
@@ -42,6 +50,42 @@ class AddressController extends GetxController
     streetController.text=homecontroller.street2.value??"";
     houseController.text=homecontroller.house.value??"";
 
+  }
+
+
+  Future<Map<String, dynamic>?> getUserDetails() async {
+    try {
+      final uid = FirebaseAuth.instance.currentUser!.uid;
+
+      final docSnapshot = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(uid)
+          .get();
+
+      if (docSnapshot.exists) {
+        return docSnapshot.data(); // Returns Map<String, dynamic>
+      } else {
+        print("⚠️ User document does not exist.");
+        return null;
+      }
+    } catch (e) {
+      print("❌ Error retrieving user details: $e");
+      return null;
+    }
+  }
+
+  void fetchAndPrintUserDetails() async {
+    final userData = await getUserDetails();
+
+    if (userData != null) {
+      nameController.text=userData?['name']??"";
+   phoneController.text=userData?['mobile']??"";
+      print("👤 Name: ${userData['name']}");
+      print("📧 Email: ${userData['email']}");
+      print("📱 Mobile: ${userData['mobile']}");
+    } else {
+      print("⚠️ Failed to fetch user details.");
+    }
   }
 
 

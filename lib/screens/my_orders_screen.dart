@@ -8,6 +8,7 @@ import 'package:get/get_core/src/get_main.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hello_store/controllers/myorders_controller.dart';
 import 'package:hello_store/screens/expandable_item_card2.dart';
+import 'package:hello_store/screens/track_order_screen.dart';
 import 'package:intl/intl.dart';
 
 import 'home_menu.dart';
@@ -54,7 +55,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
      ),
    ),
       body: Obx(
-        ()=>  (myorderscontroller.finalProductList.isEmpty)?Center(
+        ()=>  (myorderscontroller.myorderslist.isEmpty)?Center(
           child: Container(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -334,77 +335,90 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
   }
   Widget _buildItem(height,width,context,string,color,product,order)
   {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 1,24,10),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              Container(
-                height: height*0.1,
-                 width: width*0.2,
-                 color: Color(0xFFF5F5F5),
-                child: //Image.network(item['img'],height: height*0.09
-                Image.network(product[0]['img'],height: height*0.09
+    return InkWell(
+      onTap: ()
+      {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => TrackOrderScreen(order: order,)),
+        );
+      },
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(8, 1,24,10),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Container(
+                  height: height*0.1,
+                   width: width*0.2,
+                   color: Color(0xFFF5F5F5),
+                  child: //Image.network(item['img'],height: height*0.09
+                  Image.network(product[0]['img'],height: height*0.09
+                  ),
                 ),
-              ),
-              SizedBox(width: width*0.05,),
-              Container(
-                height: height*0.09,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    Text('${product[0]['name']}',
-                      textAlign: TextAlign.left, style: TextStyle(
-                          color: Color.fromRGBO(102, 102, 102, 1),
-                        fontFamily: 'Inter',
-                        fontSize:height*0.015,
-                        letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                        fontWeight: FontWeight.normal,
-                        height: 1
-                    ),),
-                    Text( string, textAlign: TextAlign.left, style: TextStyle(
-                        color: color,
-                        fontFamily: 'Inter',
-                        fontSize: height*0.014,
-                        letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                        fontWeight: FontWeight.normal,
-                        height: 1
-                    ),),
-                //    Text('₹${item['price']*item['quantity']}',
-                    Text('₹${order['origin_price']}',
-                      textAlign: TextAlign.left, style: TextStyle(
-                        color: Color.fromRGBO(25, 25, 25, 1),
-                        fontFamily: 'Inter',
-                        fontSize: height*0.016,
-                        letterSpacing: 0,
-                        fontWeight: FontWeight.normal,
-                        height: 1.5 /*PERCENT not supported*/
-                    ),),
-                    Text(getdate(order['updated_at']) ?? " ",
-
-                      textAlign: TextAlign.left, style: TextStyle(
-                          color: Color.fromRGBO(102, 102, 102, 1),
+                SizedBox(width: width*0.05,),
+                Container(
+                  height: height*0.1,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      Text('${product[0]['name']}',
+                        textAlign: TextAlign.left, style: TextStyle(
+                            color: Color.fromRGBO(102, 102, 102, 1),
+                          fontFamily: 'Inter',
+                          fontSize:height*0.015,
+                          letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                          fontWeight: FontWeight.normal,
+                          height: 1
+                      ),),
+                      SizedBox(height: height * 0.005),
+                      Text('Order Id : ${order['id']}',
+                        textAlign: TextAlign.left, style: TextStyle(
+                            color: Color.fromRGBO(102, 102, 102, 1),
+                            fontFamily: 'Inter',
+                            fontSize: height*0.016,
+                            letterSpacing: 0,
+                            fontWeight: FontWeight.normal,
+                            height: 1.5 /*PERCENT not supported*/
+                        ),),
+                      SizedBox(height: height * 0.005),
+                  //    Text('₹${item['price']*item['quantity']}',
+                      Text('₹${order['origin_price']}',
+                        textAlign: TextAlign.left, style: TextStyle(
+                          color: Color.fromRGBO(25, 25, 25, 1),
                           fontFamily: 'Inter',
                           fontSize: height*0.016,
                           letterSpacing: 0,
                           fontWeight: FontWeight.normal,
                           height: 1.5 /*PERCENT not supported*/
-                      ),)
-                  ],
-                ),
-              ),
+                      ),),
 
-              Spacer(),
-              Icon(Icons.chevron_right,color: Colors.grey,   size: height * 0.035,)
-            ],
-          ),
-          Container(
-              width:width*0.9,
-              child: Divider(thickness: 0.5,))
-        ],
+                      Text(getdate(order['updated_at']) ?? " ",
+
+                        textAlign: TextAlign.left, style: TextStyle(
+                            color: Color.fromRGBO(102, 102, 102, 1),
+                            fontFamily: 'Inter',
+                            fontSize: height*0.016,
+                            letterSpacing: 0,
+                            fontWeight: FontWeight.normal,
+                            height: 1.5 /*PERCENT not supported*/
+                        ),)
+                    ],
+                  ),
+                ),
+
+                Spacer(),
+                Icon(Icons.chevron_right,color: Colors.grey,   size: height * 0.035,)
+              ],
+            ),
+            Container(
+                width:width*0.9,
+                child: Divider(thickness: 0.5,))
+          ],
+        ),
       ),
     );
   }

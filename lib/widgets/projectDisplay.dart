@@ -100,8 +100,10 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
                                             widget.homecontroller.getProductIdsFromCart();
                                           },
                                           child: Container(
+
                                             padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                                             decoration: BoxDecoration(
+                                              color: Colors.white,
                                               border: Border.all(color: Colors.green),
                                               borderRadius: BorderRadius.circular(8),
                                             ),

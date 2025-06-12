@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -10,6 +11,7 @@ import 'package:hello_store/screens/add_new_address.dart';
 import 'package:hello_store/screens/expandble_item_card.dart';
 import 'package:hello_store/screens/my_orders_screen.dart';
 import 'package:hello_store/screens/payment_sucess_screen.dart';
+import 'package:hello_store/utils/snackbar.dart';
 
 import '../utils/app_colors.dart';
 import 'cart_screen.dart';
@@ -30,6 +32,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+
+    print("${FirebaseAuth.instance.currentUser?.uid}");
 
     paymentController.getDefaultAddress();
 
@@ -636,14 +640,14 @@ class ProceedToBuySection2 extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      /*Text(
                         '₹${controller.totalwithDiscount}',
                         style: TextStyle(
                           color: AppColors.mediumText,
                           decoration: TextDecoration.lineThrough,
                           fontSize: 14,
                         ),
-                      ),
+                      ),*/
                       const SizedBox(height: 4),
                       Row(
                         children: [
@@ -663,9 +667,24 @@ class ProceedToBuySection2 extends StatelessWidget {
                   const Spacer(),
                   InkWell(
                     onTap: () async {
-                     await paymentController.placeOrder(context);
-                   //   controller.deleteAllCartItems();
-                      Get.to(() => PaymentSuccessScreen());
+                      if(paymentController.addressList.isNotEmpty)
+                        {
+                        var order=  await paymentController.placeOrder(context);
+                          //   controller.deleteAllCartItems();
+                        print(order);
+                        if(order!=null)
+                          {
+                            print("oo");
+                            Get.to(() => PaymentSuccessScreen(order: order,));
+                          }
+
+                        }
+                      else
+                        {
+                          snackBarMsg("Please Add Your Address ");
+                        }
+
+
                     },
                     child: Container(
                       padding: const EdgeInsets.symmetric(
@@ -730,13 +749,13 @@ class PriceSummary2 extends StatelessWidget {
                     const SizedBox(height: 12),
                     DashedDivider(),
                     const SizedBox(height: 12),
-                    _buildPriceRow('Price (${controller.cartItems.length} items)', '₹${controller.finaltotalPrice.value-2}', '${controller.finaltotalPrice.value+300-2}'),
+                    _buildPriceRow('Price (${controller.cartItems.length} items)', '₹${controller.finaltotalPrice.value-2}', null),
                     const SizedBox(height: 8),
-                    _buildPriceRow('Discount', '-₹${controller.discount}', null),
+                 //   _buildPriceRow('Discount', '-₹${controller.discount}', null),
+                   // const SizedBox(height: 8),
+                    _buildPriceRow('Platform fee', '₹${controller.platformFee}', null, isUnderlined: true),
                     const SizedBox(height: 8),
-                    _buildPriceRow('Platform fee', '₹0${controller.platformFee}', null, isUnderlined: true),
-                    const SizedBox(height: 8),
-                    _buildPriceRow('Shipping fee', 'Free', '-40₹', isUnderlined: true),
+                    _buildPriceRow('Shipping fee', 'Free ', '-40₹', isUnderlined: true),
                     const SizedBox(height: 12),
                     DashedDivider(),
                     const SizedBox(height: 12),

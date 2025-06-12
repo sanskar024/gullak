@@ -1,6 +1,7 @@
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:hello_store/screens/track_order_screen.dart';
 import 'package:intl/intl.dart';
 
 class ExpandableItemCard2 extends StatefulWidget {
@@ -33,174 +34,177 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
     // Step 2: Format the DateTime
     formatted = DateFormat("dd MMM, hh:mm a").format(dateTime);
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              // Overlapping avatars
-              SizedBox(
-                width: size + 40,
-                height: size,
-                child: Stack(
-                  children: [
-                    Positioned(
-                      left: 0,
-                      child: CircleAvatar(
-                          radius: size / 2,
-                          backgroundImage:
-                          NetworkImage(widget.products[0]['img'])
-                      ),
-                    ),
-                    Positioned(
-                      left: size * 0.3,
-                      child: CircleAvatar(
-                          radius: size / 2,
-                          backgroundImage:
-                          NetworkImage(widget.products[1]['img'])
-                      ),
-                    ),
-                    Positioned(
-                      left: size * 0.6,
-                      child: Container(
-                        width: size,
-                        height: size,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.grey[200],
-                          border: Border.all(
-                            color: Color.fromRGBO(11, 144, 97, 1),
-                            width: 2,
-                          ),
+    return InkWell(
+      onTap: ()
+      {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => TrackOrderScreen(order: widget.order,)),
+        );
+      },
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(8, 0, 8, 0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                // Overlapping avatars
+                SizedBox(
+                  width: size + 40,
+                  height: size,
+                  child: Stack(
+                    children: [
+                      Positioned(
+                        left: 0,
+                        child: CircleAvatar(
+                            radius: size / 2,
+                            backgroundImage:
+                            NetworkImage(widget.products[0]['img'])
                         ),
-                        child: Center(
-                          child: Text(
-                            '+${widget.products.length}',
-                            style: TextStyle(
+                      ),
+                      Positioned(
+                        left: size * 0.3,
+                        child: CircleAvatar(
+                            radius: size / 2,
+                            backgroundImage:
+                            NetworkImage(widget.products[1]['img'])
+                        ),
+                      ),
+                      Positioned(
+                        left: size * 0.6,
+                        child: Container(
+                          width: size,
+                          height: size,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.grey[200],
+                            border: Border.all(
                               color: Color.fromRGBO(11, 144, 97, 1),
-                              fontWeight: FontWeight.bold,
-                              fontSize: size * 0.3,
+                              width: 2,
+                            ),
+                          ),
+                          child: Center(
+                            child: Text(
+                              '+${widget.products.length}',
+                              style: TextStyle(
+                                color: Color.fromRGBO(11, 144, 97, 1),
+                                fontWeight: FontWeight.bold,
+                                fontSize: size * 0.3,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-
-              // Text content
-              Padding(
-                padding: const EdgeInsets.all(8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${widget.products.length} items in list',
-                      style: TextStyle(
-                        color: Color.fromRGBO(102, 102, 102, 1),
-                        fontFamily: 'Inter',
-                        fontSize: height * 0.016,
-                        fontWeight: FontWeight.normal,
-                        height: 1,
-                      ),
-                    ),
-                    SizedBox(height: height * 0.005),
-                    Text(
-                      'Multiple Delivery Expected',
-                      style: TextStyle(
-                        color: Color.fromRGBO(13, 118, 0, 1),
-                        fontFamily: 'Inter',
-                        fontSize: height * 0.015,
-                        fontWeight: FontWeight.normal,
-                        height: 1,
-                      ),
-                    ),
-                    SizedBox(height: height * 0.005),
-                    Text(
-                      '₹${widget.order['origin_price']}',
-                      style: TextStyle(
-                        color: Color.fromRGBO(25, 25, 25, 1),
-                        fontFamily: 'Inter',
-                        fontSize: height * 0.018,
-                        fontWeight: FontWeight.normal,
-                        height: 1,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              // Right arrow
-              Spacer(),
-              Padding(
-                padding: const EdgeInsets.only(right: 15),
-                child: GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      isExpanded = !isExpanded;
-                    });
-                  },
-                  child: Icon(
-                    isExpanded
-                        ? Icons.keyboard_arrow_up
-                        : Icons.chevron_right,
-                    size: height * 0.035,
-                    color: Colors.black38,
+                    ],
                   ),
                 ),
-              ),
-            ],
-          ),
 
-          Padding(
-            padding: EdgeInsetsGeometry.only(left: 80),
-            child: Row(
-              children: [
-                Text(
-                  ' Ordered At : ${formatted}',
-                  style: TextStyle(
-                    color: Color.fromRGBO(102, 102, 102, 1),
-                    fontFamily: 'Inter',
-                    fontSize: height * 0.016,
-                    fontWeight: FontWeight.normal,
-                    height: 1,
+                // Text content
+                Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${widget.products.length} items in list',
+                        style: TextStyle(
+                          color: Color.fromRGBO(102, 102, 102, 1),
+                          fontFamily: 'Inter',
+                          fontSize: height * 0.016,
+                          fontWeight: FontWeight.normal,
+                          height: 1,
+                        ),
+                      ),
+                      SizedBox(height: height * 0.005),
+                      Text(
+                        //'Multiple Delivery Expected',
+                          ' Order Id : ${widget.order['id']}',
+                        style: TextStyle(
+                          color: Color.fromRGBO(102, 102, 102, 1),
+                          fontFamily: 'Inter',
+                          fontSize: height * 0.015,
+                          fontWeight: FontWeight.normal,
+                          height: 1,
+                        ),
+                      ),
+                      SizedBox(height: height * 0.005),
+                      Text(
+                        '₹${widget.order['origin_price']}',
+                        style: TextStyle(
+                          color: Color.fromRGBO(25, 25, 25, 1),
+                          fontFamily: 'Inter',
+                          fontSize: height * 0.018,
+                          fontWeight: FontWeight.normal,
+                          height: 1,
+                        ),
+                      ),
+                      SizedBox(height: height * 0.005),
+                      Text(
+                        ' Ordered At : ${formatted}',
+                        style: TextStyle(
+                          color: Color.fromRGBO(102, 102, 102, 1),
+                          fontFamily: 'Inter',
+                          fontSize: height * 0.016,
+                          fontWeight: FontWeight.normal,
+                          height: 1,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+
+                // Right arrow
+                Spacer(),
+                Padding(
+                  padding: const EdgeInsets.only(right: 15),
+                  child: GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        isExpanded = !isExpanded;
+                      });
+                    },
+                    child: Icon(
+                      isExpanded
+                          ? Icons.keyboard_arrow_up
+                          : Icons.chevron_right,
+                      size: height * 0.035,
+                      color: Colors.black38,
+                    ),
                   ),
                 ),
               ],
             ),
-          ),
-         /* Padding(
-            padding: EdgeInsetsGeometry.only(left: 80),
-            child: Row(
-              children: [
-                Text(
-                  ' Ordered ID : ${widget.}',
-                  style: TextStyle(
-                    color: Color.fromRGBO(102, 102, 102, 1),
-                    fontFamily: 'Inter',
-                    fontSize: height * 0.016,
-                    fontWeight: FontWeight.normal,
-                    height: 1,
+
+           /* Padding(
+              padding: EdgeInsetsGeometry.only(left: 80),
+              child: Row(
+                children: [
+                  Text(
+                    ' Ordered ID : ${widget.}',
+                    style: TextStyle(
+                      color: Color.fromRGBO(102, 102, 102, 1),
+                      fontFamily: 'Inter',
+                      fontSize: height * 0.016,
+                      fontWeight: FontWeight.normal,
+                      height: 1,
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ),*/
+                ],
+              ),
+            ),*/
 
 
-          // The expandable list
-          if (isExpanded)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16),
-              child: SizedBox(
-                //  height: height * 0.2, // or any height depending on how many items to show
+            // The expandable list
+            if (isExpanded)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 16),
                 child: ListView.builder(
                   shrinkWrap: true,
                   physics: ScrollPhysics(),
+                  padding: EdgeInsets.only(bottom: 0),
                   itemCount: widget.products.length,
                   itemBuilder: (context, index) {
                     var item=widget.products[index];
@@ -246,14 +250,14 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                                       ),
                                     ),
                                     SizedBox(width:  10),
-                                    Text(
+                                    /*Text(
                                       "₹${item['price'] * item['quantity'] + 200?? '189'}",
                                       style: TextStyle(
                                         fontSize: 10,
                                         color: Colors.grey,
                                         decoration: TextDecoration.lineThrough,
                                       ),
-                                    ),
+                                    ),*/
                                   ],
                                 ),
 
@@ -265,11 +269,11 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                   },
                 ),
               ),
-            ),
 
-          Divider(thickness: 0.5,),
+            Divider(thickness: 0.5,),
 
-        ],
+          ],
+        ),
       ),
     );
   }

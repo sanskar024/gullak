@@ -7,7 +7,7 @@
 
 
     <application
-        android:label="hello_store"
+        android:label="Hello Stores"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

@@ -196,7 +196,7 @@ class PaymentController extends GetxController
     return DateFormat('yyyy-MM-dd HH:mm:ss').format(now);
   }
 
-  Future<void> placeOrder(BuildContext context) async {
+  Future<Map<String, dynamic>?> placeOrder(BuildContext context) async {
     final user = FirebaseAuth.instance.currentUser;
     final uid = user?.uid;
     final name = user?.displayName ?? "";
@@ -206,7 +206,7 @@ class PaymentController extends GetxController
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text("Please select a delivery address")),
       );
-      return;
+      return null;
     }
 
     final address = defaultAddress.value!;
@@ -313,7 +313,7 @@ class PaymentController extends GetxController
       }
 
       cartcontroller.cartitemslength.value = 0;
-      myorderscontroller.fetchOrderedProducts();
+      myorderscontroller.fetchOrdersWithProductDetails();
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -334,8 +334,10 @@ class PaymentController extends GetxController
       await FirebaseFirestore.instance.collection('cart').doc(uid).delete();
       cartcontroller.cartItems.clear();
       homecontroller.cartProductList.clear();
+
       //  homecontroller.getProductIdsFromCart();
     });
+    return order;
   }
 
 }

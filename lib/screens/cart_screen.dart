@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:hello_store/controllers/cart_controller.dart';
 import 'package:hello_store/controllers/homepage_controller.dart';
 import 'package:hello_store/screens/CheckOutScreen.dart';
+import 'package:hello_store/screens/homepage.dart';
 import '../models/cart_item.dart';
 import '../utils/app_colors.dart';
 import 'address_screen.dart';
@@ -302,31 +303,37 @@ class ProductCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.body(context),
                       ),
-                      const SizedBox(height: 4),
-                      _SizeChip(size: '255L'),
+                      //const SizedBox(height: 4),
+                     // _SizeChip(size: '255L'),
                       const SizedBox(height: 8),
-                      _RatingStars(
-                        rating: 4.5,
-                        ratingsCount:"1.2k"
-                      ),
+                    //  _RatingStars(
+                      //  rating: 4.5,
+                        //ratingsCount:"1.2k"
+                      //),
                       const SizedBox(height: 8),
                       _PriceDisplay(
                         price:'${item['price'] * item['count']}' ,
                         originalPrice: '${item['price']+200}',
+                      ),
+                      Row(
+                        children: [
+                          Spacer(),
+                          _QuantitySelector(index,item),
+                        ],
                       ),
                     ],
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            /* SizedBox(height: 12),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _DeliveryInfo(
-                  info: 'Delivery by Mon, 25th Sep',
-                  originalPrice: "₹600",
-                ),
+              //  _DeliveryInfo(
+                //  info: 'Delivery by Mon, 25th Sep',
+                  //originalPrice: "₹600",
+                //),
                 isWishlist
                     ? _WishlistActions(
                         onRemove: onRemove,
@@ -334,7 +341,7 @@ class ProductCard extends StatelessWidget {
                       )
                     : _QuantitySelector(index,item),
               ],
-            ),
+            ),*/
           ],
         ),
       ),
@@ -418,14 +425,14 @@ class _PriceDisplay extends StatelessWidget {
           style: AppTextStyles.price(context),
         ),
         const SizedBox(width: 8),
-        Text(
+       /* Text(
           originalPrice,
           style: TextStyle(
             color: AppColors.mediumText,
             decoration: TextDecoration.lineThrough,
             fontSize: 14,
           ),
-        ),
+        ),*/
       ],
     );
   }
@@ -733,13 +740,13 @@ class PriceSummary extends StatelessWidget {
                     const SizedBox(height: 12),
                     DashedDivider(),
                     const SizedBox(height: 12),
-                    _buildPriceRow('Price (${controller.cartItems.length} items)', '₹${controller.totalPrice}', '${controller.totalPrice+300}'),
+                    _buildPriceRow('Price (${controller.cartItems.length} items)', '₹${controller.totalPrice}',null),
+                    //const SizedBox(height: 8),
+                   // _buildPriceRow('Discount', '-₹${controller.discount}', null),
                     const SizedBox(height: 8),
-                    _buildPriceRow('Discount', '-₹${controller.discount}', null),
+                    _buildPriceRow('Platform fee', '₹${controller.platformFee}', null, isUnderlined: true),
                     const SizedBox(height: 8),
-                    _buildPriceRow('Platform fee', '₹0${controller.platformFee}', null, isUnderlined: true),
-                    const SizedBox(height: 8),
-                    _buildPriceRow('Shipping fee', 'Free', '-40₹', isUnderlined: true),
+                    _buildPriceRow('Shipping fee', 'Free ', '-40₹', isUnderlined: true),
                     const SizedBox(height: 12),
                     DashedDivider(),
                     const SizedBox(height: 12),
@@ -863,14 +870,14 @@ class ProceedToBuySection extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                     /* Text(
                         '₹${controller.totalwithDiscount}',
                         style: TextStyle(
                           color: AppColors.mediumText,
                           decoration: TextDecoration.lineThrough,
                           fontSize: 14,
                         ),
-                      ),
+                      ),*/
                       const SizedBox(height: 4),
                       Row(
                         children: [
