@@ -670,12 +670,13 @@ class ProceedToBuySection2 extends StatelessWidget {
                       if(paymentController.addressList.isNotEmpty)
                         {
                         var order=  await paymentController.placeOrder(context);
+                        var realorder=await paymentController.getOrderWithProducts(order?['id']);
                           //   controller.deleteAllCartItems();
                         print(order);
-                        if(order!=null)
+                        if(realorder!=null)
                           {
-                            print("oo");
-                            Get.to(() => PaymentSuccessScreen(order: order,));
+
+                            Get.to(() => PaymentSuccessScreen(order: realorder,));
                           }
 
                         }

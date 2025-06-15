@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:hello_store/screens/home_menu.dart';
 import 'package:hello_store/screens/login_screen.dart';
+import 'package:hello_store/screens/login_screen2.dart';
 import 'package:hello_store/utils/snackbar.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -142,7 +143,7 @@ class AuthController extends GetxController
     //ScaffoldMessenger.of(context).showSnackBar(
     //  SnackBar(content: Text("Logged out successfully")),
     //);
-    Get.to(() => LoginScreen());
+    Get.to(() => LoginScreen2());
 
   }
 

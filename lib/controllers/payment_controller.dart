@@ -10,30 +10,26 @@ import '../models/address_model.dart';
 import 'homepage_controller.dart';
 import 'myorders_controller.dart';
 
-class PaymentController extends GetxController
-{
+class PaymentController extends GetxController {
 
-  final myorderscontroller=Get.find<MyOrdersController>();
-  final homecontroller=Get.find<HomePageController>();
+  final myorderscontroller = Get.find<MyOrdersController>();
+  final homecontroller = Get.find<HomePageController>();
 
   var addressList = <AddressModel>[].obs;
   final defaultAddress = Rxn<AddressModel>();
-  var defaultAddressIndex=0.obs;
+  var defaultAddressIndex = 0.obs;
 
 
-  final cartcontroller=Get.find<CartController>();
-  double longitude=0;
-  double latitide=0;
-  String deliverydate="";
-  String deliverydatetime="";
-  String currentdate="";
-  String currenttime="";
-  String currentdatetime="";
-  var orderId="".obs;
+  final cartcontroller = Get.find<CartController>();
+  double longitude = 0;
+  double latitide = 0;
+  String deliverydate = "";
+  String deliverydatetime = "";
+  String currentdate = "";
+  String currenttime = "";
+  String currentdatetime = "";
+  var orderId = "".obs;
   Map<String, int> productsMap = {};
-
-
-
 
 
   @override
@@ -42,15 +38,12 @@ class PaymentController extends GetxController
     super.onInit();
     getCurrentLatitudeLongitude();
     initializeproducts();
-    deliverydate=getDeliveryDate();
-    deliverydatetime=getDeliveryDate()+"17:11:00Z";
-    currentdatetime=getCurrentDateTime();
+    deliverydate = getDeliveryDate();
+    deliverydatetime = getDeliveryDate() + "17:11:00Z";
+    currentdatetime = getCurrentDateTime();
     getAddressesFromFirestore();
     getDefaultAddress();
   }
-
-
-
 
 
   Future<void> setDefaultAddress(int selectedIndex) async {
@@ -61,7 +54,8 @@ class PaymentController extends GetxController
       final snapshot = await docRef.get();
       if (!snapshot.exists || snapshot.data() == null) return;
 
-      List<dynamic> existingAddresses = List.from(snapshot.data()!['addresses'] ?? []);
+      List<dynamic> existingAddresses = List.from(
+          snapshot.data()!['addresses'] ?? []);
 
       // Update defaultaddress flags
       for (var i = 0; i < existingAddresses.length; i++) {
@@ -74,15 +68,13 @@ class PaymentController extends GetxController
       }, SetOptions(merge: true));
 
       // Update local controller list to reflect the change immediately (optional but recommended)
-     addressList.value = existingAddresses
+      addressList.value = existingAddresses
           .map((item) => AddressModel.fromMap(item as Map<String, dynamic>))
           .toList();
-
     } catch (e) {
       print("Error updating default address: $e");
     }
   }
-
 
 
   Future<void> getDefaultAddress() async {
@@ -92,19 +84,23 @@ class PaymentController extends GetxController
     try {
       final snapshot = await docRef.get();
 
-      if (snapshot.exists && snapshot.data() != null && snapshot.data()!['addresses'] != null) {
+      if (snapshot.exists && snapshot.data() != null &&
+          snapshot.data()!['addresses'] != null) {
         List<dynamic> addressList = snapshot.data()!['addresses'];
 
         // Find index of first address with defaultaddress == true
-        int defaultIndex = addressList.indexWhere((e) => e['defaultaddress'] == true);
+        int defaultIndex = addressList.indexWhere((e) =>
+        e['defaultaddress'] == true);
 
         if (defaultIndex != -1) {
           final defaultMap = addressList[defaultIndex];
-          defaultAddress.value = AddressModel.fromMap(defaultMap as Map<String, dynamic>);
-          defaultAddressIndex.value = defaultIndex;  // Save the index in an observable or variable
+          defaultAddress.value =
+              AddressModel.fromMap(defaultMap as Map<String, dynamic>);
+          defaultAddressIndex.value =
+              defaultIndex; // Save the index in an observable or variable
         } else {
           defaultAddress.value = null;
-          defaultAddressIndex.value = -1;  // or -1
+          defaultAddressIndex.value = -1; // or -1
         }
       } else {
         defaultAddress.value = null;
@@ -118,8 +114,6 @@ class PaymentController extends GetxController
   }
 
 
-
-
   Future<void> getAddressesFromFirestore() async {
     final uid = FirebaseAuth.instance.currentUser!.uid;
     final docRef = FirebaseFirestore.instance.collection('address').doc(uid);
@@ -127,7 +121,8 @@ class PaymentController extends GetxController
     try {
       final snapshot = await docRef.get();
 
-      if (snapshot.exists && snapshot.data() != null && snapshot.data()!['addresses'] != null) {
+      if (snapshot.exists && snapshot.data() != null &&
+          snapshot.data()!['addresses'] != null) {
         List<dynamic> addressData = snapshot.data()!['addresses'];
 
         // Convert each map to AddressModel
@@ -143,12 +138,7 @@ class PaymentController extends GetxController
   }
 
 
-
-
-
-  void initializeproducts()
-  {
-
+  void initializeproducts() {
     for (var product in cartcontroller.cartItems) {
       String id = product['id'];
       int qty = product['count'];
@@ -157,10 +147,7 @@ class PaymentController extends GetxController
   }
 
 
-
-
-  Future<void> getCurrentLatitudeLongitude()
-  async {
+  Future<void> getCurrentLatitudeLongitude() async {
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
@@ -176,8 +163,8 @@ class PaymentController extends GetxController
       }
 
       Position position = await Geolocator.getCurrentPosition();
-      longitude=position.longitude;
-      latitide=position.latitude;
+      longitude = position.longitude;
+      latitide = position.latitude;
 
       print("Coordinates: ${position.latitude}, ${position.longitude}");
     }
@@ -185,12 +172,14 @@ class PaymentController extends GetxController
       print("Error fetching location/address: $e");
     }
   }
+
   String getDeliveryDate() {
     final now = DateTime.now();
     final deliveryDate = now.add(Duration(days: 3));
     final formattedDate = DateFormat('yyyy-MM-dd').format(deliveryDate);
     return formattedDate;
   }
+
   String getCurrentDateTime() {
     final now = DateTime.now();
     return DateFormat('yyyy-MM-dd HH:mm:ss').format(now);
@@ -210,8 +199,11 @@ class PaymentController extends GetxController
     }
 
     final address = defaultAddress.value!;
-    final orderid = DateTime.now().millisecondsSinceEpoch.toString();
-    orderId.value=orderid;
+    final orderid = DateTime
+        .now()
+        .millisecondsSinceEpoch
+        .toString();
+    orderId.value = orderid;
 
     final order = {
       'id': orderid,
@@ -302,7 +294,8 @@ class PaymentController extends GetxController
 
     await FirebaseFirestore.instance.runTransaction((transaction) async {
       final snapshot = await transaction.get(orderRef);
-      await FirebaseFirestore.instance.collection('p_transactions').add(transactionData);
+      await FirebaseFirestore.instance.collection('p_transactions').add(
+          transactionData);
 
       if (snapshot.exists) {
         List<dynamic> existingOrders = snapshot.data()?['orders'] ?? [];
@@ -340,4 +333,58 @@ class PaymentController extends GetxController
     return order;
   }
 
+
+
+  Future<Map<String, dynamic>?> getOrderWithProducts(String orderId) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) throw Exception("User not logged in");
+
+    final userDoc = await FirebaseFirestore.instance
+        .collection('p_orders')
+        .doc(uid)
+        .get();
+
+    if (!userDoc.exists) throw Exception("User not found in p_orders");
+
+    final orders = userDoc.data()?['orders'] as List<dynamic>;
+
+    // Find order by ID
+    final matchedOrder = orders.firstWhere(
+          (order) => order['id'] == orderId,
+      orElse: () => throw Exception("Order not found"),
+    );
+
+    final Map<String, dynamic> productsMap =
+    Map<String, dynamic>.from(matchedOrder['products']);
+
+    List<Map<String, dynamic>> productDetailsList = [];
+
+    for (var entry in productsMap.entries) {
+      final productId = entry.key;
+      final quantity = entry.value;
+
+      final productDoc = await FirebaseFirestore.instance
+          .collection('T_products')
+          .doc(productId)
+          .get();
+
+      if (productDoc.exists) {
+        final data = productDoc.data()!;
+        productDetailsList.add({
+          'productId': productId,
+          'name': data['title']['en'],
+          'price': data['price'],
+          'img': data['img'],
+          'description': data['description'],
+          'quantity': quantity,
+        });
+      }
+    }
+
+    // Add product details to the order map
+    final Map<String, dynamic> fullOrder = Map<String, dynamic>.from(matchedOrder);
+    fullOrder['productDetails'] = productDetailsList;
+
+    return fullOrder;
+  }
 }

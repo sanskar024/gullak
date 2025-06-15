@@ -346,7 +346,7 @@ return  GridView.builder(
                                   Center(
                                     child: Image.network(item['img']),
                                   ),
-                                  Positioned(
+                               /*   Positioned(
                                     top: 0,
                                     left: 0,
                                     child: Container(
@@ -364,7 +364,7 @@ return  GridView.builder(
                                         ),
                                       ),
                                     ),
-                                  ),
+                                  ),*/
                                   Positioned(
                                     bottom: 0,
                                     right: 0,
