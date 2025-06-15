@@ -64,6 +64,7 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                             NetworkImage(widget.products[0]['img'])
                         ),
                       ),
+                      widget.products.length>1?
                       Positioned(
                         left: size * 0.3,
                         child: CircleAvatar(
@@ -71,7 +72,7 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                             backgroundImage:
                             NetworkImage(widget.products[1]['img'])
                         ),
-                      ),
+                      ) : SizedBox.shrink(),
                       Positioned(
                         left: size * 0.6,
                         child: Container(

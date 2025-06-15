@@ -16,6 +16,8 @@ import 'package:hello_store/screens/category_screen.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
 import 'package:hello_store/screens/product_details_screen.dart';
+import 'package:hello_store/screens/profile_screen.dart';
+import 'package:hello_store/screens/profile_screen2.dart';
 import 'package:hello_store/widgets/projectDisplay.dart';
 
 import '../controllers/cart_controller.dart';
@@ -67,7 +69,7 @@ class _HomePageState extends State<HomePage> {
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [Color(0xFFCFF4FC), Color(0xFFFAE3D1)],
+                      colors: [Colors.white, Colors.white],
                     ),
                   ),
                   child: _buildAppBar(context, height, width),
@@ -80,7 +82,7 @@ class _HomePageState extends State<HomePage> {
             // SliverToBoxAdapter(child: buildStealDealsSection()),
             SliverToBoxAdapter(child: _buildmainthings(context, height, width)),
             SliverToBoxAdapter(child: _buildTodaysOffers(context, height, width)),
-            SliverToBoxAdapter(child: Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,)),
+           // SliverToBoxAdapter(child: Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,)),
             ...[
   {'categoryLabel': 'Vegetables', 'cateId': '10a4d1e8-e27d-4c98-b54f-5dd3ba8fbd49'},
   {'categoryLabel': 'Fruits', 'cateId': 'ea9e87c7-bd54-4682-9a7d-41447b083ca1'},
@@ -189,7 +191,7 @@ class _HomePageState extends State<HomePage> {
                 GestureDetector(
                   key: _buttonKey,
                   onTap: () {
-                    _showPopupAboveButton(context, _buttonKey);
+                   Get.to(()=>ProfileScreen2());
                   },
                   child: Padding(
                     padding: const EdgeInsets.only(right: 8.0),
@@ -1289,12 +1291,18 @@ class _HomePageState extends State<HomePage> {
                      height: 1.1428571428571428
                  ),),
                  Spacer(),
-                 Text(
-                   "View all",
-                   style: GoogleFonts.inter(
-                     fontSize: height * 0.017,
-                     color: Color(0xff666666),
-                     fontWeight: FontWeight.w700,
+                 InkWell(
+                   onTap: ()
+                   {
+                     Get.to(()=>CategoryProductScreen());
+                   },
+                   child: Text(
+                     "View all",
+                     style: GoogleFonts.inter(
+                       fontSize: height * 0.017,
+                       color: Color(0xff666666),
+                       fontWeight: FontWeight.w700,
+                     ),
                    ),
                  ),
                ],
@@ -1339,12 +1347,18 @@ class _HomePageState extends State<HomePage> {
                     height: 1.1428571428571428
                 ),),
                 Spacer(),
-                Text(
-                  "View all",
-                  style: GoogleFonts.inter(
-                    fontSize: height * 0.017,
-                    color: Color(0xff666666),
-                    fontWeight: FontWeight.w700,
+                InkWell(
+                  onTap: ()
+                  {
+                    Get.to(()=>CategoryProductScreen());
+                  },
+                  child: Text(
+                    "View all",
+                    style: GoogleFonts.inter(
+                      fontSize: height * 0.017,
+                      color: Color(0xff666666),
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],

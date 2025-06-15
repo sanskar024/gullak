@@ -64,7 +64,7 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
                             Center(
                               child: Image.network(product['img']),
                             ),
-                            Positioned(
+                          /*  Positioned(
                               top: 0,
                               left: 0,
                               child: Container(
@@ -82,7 +82,7 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
                                   ),
                                 ),
                               ),
-                            ),
+                            ),*/
                             Positioned(
                               bottom: 0,
                               right: 0,

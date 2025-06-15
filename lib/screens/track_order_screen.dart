@@ -1,6 +1,11 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:intl/intl.dart';
+
+import 'expandable_item_card2.dart';
 
 class TrackOrderScreen extends StatefulWidget
 {
@@ -15,18 +20,67 @@ class TrackOrderScreen extends StatefulWidget
 class _TrackOrderScreenState extends State<TrackOrderScreen> {
   bool isSelected = true;
 
+  int getStepFromStatus(String? orderStatus, String? subStatus) {
+    if (orderStatus == null) return 0;
+    if (orderStatus == 'Delivery' && subStatus == 'Delivery Assigned') return 1;
+    if (orderStatus == 'Delivery' && subStatus == 'Out for Delivery') return 2;
+    if (orderStatus == 'Delivery' && subStatus == 'Delivered') return 3;
+    return 0;
+  }
 
   final List<String> statuses = [
-    "Order Confirmed, (Mar 13)",
-    "Shipped",
+    "Order Confirmed",
+    "Delivery Assigned",
     "Out for Delivery",
-    "Out for Delivery",
+    "Delivered"
   ];
 
-  int currentStep = 2;
+  int currentstep = 0;
+
+
+
+  String formatted="";
+  int statusStage = 0;
+
 
   @override
   Widget build(BuildContext context) {
+
+
+    final orderStatus = widget.order['order_status'];
+    final subStatus = widget.order['subStatus'];
+
+    if (orderStatus == null) {
+      statusStage = 0;
+    } else if (orderStatus == 'Delivery' &&
+        (subStatus == 'Delivery Assigned')) {
+      statusStage = 1;
+    }
+    else if (orderStatus == 'Delivery' &&
+        (subStatus == 'Out for Delivery')) {
+      statusStage = 2;
+    }
+    else if (orderStatus == 'Delivery' &&
+        (subStatus == 'Delivered')) {
+      statusStage = 2;
+    }
+
+
+
+
+
+
+
+
+
+
+    String currentDateTimeString = widget.order['updated_at'];
+
+    // Step 1: Parse the string to DateTime
+    DateTime dateTime = DateTime.parse(currentDateTimeString);
+
+    // Step 2: Format the DateTime
+    formatted = DateFormat("dd MMM, hh:mm a").format(dateTime);
 
     var height = MediaQuery
         .of(context)
@@ -38,6 +92,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
         .width;
 
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
         leading: IconButton(
@@ -70,24 +125,25 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Divider(),
-            _buildOrderIdCard(height,width,context),
+           // _buildOrderIdCard(height,width,context),
             _buildProducts(height,width,context),
-            Divider(),
-            _buildInstructions(height,width,context),
-            Divider(),
-            _buildNeedHelp(height,width,context,Colors.green),
-            Divider(),
-            _buildOrderTracking(height,width,context),
+            //Divider(),
+           // _buildInstructions(height,width,context),
+            //Divider(),
+           // _buildNeedHelp(height,width,context,Colors.green),
+          //  Divider(),
+           orderTrackingForSTream(height, width, widget.order['id'], currentstep),
+          //  _buildOrderTracking(height,width,context),
             Divider(),
             _buildOrderDetails(height,width,context),
             Divider(),
             _buildBillSummary(height,width,context),
-            _buildPaymentMethod(height,width,context),
+          //  _buildPaymentMethod(height,width,context),
            // Divider(),
-            _buildDownloadInvoice(height,width,context),
-            _buildNeedHelp(height,width,context,Color.fromRGBO(113, 73, 225, 1)),
-            Divider(),
-            _buildTopPicksForYou(height, width, context),
+            //_buildDownloadInvoice(height,width,context),
+            //_buildNeedHelp(height,width,context,Color.fromRGBO(113, 73, 225, 1)),
+            //Divider(),
+          //  _buildTopPicksForYou(height, width, context),
             SizedBox(height: height*0.01,),
 
 
@@ -139,384 +195,12 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
   Widget  _buildProducts(height,width,context)
   {
     var size=height*0.07;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(8,0,8,8),
-          child: Column(
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    width: size + 40, // Adjust depending on overlap
-                    height: size,
-                    child: Stack(
-                      children: [
-                        Positioned(
-                          left: 0,
-                          child: CircleAvatar(
-                            radius: size / 2,
-                            backgroundImage: AssetImage('assets/images/iron_table.png'),
-                          ),
-                        ),
-                        Positioned(
-                          left: size * 0.3,
-                          child: CircleAvatar(
-                            radius: size / 2,
-                            backgroundImage: AssetImage('assets/images/iron_table.png'),
-                          ),
-                        ),
-                        Positioned(
-                          left: size * 0.6,
-                          child: Container(
-                            width: size,
-                            height: size,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Colors.grey[200],
-                              border: Border.all( color: Color.fromRGBO(13, 118, 0, 1), width: 2),
-                            ),
-                            child: Center(
-                              child: Text(
-                                '+20',
-                                style: TextStyle(
-                                  color: Color.fromRGBO(13, 118, 0, 1),
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: size * 0.3,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 8,8,8),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Fresh Products', textAlign: TextAlign.left, style: TextStyle(
-                            color: Color.fromRGBO(102, 102, 102, 1),
-                            fontFamily: 'Inter',
-                            fontSize: height*0.016,
-                            letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                            fontWeight: FontWeight.normal,
-                            height: 1
-                        ),),
-                        SizedBox(height: height*0.005,),
-                        Text('Arriving on April 20, 2025', textAlign: TextAlign.left, style: TextStyle(
-                            color: Color.fromRGBO(13, 118, 0, 1),
-                            fontFamily: 'Inter',
-                            fontSize: height*0.015,
-                            letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                            fontWeight: FontWeight.normal,
-                            height: 1
-                        ),),
-                        SizedBox(height: height*0.005,),
-                        Text('₹ 3,389', textAlign: TextAlign.left, style: TextStyle(
-                            color: Color.fromRGBO(25, 25, 25, 1),
-                            fontFamily: 'Inter',
-                            fontSize: height*0.018,
-                            letterSpacing: 0,
-                            fontWeight: FontWeight.normal,
-                            height: 1 /*PERCENT not supported*/
-                        ),)
-                      ],
-                    ),
-                  ),
-                  Spacer(),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 15),
-                    child: Icon(Icons.keyboard_arrow_up,size: height*0.035,color: Colors.black38,),
-                  ),
-
-
-                ],
-              ),
-
-            ],
-          ),
-        ),
-
-        SizedBox(height: height*0.008,),
-        Center(
-          child: Container(
-            width: width*0.93,
-            child: Divider(),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(left: 8),
-          child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Container(
-                  width: width*0.15,
-                  height: height*0.08,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    image: DecorationImage(
-                      image: AssetImage('assets/images/iron_table.png'),
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                ),
-                SizedBox(width: width*0.04,),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Travel Steamer Iron for Clothes, 1200W Portable...', textAlign: TextAlign.left, style: TextStyle(
-                        color: Color.fromRGBO(25, 25, 25, 1),
-                        fontFamily: 'Inter',
-                        fontSize:height*0.014,
-                        letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                        fontWeight: FontWeight.normal,
-                        height: 1
-                    ),),
-                    SizedBox(height: height*0.005,),
-                    Text('1kg', textAlign: TextAlign.left, style: TextStyle(
-                        color: Color.fromRGBO(25, 25, 25, 1),
-                        fontFamily: 'Inter',
-                        fontSize:height*0.013,
-                        letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                        fontWeight: FontWeight.normal,
-                        height: 1
-                    ),),
-                    SizedBox(height: height*0.005,),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        Text('₹189',
-                          style: TextStyle(
-                              fontSize: height*0.015,
-                              fontWeight: FontWeight.bold
-                          ),
-                        ),
-                        SizedBox(width: width*0.02,),
-                        Text('₹199',
-                          style: TextStyle(
-                            color: Colors.black.withOpacity(0.5),
-                            fontSize: height*0.015,
-
-                            decoration: TextDecoration.lineThrough,
-                          ),
-                        ),
-
-                      ],
-                    ),
-
-                  ],
-                )
-              ]
-          ),
-        ),
-        SizedBox(height: height*0.008,),
-        Padding(
-          padding: const EdgeInsets.only(left: 8),
-          child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Container(
-                  width: width*0.15,
-                  height: height*0.08,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    image: DecorationImage(
-                      image: AssetImage('assets/images/iron_table.png'),
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                ),
-                SizedBox(width: width*0.04,),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Travel Steamer Iron for Clothes, 1200W Portable...', textAlign: TextAlign.left, style: TextStyle(
-                        color: Color.fromRGBO(25, 25, 25, 1),
-                        fontFamily: 'Inter',
-                        fontSize:height*0.014,
-                        letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                        fontWeight: FontWeight.normal,
-                        height: 1
-                    ),),
-                    SizedBox(height: height*0.005,),
-                    Text('1kg', textAlign: TextAlign.left, style: TextStyle(
-                        color: Color.fromRGBO(25, 25, 25, 1),
-                        fontFamily: 'Inter',
-                        fontSize:height*0.013,
-                        letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                        fontWeight: FontWeight.normal,
-                        height: 1
-                    ),),
-                    SizedBox(height: height*0.005,),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        Text('₹189',
-                          style: TextStyle(
-                              fontSize: height*0.015,
-                              fontWeight: FontWeight.bold
-                          ),
-                        ),
-                        SizedBox(width: width*0.02,),
-                        Text('₹199',
-                          style: TextStyle(
-                            color: Colors.black.withOpacity(0.5),
-                            fontSize: height*0.015,
-
-                            decoration: TextDecoration.lineThrough,
-                          ),
-                        ),
-
-                      ],
-                    ),
-
-                  ],
-                )
-              ]
-          ),
-        ),
-        SizedBox(height: height*0.008,),
-        Padding(
-          padding: const EdgeInsets.only(left: 8),
-          child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Container(
-                  width: width*0.15,
-                  height: height*0.08,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    image: DecorationImage(
-                      image: AssetImage('assets/images/iron_table.png'),
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                ),
-                SizedBox(width: width*0.04,),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Travel Steamer Iron for Clothes, 1200W Portable...', textAlign: TextAlign.left, style: TextStyle(
-                        color: Color.fromRGBO(25, 25, 25, 1),
-                        fontFamily: 'Inter',
-                        fontSize:height*0.014,
-                        letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                        fontWeight: FontWeight.normal,
-                        height: 1
-                    ),),
-                    SizedBox(height: height*0.005,),
-                    Text('1kg', textAlign: TextAlign.left, style: TextStyle(
-                        color: Color.fromRGBO(25, 25, 25, 1),
-                        fontFamily: 'Inter',
-                        fontSize:height*0.013,
-                        letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                        fontWeight: FontWeight.normal,
-                        height: 1
-                    ),),
-                    SizedBox(height: height*0.005,),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        Text('₹189',
-                          style: TextStyle(
-                              fontSize: height*0.015,
-                              fontWeight: FontWeight.bold
-                          ),
-                        ),
-                        SizedBox(width: width*0.02,),
-                        Text('₹199',
-                          style: TextStyle(
-                            color: Colors.black.withOpacity(0.5),
-                            fontSize: height*0.015,
-
-                            decoration: TextDecoration.lineThrough,
-                          ),
-                        ),
-
-                      ],
-                    ),
-
-                  ],
-                )
-              ]
-          ),
-        ),
-        SizedBox(height: height*0.008,),
-        Padding(
-          padding: const EdgeInsets.only(left: 8),
-          child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Container(
-                  width: width*0.15,
-                  height: height*0.08,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    image: DecorationImage(
-                      image: AssetImage('assets/images/iron_table.png'),
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                ),
-                SizedBox(width: width*0.04,),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Travel Steamer Iron for Clothes, 1200W Portable...', textAlign: TextAlign.left, style: TextStyle(
-                        color: Color.fromRGBO(25, 25, 25, 1),
-                        fontFamily: 'Inter',
-                        fontSize:height*0.014,
-                        letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                        fontWeight: FontWeight.normal,
-                        height: 1
-                    ),),
-                    SizedBox(height: height*0.005,),
-                    Text('1kg', textAlign: TextAlign.left, style: TextStyle(
-                        color: Color.fromRGBO(25, 25, 25, 1),
-                        fontFamily: 'Inter',
-                        fontSize:height*0.013,
-                        letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                        fontWeight: FontWeight.normal,
-                        height: 1
-                    ),),
-                    SizedBox(height: height*0.005,),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        Text('₹189',
-                          style: TextStyle(
-                              fontSize: height*0.015,
-                              fontWeight: FontWeight.bold
-                          ),
-                        ),
-                        SizedBox(width: width*0.02,),
-                        Text('₹199',
-                          style: TextStyle(
-                            color: Colors.black.withOpacity(0.5),
-                            fontSize: height*0.015,
-
-                            decoration: TextDecoration.lineThrough,
-                          ),
-                        ),
-
-                      ],
-                    ),
-
-                  ],
-                )
-              ]
-          ),
-        ),
-        SizedBox(height: height*0.008,),
-      ],
-    );
+    final products = List<Map<String, dynamic>>.from(widget.order['productDetails']);
+    return  ExpandableItemCard2(products:products, order: widget.order,);
   }
-  Widget _buildOrderTracking(height,width,context)
+  Widget _buildOrderTracking(height,width,context,currentStep)
   {
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
       child: Column(
@@ -595,16 +279,6 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                             ),
                           ),
                           SizedBox(height: height * 0.005),
-                          Text(
-                            'Your items has left a Hellostore factory, Mon 17th Mar',
-                            style: TextStyle(
-                              color: Color.fromRGBO(109, 109, 109, 1),
-                              fontFamily: 'Inter',
-                              fontSize: height * 0.014,
-                              fontWeight: FontWeight.normal,
-                              height: 1,
-                            ),
-                          ),
                         ],
                       ),
                     ),
@@ -708,7 +382,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                     height: 1
                 ),),
                 SizedBox(width: width*0.22,),
-                Text('HS123456789', textAlign: TextAlign.left, style: TextStyle(
+                Text(widget.order['id']??"", textAlign: TextAlign.left, style: TextStyle(
                     color: Color.fromRGBO(51, 51, 51, 1),
                     fontFamily: 'Inter',
                     fontSize: height*0.017,
@@ -742,7 +416,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                     height: 1
                 ),),
                 SizedBox(width: width*0.13,),
-                Text('11 Feb, 10:00 AM', textAlign: TextAlign.left, style: TextStyle(
+                Text(formatted, textAlign: TextAlign.left, style: TextStyle(
                     color: Color.fromRGBO(51, 51, 51, 1),
                     fontFamily: 'Inter',
                     fontSize: height*0.017,
@@ -773,7 +447,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                     height: 1
                 ),),
                 SizedBox(width: width*0.18,),
-                Text('+91 1234567890', textAlign: TextAlign.left, style: TextStyle(
+                Text('Order Confirmed', textAlign: TextAlign.left, style: TextStyle(
                     color: Color.fromRGBO(51, 51, 51, 1),
                     fontFamily: 'Inter',
                     fontSize: height*0.017,
@@ -805,7 +479,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                     height: 1
                 ),),
                 SizedBox(width: width*0.07,),
-                Text('GR homes, 23/12,  Bengaluru,\nBENGALURU , KARNATAKA \n560068 India, ', textAlign: TextAlign.left, style: TextStyle(
+                Text( formatAddress(widget.order['address']), textAlign: TextAlign.left, style: TextStyle(
                     color: Color.fromRGBO(51, 51, 51, 1),
                     fontFamily: 'Inter',
                     fontSize: height*0.016,
@@ -844,7 +518,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              Text('Price (32 items )', textAlign: TextAlign.left, style: TextStyle(
+              Text('Price (${(widget.order['products'] as Map).length} items )', textAlign: TextAlign.left, style: TextStyle(
                   color: Color.fromRGBO(25, 25, 25, 1),
                   fontFamily: 'Inter',
                   fontSize: height*0.016,
@@ -858,16 +532,16 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    Text('₹1599',
+                    /*Text('₹1599',
                       style: TextStyle(
                         color: Colors.black.withOpacity(0.5),
                         fontSize: height*0.016,
 
                         decoration: TextDecoration.lineThrough,
                       ),
-                    ),
+                    ),*/
                     SizedBox(width: width*0.02,),
-                    Text('₹1299',
+                    Text('₹${widget.order['origin_price']-10}',
                       style: TextStyle(
                           fontSize: height*0.016,
                           fontWeight: FontWeight.bold
@@ -880,7 +554,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
               ),
             ],
           ),
-          SizedBox(height: height*0.01,),
+          /*  SizedBox(height: height*0.01,),
           Padding(
             padding: const EdgeInsets.only(right: 13),
             child: Row(
@@ -906,7 +580,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
 
               ],
             ),
-          ),
+          ),*/
           SizedBox(height: height*0.01,),
           Row(
             mainAxisAlignment: MainAxisAlignment.start,
@@ -922,7 +596,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
               Spacer(),
               Padding(
                 padding: const EdgeInsets.only(right: 13),
-                child: Text('₹02', textAlign: TextAlign.left, style: TextStyle(
+                child: Text('₹10', textAlign: TextAlign.left, style: TextStyle(
                     color: Color.fromRGBO(25, 25, 25, 1),
                     fontFamily: 'Inter',
                     fontSize: height*0.016,
@@ -934,7 +608,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
             ],
           ),
           SizedBox(height: height*0.01,),
-          Row(
+          /*  Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
               Text(
@@ -970,7 +644,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                 ),
               ),
             ],
-          ),
+          ),*/
           SizedBox(height: height*0.02,),
           Container(
             width: width*0.91,
@@ -1004,16 +678,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                     height: 1
                 ),),
                 Spacer(),
-                Text('₹199',
-                  style: TextStyle(
-                    color: Colors.black.withOpacity(0.5),
-                    fontSize: height*0.016,
-
-                    decoration: TextDecoration.lineThrough,
-                  ),
-                ),
-                SizedBox(width: width*0.02,),
-                Text('₹12999',
+                Text('₹${widget.order['origin_price']}',
                   style: TextStyle(
                       fontSize: height*0.023,
                       fontWeight: FontWeight.bold
@@ -1026,6 +691,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.start,
+
             children: [
               Text('Incl. all taxes ad charges', textAlign: TextAlign.left, style: TextStyle(
                   color: Color.fromRGBO(102, 102, 102, 1),
@@ -1036,7 +702,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                   height: 1
               ),),
               Spacer(),
-              Padding(
+              /*Padding(
                 padding: const EdgeInsets.only(right: 13),
                 child: Container(
                   color : Color.fromRGBO(228, 237, 226, 1),
@@ -1052,7 +718,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                     ),),
                   ),
                 ),
-              )
+              )*/
             ],
           ),
           SizedBox(height: height*0.02,),
@@ -1495,4 +1161,60 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
      ),
    );
  }
+  String formatAddress(Map<String, dynamic> address) {
+    List<String> parts = [];
+
+    if ((address['house'] ?? '').toString().trim().isNotEmpty) {
+      parts.add(address['house']);
+    }
+    if ((address['street'] ?? '').toString().trim().isNotEmpty) {
+      parts.add(address['street']);
+    }
+    if ((address['landmark'] ?? '').toString().trim().isNotEmpty) {
+      parts.add(address['landmark']);
+    }
+
+    // Newline after basic address
+    parts.add('\n');
+
+    if ((address['city'] ?? '').toString().trim().isNotEmpty) {
+      parts.add(address['city']);
+    }
+    if ((address['state'] ?? '').toString().trim().isNotEmpty) {
+      parts.add(address['state']);
+    }
+
+    parts.add('India');
+
+    return parts.join(', ');
+  }
+  Widget orderTrackingForSTream(height,width,orderId,currentStep)
+  {
+    return StreamBuilder<DocumentSnapshot>(
+      stream: FirebaseFirestore.instance
+          .collection('p_orders')
+          .doc(FirebaseAuth.instance.currentUser!.uid)
+          .snapshots(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) return CircularProgressIndicator();
+
+        final orders = snapshot.data!['orders'] as List<dynamic>;
+        final matchedOrder = orders.firstWhere(
+              (o) => o['id'] == orderId,
+          orElse: () => null,
+        );
+
+       // if (matchedOrder == null) return Text("Order not found");
+
+        final orderStatus = matchedOrder['order_status'];
+        final subStatus = matchedOrder['subStatus'];
+
+        var currentStep = getStepFromStatus(orderStatus, subStatus);
+        currentStep+=1;
+
+
+        return _buildOrderTracking(height, width, context, currentStep);
+      },
+    );
+  }
 }
