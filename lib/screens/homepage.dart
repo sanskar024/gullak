@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -79,7 +80,7 @@ class _HomePageState extends State<HomePage> {
                     height * 0.19, // Combined height of both previous headers
               ),
             ),
-            // SliverToBoxAdapter(child: buildStealDealsSection()),
+             SliverToBoxAdapter(child: buildStealDealsSection(context, height, width)),
             SliverToBoxAdapter(child: _buildmainthings(context, height, width)),
             SliverToBoxAdapter(child: _buildTodaysOffers(context, height, width)),
            // SliverToBoxAdapter(child: Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,)),
@@ -123,7 +124,7 @@ class _HomePageState extends State<HomePage> {
             SliverToBoxAdapter(child: SizedBox(height: height * 0.04)),
             SliverToBoxAdapter(child: recommendedSection(context)),
             SliverToBoxAdapter(child: recommendedSection2(context)),*/
-
+ 
             SliverToBoxAdapter(child: SizedBox(height: height * 0.15)),
           ],
         ),
@@ -1852,51 +1853,83 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget buildStealDealsSection() {
+  Widget buildStealDealsSection(context, height, width) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-       /* Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
-          child: Text(
-            'STEAL DEALS: LIMITED UNITS ONLY',
-            style: GoogleFonts.outfit(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 0.5,
-            ),
-          ),
-        ),*/
-        SizedBox(height: 12),
+        const SizedBox(height: 12),
         SizedBox(
-          height: 150,
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16.0),
-            physics: BouncingScrollPhysics(),
-            child: Row(
-              children: [
-                // First limited time offer card
-                buildStealDealCard(),
-                SizedBox(width: 16), // Add spacing between cards
-                // Second card
-                buildStealDealCard(),
-                SizedBox(width: 8),
-              ],
-            ),
+          height: height*0.18,
+          child: StreamBuilder<QuerySnapshot>(
+            stream: FirebaseFirestore.instance.collection('T_banners').snapshots(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
+
+              if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                return const Center(child: Text("No deals found"));
+              }
+
+              final banners = snapshot.data!.docs;
+
+              return ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                physics: const BouncingScrollPhysics(),
+                itemCount: banners.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 12),
+                itemBuilder: (context, index) {
+                  final imgUrl = banners[index]['img'] ?? '';
+                  return buildStealDealCard2(imgUrl);
+                },
+              );
+            },
           ),
         ),
       ],
     );
   }
 
-  Widget buildStealDealCard() {
+  Widget buildStealDealCard2(String imgUrl) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: SizedBox(
+        width: 280,
+
+        child: Image.network(
+          imgUrl,
+          fit: BoxFit.cover, // fills the container, keeps dimensions consistent
+          loadingBuilder: (context, child, loadingProgress) {
+            if (loadingProgress == null) return child;
+            return Container(
+              color: Colors.grey[200],
+              child: const Center(child: CircularProgressIndicator()),
+            );
+          },
+          errorBuilder: (context, error, stackTrace) {
+            return Container(
+              color: Colors.grey[300],
+              child: const Center(
+                child: Icon(Icons.broken_image, size: 40, color: Colors.black45),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+
+
+
+  Widget buildStealDealCard(String imgUrl) {
     return Container(
       width: 280,
       height: 154,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        gradient: LinearGradient(
+        gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [Color(0xFFFABA8E), Color(0xFFCFF2FC)],
@@ -1904,8 +1937,8 @@ class _HomePageState extends State<HomePage> {
       ),
       child: Stack(
         children: [
-          // Text content on the left side
-          Positioned(
+          // Text on the left
+          const Positioned(
             left: 20,
             top: 20,
             child: Column(
@@ -1913,57 +1946,38 @@ class _HomePageState extends State<HomePage> {
               children: [
                 Text(
                   'Limited time\noffer',
-                  style: GoogleFonts.outfit(
+                  style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w400,
                     color: Colors.black87,
                   ),
                 ),
                 SizedBox(height: 8),
-                RichText(
-                  text: TextSpan(
-                    style: GoogleFonts.outfit(color: Colors.black),
-                    children: [
-                      TextSpan(
-                        text: 'offer upto ',
-                        style: GoogleFonts.outfit(
-                          fontSize: 14,
-                          color: Colors.black,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      TextSpan(
-                        text: '70%',
-                        style: GoogleFonts.outfit(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
-                        ),
-                      ),
-                    ],
+                Text(
+                  'offer upto 70%',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
                   ),
                 ),
               ],
             ),
           ),
 
-          // Fruit image on the right side
+          // Banner Image from Firestore
           Positioned(
             right: 0,
             bottom: 0,
-            child: Image.asset(
-              'assets/images/home/offer.png',
+            child: Image.network(
+              imgUrl,
               width: 220,
               height: 170,
               fit: BoxFit.contain,
               errorBuilder: (context, error, stackTrace) {
-                return Padding(
-                  padding: const EdgeInsets.all(20.0),
-                  child: Icon(
-                    Icons.shopping_basket,
-                    size: 60,
-                    color: Colors.black38,
-                  ),
+                return const Padding(
+                  padding: EdgeInsets.all(20.0),
+                  child: Icon(Icons.shopping_basket, size: 60, color: Colors.black38),
                 );
               },
             ),

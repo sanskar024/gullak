@@ -346,7 +346,8 @@ return  GridView.builder(
                                   Center(
                                     child: Image.network(item['img']),
                                   ),
-                               /*   Positioned(
+                                  item['discount_percent']!=null?
+                                Positioned(
                                     top: 0,
                                     left: 0,
                                     child: Container(
@@ -356,15 +357,15 @@ return  GridView.builder(
                                         borderRadius: BorderRadius.only(topLeft: Radius.circular(10)),
                                       ),
                                       child: Text(
-                                        "10%\nOFF",
+                                        "${item['discount_percent']}%\nOFF",
                                         style: TextStyle(
                                           color: Colors.white,
-                                          fontSize: height * 0.008,
+                                          fontSize: height * 0.01,
                                           fontWeight: FontWeight.w800,
                                         ),
                                       ),
                                     ),
-                                  ),*/
+                                  ):SizedBox.shrink(),
                                   Positioned(
                                     bottom: 0,
                                     right: 0,
@@ -435,14 +436,15 @@ return  GridView.builder(
                                   ),
                                 ),
                                 SizedBox(width: width * 0.02),
+                                item['strike_price']!=null?
                                 Text(
-                                  "₹${((item['price'] ?? 0) + 10)}",
+                                  "₹${((item['strike_price'] ?? 0) + 10)}",
                                   style: TextStyle(
                                     fontSize: height * 0.016,
                                     color: Colors.black.withOpacity(0.4),
                                     decoration: TextDecoration.lineThrough,
                                   ),
-                                ),
+                                ):SizedBox.shrink()
                               ],
                             ),
                           ],

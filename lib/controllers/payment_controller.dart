@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -9,6 +11,8 @@ import 'package:intl/intl.dart';
 import '../models/address_model.dart';
 import 'homepage_controller.dart';
 import 'myorders_controller.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 
 class PaymentController extends GetxController {
 
@@ -387,4 +391,81 @@ class PaymentController extends GetxController {
 
     return fullOrder;
   }
+  Future<void> sendOtpToEmail({
+    required String email,
+    required String passcode,
+    required String expiryTime,
+  }) async {
+    const serviceId = 'service_ku59cf9';
+    const templateId = 'template_o1ophvj';
+    const userId = 'w4fxK9l60f-gksKRG'; // NOT secret key
+
+    final url = Uri.parse('https://api.emailjs.com/api/v1.0/email/send');
+
+    final response = await http.post(
+      url,
+      headers: {
+        'origin': 'http://localhost',
+        'Content-Type': 'application/json',
+      },
+      body: json.encode({
+        'service_id': serviceId,
+        'template_id': templateId,
+        'user_id': userId,
+        'template_params': {
+          'email': email,
+          'passcode': passcode,
+          'time': expiryTime,
+        }
+      }),
+    );
+
+    if (response.statusCode == 200) {
+      print('✅ OTP Email Sent Successfully');
+    } else {
+      print('❌ Failed to send OTP: ${response.body}');
+    }
+  }
+  String generateOTP() {
+    final random = Random();
+    return (1000 + random.nextInt(9000)).toString(); // 1000 to 9999
+  }
+  DateTime getExpiryTime() {
+    return DateTime.now().add(Duration(minutes: 5));
+  }
+
+  Future<void> storeOtp(String uid, String otp, DateTime expiryTime) async {
+    final firestore = FirebaseFirestore.instance;
+
+    await firestore.collection('otps').doc(uid).collection('user_otps').add({
+      'otp': otp,
+      'expiry': expiryTime,
+      'createdAt': DateTime.now(),
+    });
+  }
+  Future<bool> verifyOtp(String uid, String enteredOtp) async {
+    final firestore = FirebaseFirestore.instance;
+    final doc = await firestore.collection('otps').doc(uid).get();
+
+    if (!doc.exists) return false;
+
+    final data = doc.data()!;
+    final storedOtp = data['otp'];
+    final expiry = DateTime.parse(data['expiry']);
+
+    if (DateTime.now().isAfter(expiry)) {
+      print('❌ OTP expired');
+      return false;
+    }
+
+    if (storedOtp != enteredOtp) {
+      print('❌ Incorrect OTP');
+      return false;
+    }
+
+    print('✅ OTP Verified!');
+    return true;
+  }
+
+
 }

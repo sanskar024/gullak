@@ -10,12 +10,14 @@ import 'package:hello_store/controllers/payment_controller.dart';
 import 'package:hello_store/screens/add_new_address.dart';
 import 'package:hello_store/screens/expandble_item_card.dart';
 import 'package:hello_store/screens/my_orders_screen.dart';
+import 'package:hello_store/screens/otp_screen.dart';
 import 'package:hello_store/screens/payment_sucess_screen.dart';
 import 'package:hello_store/utils/snackbar.dart';
 
 import '../utils/app_colors.dart';
 import 'cart_screen.dart';
-import 'cart_screen.dart' as paymentController;
+
+import 'package:razorpay_flutter/razorpay_flutter.dart';
 
 class CheckoutScreen extends StatefulWidget
 {
@@ -24,6 +26,7 @@ class CheckoutScreen extends StatefulWidget
 }
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
+
 
   final cartController=Get.find<CartController>();
   bool firsttime=true;
@@ -97,7 +100,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
 
     );
+
+
   }
+
 
 
 
@@ -621,7 +627,33 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
    }
 
 }
-class ProceedToBuySection2 extends StatelessWidget {
+class ProceedToBuySection2 extends StatefulWidget {
+
+  @override
+  State<ProceedToBuySection2> createState() => _ProceedToBuySection2State();
+}
+
+class _ProceedToBuySection2State extends State<ProceedToBuySection2> {
+  Razorpay _razorpay=Razorpay();
+
+//  late Razorpay _razorpay;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _razorpay = Razorpay();
+    _razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, _handlePaymentSuccess);
+    _razorpay.on(Razorpay.EVENT_PAYMENT_ERROR, _handlePaymentError);
+    _razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, _handleExternalWallet);
+  }
+
+  @override
+  void dispose() {
+    _razorpay.clear();
+    super.dispose();
+
+  }
 
   final paymentController=Get.find<PaymentController>();
 
@@ -667,24 +699,35 @@ class ProceedToBuySection2 extends StatelessWidget {
                   const Spacer(),
                   InkWell(
                     onTap: () async {
+                      var user=await FirebaseAuth.instance.currentUser;
+                       String otp= await paymentController.generateOTP();
+                       DateTime expiryAsDateTime=paymentController.getExpiryTime();
+                       String expiry=paymentController.getExpiryTime().toIso8601String();
+                     paymentController.sendOtpToEmail(
+                        email: user?.email ??'',
+                        passcode: otp,
+                        expiryTime:expiry,
+                      );
+                       
+                       Get.to(()=>OtpScreen(uid: user!.uid));
+                       
+
+                      paymentController.storeOtp(user!.uid, otp,expiryAsDateTime);
+
+                      /*
                       if(paymentController.addressList.isNotEmpty)
                         {
-                        var order=  await paymentController.placeOrder(context);
-                        var realorder=await paymentController.getOrderWithProducts(order?['id']);
-                          //   controller.deleteAllCartItems();
-                        print(order);
-                        if(realorder!=null)
-                          {
 
-                            Get.to(() => PaymentSuccessScreen(order: realorder,));
-                          }
+                          _openCheckout();
+
+
 
                         }
                       else
                         {
                           snackBarMsg("Please Add Your Address ");
                         }
-
+                     */
 
                     },
                     child: Container(
@@ -714,6 +757,47 @@ class ProceedToBuySection2 extends StatelessWidget {
       ),
     );
   }
+ Future<void> _handlePaymentSuccess(PaymentSuccessResponse response)  async {
+    // Do something on success
+   var order=  await paymentController.placeOrder(context);
+    var realorder=await paymentController.getOrderWithProducts(order?['id']);
+    //   controller.deleteAllCartItems();
+    print(order);
+    if(realorder!=null)
+    {
+
+      Get.to(() => PaymentSuccessScreen(order: realorder,));
+    }
+
+    print('Payment Success: ${response.paymentId}');
+  }
+
+  void _handlePaymentError(PaymentFailureResponse response) {
+    // Do something on error
+    print('Payment Error: ${response.code} - ${response.message}');
+  }
+
+  void _handleExternalWallet(ExternalWalletResponse response) {
+    // Do something when external wallet is selected
+    print('External Wallet: ${response.walletName}');
+  }
+
+  void _openCheckout() {
+    var options = {
+      'key': 'rzp_test_4TrNSHC7GEqBeY', // Replace with your Razorpay API Key
+      'amount': 50000, // Amount in paise (₹500)
+      'name': 'Hello Stores',
+      'description': 'Payment for groceries',
+
+    };
+
+    try {
+      _razorpay.open(options);
+    } catch (e) {
+      debugPrint('Error: $e');
+    }
+  }
+
 }
 
 class PriceSummary2 extends StatelessWidget {
@@ -750,7 +834,7 @@ class PriceSummary2 extends StatelessWidget {
                     const SizedBox(height: 12),
                     DashedDivider(),
                     const SizedBox(height: 12),
-                    _buildPriceRow('Price (${controller.cartItems.length} items)', '₹${controller.finaltotalPrice.value-2}', null),
+                    _buildPriceRow('Price (${controller.cartItems.length} items)', '₹${controller.finaltotalPrice.value-10}', null),
                     const SizedBox(height: 8),
                  //   _buildPriceRow('Discount', '-₹${controller.discount}', null),
                    // const SizedBox(height: 8),
@@ -837,6 +921,8 @@ class PriceSummary2 extends StatelessWidget {
       ],
     );
   }
+
+
 }
 
 void showBottomPopup(BuildContext context,var height,var width) {

@@ -313,7 +313,7 @@ class ProductCard extends StatelessWidget {
                       const SizedBox(height: 8),
                       _PriceDisplay(
                         price:'${item['price'] * item['count']}' ,
-                        originalPrice: '${item['price']+200}',
+                        originalPrice: '${item['strike_price']?? 0  *item['count']}',
                       ),
                       Row(
                         children: [
@@ -425,14 +425,15 @@ class _PriceDisplay extends StatelessWidget {
           style: AppTextStyles.price(context),
         ),
         const SizedBox(width: 8),
-       /* Text(
+      /*  originalPrice==0?
+        Text(
           originalPrice,
           style: TextStyle(
             color: AppColors.mediumText,
             decoration: TextDecoration.lineThrough,
             fontSize: 14,
           ),
-        ),*/
+        ):SizedBox.shrink()*/
       ],
     );
   }
