@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:hello_store/screens/home_menu.dart';
 import 'package:hello_store/screens/login_screen.dart';
 import 'package:hello_store/screens/login_screen2.dart';
+import 'package:hello_store/screens/verify_email_screen.dart';
 import 'package:hello_store/utils/snackbar.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -127,12 +128,20 @@ class AuthController extends GetxController
       isLoading.value = true;
       await _auth.createUserWithEmailAndPassword(email: email, password: password);
      await  askLocationPermission();
+
     //  Get.snackbar("Success", "Signup Successful");
       storeUserDetails(name: name, email: email, mobile: mobile);
-      Get.offAll(()=>HomeMenu());
+      User? user = FirebaseAuth.instance.currentUser;
 
-    } catch (e) {
-      snackBarMsg(e.toString());
+      if (user != null && !user.emailVerified) {
+        await user.sendEmailVerification();
+        snackBarMsg("Verification email sent. Please check your inbox.");
+      }
+     // Get.to(()=>VerifyEmailScreen());
+      Get.offAll(()=>VerifyEmailScreen());
+
+    }  on FirebaseAuthException catch (e)  {
+      snackBarMsg(e.message.toString());
     } finally {
       isLoading.value = false;
     }
@@ -146,6 +155,26 @@ class AuthController extends GetxController
     Get.to(() => LoginScreen2());
 
   }
+
+
+
+  void resetPassword(BuildContext context, String email) async {
+
+
+    if (email.isEmpty) {
+      snackBarMsg("Please enter your email");
+      return;
+    }
+
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+
+      snackBarMsg("Password reset email sent");
+    } on FirebaseAuthException catch (e) {
+      snackBarMsg(e.message ?? "Error sending reset email");
+    }
+  }
+
 
   bool isValidEmail(String email) {
     return GetUtils.isEmail(email);

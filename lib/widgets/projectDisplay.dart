@@ -37,6 +37,7 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
         itemCount: widget.products.length,
         itemBuilder: (context, index) {
           final product = widget.products[index];
+
           return InkWell(
             onTap: () {
               // if (onProductTap != null) {
@@ -64,7 +65,8 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
                             Center(
                               child: Image.network(product['img']),
                             ),
-                          /*  Positioned(
+                            product['discount_percent']!=null?
+                          Positioned(
                               top: 0,
                               left: 0,
                               child: Container(
@@ -74,7 +76,7 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
                                   borderRadius: BorderRadius.only(topLeft: Radius.circular(8)),
                                 ),
                                 child: Text(
-                                  "10%\nOFF",
+                                  "${product['discount_percent']}%\nOFF",
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: widget.height * 0.013,
@@ -82,7 +84,7 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
                                   ),
                                 ),
                               ),
-                            ),*/
+                            ):SizedBox.shrink(),
                             Positioned(
                               bottom: 0,
                               right: 0,
@@ -145,11 +147,11 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
                             ),
                           ),
                           SizedBox(width: widget.width * 0.02),
-                          product['old_price'] != null
+                          product['strike_price'] != null
                               ? Text(
-                                  "₹${product['old_price']}",
+                                  "₹${product['strike_price']}",
                                   style: TextStyle(
-                                    fontSize: widget.height * 0.014,
+                                    fontSize: widget.height * 0.017,
                                     color: Colors.grey,
                                     decoration: TextDecoration.lineThrough,
                                   ),
