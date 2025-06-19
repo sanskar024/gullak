@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:hello_store/controllers/cart_controller.dart';
 import 'package:hello_store/controllers/homepage_controller.dart';
 import 'package:hello_store/screens/CheckOutScreen.dart';
+import 'package:hello_store/screens/coupon_screen.dart';
 import 'package:hello_store/screens/homepage.dart';
 import '../models/cart_item.dart';
 import '../utils/app_colors.dart';
@@ -128,6 +129,9 @@ class _CartScreenState extends State<CartScreen> {
                         return ProductCard(item: item, index: index);
                       }),
                       SizedBox(height: 16),
+                      _Coupon2(screenHeight,screenWidth),
+                      SizedBox(height: 16),
+                    //  _CouponSection(),
                       PriceSummary(),
                       SizedBox(height: 16), // optional for spacing
                     ],
@@ -245,6 +249,99 @@ class _CartScreenState extends State<CartScreen> {
 
           ],
         ),
+      ),
+    );
+  }
+  Widget _Coupon2(var height,var width)
+  {
+    return Center(
+      child: Container(
+        width: width*0.93,
+        decoration: BoxDecoration(
+          color: Colors.grey.withOpacity(0.13),
+          borderRadius: BorderRadius.circular(8)
+        ),
+       child: Padding(
+         padding: const EdgeInsets.fromLTRB(8, 12,10,10),
+         child: Column(
+           children: [
+             Row(
+               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+               children: [
+                 SvgPicture.asset("assets/images/discount_star.svg"),
+                 Column(
+                   crossAxisAlignment: CrossAxisAlignment.start,
+                   children: [
+                     Text('Save ₹ 599 more on this order  ', textAlign: TextAlign.left, style: TextStyle(
+                         color: Color.fromRGBO(13, 13, 13, 1),
+                         fontFamily: 'Inter',
+                         fontSize: height*0.016,
+                         letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                         fontWeight: FontWeight.normal,
+                         height: 1.4
+                     ),),
+                     Text('Code : STE123', textAlign: TextAlign.left, style: TextStyle(
+                         color: Color.fromRGBO(109, 109, 109, 1),
+                         fontFamily: 'Inter',
+                         fontSize: height*0.014,
+                         letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                         fontWeight: FontWeight.normal,
+                         height: 1
+                     ),)
+
+                   ],
+                 ),
+                 InkWell(
+                   onTap: ()
+                   {
+
+                   },
+                   child: Container(
+                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                     decoration: BoxDecoration(
+                       border: Border.all(color: AppColors.primaryGreen),
+                       borderRadius: BorderRadius.circular(8),
+                     ),
+                     child: Text(
+                       'Apply',
+                       style: TextStyle(color: AppColors.primaryGreen,fontSize: height*0.016),
+                     ),
+                   ),
+                 ),
+               ],
+             ),
+             Container(
+               width: width*0.85,
+               child: Divider(
+                   color: Color.fromRGBO(232, 232, 232, 1),),
+             ),
+             InkWell(
+               onTap: ()
+               {
+                 Get.to(()=>CouponsScreen());
+               },
+               child: Padding(
+                 padding: const EdgeInsets.all(5.0),
+                 child: Row(
+                   mainAxisAlignment: MainAxisAlignment.center,
+                   children: [
+                     Text('View all coupons', textAlign: TextAlign.left, style: TextStyle(
+                         color: Color.fromRGBO(0, 0, 0, 1),
+                         fontFamily: 'Poppins',
+                         fontSize: height*0.015,
+                         letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                         fontWeight: FontWeight.normal,
+                         height: 1
+                     ),),
+                     Icon(Icons.chevron_right,size: 20,color:Color.fromRGBO(0, 0, 0, 0.5) ,)
+
+                   ],
+                 ),
+               ),
+             )
+           ],
+         ),
+       ),
       ),
     );
   }
@@ -648,6 +745,8 @@ class _ActionButton extends StatelessWidget {
   }
 }
 
+
+
 class _CouponSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -690,15 +789,21 @@ class _CouponSection extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              border: Border.all(color: AppColors.primaryGreen),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              'Apply',
-              style: TextStyle(color: AppColors.primaryGreen),
+          InkWell(
+            onTap: ()
+            {
+              Get.to(()=>CouponsScreen());
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                border: Border.all(color: AppColors.primaryGreen),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                'Apply',
+                style: TextStyle(color: AppColors.primaryGreen),
+              ),
             ),
           ),
         ],

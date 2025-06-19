@@ -291,7 +291,7 @@ class PaymentController extends GetxController {
       "note": "1233",
       "perform_time": currentdatetime,
       "status": "progress",
-      "status_description": "Transaction for Order #1233",
+      "status_description": "Transaction for Order #${orderid}",
     };
 
     final orderRef = FirebaseFirestore.instance.collection('p_orders').doc(uid);
@@ -312,7 +312,7 @@ class PaymentController extends GetxController {
       cartcontroller.cartitemslength.value = 0;
       myorderscontroller.fetchOrdersWithProductDetails();
 
-      ScaffoldMessenger.of(context).showSnackBar(
+     /* ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
             'Order Placed',
@@ -325,7 +325,7 @@ class PaymentController extends GetxController {
             borderRadius: BorderRadius.circular(12),
           ),
         ),
-      );
+      );*/
 
 
       await FirebaseFirestore.instance.collection('cart').doc(uid).delete();
