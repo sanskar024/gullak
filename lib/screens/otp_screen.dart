@@ -4,11 +4,14 @@ import 'package:get/get.dart';
 import 'package:hello_store/controllers/payment_controller.dart';
 import 'package:hello_store/screens/my_orders_screen.dart';
 import 'package:hello_store/screens/payment_sucess_screen.dart';
+import 'package:hello_store/utils/app_colors.dart';
+import 'package:hello_store/utils/snackbar.dart';
 
 class OtpController extends GetxController {
   final TextEditingController otpController = TextEditingController();
   final paymentController=Get.find<PaymentController>();
   var isLoading = false.obs;
+  List<TextEditingController> otpBoxes = List.generate(4, (_) => TextEditingController());
 
   Future<void> verifyOtpAndPlaceOrder(String uid, BuildContext context) async {
     isLoading.value = true;
@@ -42,13 +45,13 @@ class OtpController extends GetxController {
     final expiry = (data['expiry'] as Timestamp).toDate();
 
     if (DateTime.now().isAfter(expiry)) {
-      Get.snackbar("Error", "OTP has expired");
+      snackBarMsg("OTp has expired");
       isLoading.value = false;
       return;
     }
 
     if (storedOtp != otpEntered) {
-      Get.snackbar("Error", "Invalid OTP");
+      snackBarMsg("Invalid OTP");
       isLoading.value = false;
       return;
     }
@@ -73,7 +76,8 @@ class OtpController extends GetxController {
     }
 
     isLoading.value = false;
-    Get.snackbar("Success", "Order placed successfully");
+    snackBarMsg("Order placed successfully");
+
   }
 
 }
@@ -89,33 +93,76 @@ class OtpScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text("Verify OTP")),
-      body: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          children: [
-            Text("Enter the 4-digit OTP sent to your email/phone"),
-            SizedBox(height: 20),
-            TextField(
-              controller: controller.otpController,
-              keyboardType: TextInputType.number,
-              maxLength: 4,
-              decoration: InputDecoration(
-                border: OutlineInputBorder(),
-                labelText: "OTP",
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(20.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                "Enter the 4-digit OTP sent to your email",
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 16),
               ),
-            ),
-            SizedBox(height: 20),
-            Obx(() => controller.isLoading.value
-                ? CircularProgressIndicator()
-                : ElevatedButton(
-              onPressed: () {
-                controller.verifyOtpAndPlaceOrder(uid,context);
-              },
-              child: Text("Submit OTP & Place Order"),
-            )),
-          ],
+              SizedBox(height: 30),
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: List.generate(4, (index) {
+                  return SizedBox(
+                    width: 50,
+                    child: TextField(
+                      controller: controller.otpBoxes[index],
+                      keyboardType: TextInputType.number,
+                      maxLength: 1,
+                      textAlign: TextAlign.center,
+                      decoration: InputDecoration(
+                        counterText: '',
+                        border: OutlineInputBorder(
+
+                        ),
+                      ),
+                      onChanged: (value) {
+                        if (value.isNotEmpty && index < 3) {
+                          FocusScope.of(context).nextFocus();
+                        } else if (value.isEmpty && index > 0) {
+                          FocusScope.of(context).previousFocus();
+                        }
+                      },
+                    ),
+                  );
+                }),
+              ),
+
+              SizedBox(height: 40),
+
+              Obx(() => controller.isLoading.value
+                  ? CircularProgressIndicator()
+                  : InkWell(
+                onTap: () {
+                  String otp = controller.otpBoxes.map((e) => e.text).join();
+                  controller.otpController.text = otp;
+                  controller.verifyOtpAndPlaceOrder(uid, context);
+                },
+                child: Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.symmetric(vertical: 14),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryGreen,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    "Place Order",
+                    style: TextStyle(color: Colors.white, fontSize: 16),
+                  ),
+                ),
+              )),
+            ],
+          ),
         ),
       ),
     );
   }
+
 }

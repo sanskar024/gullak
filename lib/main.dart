@@ -7,6 +7,7 @@ import 'package:hello_store/controllers/auth_controller.dart';
 import 'package:hello_store/controllers/cart_controller.dart';
 import 'package:hello_store/controllers/homepage_controller.dart';
 import 'package:hello_store/controllers/myorders_controller.dart';
+import 'package:hello_store/controllers/payment_controller.dart';
 import 'package:hello_store/screens/CheckOutScreen.dart';
 import 'package:hello_store/screens/address_screen.dart';
 import 'package:hello_store/screens/category_product.dart';
@@ -20,6 +21,7 @@ import 'package:hello_store/screens/my_orders_screen.dart';
 
 //import 'package:hello_store/notification_service.dart';
 import 'package:hello_store/screens/home_menu.dart';
+import 'package:hello_store/screens/otp_screen.dart';
 import 'package:hello_store/screens/signup_screen2.dart';
 import 'package:hello_store/screens/splash_screen.dart';
 import 'package:hello_store/screens/verify_email_screen.dart';
@@ -59,7 +61,7 @@ class App extends StatelessWidget {
       home:
           (isLoggedIn)
              ? //CheckoutScreen()
-              HomeMenu()
+             HomeMenu()
          // VerifyEmailScreen()
            :
         SignUpScreen2() // Set your desired starting screen

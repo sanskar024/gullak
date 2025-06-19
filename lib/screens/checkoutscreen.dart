@@ -27,6 +27,8 @@ class CheckoutScreen extends StatefulWidget
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
 
+  String selectedOption = 'Pay Online';
+
 
   final cartController=Get.find<CartController>();
   bool firsttime=true;
@@ -66,6 +68,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   _buildplus20(height, width, context),
                   SizedBox(height: height * 0.02),
                   PriceSummary2(),
+                  SizedBox(height: height * 0.02),
+                 _buildPaymentOptions(height, width, context),
+
                  SizedBox(height: height * 0.08), // Optional extra space at end
                 ],
               ),
@@ -91,7 +96,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               ),
               child: Padding(
                 padding: const EdgeInsets.all(12),
-                child:ProceedToBuySection2()
+                child:ProceedToBuySection2(paymentMethod: selectedOption,)
               ),
             ),
           )
@@ -107,6 +112,72 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
 
 
+  Widget _buildPaymentOptions(height, width, context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 0),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border(
+          top: BorderSide(color: Colors.grey.withOpacity(0.3), width: 2),
+          bottom: BorderSide(color: Colors.grey.withOpacity(0.3), width: 2),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.only(left: 8,top: 8,bottom: 0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Payment Method',style: GoogleFonts.inter(
+              fontSize: 16,
+              fontWeight: FontWeight.w500
+            ),),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                RadioListTile<String>(
+                  value: 'Pay Online',
+                  groupValue: selectedOption,
+                  onChanged: (value) {
+                    setState(() {
+                      selectedOption = value!;
+                    });
+                  },
+                  activeColor: AppColors.primaryGreen,
+                  title: Text('Pay Online',style: GoogleFonts.inter(
+                    fontWeight: FontWeight.w400,
+                    fontSize: 14
+                  ),),
+                  shape: RoundedRectangleBorder(
+                    side: BorderSide(color: AppColors.primaryGreen),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                RadioListTile<String>(
+                  value: 'Cash On Delivery',
+                  groupValue: selectedOption,
+                  onChanged: (value) {
+                    setState(() {
+                      selectedOption = value!;
+                    });
+                  },
+
+                  activeColor: AppColors.primaryGreen,
+                  title: Text('Cash On Delivery',style: GoogleFonts.inter(
+                      fontWeight: FontWeight.w400,
+                    fontSize: 14
+                  )),
+                  shape: RoundedRectangleBorder(
+                    side: BorderSide(color: AppColors.primaryGreen),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
 
 
@@ -628,6 +699,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
 }
 class ProceedToBuySection2 extends StatefulWidget {
+  final String paymentMethod;
+
+  ProceedToBuySection2({required this.paymentMethod});
 
   @override
   State<ProceedToBuySection2> createState() => _ProceedToBuySection2State();
@@ -656,6 +730,7 @@ class _ProceedToBuySection2State extends State<ProceedToBuySection2> {
   }
 
   final paymentController=Get.find<PaymentController>();
+  final cartController=Get.find<CartController>();
 
   @override
   Widget build(BuildContext context) {
@@ -699,35 +774,25 @@ class _ProceedToBuySection2State extends State<ProceedToBuySection2> {
                   const Spacer(),
                   InkWell(
                     onTap: () async {
-                      var user=await FirebaseAuth.instance.currentUser;
-                       String otp= await paymentController.generateOTP();
-                       DateTime expiryAsDateTime=paymentController.getExpiryTime();
-                       String expiry=paymentController.getExpiryTime().toIso8601String();
-                     paymentController.sendOtpToEmail(
-                        email: user?.email ??'',
-                        passcode: otp,
-                        expiryTime:expiry,
-                      );
-                       
-                       Get.to(()=>OtpScreen(uid: user!.uid));
-                       
 
-                      paymentController.storeOtp(user!.uid, otp,expiryAsDateTime);
 
-                      /*
                       if(paymentController.addressList.isNotEmpty)
                         {
 
-                          _openCheckout();
-
-
-
+                          if(widget.paymentMethod=='Pay Online')
+                            {
+                              _openCheckout(cartController.finaltotalPrice.value);
+                            }
+                          else
+                            {
+                              _openCOD();
+                            }
                         }
                       else
                         {
                           snackBarMsg("Please Add Your Address ");
                         }
-                     */
+
 
                     },
                     child: Container(
@@ -757,6 +822,25 @@ class _ProceedToBuySection2State extends State<ProceedToBuySection2> {
       ),
     );
   }
+
+  Future<void> _openCOD()
+  async {
+    var user=await FirebaseAuth.instance.currentUser;
+  String otp= await paymentController.generateOTP();
+    DateTime expiryAsDateTime=paymentController.getExpiryTime();
+    String expiry=paymentController.getExpiryTime().toIso8601String();
+    paymentController.sendOtpToEmail(
+      email: user?.email ??'',
+      passcode: otp,
+      expiryTime:expiry,
+    );
+
+    Get.to(()=>OtpScreen(uid: user!.uid));
+
+
+    paymentController.storeOtp(user!.uid, otp,expiryAsDateTime);
+
+  }
  Future<void> _handlePaymentSuccess(PaymentSuccessResponse response)  async {
     // Do something on success
    var order=  await paymentController.placeOrder(context);
@@ -782,10 +866,10 @@ class _ProceedToBuySection2State extends State<ProceedToBuySection2> {
     print('External Wallet: ${response.walletName}');
   }
 
-  void _openCheckout() {
+  void _openCheckout(int price) {
     var options = {
       'key': 'rzp_test_4TrNSHC7GEqBeY', // Replace with your Razorpay API Key
-      'amount': 50000, // Amount in paise (₹500)
+      'amount': price*100, // Amount in paise (₹500)
       'name': 'Hello Stores',
       'description': 'Payment for groceries',
 
