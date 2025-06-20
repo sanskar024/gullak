@@ -918,8 +918,23 @@ class PriceSummary2 extends StatelessWidget {
                     const SizedBox(height: 12),
                     DashedDivider(),
                     const SizedBox(height: 12),
-                    _buildPriceRow('Price (${controller.cartItems.length} items)', '₹${controller.finaltotalPrice.value-10}', null),
+                    _buildPriceRow('Price (${controller.cartItems.length} items)', '₹${controller.totalPrice}', null),
+                    (controller.isfirstCoupnApplied.value|| controller.issecondCouponApplied.value)?
+                    Column(
+                      children: [
+                        const SizedBox(height: 4),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Text('Promo Discount',style: TextStyle(color: Colors.green,fontSize: 11),),
+                            Spacer(),
+                            Text(controller.totalcouponvalue.value.toString(),style: TextStyle(color: Colors.green),)
+                          ],
+                        ),
+                      ],
+                    ):SizedBox.shrink(),
                     const SizedBox(height: 8),
+
                  //   _buildPriceRow('Discount', '-₹${controller.discount}', null),
                    // const SizedBox(height: 8),
                     _buildPriceRow('Platform fee', '₹${controller.platformFee}', null, isUnderlined: true),
