@@ -18,7 +18,7 @@ import 'product_details_screen/widgets/explore_brands_section.dart';
 import 'product_details_screen/widgets/customer_reviews_section.dart';
 
 class ProductDetailsScreen extends StatefulWidget {
-  const ProductDetailsScreen({super.key});
+//  const ProductDetailsScreen({super.key});
 
 
   @override

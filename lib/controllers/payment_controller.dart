@@ -437,7 +437,7 @@ class PaymentController extends GetxController {
   Future<void> storeOtp(String uid, String otp, DateTime expiryTime) async {
     final firestore = FirebaseFirestore.instance;
 
-    await firestore.collection('otps').doc(uid).collection('user_otps').add({
+    await firestore.collection('otps').doc(uid).set({
       'otp': otp,
       'expiry': expiryTime,
       'createdAt': DateTime.now(),

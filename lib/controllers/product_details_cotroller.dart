@@ -8,6 +8,7 @@ import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_navigation/src/snackbar/snackbar.dart';
 
+import '../utils/app_colors.dart';
 import 'cart_controller.dart';
 
 class ProductDetailsCotroller {
@@ -43,7 +44,7 @@ class ProductDetailsCotroller {
             style: TextStyle(color: Colors.white),
           ),
 
-          backgroundColor:   Color.fromRGBO(11, 144, 97, 1),
+          backgroundColor:   AppColors.primaryGreen,
           duration: Duration(seconds: 2),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(

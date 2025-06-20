@@ -59,6 +59,7 @@ class HomePageController extends GetxController {
 
     final response = await http.get(Uri.parse(url));
     final data = json.decode(response.body);
+    print("API response: ${response.body}");
 
     if (data['status'] == 'OK') {
       var components = data['results'][0]['address_components'];

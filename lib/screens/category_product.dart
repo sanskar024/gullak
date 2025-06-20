@@ -12,6 +12,7 @@ import 'package:hello_store/screens/cart_screen.dart';
 import 'package:hello_store/screens/product_details_screen.dart';
 import 'package:hello_store/widgets/projectDisplay.dart';
 
+import '../utils/app_colors.dart';
 import 'home_menu.dart';
 import 'homepage.dart';
 
@@ -353,7 +354,7 @@ return  GridView.builder(
                                     child: Container(
                                       padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                       decoration: BoxDecoration(
-                                        color: Colors.green,
+                                        color: AppColors.primaryGreen,
                                         borderRadius: BorderRadius.only(topLeft: Radius.circular(10)),
                                       ),
                                       child: Text(
@@ -380,15 +381,17 @@ return  GridView.builder(
                                             homecontroller.getProductIdsFromCart();
                                           },
                                           child: Container(
+
                                             padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                                             decoration: BoxDecoration(
-                                              border: Border.all(color: Colors.green),
+                                              color: Colors.white,
+                                              border: Border.all(color: AppColors.primaryGreen),
                                               borderRadius: BorderRadius.circular(8),
                                             ),
                                             child: Text(
                                               "ADD",
                                               style: TextStyle(
-                                                color: Color.fromRGBO(11, 144, 97, 1),
+                                                color: AppColors.primaryGreen,
                                                 fontWeight: FontWeight.w600,
                                                 fontSize: height * 0.016,
                                               ),
@@ -500,7 +503,7 @@ return  GridView.builder(
                     decoration: BoxDecoration(
                       border: Border.all(
                         color: isSelected
-                            ? Color.fromRGBO(11, 144, 97, 1)
+                            ? AppColors.primaryGreen
                             : Colors.transparent,
                         width: 2,
                       ),
@@ -530,7 +533,7 @@ return  GridView.builder(
                     style: GoogleFonts.outfit(
                       fontSize: height * 0.015,
                       color: isSelected
-                          ? Color.fromRGBO(11, 144, 97, 1)
+                          ? AppColors.primaryGreen
                           : Colors.black,
                     ),
                     textAlign: TextAlign.center,

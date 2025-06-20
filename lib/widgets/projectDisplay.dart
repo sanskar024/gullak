@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hello_store/screens/homepage.dart';
+import 'package:hello_store/screens/product_details_screen.dart';
+import 'package:hello_store/utils/app_colors.dart';
 
 class HorizontalProductList extends StatefulWidget {
   final List<dynamic> products;
@@ -43,6 +45,8 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
               // if (onProductTap != null) {
               //   onProductTap!(product);
               // }
+            //  Get.to(()=>ProductDetailsScreen(
+              //),arguments: product);
             },
             child: Material(
                color: Colors.transparent,
@@ -72,7 +76,7 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
                               child: Container(
                                 padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                 decoration: BoxDecoration(
-                                  color: Colors.green,
+                                  color: AppColors.primaryGreen,
                                   borderRadius: BorderRadius.only(topLeft: Radius.circular(8)),
                                 ),
                                 child: Text(
@@ -106,13 +110,13 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
                                             padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                                             decoration: BoxDecoration(
                                               color: Colors.white,
-                                              border: Border.all(color: Colors.green),
+                                              border: Border.all(color: AppColors.primaryGreen),
                                               borderRadius: BorderRadius.circular(8),
                                             ),
                                             child: Text(
                                               "ADD",
                                               style: TextStyle(
-                                                color: Color.fromRGBO(11, 144, 97, 1),
+                                                color: AppColors.primaryGreen,
                                                 fontWeight: FontWeight.w600,
                                                 fontSize: widget.height * 0.016,
                                               ),

@@ -23,29 +23,21 @@ class OtpController extends GetxController {
       return;
     }
 
-    // 🔍 Get the latest OTP document
-    final querySnapshot = await FirebaseFirestore.instance
-        .collection("otps")
-        .doc(uid)
-        .collection("user_otps")
-        .orderBy("createdAt", descending: true)
-        .limit(1)
-        .get();
+    final docSnapshot =
+    await FirebaseFirestore.instance.collection("otps").doc(uid).get();
 
-    if (querySnapshot.docs.isEmpty) {
-      Get.snackbar("Error", "OTP expired or not found");
+    if (!docSnapshot.exists) {
+     snackBarMsg('OTP has expired');
       isLoading.value = false;
       return;
     }
 
-    final data = querySnapshot.docs.first.data();
-    final docId = querySnapshot.docs.first.id;
-
+    final data = docSnapshot.data()!;
     final storedOtp = data['otp'];
     final expiry = (data['expiry'] as Timestamp).toDate();
 
     if (DateTime.now().isAfter(expiry)) {
-      snackBarMsg("OTp has expired");
+      snackBarMsg("OTP has expired");
       isLoading.value = false;
       return;
     }
@@ -56,28 +48,16 @@ class OtpController extends GetxController {
       return;
     }
 
-    // ✅ OTP is valid, place order
     var order = await paymentController.placeOrder(context);
     var realOrder = await paymentController.getOrderWithProducts(order?['id']);
 
     if (realOrder != null) {
       Get.to(() => PaymentSuccessScreen(order: realOrder));
     }
-
-    // 🧹 Delete all OTPs for the user (clean up)
-    final allOtps = await FirebaseFirestore.instance
-        .collection("otps")
-        .doc(uid)
-        .collection("user_otps")
-        .get();
-
-    for (var doc in allOtps.docs) {
-      await doc.reference.delete();
-    }
+    await FirebaseFirestore.instance.collection("otps").doc(uid).delete();
 
     isLoading.value = false;
     snackBarMsg("Order placed successfully");
-
   }
 
 }

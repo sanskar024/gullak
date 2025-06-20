@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:intl/intl.dart';
 
+import '../utils/app_colors.dart';
 import 'expandable_item_card2.dart';
 
 class TrackOrderScreen extends StatefulWidget
@@ -224,12 +225,12 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                       width: 24,
                       height: 24,
                       decoration: BoxDecoration(
-                        color: isCompleted ? Color.fromRGBO(13, 118, 0, 1) : Colors.white,
+                        color: isCompleted ? AppColors.primaryGreen : Colors.white,
                         shape: BoxShape.circle,
                         border: Border.all(
                           width: 2,
                           color: isCompleted
-                              ? Color.fromRGBO(13, 118, 0, 1)
+                              ? AppColors.primaryGreen
                               : Color.fromRGBO(109, 109, 109, 1),
                         ),
                       ),
