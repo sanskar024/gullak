@@ -17,7 +17,11 @@ class CartController extends GetxController {
   RxInt finaltotalPrice=0.obs;
   RxInt totalwithDiscount=0.obs;
   RxInt cartitemslength=0.obs;
-
+  var isfirstCoupnApplied=false.obs;
+  var issecondCouponApplied=false.obs;
+  var firstcouponvalue=0.obs;
+  var secondcouponvalue=0.obs;
+  var totalcouponvalue=0.obs;
 
 
 
