@@ -11,6 +11,8 @@ import 'package:hello_store/models/category_model.dart';
 import 'package:hello_store/models/product_model.dart';
 import 'package:http/http.dart' as http;
 
+import '../utils/snackbar.dart';
+
 class HomePageController extends GetxController {
 
   var house="".obs;
@@ -105,7 +107,7 @@ class HomePageController extends GetxController {
       print('📮 Pincode: $postalCode');
       print('🌍 Country: $country');
     } else {
-      print('❌ Failed to get address details');
+      print('❌ Failed to get address details ${response.body}');
     }
   }
 
@@ -227,7 +229,14 @@ class HomePageController extends GetxController {
   }
 
 
-
+  Stream<List<CategoryModel>> getCategoriesStream() {
+    return FirebaseFirestore.instance
+        .collection('p_category')
+        .snapshots()
+        .map((snapshot) => snapshot.docs
+        .map((doc) => CategoryModel.fromJson(doc.data()))
+        .toList());
+  }
 
 
 
@@ -242,10 +251,34 @@ class HomePageController extends GetxController {
       final items = querySnapshot.docs
           .map((doc) => CategoryModel.fromJson(doc.data()))
           .toList();
- print(' Categoty Error fetching items: ${items[1]}');
       categoryList.value = items;
     } catch (e) {
       print(' Categoty Error fetching items: $e');
+    }
+  }
+
+  Future<void> notifyClick(String productId) async {
+    final FirebaseFirestore firestore = FirebaseFirestore.instance;
+    final FirebaseAuth auth = FirebaseAuth.instance;
+
+    final String uid = auth.currentUser!.uid;
+    final int timestamp = DateTime.now().millisecondsSinceEpoch;
+
+    final DocumentReference productDoc = firestore.collection('notify').doc(productId);
+
+    try {
+      await productDoc.set(
+        {
+          uid: timestamp,
+        },
+        SetOptions(merge: true),
+      );
+
+      snackBarMsg("You Will be notified");
+
+      print("Notification entry saved for product: $productId by user: $uid");
+    } catch (e) {
+      print("Error updating notify collection: $e");
     }
   }
 
@@ -270,7 +303,7 @@ class HomePageController extends GetxController {
       int third = total - first - second;
 
       // Assign to the lists
-      firstProductList.value = limitedProducts.sublist(0, first);
+      firstProductList.value = limitedProducts;
       secondProductList.value = limitedProducts.sublist(first, first + second);
       thirdProductList.value = limitedProducts.sublist(first + second);
 

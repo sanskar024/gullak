@@ -196,7 +196,7 @@ class AppScreenController extends GetxController {
   final Rx<int> selectedMenu = 0.obs;
    RxInt passedIndex = 0.obs;
 
-   RxString selCategoryKey = '10a4d1e8-e27d-4c98-b54f-5dd3ba8fbd49'.obs;
+   RxString selCategoryKey = '57e5fe64-37f3-4308-b07e-0db129c161e6'.obs;
   final screens = [
 
     HomePage(),

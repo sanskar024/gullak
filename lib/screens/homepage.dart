@@ -22,6 +22,7 @@ import 'package:hello_store/screens/profile_screen2.dart';
 import 'package:hello_store/widgets/projectDisplay.dart';
 
 import '../controllers/cart_controller.dart';
+import '../models/category_model.dart';
 import '../utils/app_colors.dart';
 import 'home_menu.dart';
 
@@ -50,7 +51,7 @@ class _HomePageState extends State<HomePage> {
    // homecontroller.getCurrentLocation();
     homecontroller.fetchCategories();
     homecontroller.getDetailedAddress();
-    homecontroller.fetchProductsByCategory('101d13e1-ae85-4ae5-8c6d-1f7707584c1e');
+    homecontroller.fetchProductsByCategory('57e5fe64-37f3-4308-b07e-0db129c161e6');
     homecontroller.fetchProductsByCategoryHomePage();
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -80,11 +81,11 @@ class _HomePageState extends State<HomePage> {
                     height * 0.19, // Combined height of both previous headers
               ),
             ),
-             SliverToBoxAdapter(child: buildStealDealsSection(context, height, width)),
+            // SliverToBoxAdapter(child: buildStealDealsSection(context, height, width)),
             SliverToBoxAdapter(child: _buildmainthings(context, height, width)),
             SliverToBoxAdapter(child: _buildTodaysOffers(context, height, width)),
            // SliverToBoxAdapter(child: Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,)),
-            ...[
+           /* ...[
   {'categoryLabel': 'Vegetables', 'cateId': '10a4d1e8-e27d-4c98-b54f-5dd3ba8fbd49'},
   {'categoryLabel': 'Fruits', 'cateId': 'ea9e87c7-bd54-4682-9a7d-41447b083ca1'},
 
@@ -95,7 +96,7 @@ class _HomePageState extends State<HomePage> {
 
 
 ].map((data) => SliverToBoxAdapter(child: _buildFruits(context, height, width, data))),
-           
+           */
            
             // SliverToBoxAdapter(child: _buildVegetables(context, height, width)),
             // SliverToBoxAdapter(child: Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,)),
@@ -148,7 +149,7 @@ class _HomePageState extends State<HomePage> {
                     Row(
                       children: [
                         Text(
-                          "HELLO ",
+                          "CLUCK AND ",
                           style: GoogleFonts.outfit(
                             color: Color(0xFF0118BAB),
                             fontSize: height * 0.024,
@@ -156,7 +157,7 @@ class _HomePageState extends State<HomePage> {
                           ),
                         ),
                         Text(
-                          "STORES",
+                          "EGGS",
                           style: GoogleFonts.outfit(
                             color: Color(0xFFF15A29),
                             fontSize: height * 0.024,
@@ -1309,22 +1310,27 @@ class _HomePageState extends State<HomePage> {
                ],
              ),
            ),
-     Obx(() {
-  final productList = homecontroller.firstProductList;
-  return productList.isEmpty
-      ? Center(child: CircularProgressIndicator()): HorizontalProductList(
-  products: homecontroller.firstProductList,
-  height: MediaQuery.of(context).size.height,
-  width: MediaQuery.of(context).size.width,
-  homecontroller: homecontroller,
-  cartController: cartcontroller,
-  controller: controller,
-  onProductTap: (product) {
-    Get.to(() => ProductDetailsScreen(), arguments: product);
-  },
-       );
-})
-          
+           Obx(() {
+             final productList = homecontroller.firstProductList;
+
+             if (productList.isEmpty) {
+               return Center(child: Text('No products found'));
+             }
+
+             return HorizontalProductList(
+               products: productList,
+               height: MediaQuery.of(context).size.height,
+               width: MediaQuery.of(context).size.width,
+               homecontroller: homecontroller,
+               cartController: cartcontroller,
+               controller: controller,
+               onProductTap: (product) {
+                 Get.to(() => ProductDetailsScreen(), arguments: product);
+               },
+             );
+           })
+
+
          ],
       ),
     );
@@ -1401,17 +1407,17 @@ class _HomePageState extends State<HomePage> {
   }
   Widget _buildmainthings(BuildContext context, var height, var width) {
     return Obx(
-      ()=> Column(
+          () => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Category header with "See all" text
+          // Header
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 16, 12, 0),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(8,8, 8, 0),
+                  padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
                   child: Text(
                     "Category ",
                     style: GoogleFonts.inter(
@@ -1421,78 +1427,95 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ),
                 ),
-                /*Text(
-                  "See all",
-                  style: GoogleFonts.inter(
-                    fontSize: height * 0.014,
-                    color: Color(0xff666666),
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),*/
               ],
             ),
           ),
 
+          // Content
           Container(
-            height: height * 0.29, // Adjust the height as per your need
+           // height: height * 0.29,
             padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-            child: GridView.builder(
-              padding: EdgeInsets.only(top: 9,bottom: 0),
-              physics: NeverScrollableScrollPhysics(), // Disable inner scrolling
-              itemCount: homecontroller.categoryList.length,
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 4, // 4 items per row
-                mainAxisSpacing: 5,
-                crossAxisSpacing: 5,
-                childAspectRatio: 0.8, // Adjust for proper aspect
+            child: homecontroller.categoryList.isEmpty
+                ? Center(
+              child: Text(
+                "No categories found"
               ),
-              itemBuilder: (context, index) {
-                String? title = homecontroller.categoryList[index].title;
-                return InkWell(
-                  onTap: () {
-                  //  Get.to(() => CategoryProductScreen(),arguments:index );
-                    appcontroller.selectedMenu.value=1;
-                    appcontroller.passedIndex.value=index;
-                  },
-                  child: Column(
-                    children: [
-                      Container(
-                        height: height * 0.09,
-                        width: height * 0.09,
-                        clipBehavior: Clip.hardEdge,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8),
+            )
+                : SizedBox(
+                  child: StreamBuilder<List<CategoryModel>>(
+                    stream: homecontroller.getCategoriesStream(),
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return Center(child: CircularProgressIndicator());
+                      }
+
+                      if (snapshot.hasError) {
+                        return Center(child: Text('Error: ${snapshot.error}'));
+                      }
+
+                      final categories = snapshot.data ?? [];
+
+                      return GridView.builder(
+                        shrinkWrap: true,
+                        padding: EdgeInsets.only(top: 9, bottom: 0),
+                        physics: NeverScrollableScrollPhysics(),
+                        itemCount: categories.length,
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 4,
+                          mainAxisSpacing: 5,
+                          crossAxisSpacing: 5,
+                          childAspectRatio: 0.8,
                         ),
-                        child: Image.network(
-                          homecontroller.categoryList[index].img,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) {
-                            return Image.asset(
-                              'assets/refrigerator.png',
-                              fit: BoxFit.cover,
-                            );
-                          },
-                        ),
-                      ),
-                      SizedBox(height: height * 0.007),
-                      Text(
-                        title != null
-                            ? (title.length > 10 ? '${title.substring(0, 10)}...' : title)
-                            : 'No title',
-                        style: GoogleFonts.outfit(fontSize: height * 0.015),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ),
-                );
-              },
+                        itemBuilder: (context, index) {
+                          String? title = categories[index].title;
+                          return InkWell(
+                            onTap: () {
+                              appcontroller.selectedMenu.value = 1;
+                              appcontroller.passedIndex.value = index;
+                            },
+                            child: Column(
+                              children: [
+                                Container(
+                                  height: height * 0.09,
+                                  width: height * 0.09,
+                                  clipBehavior: Clip.hardEdge,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Image.network(
+                                    categories[index].img,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (context, error, stackTrace) {
+                                      return Image.asset(
+                                        'assets/refrigerator.png',
+                                        fit: BoxFit.cover,
+                                      );
+                                    },
+                                  ),
+                                ),
+                                SizedBox(height: height * 0.007),
+                                Text(
+                                  title != null
+                                      ? (title.length > 10 ? '${title.substring(0, 10)}...' : title)
+                                      : 'No title',
+                                  style: GoogleFonts.outfit(fontSize: height * 0.015),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  )
+
             ),
           ),
-
         ],
       ),
     );
   }
+
 
   // PREVIOUSLY BOUGHT SECTION
   Widget previouslyBoughtSection(BuildContext context, var height, var width) {

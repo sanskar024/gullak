@@ -52,7 +52,7 @@ class _SignUpScreen2State extends State<SignUpScreen2> {
                             padding: EdgeInsets.only(left: 20, bottom: 30),
                             alignment: Alignment.bottomLeft,
                             child: Text(
-                              "HelloStores SignUp\nTell us your details.",
+                              "Organic Store SignUp\nTell us your details.",
                               style: TextStyle(
                                 color: Colors.white,
                                 fontSize: screenWidth * 0.06,
@@ -75,7 +75,7 @@ class _SignUpScreen2State extends State<SignUpScreen2> {
                                   TextField(
                                     controller: nameController,
                                     decoration: InputDecoration(
-                                      hintText: "Shop Name",
+                                      hintText: "Name",
                                       // labelText: "Email",
                                       border: OutlineInputBorder(),
                                       suffixIcon: Icon(Icons.person,),

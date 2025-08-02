@@ -8,6 +8,7 @@ import 'package:hello_store/screens/login_screen2.dart';
 import 'package:hello_store/screens/verify_email_screen.dart';
 import 'package:hello_store/utils/snackbar.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 
 class AuthController extends GetxController
 {
@@ -22,6 +23,22 @@ class AuthController extends GetxController
     } else {
 
       print("Location permission denied.");
+    }
+  }
+
+  Future<void> saveUserFCMToken() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    final token = await FirebaseMessaging.instance.getToken();
+
+    if (token != null) {
+      await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
+        'fcmToken': token,
+      }, SetOptions(merge: true));
+      print("FCM token saved to Firestore for UID: ${user.uid}");
+    } else {
+      print("Failed to get FCM token");
     }
   }
 
@@ -40,6 +57,7 @@ class AuthController extends GetxController
       isLoading.value = true;
       await _auth.signInWithEmailAndPassword(email: email, password: password);
       await askLocationPermission();
+      saveUserFCMToken();
       Get.offAll(()=>HomeMenu());
     } catch (e) {
       snackBarMsg("User not Found");
@@ -98,12 +116,15 @@ class AuthController extends GetxController
   }) async {
     try {
       final uid = FirebaseAuth.instance.currentUser!.uid;
+      final token = await FirebaseMessaging.instance.getToken();
 
       await FirebaseFirestore.instance.collection('users').doc(uid).set({
         'name': name,
         'email': email,
         'mobile': mobile,
         'createdAt': FieldValue.serverTimestamp(),
+        'fcmToken':token.toString()
+
       });
 
       print("✅ User details stored successfully.");
@@ -132,13 +153,19 @@ class AuthController extends GetxController
     //  Get.snackbar("Success", "Signup Successful");
       storeUserDetails(name: name, email: email, mobile: mobile);
       User? user = FirebaseAuth.instance.currentUser;
+      //Get.offAll(()=>HomeMenu());
 
-      if (user != null && !user.emailVerified) {
-        await user.sendEmailVerification();
-        snackBarMsg("Verification email sent. Please check your inbox.");
+     if (user != null && !user.emailVerified) {
+        try {
+          await user.sendEmailVerification();
+          snackBarMsg("Verification email sent. Please check your inbox.");
+          Get.offAll(()=>VerifyEmailScreen());
+        } catch (e) {
+          snackBarMsg("❌Failed to send verification email: ${e.toString()}");
+        }
       }
      // Get.to(()=>VerifyEmailScreen());
-      Get.offAll(()=>VerifyEmailScreen());
+
 
     }  on FirebaseAuthException catch (e)  {
       snackBarMsg(e.message.toString());

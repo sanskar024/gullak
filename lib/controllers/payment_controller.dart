@@ -13,6 +13,7 @@ import 'homepage_controller.dart';
 import 'myorders_controller.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
+import 'package:uuid/uuid.dart';
 
 class PaymentController extends GetxController {
 
@@ -189,11 +190,19 @@ class PaymentController extends GetxController {
     return DateFormat('yyyy-MM-dd HH:mm:ss').format(now);
   }
 
+
+
   Future<Map<String, dynamic>?> placeOrder(BuildContext context) async {
     final user = FirebaseAuth.instance.currentUser;
     final uid = user?.uid;
-    final name = user?.displayName ?? "";
-    final email = user?.email ?? "";
+
+    if (uid == null) return null;
+
+    final doc = await FirebaseFirestore.instance.collection('users').doc(uid).get();
+    final data = doc.data();
+
+    final name = data?['name'] ?? '';
+    final email = data?['email'] ?? '';
 
     if (defaultAddress.value == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -203,25 +212,25 @@ class PaymentController extends GetxController {
     }
 
     final address = defaultAddress.value!;
-    final orderid = DateTime
-        .now()
-        .millisecondsSinceEpoch
-        .toString();
+    final orderid = DateTime.now().millisecondsSinceEpoch.toString();
     orderId.value = orderid;
+
+    final currentdatetime = DateTime.now().toIso8601String();
 
     final order = {
       'id': orderid,
       'user_id': uid,
-      "total_price": cartcontroller.finaltotalPrice.value + 300,
-      "origin_price": cartcontroller.finaltotalPrice.value,
+      "total_price": cartcontroller.finaltotalPrice.value,
+      "origin_price":cartcontroller.finaltotalPrice.value,
       "order_details_count": cartcontroller.cartItems.length,
       "tax": 0,
-      "commission_fee": 0,
-      "status": "new",
+      "commission_fee": 10,
       "location": {
         "latitude": latitide,
         "longitude": longitude,
       },
+      'order_status': 'Order received',
+      'subStatus': 'Pending Confirmation',
       "address": {
         "house": address.houseNo,
         "name": address.name,
@@ -233,14 +242,9 @@ class PaymentController extends GetxController {
         "phone": address.phone,
       },
       "delivery_type": "delivery",
-      "delivery_fee": 6.95,
       "delivery_date": getDeliveryDate(),
       "delivery_time": "17:11",
       "delivery_date_time": deliverydatetime,
-      "current": false,
-      "split": 1,
-      "paid_by_split": true,
-      "otp": 4426,
       "created_at": currentdatetime,
       "updated_at": currentdatetime,
       "deliveryman": null,
@@ -253,7 +257,6 @@ class PaymentController extends GetxController {
         "https://foodyman.s3.amazonaws.com/public/images/shops/logo/103-07638671-ccef-4822-806f-74a0a4985021.webp",
         "avg_rate": 1,
         "invite_link": "/shop/invitation//link",
-        "products_count": 0,
         "translation": {
           "id": 52,
           "locale": "en",
@@ -275,12 +278,11 @@ class PaymentController extends GetxController {
         "id": uid,
         "firstname": name,
         "lastname": null,
-        "empty_p": true,
         "email": email,
         "active": null,
         "role": "user",
       },
-      "products": productsMap,
+     // "payment_type": paymentType.toString()
     };
 
     final transactionData = {
@@ -291,106 +293,104 @@ class PaymentController extends GetxController {
       "note": "1233",
       "perform_time": currentdatetime,
       "status": "progress",
-      "status_description": "Transaction for Order #${orderid}",
+      "status_description": "Transaction for Order #$orderid",
     };
 
-    final orderRef = FirebaseFirestore.instance.collection('p_orders').doc(uid);
+    final orderRef = FirebaseFirestore.instance.collection('p_orders').doc(orderid);
+    final transactionRef = FirebaseFirestore.instance.collection('p_transactions');
+    final itemsCollection = FirebaseFirestore.instance.collection('p_order_items');
+    final uuid = Uuid();
 
     await FirebaseFirestore.instance.runTransaction((transaction) async {
-      final snapshot = await transaction.get(orderRef);
-      await FirebaseFirestore.instance.collection('p_transactions').add(
-          transactionData);
+      // Save order document
+      transaction.set(orderRef, order);
 
-      if (snapshot.exists) {
-        List<dynamic> existingOrders = snapshot.data()?['orders'] ?? [];
-        existingOrders.add(order);
-        transaction.update(orderRef, {'orders': existingOrders});
-      } else {
-        transaction.set(orderRef, {'orders': [order]});
+      // Save transaction
+      transaction.set(transactionRef.doc(), transactionData);
+
+      // Save individual product items
+      for (var product in cartcontroller.cartItems) {
+        final itemId = uuid.v4();
+        final itemData = {
+          'order_id': orderid,
+          'order_item_id': itemId,
+          'product_id': product['id'],
+          'status': 'active',
+          'quantity': product['count'],
+          'subtotal': product['count'] * product['price'],
+          'updated_at': currentdatetime,
+        };
+        transaction.set(itemsCollection.doc(itemId), itemData);
       }
 
-      cartcontroller.cartitemslength.value = 0;
-      myorderscontroller.fetchOrdersWithProductDetails();
-
-     /* ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Order Placed',
-            style: TextStyle(color: Colors.white),
-          ),
-          backgroundColor: Color.fromRGBO(11, 144, 97, 1),
-          duration: Duration(seconds: 2),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-      );*/
-
-
+      // Clear cart and update UI
       await FirebaseFirestore.instance.collection('cart').doc(uid).delete();
+
       cartcontroller.cartItems.clear();
       homecontroller.cartProductList.clear();
+      cartcontroller.cartitemslength.value = 0;
 
-      //  homecontroller.getProductIdsFromCart();
+      myorderscontroller.fetchOrdersWithProductDetails();
     });
+
     return order;
   }
 
 
-
   Future<Map<String, dynamic>?> getOrderWithProducts(String orderId) async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid == null) throw Exception("User not logged in");
-
-    final userDoc = await FirebaseFirestore.instance
+    // Get the specific order document by ID
+    final orderDoc = await FirebaseFirestore.instance
         .collection('p_orders')
-        .doc(uid)
+        .doc(orderId)
         .get();
 
-    if (!userDoc.exists) throw Exception("User not found in p_orders");
+    if (!orderDoc.exists) throw Exception("Order not found");
 
-    final orders = userDoc.data()?['orders'] as List<dynamic>;
-
-    // Find order by ID
-    final matchedOrder = orders.firstWhere(
-          (order) => order['id'] == orderId,
-      orElse: () => throw Exception("Order not found"),
-    );
-
-    final Map<String, dynamic> productsMap =
-    Map<String, dynamic>.from(matchedOrder['products']);
+    final orderData = orderDoc.data();
+    if (orderData == null) throw Exception("Order data is null");
 
     List<Map<String, dynamic>> productDetailsList = [];
 
-    for (var entry in productsMap.entries) {
-      final productId = entry.key;
-      final quantity = entry.value;
+    // Get all product items linked to this order
+    final orderItemsSnapshot = await FirebaseFirestore.instance
+        .collection('p_order_items')
+        .where('order_id', isEqualTo: orderId)
+        .get();
 
+    for (final itemDoc in orderItemsSnapshot.docs) {
+      final itemData = itemDoc.data();
+      final productId = itemData['product_id'];
+      final quantity = itemData['quantity'];
+      final subtotal = itemData['subtotal'];
+
+      // Fetch product info from T_products
       final productDoc = await FirebaseFirestore.instance
           .collection('T_products')
           .doc(productId)
           .get();
 
       if (productDoc.exists) {
-        final data = productDoc.data()!;
+        final productData = productDoc.data()!;
         productDetailsList.add({
           'productId': productId,
-          'name': data['title']['en'],
-          'price': data['price'],
-          'img': data['img'],
-          'description': data['description'],
+          'name': productData['title']['en'],
+          'price': productData['price'],
+          'img': productData['img'],
+          'description': productData['description'],
           'quantity': quantity,
+          'subtotal': subtotal,
         });
       }
     }
 
-    // Add product details to the order map
-    final Map<String, dynamic> fullOrder = Map<String, dynamic>.from(matchedOrder);
+    // Combine order and product details
+    final fullOrder = Map<String, dynamic>.from(orderData);
     fullOrder['productDetails'] = productDetailsList;
 
     return fullOrder;
   }
+
+
   Future<void> sendOtpToEmail({
     required String email,
     required String passcode,
@@ -465,6 +465,30 @@ class PaymentController extends GetxController {
 
     print('✅ OTP Verified!');
     return true;
+  }
+  Future<void> updateProductQuantities() async {
+    final FirebaseFirestore firestore = FirebaseFirestore.instance;
+
+    for (String productId in productsMap.keys) {
+      int orderedQty = productsMap[productId] ?? 0;
+
+      DocumentReference productRef = firestore.collection('T_products').doc(productId);
+
+      await firestore.runTransaction((transaction) async {
+        DocumentSnapshot snapshot = await transaction.get(productRef);
+
+        if (!snapshot.exists) {
+          throw Exception("Product $productId does not exist!");
+        }
+
+        int currentQty = snapshot['max_qty'] ?? 0;
+        int updatedQty = currentQty - orderedQty;
+
+        if (updatedQty < 0) updatedQty = 0;
+
+        transaction.update(productRef, {'max_qty': updatedQty});
+      });
+    }
   }
 
 

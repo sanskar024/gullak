@@ -68,6 +68,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                 async {
                   User? user = FirebaseAuth.instance.currentUser;
                   if (user != null && !user.emailVerified) {
+                    print("Clicked");
                     await user.sendEmailVerification();
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text("Verification email resent")),

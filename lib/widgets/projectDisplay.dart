@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hello_store/screens/homepage.dart';
+import 'package:hello_store/utils/snackbar.dart';
 
 class HorizontalProductList extends StatefulWidget {
   final List<dynamic> products;
@@ -98,8 +99,12 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
                                         )
                                       : InkWell(
                                           onTap: () {
-                                            widget.controller.addToCart(product, context);
-                                            widget.homecontroller.getProductIdsFromCart();
+                                            if(product['max_qty']>0) {
+                                              widget.controller.addToCart(
+                                                  product, context);
+                                              widget.homecontroller
+                                                  .getProductIdsFromCart();
+                                            }
                                           },
                                           child: Container(
 
@@ -157,6 +162,35 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
                                   ),
                                 )
                               : SizedBox.shrink(),
+                        ],
+                      ),
+                      SizedBox(height: widget.height * 0.006),
+                      (product['max_qty']>0)?
+                      SizedBox.shrink():
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "Stock Out of Quantity",
+                            style: TextStyle(
+                              fontSize: widget.height * 0.013,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(height: widget.height*0.001,),
+                          InkWell(
+                            onTap: ()
+                            {
+                              widget.homecontroller.notifyClick(product['id']);
+                            },
+                            child: Text(
+                              "Notify me",
+                              style: TextStyle(
+                                fontSize: widget.height * 0.013,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                       SizedBox(height: widget.height * 0.006),
