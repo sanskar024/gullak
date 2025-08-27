@@ -1,11 +1,15 @@
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:hello_store/controllers/cart_controller.dart';
 import 'package:hello_store/controllers/category_controller.dart';
+import 'package:hello_store/controllers/homepage_controller.dart';
+import 'package:hello_store/screens/home_page_subscription.dart';
 import 'package:hello_store/screens/homepage.dart';
 import 'package:hello_store/screens/payment_screen.dart';
 import 'package:hello_store/screens/category_screen.dart';
+import 'package:hello_store/screens/product_details.dart';
 import 'package:hello_store/screens/product_details_screen.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -22,7 +26,9 @@ class HomeMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     var height=MediaQuery.of(context).size.height;
     var width=MediaQuery.of(context).size.width;
+    print(FirebaseAuth.instance.currentUser?.uid);
     final controller = Get.put(AppScreenController());
+    final homecontroller = Get.put(HomePageController());
     final cartcontroller=Get.put<CartController>(CartController());
     return Scaffold(
       extendBody: true,
@@ -67,8 +73,15 @@ class HomeMenu extends StatelessWidget {
                 backgroundColor: Colors.transparent,
                 elevation: 0,
                 indicatorColor: Colors.transparent,
-                onDestinationSelected: (index) =>
-                controller.selectedMenu.value = index,
+                onDestinationSelected: (index) {
+
+                  if (index == 0) {
+                    homecontroller.searchText.value = '';
+                    FocusManager.instance.primaryFocus?.unfocus();
+                  }
+
+                  controller.selectedMenu.value = index;
+                },
                 destinations: [
                   buildCustomDestination(
                     'assets/icons/bottombar/home.svg',
@@ -196,13 +209,13 @@ class AppScreenController extends GetxController {
   final Rx<int> selectedMenu = 0.obs;
    RxInt passedIndex = 0.obs;
 
-   RxString selCategoryKey = '10a4d1e8-e27d-4c98-b54f-5dd3ba8fbd49'.obs;
+   RxString selCategoryKey = '57e5fe64-37f3-4308-b07e-0db129c161e6'.obs;
   final screens = [
 
     HomePage(),
     CategoryProductScreen(),
     MyOrdersScreen(),
-    CartScreen()
+    CartScreen(),
   ];
 
 }

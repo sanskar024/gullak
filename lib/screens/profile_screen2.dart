@@ -29,6 +29,7 @@ class _ProfileScreenState2 extends State<ProfileScreen2> {
    var height=MediaQuery.of(context).size.height;
    var width=MediaQuery.of(context).size.width;
 
+
    var  name= " ";
    var email= " ";
    var role="";

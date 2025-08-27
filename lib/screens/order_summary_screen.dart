@@ -62,6 +62,7 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
         return false; // prevent default back
       },
       child: Scaffold(
+        backgroundColor: Colors.white,
         appBar: AppBar(
           backgroundColor: Colors.white,
           leading: IconButton(
@@ -87,7 +88,8 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildOrderPlaced(height, width, context),
-                _buildExpectedDelivery(height, width, context),
+                (paymentController.productsMap.length>=2)?
+                _buildExpectedDelivery(height, width, context):SizedBox.shrink(),
                 //Divider(),
                 //_buildShippingtoCustomer(height,width,context),
               //  Divider(),

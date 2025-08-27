@@ -128,11 +128,12 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                           fontSize: height * 0.015,
                           fontWeight: FontWeight.normal,
                           height: 1,
+                          overflow: TextOverflow.ellipsis
                         ),
                       ),
                       SizedBox(height: height * 0.005),
                       Text(
-                        '₹${widget.order['origin_price']}',
+                        '₹${widget.order['total_price']}',
                         style: TextStyle(
                           color: Color.fromRGBO(25, 25, 25, 1),
                           fontFamily: 'Inter',

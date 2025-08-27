@@ -1,0 +1,321 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:hello_store/screens/signup_screen2.dart';
+import 'package:hello_store/screens/signup_screen3.dart';
+import 'package:hello_store/screens/signup_screen_email.dart';
+
+import '../controllers/auth_controller.dart';
+import '../utils/app_colors.dart';
+import 'forgot_password.dart';
+import 'login_screen2.dart';
+import 'login_screen3.dart';
+
+class LoginScreen3Mobile extends StatefulWidget
+{
+  @override
+  State<LoginScreen3Mobile> createState() => _LoginScreen3MobileState();
+}
+
+class _LoginScreen3MobileState extends State<LoginScreen3Mobile> {
+
+  final authController=Get.find<AuthController>();
+
+  final TextEditingController _mobileController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+
+  final FocusNode _mobileFocus = FocusNode();
+  final FocusNode _passwordFocus = FocusNode();
+
+  bool _mobileTouched = false;
+  bool _passwordTouched = false;
+  bool _obscurePassword = true;
+
+  bool get _isMobileValid =>
+      RegExp(r'^[0-9]{10}$').hasMatch(_mobileController.text.trim());
+  bool get _isPasswordValid => _passwordController.text.length >= 6;
+
+  Color _getColor(bool isValid, bool touched) =>
+      (!touched || isValid) ? Color(0xFF262626) : Color(0xFFA83A19);
+
+  OutlineInputBorder _getBorder(Color color) => OutlineInputBorder(
+    borderSide: BorderSide(color: color, width: 0),
+    borderRadius: BorderRadius.circular(8),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _mobileFocus.addListener(() {
+      if (_mobileFocus.hasFocus && !_mobileTouched) {
+        setState(() {
+          _mobileTouched = true;
+        });
+      }
+    });
+
+    _passwordFocus.addListener(() {
+      if (_passwordFocus.hasFocus && !_passwordTouched) {
+        setState(() {
+          _passwordTouched = true;
+        });
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _mobileController.dispose();
+    _passwordController.dispose();
+    _mobileFocus.dispose();
+    _passwordFocus.dispose();
+    super.dispose();
+  }
+  @override
+  Widget build(BuildContext context) {
+    final Color mobileColor = _getColor(_isMobileValid, _mobileTouched);
+    final Color passwordColor = _getColor(_isPasswordValid, _passwordTouched);
+    final double keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
+
+    final height = MediaQuery.of(context).size.height;
+    final width = MediaQuery.of(context).size.width;
+
+    return Scaffold(
+      resizeToAvoidBottomInset: true,
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    width * 0.04,
+                    height * 0.15,
+                    width * 0.04,
+                    0,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const WelcomeHeader(str: 'Login with your credentials',),
+                      SizedBox(height: height * 0.15),
+
+                      // ✅ Mobile Field
+                      TextField(
+                        controller: _mobileController,
+                        focusNode: _mobileFocus,
+                        cursorColor: mobileColor,
+                        style: GoogleFonts.plusJakartaSans(
+                          color: mobileColor,
+                          fontSize: 15,
+                          height: 1.5,
+                        ),
+                        decoration: InputDecoration(
+                          labelText: 'Mobile',
+                          floatingLabelBehavior: FloatingLabelBehavior.auto,
+                          labelStyle: GoogleFonts.plusJakartaSans(
+                            color: mobileColor,
+                            fontSize: 13,
+                            height: 1.5,
+                          ),
+                          hintText: 'Enter mobile number',
+                          hintStyle: const TextStyle(
+                            color: Colors.grey,
+                            fontSize: 15,
+                          ),
+                          counterText: '',
+                          isDense: true,
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: width * 0.03,
+                            vertical: height * 0.02,
+                          ),
+                          enabledBorder: _getBorder(mobileColor),
+                          focusedBorder: _getBorder(mobileColor),
+                          border: _getBorder(mobileColor),
+                        ),
+                        onChanged: (_) => setState(() {}),
+                      ),
+                    //  SizedBox(height: height * 0.03),
+
+                      // ✅ Password Field
+                      /*TextField(
+                        controller: _passwordController,
+                        focusNode: _passwordFocus,
+                        obscureText: _obscurePassword,
+                        maxLength: 20,
+                        cursorColor: passwordColor,
+                        style: TextStyle(
+                          color: passwordColor,
+                          fontFamily: 'Plus Jakarta Sans',
+                          fontSize: 15,
+                          height: 1.5,
+                        ),
+                        decoration: InputDecoration(
+                          labelText: 'Password',
+                          floatingLabelBehavior: FloatingLabelBehavior.auto,
+                          labelStyle: GoogleFonts.plusJakartaSans(
+                            color: passwordColor,
+                            fontSize: 13,
+                            height: 1.5,
+                          ),
+                          hintText: 'Enter password',
+                          hintStyle: const TextStyle(
+                            color: Colors.grey,
+                            fontSize: 15,
+                          ),
+                          counterText: '',
+                          isDense: true,
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: width * 0.03,
+                            vertical: height * 0.02,
+                          ),
+                          enabledBorder: _getBorder(passwordColor),
+                          focusedBorder: _getBorder(passwordColor),
+                          border: _getBorder(passwordColor),
+                          suffixIconConstraints: BoxConstraints(
+                            minHeight: height * 0.03,
+                            minWidth: width * 0.05,
+                          ),
+                          suffixIcon: GestureDetector(
+                            onTap: () {
+                              setState(() {
+                                _obscurePassword = !_obscurePassword;
+                              });
+                            },
+                            child: Padding(
+                              padding: EdgeInsets.only(right: width * 0.02),
+                              child: SvgPicture.asset(
+                                _obscurePassword
+                                    ? 'assets/icons/eye.svg'
+                                    : 'assets/icons/eye.svg',
+                                width: width * 0.08,
+                                height: height * 0.035,
+                                color: Colors.grey,
+                              ),
+                            ),
+                          ),
+                        ),
+                        onChanged: (_) => setState(() {}),
+                      ),
+                      SizedBox(height: height * 0.015),*/
+
+                     /* Row(
+                        children: [
+                          const Spacer(),
+                          InkWell(
+                            onTap: () {
+                              Get.to(() => ForgotPassword());
+                            },
+                            child: Text(
+                              'Forgot password?',
+                              textAlign: TextAlign.center,
+                              style: GoogleFonts.manrope(
+                                color: const Color.fromRGBO(76, 76, 76, 1),
+                                fontSize: 12,
+                                fontWeight: FontWeight.normal,
+                                height: 1.5,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),*/
+
+                      GestureDetector(
+                        onTap: (_isMobileValid )
+                            ? () {
+
+                         authController.sendOTP( _mobileController.text.trim(), isLogin: true);
+                        }
+                            : null,
+                        child: Padding(
+                          padding: EdgeInsets.only(top: height * 0.03),
+                          child: Container(
+                            height: height * 0.065,
+                            width: width,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              color: (_isMobileValid )
+                                  ? AppColors.primaryOrange
+                                  : const Color(0xFFFCDDD2),
+                            ),
+                            child: Obx(
+                                  () => Center(
+                                child: authController.isLoading.value
+                                    ? const SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                                    : Text(
+                                  'Continue',
+                                  textAlign: TextAlign.center,
+                                  style: GoogleFonts.manrope(
+                                    color: Colors.white,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    height: 1.5,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 15),
+                      Center(
+                        child: Wrap(
+                          children: [
+                            const Text("Don't have an account? ", style: TextStyle(  color: Color.fromRGBO(97, 97, 97, 1),)),
+                            GestureDetector(
+                              onTap: () => Get.off(() =>SignUpScreen3Email()),
+                              child:  Text(
+                                "Sign Up",
+                                style: TextStyle(
+                                  color: AppColors.primaryOrange,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: 15),
+                      Center(
+                        child: InkWell(
+                          onTap: ()
+                          {
+                            Get.to(()=>LoginScreen3());
+                          },
+                          child: Text(
+                            'Login with Email',
+                            style: GoogleFonts.manrope(
+                              fontSize: height * 0.018,
+                              color: AppColors.primaryOrange,
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 40), // Optional bottom spacing
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+
+  }
+
+
+}

@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -140,6 +141,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   onChanged: (value) {
                     setState(() {
                       selectedOption = value!;
+                      print('Selected Payment Option: $selectedOption');
+                      paymentController.paymentType=selectedOption;
                     });
                   },
                   activeColor: AppColors.primaryGreen,
@@ -158,6 +161,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   onChanged: (value) {
                     setState(() {
                       selectedOption = value!;
+                      print('Selected Payment Option: $selectedOption');
+                      paymentController.paymentType=selectedOption;
                     });
                   },
 
@@ -709,6 +714,8 @@ class ProceedToBuySection2 extends StatefulWidget {
 
 class _ProceedToBuySection2State extends State<ProceedToBuySection2> {
   Razorpay _razorpay=Razorpay();
+  bool _isLoading = false;
+
 
 //  late Razorpay _razorpay;
 
@@ -734,127 +741,126 @@ class _ProceedToBuySection2State extends State<ProceedToBuySection2> {
 
   @override
   Widget build(BuildContext context) {
-    return Obx(
-          ()=> Container(
-        color: AppColors.white,
-        child: Column(
-          children: [
-
-            Padding(
-              padding: const EdgeInsets.fromLTRB(15,0,15,0),
-              child: Row(
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      /*Text(
-                        '₹${controller.totalwithDiscount}',
-                        style: TextStyle(
-                          color: AppColors.mediumText,
-                          decoration: TextDecoration.lineThrough,
-                          fontSize: 14,
-                        ),
-                      ),*/
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          Text(
-                            '₹${controller.finaltotalPrice}',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
+    return  Obx(() => Container(
+      color: AppColors.white,
+      child: _isLoading
+          ? Center(
+        child: CircularProgressIndicator(
+          color: AppColors.primaryGreen,
+        ),
+      )
+          : Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(15, 0, 15, 0),
+            child: Row(
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Text(
+                          '₹${controller.finaltotalPrice}',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
                           ),
-                          const SizedBox(width: 8),
-                          SvgPicture.asset("assets/images/instruct.svg"),
-                        ],
-                      ),
-                    ],
-                  ),
-                  const Spacer(),
-                  InkWell(
-                    onTap: () async {
-
-
-                      if(paymentController.addressList.isNotEmpty)
-                        {
-
-                          if(widget.paymentMethod=='Pay Online')
-                            {
-                              _openCheckout(cartController.finaltotalPrice.value);
-                            }
-                          else
-                            {
-                              _openCOD();
-                            }
-                        }
-                      else
-                        {
-                          snackBarMsg("Please Add Your Address ");
-                        }
-
-
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 12,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryGreen,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        'Proceed to Buy',
-                        style: TextStyle(
-                          color: AppColors.white,
-                          fontSize: 16,
                         ),
+                        const SizedBox(width: 8),
+                        SvgPicture.asset("assets/images/instruct.svg"),
+                      ],
+                    ),
+                  ],
+                ),
+                const Spacer(),
+                InkWell(
+                  onTap: () async {
+                    if (paymentController.addressList.isNotEmpty) {
+                      if (widget.paymentMethod == 'Pay Online') {
+                        _openCheckout(cartController.finaltotalPrice.value);
+                      } else {
+                        _openCOD();
+                      }
+                    } else {
+                      snackBarMsg("Please Add Your Address ");
+                    }
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryGreen,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      'Proceed to Buy',
+                      style: TextStyle(
+                        color: AppColors.white,
+                        fontSize: 16,
                       ),
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-            //SizedBox(height:80 ,)
-          ],
-        ),
+          ),
+        ],
       ),
-    );
+    ));
+
   }
 
   Future<void> _openCOD()
   async {
-    var user=await FirebaseAuth.instance.currentUser;
+    var user=await FirebaseAuth.instance.currentUser?.uid;
+    final userDoc = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(user)
+        .get();
+
+
+      final emailFromDb = userDoc.data()?['email'] ?? '';
   String otp= await paymentController.generateOTP();
     DateTime expiryAsDateTime=paymentController.getExpiryTime();
     String expiry=paymentController.getExpiryTime().toIso8601String();
     paymentController.sendOtpToEmail(
-      email: user?.email ??'',
+      email: emailFromDb??'',
       passcode: otp,
       expiryTime:expiry,
     );
 
-    Get.to(()=>OtpScreen(uid: user!.uid));
+    Get.to(()=>OtpScreen(uid: user!));
 
 
-    paymentController.storeOtp(user!.uid, otp,expiryAsDateTime);
+    paymentController.storeOtp(user!, otp,expiryAsDateTime);
 
   }
- Future<void> _handlePaymentSuccess(PaymentSuccessResponse response)  async {
-    // Do something on success
-   var order=  await paymentController.placeOrder(context);
-    var realorder=await paymentController.getOrderWithProducts(order?['id']);
-    //   controller.deleteAllCartItems();
-    print(order);
-    if(realorder!=null)
-    {
+  Future<void> _handlePaymentSuccess(PaymentSuccessResponse response) async {
+    setState(() {
+      _isLoading = true;
+    });
 
-      Get.to(() => PaymentSuccessScreen(order: realorder,));
+    var order = await paymentController.placeOrder(context);
+    var realorder = await paymentController.getOrderWithProducts(order?['id']);
+
+    if (realorder != null) {
+      setState(() {
+        _isLoading = false;
+      });
+      Get.to(() => PaymentSuccessScreen(order: realorder));
+    } else {
+      setState(() {
+        _isLoading = false;
+      });
     }
 
     print('Payment Success: ${response.paymentId}');
   }
+
 
   void _handlePaymentError(PaymentFailureResponse response) {
     // Do something on error

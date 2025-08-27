@@ -39,7 +39,7 @@ class _ExpandableItemCardState extends State<ExpandableItemCard> {
                       child: CircleAvatar(
                         radius: size / 2,
                         backgroundImage:
-                        NetworkImage(cartController.cartItems[0]['image'])
+                        NetworkImage(cartController.cartItems[0]['image'] )
                       ),
                     ),
                     Positioned(
@@ -86,8 +86,9 @@ class _ExpandableItemCardState extends State<ExpandableItemCard> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${cartController.cartItems.length} items in list',
-                      style: TextStyle(
+                '${cartController.cartItems.length} ${cartController.cartItems.length == 1 ? "item" : "items"} in list'
+,
+                style: TextStyle(
                         color: Color.fromRGBO(102, 102, 102, 1),
                         fontFamily: 'Inter',
                         fontSize: height * 0.016,
@@ -96,6 +97,7 @@ class _ExpandableItemCardState extends State<ExpandableItemCard> {
                       ),
                     ),
                     SizedBox(height: height * 0.005),
+                    (cartController.cartitemslength.value>=2)?
                     Text(
                       'Multiple Delivery Expected',
                       style: TextStyle(
@@ -105,7 +107,7 @@ class _ExpandableItemCardState extends State<ExpandableItemCard> {
                         fontWeight: FontWeight.normal,
                         height: 1,
                       ),
-                    ),
+                    ):SizedBox.shrink(),
                     SizedBox(height: height * 0.005),
                     Text(
                       '₹ ${cartController.finaltotalPrice}',

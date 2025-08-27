@@ -51,39 +51,53 @@ class CartController extends GetxController {
     }
   }
 
-
   Future<void> fetchCartItems() async {
+    // ✅ Step 1: Get current user
+    final user = FirebaseAuth.instance.currentUser;
+
+    // ✅ Step 2: Check if user is null
+    if (user == null) {
+      print("User not logged in. Skipping fetchCartItems.");
+      return;
+    }
+
+    final userId = user.uid;
+
     try {
       var cartRef = _firestore.collection('cart').doc(userId);
       var docSnapshot = await cartRef.get();
 
-
       if (docSnapshot.exists) {
-        var cartData = docSnapshot.data()?['cart_items'] as List<dynamic>;
+        var cartData = docSnapshot.data()?['cart_items'] as List<dynamic>? ?? [];
 
-        totalPrice.value=0;
+        totalPrice.value = 0;
+
         cartItems.value = cartData.map((item) {
-          int prices = item['price'];
-          int count=item['count'];
-          totalPrice.value+=prices*count;
+          int price = item['price'];
+          int count = item['count'];
+          String variant=item['variant']?? ' ';
+
+          totalPrice.value += price * count;
 
           return {
             "image": item['image'],
             "title": item['title'],
-            "id":item['id'],
-            "price": item['price'],
-            "count":item['count']
+            "id": item['id'],
+            "price": price,
+            "count": count,
+            "variant":variant
           };
         }).toList();
 
-        finaltotalPrice.value=totalPrice.value+platformFee.value;
-        totalwithDiscount.value=finaltotalPrice.value+discount.value;
-        cartitemslength.value=cartItems.length;
+        finaltotalPrice.value = totalPrice.value + platformFee.value;
+        totalwithDiscount.value = finaltotalPrice.value + discount.value;
+        cartitemslength.value = cartItems.length;
       } else {
         throw Exception("Cart data not found for user: $userId");
       }
     } catch (e) {
-      throw Exception("Failed to fetch data: $e");
+      print("Failed to fetch cart data: $e");
+      // Optionally: show a toast or alert
     }
   }
 

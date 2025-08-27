@@ -98,10 +98,10 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
         ): SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+            children: [ 
             //  Divider(thickness: 0.5,),
 
-              _buildSearchAndFilter(height,width,context),
+             /* _buildSearchAndFilter(height,width,context),*/
               _buildOrders(height,width,context),
             //  _buildListOfDeliveryItems(height,width,context),
 
@@ -344,7 +344,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
         );
       },
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 1,24,10),
+        padding: const EdgeInsets.fromLTRB(8, 1,10,10),
         child: Column(
           children: [
             Row(
@@ -360,20 +360,26 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                 ),
                 SizedBox(width: width*0.05,),
                 Container(
-                  height: height*0.1,
+                  //height: height*0.1,
+                  width: width*0.6,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      Text('${product[0]['name']}',
-                        textAlign: TextAlign.left, style: TextStyle(
-                            color: Color.fromRGBO(102, 102, 102, 1),
+                      Text(
+                        '${product[0]['name']}',
+                        textAlign: TextAlign.left,
+                        style: TextStyle(
+                          color: Color.fromRGBO(102, 102, 102, 1),
                           fontFamily: 'Inter',
-                          fontSize:height*0.015,
-                          letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                          fontSize: height * 0.015,
+                          letterSpacing: 0,
                           fontWeight: FontWeight.normal,
-                          height: 1
-                      ),),
+                          height: 1,
+                        ),
+                        maxLines: 2, // allow up to 2 lines
+                        softWrap: true, // enable wrapping
+                      ),
                       SizedBox(height: height * 0.005),
                       Text('Order Id : ${order['id']}',
                         textAlign: TextAlign.left, style: TextStyle(
@@ -386,7 +392,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                         ),),
                       SizedBox(height: height * 0.005),
                   //    Text('₹${item['price']*item['quantity']}',
-                      Text('₹${order['origin_price']}',
+                      Text('₹${order['total_price']}',
                         textAlign: TextAlign.left, style: TextStyle(
                           color: Color.fromRGBO(25, 25, 25, 1),
                           fontFamily: 'Inter',

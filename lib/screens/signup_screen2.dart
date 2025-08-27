@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:hello_store/controllers/auth_controller.dart';
 import 'package:hello_store/screens/login_screen2.dart';
 
@@ -45,7 +46,7 @@ class _SignUpScreen2State extends State<SignUpScreen2> {
                       child: Column(
                         children: [
                           // Black Header (40% of screen)
-                          Container(
+                         /* Container(
                             height: screenHeight * 0.25,
                             width: double.infinity,
                             color: Colors.black,
@@ -59,7 +60,7 @@ class _SignUpScreen2State extends State<SignUpScreen2> {
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-                          ),
+                          ),*/
 
                           // White Section
                           Expanded(
@@ -248,6 +249,72 @@ class _SignUpScreen2State extends State<SignUpScreen2> {
             ),
         ],
 
+      ),
+    );
+  }
+}
+
+class WelcomeHeader2 extends StatelessWidget {
+  const WelcomeHeader2({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    double screenWidth = MediaQuery.of(context).size.width;
+    return Container(
+      color: Colors.white,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+
+                Container(
+                    height: 30,
+                    width: 30,
+                    decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10)
+                    ),
+                    child: Image.asset("assets/icons/hello_icon.png")),
+                //  SvgPicture.asset("assets/icons/hello_icon"),
+                const SizedBox(width: 10),
+                Text(
+                  'Hello Stores',
+                  textAlign: TextAlign.left,
+                  style: GoogleFonts.manrope(
+                    color: const Color.fromRGBO(25, 25, 25, 1),
+                    fontSize: 16,
+                    fontWeight: FontWeight.normal,
+                    height: 1,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Welcome!',
+              textAlign: TextAlign.left,
+              style: GoogleFonts.plusJakartaSans(
+                color: const Color.fromRGBO(25, 25, 25, 1),
+                fontSize: 19,
+                fontWeight: FontWeight.w600,
+                height: 1.5,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Login with your credentials',
+              textAlign: TextAlign.left,
+              style: GoogleFonts.plusJakartaSans(
+                color: const Color.fromRGBO(25, 25, 25, 1),
+                fontSize: 12,
+                fontWeight: FontWeight.normal,
+                height: 1.5,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

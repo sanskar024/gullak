@@ -7,10 +7,12 @@ import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:hello_store/controllers/cart_controller.dart';
 import 'package:intl/intl.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/address_model.dart';
 import 'homepage_controller.dart';
 import 'myorders_controller.dart';
+import 'package:uuid/uuid.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 
@@ -22,6 +24,7 @@ class PaymentController extends GetxController {
   var addressList = <AddressModel>[].obs;
   final defaultAddress = Rxn<AddressModel>();
   var defaultAddressIndex = 0.obs;
+  var paymentType="Pay Online";
 
 
   final cartcontroller = Get.find<CartController>();
@@ -151,6 +154,7 @@ class PaymentController extends GetxController {
   }
 
 
+
   Future<void> getCurrentLatitudeLongitude() async {
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
@@ -189,216 +193,370 @@ class PaymentController extends GetxController {
     return DateFormat('yyyy-MM-dd HH:mm:ss').format(now);
   }
 
+
   Future<Map<String, dynamic>?> placeOrder(BuildContext context) async {
     final user = FirebaseAuth.instance.currentUser;
     final uid = user?.uid;
-    final name = user?.displayName ?? "";
-    final email = user?.email ?? "";
 
-    if (defaultAddress.value == null) {
+    if (uid == null) return null;
+
+    try {
+      final doc = await FirebaseFirestore.instance.collection('users').doc(uid).get();
+      final data = doc.data();
+
+      final name = data?['name'] ?? '';
+      final email = data?['email'] ?? '';
+
+      if (defaultAddress.value == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Please select a delivery address")),
+        );
+        return null;
+      }
+
+      final address = defaultAddress.value!;
+      final orderid = DateTime.now().millisecondsSinceEpoch.toString();
+      orderId.value = orderid;
+
+      final currentdatetime = DateTime.now().toIso8601String();
+
+      final order = {
+        'id': orderid,
+        'user_id': uid,
+        "total_price": cartcontroller.finaltotalPrice.value,
+        "order_details_count": cartcontroller.cartItems.length,
+        "tax": 0,
+        "commission_fee": 10,
+        "location": {
+          "latitude": latitide,
+          "longitude": longitude,
+        },
+        'order_status': 'Order received',
+        'subStatus': 'Pending Confirmation',
+        "address": {
+          "house": address.houseNo,
+          "name": address.name,
+          "landmark": address.landmark,
+          "street": address.street,
+          "city": address.city,
+          "state": address.state,
+          "pincode": address.pincode,
+          "phone": address.phone,
+        },
+        "delivery_type": "delivery",
+        "delivery_date": getDeliveryDate(),
+        "delivery_time": "17:11",
+        "delivery_date_time": "",
+        "created_at": currentdatetime,
+        "updated_at": currentdatetime,
+        "deliveryman": null,
+        "shop": {
+          "id": 501,
+          "tax": null,
+          "open": false,
+          "visibility": null,
+          "logo_img": "https://foodyman.s3.amazonaws.com/public/images/shops/logo/103-07638671-ccef-4822-806f-74a0a4985021.webp",
+          "avg_rate": 1,
+          "invite_link": "/shop/invitation//link",
+          "translation": {
+            "id": 52,
+            "locale": "en",
+            "title": "Noma Haus",
+          },
+          "locales": [],
+        },
+        "currency": {
+          "id": 2,
+          "symbol": "₹",
+          "title": "RUP",
+          "rate": 1,
+          "default": true,
+          "position": "before",
+          "active": true,
+          "updated_at": currentdatetime,
+        },
+        "user": {
+          "id": uid,
+          "firstname": name,
+          "lastname": null,
+          "email": email,
+          "active": null,
+          "role": "user",
+        },
+        "payment_type": paymentType.toString()
+      };
+
+      final transactionData = {
+        "id": orderid,
+        "userid": uid,
+        "payable_id": 1233,
+        "price": cartcontroller.finaltotalPrice.value,
+        "note": "1233",
+        "perform_time": currentdatetime,
+        "status": "progress",
+        "status_description": "Transaction for Order #$orderid",
+      };
+
+      // Step 1: Create the main order
+      await FirebaseFirestore.instance.collection('p_orders').doc(orderid).set(order);
+      print('Order created successfully');
+
+      // Step 2: Create transaction
+      await FirebaseFirestore.instance.collection('p_transactions').doc().set(transactionData);
+      print('Transaction created successfully');
+
+      // Step 3: Create order items and update product stocks
+      final uuid = Uuid();
+      for (var product in cartcontroller.cartItems) {
+        try {
+          // Create order item
+          final itemId = uuid.v4();
+          final itemData = {
+            'order_id': orderid,
+            'order_item_id': itemId,
+            'product_id': product['id'],
+            'status': 'active',
+            'quantity': product['count'],
+            'subtotal': product['count'] * product['price'],
+            'updated_at': currentdatetime,
+          };
+
+          await FirebaseFirestore.instance.collection('p_order_items').doc(itemId).set(itemData);
+          print('Order item created for product: ${product['id']}');
+
+          // Update product stock
+          await updateProductStock(
+            product['id'].toString(),
+            product['count'],
+            product['variant'], // Pass variant from cart
+          );
+
+        } catch (e) {
+          print('Error processing product ${product['id']}: $e');
+          // Continue with other products
+        }
+      }
+
+      // Step 4: Clear cart
+      try {
+        await FirebaseFirestore.instance.collection('cart').doc(uid).delete();
+        print('Cart cleared successfully');
+      } catch (e) {
+        print('Error clearing cart: $e');
+      }
+
+      // Step 5: Update UI
+      cartcontroller.cartItems.clear();
+      homecontroller.cartProductList.clear();
+      cartcontroller.cartitemslength.value = 0;
+
+      // Step 6: Refresh orders
+      try {
+        myorderscontroller.fetchOrdersWithProductDetails();
+      } catch (e) {
+        print('Error fetching orders: $e');
+      }
+
+      // Step 7: Update stats
+      try {
+        await updateAllStats(
+          supabase: Supabase.instance.client,
+          orderValue: cartcontroller.finaltotalPrice.value,
+        );
+      } catch (e) {
+        print('Error updating stats: $e');
+      }
+
+      print('Order placed successfully with ID: $orderid');
+      return order;
+
+    } catch (e) {
+      print('Error in placeOrder: $e');
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Please select a delivery address")),
+        SnackBar(content: Text("Failed to place order. Please try again.")),
       );
       return null;
     }
+  }
 
-    final address = defaultAddress.value!;
-    final orderid = DateTime
-        .now()
-        .millisecondsSinceEpoch
-        .toString();
-    orderId.value = orderid;
+  Future<void> updateProductStock(
+      String productId,
+      int quantityToReduce,
+      String variant,
+      ) async {
+    try {
+      final productDoc = await FirebaseFirestore.instance
+          .collection('T_products')
+          .doc(productId)
+          .get();
 
-    final order = {
-      'id': orderid,
-      'user_id': uid,
-      "total_price": cartcontroller.finaltotalPrice.value + 300,
-      "origin_price": cartcontroller.finaltotalPrice.value,
-      "order_details_count": cartcontroller.cartItems.length,
-      "tax": 0,
-      "commission_fee": 0,
-      "status": "new",
-      "location": {
-        "latitude": latitide,
-        "longitude": longitude,
-      },
-      "address": {
-        "house": address.houseNo,
-        "name": address.name,
-        "landmark": address.landmark,
-        "street": address.street,
-        "city": address.city,
-        "state": address.state,
-        "pincode": address.pincode,
-        "phone": address.phone,
-      },
-      "delivery_type": "delivery",
-      "delivery_fee": 6.95,
-      "delivery_date": getDeliveryDate(),
-      "delivery_time": "17:11",
-      "delivery_date_time": deliverydatetime,
-      "current": false,
-      "split": 1,
-      "paid_by_split": true,
-      "otp": 4426,
-      "created_at": currentdatetime,
-      "updated_at": currentdatetime,
-      "deliveryman": null,
-      "shop": {
-        "id": 501,
-        "tax": null,
-        "open": false,
-        "visibility": null,
-        "logo_img":
-        "https://foodyman.s3.amazonaws.com/public/images/shops/logo/103-07638671-ccef-4822-806f-74a0a4985021.webp",
-        "avg_rate": 1,
-        "invite_link": "/shop/invitation//link",
-        "products_count": 0,
-        "translation": {
-          "id": 52,
-          "locale": "en",
-          "title": "Noma Haus",
-        },
-        "locales": [],
-      },
-      "currency": {
-        "id": 2,
-        "symbol": "₹",
-        "title": "RUP",
-        "rate": 1,
-        "default": true,
-        "position": "before",
-        "active": true,
-        "updated_at": currentdatetime,
-      },
-      "user": {
-        "id": uid,
-        "firstname": name,
-        "lastname": null,
-        "empty_p": true,
-        "email": email,
-        "active": null,
-        "role": "user",
-      },
-      "products": productsMap,
-    };
-
-    final transactionData = {
-      "id": orderid,
-      "userid": uid,
-      "payable_id": 1233,
-      "price": cartcontroller.finaltotalPrice.value,
-      "note": "1233",
-      "perform_time": currentdatetime,
-      "status": "progress",
-      "status_description": "Transaction for Order #${orderid}",
-    };
-
-    final orderRef = FirebaseFirestore.instance.collection('p_orders').doc(uid);
-
-    await FirebaseFirestore.instance.runTransaction((transaction) async {
-      final snapshot = await transaction.get(orderRef);
-      await FirebaseFirestore.instance.collection('p_transactions').add(
-          transactionData);
-
-      if (snapshot.exists) {
-        List<dynamic> existingOrders = snapshot.data()?['orders'] ?? [];
-        existingOrders.add(order);
-        transaction.update(orderRef, {'orders': existingOrders});
-      } else {
-        transaction.set(orderRef, {'orders': [order]});
+      if (!productDoc.exists) {
+        print('Product $productId not found');
+        return;
       }
 
-      cartcontroller.cartitemslength.value = 0;
-      myorderscontroller.fetchOrdersWithProductDetails();
+      final data = productDoc.data();
+      if (data == null) {
+        print('Product $productId has no data');
+        return;
+      }
 
-     /* ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Order Placed',
-            style: TextStyle(color: Colors.white),
-          ),
-          backgroundColor: Color.fromRGBO(11, 144, 97, 1),
-          duration: Duration(seconds: 2),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-      );*/
+      final stocks = data['stocks'];
+      if (stocks == null || stocks is! List || stocks.isEmpty) {
+        print('Product $productId has no valid stocks array');
+        return;
+      }
 
+      bool stockUpdated = false;
+      final updatedStocks = List<dynamic>.from(stocks);
 
-      await FirebaseFirestore.instance.collection('cart').doc(uid).delete();
-      cartcontroller.cartItems.clear();
-      homecontroller.cartProductList.clear();
+      for (int i = 0; i < stocks.length; i++) {
+        final stock = stocks[i];
+        if (stock is! Map<String, dynamic>) continue;
 
-      //  homecontroller.getProductIdsFromCart();
-    });
-    return order;
+        final extras = stock['extras'];
+        if (extras == null || extras is! List || extras.isEmpty) continue;
+
+        final extraId = extras[0];
+        if (extraId is! String) continue;
+
+        final extraDoc = await FirebaseFirestore.instance
+            .collection('T_extra_values')
+            .doc(extraId)
+            .get();
+
+        if (!extraDoc.exists) continue;
+
+        final extraData = extraDoc.data();
+        if (extraData == null) continue;
+
+        final extraValue = extraData['value'];
+        if (extraValue is! String) continue;
+
+        if (extraValue == variant) {
+          final currentQuantity = stock['quantity'];
+          if (currentQuantity is! int) continue;
+
+          final newQuantity =
+          (currentQuantity - quantityToReduce).clamp(0, currentQuantity);
+
+          final updatedStock = Map<String, dynamic>.from(stock);
+          updatedStock['quantity'] = newQuantity;
+          updatedStocks[i] = updatedStock;
+
+          // Update in T_products
+          await FirebaseFirestore.instance
+              .collection('T_products')
+              .doc(productId)
+              .update({'stocks': updatedStocks});
+
+          // 🔹 Update in T_stocks
+          final variantId = stock['id']; // <-- this is the key you mentioned
+          if (variantId is String && variantId.isNotEmpty) {
+            final stockDoc = await FirebaseFirestore.instance
+                .collection('T_stocks')
+                .doc(variantId)
+                .get();
+
+            if (stockDoc.exists) {
+              final stockData = stockDoc.data();
+              if (stockData != null && stockData['quantity'] is int) {
+                final currentStockQty = stockData['quantity'];
+                final newStockQty =
+                (currentStockQty - quantityToReduce).clamp(0, currentStockQty);
+
+                await FirebaseFirestore.instance
+                    .collection('T_stocks')
+                    .doc(variantId)
+                    .update({'quantity': newStockQty});
+
+                print(
+                    'Also updated T_stocks doc $variantId: $currentStockQty -> $newStockQty');
+              }
+            }
+          }
+
+          print(
+              'Stock updated for variant "$variant" in product $productId: $currentQuantity -> $newQuantity');
+          stockUpdated = true;
+          break;
+        }
+      }
+
+      if (!stockUpdated) {
+        print('No matching variant "$variant" found for product $productId');
+      }
+    } catch (e) {
+      print('Error updating stock for product $productId: $e');
+    }
   }
 
 
 
-  Future<Map<String, dynamic>?> getOrderWithProducts(String orderId) async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid == null) throw Exception("User not logged in");
 
-    final userDoc = await FirebaseFirestore.instance
+  Future<Map<String, dynamic>?> getOrderWithProducts(String orderId) async {
+    // Get the specific order document by ID
+    final orderDoc = await FirebaseFirestore.instance
         .collection('p_orders')
-        .doc(uid)
+        .doc(orderId)
         .get();
 
-    if (!userDoc.exists) throw Exception("User not found in p_orders");
+    if (!orderDoc.exists) throw Exception("Order not found");
 
-    final orders = userDoc.data()?['orders'] as List<dynamic>;
-
-    // Find order by ID
-    final matchedOrder = orders.firstWhere(
-          (order) => order['id'] == orderId,
-      orElse: () => throw Exception("Order not found"),
-    );
-
-    final Map<String, dynamic> productsMap =
-    Map<String, dynamic>.from(matchedOrder['products']);
+    final orderData = orderDoc.data();
+    if (orderData == null) throw Exception("Order data is null");
 
     List<Map<String, dynamic>> productDetailsList = [];
 
-    for (var entry in productsMap.entries) {
-      final productId = entry.key;
-      final quantity = entry.value;
+    // Get all product items linked to this order
+    final orderItemsSnapshot = await FirebaseFirestore.instance
+        .collection('p_order_items')
+        .where('order_id', isEqualTo: orderId)
+        .get();
 
+    for (final itemDoc in orderItemsSnapshot.docs) {
+      final itemData = itemDoc.data();
+      final productId = itemData['product_id'];
+      final quantity = itemData['quantity'];
+      final subtotal = itemData['subtotal'];
+
+      // Fetch product info from T_products
       final productDoc = await FirebaseFirestore.instance
           .collection('T_products')
           .doc(productId)
           .get();
 
       if (productDoc.exists) {
-        final data = productDoc.data()!;
+        final productData = productDoc.data()!;
         productDetailsList.add({
           'productId': productId,
-          'name': data['title']['en'],
-          'price': data['price'],
-          'img': data['img'],
-          'description': data['description'],
+          'name': productData['title']['en'],
+          'price': productData['price'],
+          'img': productData['img'],
+          'description': productData['description'],
           'quantity': quantity,
+          'subtotal': subtotal,
         });
       }
     }
 
-    // Add product details to the order map
-    final Map<String, dynamic> fullOrder = Map<String, dynamic>.from(matchedOrder);
+    // Combine order and product details
+    final fullOrder = Map<String, dynamic>.from(orderData);
     fullOrder['productDetails'] = productDetailsList;
 
     return fullOrder;
   }
+
+
   Future<void> sendOtpToEmail({
     required String email,
     required String passcode,
     required String expiryTime,
-  }) async {
-    const serviceId = 'service_ku59cf9';
-    const templateId = 'template_o1ophvj';
-    const userId = 'w4fxK9l60f-gksKRG'; // NOT secret key
+  }) async
+  {
+    const serviceId = 'service_mrr60uw';
+    const templateId = 'template_l4m49iq';
+    const userId = '5UN9ESDPNXfA-WTmx'; // NOT secret key
 
     final url = Uri.parse('https://api.emailjs.com/api/v1.0/email/send');
 
@@ -466,6 +624,147 @@ class PaymentController extends GetxController {
     print('✅ OTP Verified!');
     return true;
   }
+
+
+
+  Future<void> updateAllStats({
+    required SupabaseClient supabase,
+    required int orderValue,
+  }) async {
+    final now = DateTime.now();
+    final dayKey = DateFormat('yyyy-MM-dd').format(now); // 2025-08-06
+    final weekKey = '${now.year}-W${getIsoWeekNumber(now).toString().padLeft(2, '0')}'; // 2025-W32
+    final monthKey = DateFormat('yyyy-MM').format(now); // 2025-08
+    final yearKey = now.year; // 2025
+
+    final dayOfMonth = now.day;
+    final weekOfMonth = ((now.day - 1) / 7).ceil() + 1;
+    final weekOfYear = getIsoWeekNumber(now);
+    final monthOfYear = now.month;
+    final orderedMonth = DateFormat('MMM').format(now); // Aug
+    final createdAt = now.toUtc().toIso8601String(); // UTC ISO format
+
+    // === 1. Update day_stats ===
+    final existingDay = await supabase
+        .from('day_stats')
+        .select()
+        .eq('day_key', dayKey)
+        .maybeSingle();
+
+    if (existingDay != null) {
+      await supabase.from('day_stats').update({
+        'orders_count': (existingDay['orders_count'] ?? 0) + 1,
+        'orders_value': (double.tryParse(existingDay['orders_value'].toString()) ?? 0) + orderValue,
+        'created_at': createdAt,
+      }).eq('day_key', dayKey);
+    } else {
+      await supabase.from('day_stats').insert({
+        'day_key': dayKey,
+        'orders_count': 1,
+        'orders_value': orderValue,
+        'orders_cancelled': 0,
+        'orders_returned_from_this_date': 0,
+        'cancelled_value': 0,
+        'created_at': createdAt,
+        'day_of_month': dayOfMonth,
+        'week_of_month': weekOfMonth,
+        'week_of_year': weekOfYear,
+        'month_of_year': monthOfYear,
+        'ordered_month': orderedMonth,
+        'cancelled_month': null,
+      });
+    }
+
+    // === 2. Update week_stats ===
+    final existingWeek = await supabase
+        .from('week_stats')
+        .select()
+        .eq('week_key', weekKey)
+        .maybeSingle();
+
+    if (existingWeek != null) {
+      await supabase.from('week_stats').update({
+        'orders_count': (existingWeek['orders_count'] ?? 0) + 1,
+        'orders_value': (double.tryParse(existingWeek['orders_value'].toString()) ?? 0) + orderValue,
+        'created_at': createdAt,
+      }).eq('week_key', weekKey);
+    } else {
+      await supabase.from('week_stats').insert({
+        'week_key': weekKey,
+        'week_no': weekOfYear,
+        'year': yearKey,
+        'orders_count': 1,
+        'orders_value': orderValue,
+        'orders_cancelled': 0,
+        'orders_returned_from_this_date': 0,
+        'cancelled_value': 0,
+        'created_at': createdAt,
+        'ordered_month': orderedMonth,
+        'cancelled_month': null,
+      });
+    }
+
+    // === 3. Update month_stats ===
+    final existingMonth = await supabase
+        .from('month_stats')
+        .select()
+        .eq('month_key', monthKey)
+        .maybeSingle();
+
+    if (existingMonth != null) {
+      await supabase.from('month_stats').update({
+        'orders_count': (existingMonth['orders_count'] ?? 0) + 1,
+        'orders_value': (double.tryParse(existingMonth['orders_value'].toString()) ?? 0) + orderValue,
+        'created_at': createdAt,
+      }).eq('month_key', monthKey);
+    } else {
+      await supabase.from('month_stats').insert({
+        'month_key': monthKey,
+        'month_no': monthOfYear,
+        'year': yearKey,
+        'orders_count': 1,
+        'orders_value': orderValue,
+        'orders_cancelled': 0,
+        'orders_returned_from_this_date': 0,
+        'cancelled_value': 0,
+        'created_at': createdAt,
+        'ordered_month': orderedMonth,
+        'cancelled_month': null,
+      });
+    }
+
+    // === 4. Update year_stats ===
+    final existingYear = await supabase
+        .from('year_stats')
+        .select()
+        .eq('year', yearKey)
+        .maybeSingle();
+
+    if (existingYear != null) {
+      await supabase.from('year_stats').update({
+        'orders_count': (existingYear['orders_count'] ?? 0) + 1,
+        'orders_value': (double.tryParse(existingYear['orders_value'].toString()) ?? 0) + orderValue,
+        'created_at': createdAt,
+      }).eq('year', yearKey);
+    } else {
+      await supabase.from('year_stats').insert({
+        'year': yearKey,
+        'orders_count': 1,
+        'orders_value': orderValue,
+        'orders_cancelled': 0,
+        'orders_returned_from_this_date': 0,
+        'cancelled_value': 0,
+        'created_at': createdAt,
+        'ordered_month': orderedMonth,
+        'cancelled_month': null,
+      });
+    }
+  }
+  int getIsoWeekNumber(DateTime date) {
+    final dayOfYear = int.parse(DateFormat("D").format(date));
+    return ((dayOfYear - date.weekday + 10) / 7).floor();
+  }
+
 
 
 }

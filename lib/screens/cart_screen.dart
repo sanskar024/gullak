@@ -69,7 +69,8 @@ class _CartScreenState extends State<CartScreen> {
       ),
       body: Obx(
           ()=> SafeArea(
-          child: (controller.cartItems.isEmpty) ? Center(
+          child: (controller.cartItems.isEmpty) ?
+          Center(
             child: Container(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -268,9 +269,11 @@ class _CartScreenState extends State<CartScreen> {
          child: Column(
            children: [
              Row(
-               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+               mainAxisAlignment: MainAxisAlignment.start,
                children: [
                  SvgPicture.asset("assets/images/discount_star.svg"),
+                 //SizedBox(width: 12,),
+                SizedBox(width: width*0.029,),
                  Column(
                    crossAxisAlignment: CrossAxisAlignment.start,
                    children: [
@@ -293,6 +296,7 @@ class _CartScreenState extends State<CartScreen> {
 
                    ],
                  ),
+                 Spacer(),
                  InkWell(
                    onTap: ()
                    {
@@ -426,8 +430,8 @@ class ProductCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        item['title'],
-                        maxLines: 2,
+                       "${item['title']} (${item['variant']})",
+                        maxLines: 4,
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.body(context),
                       ),
@@ -439,10 +443,16 @@ class ProductCard extends StatelessWidget {
                         //ratingsCount:"1.2k"
                       //),
                       const SizedBox(height: 8),
-                      _PriceDisplay(
-                        price:'${item['price'] * item['count']}' ,
-                        originalPrice: '${item['strike_price']?? 0  *item['count']}',
+                      Row(
+                        children: [
+                          _PriceDisplay(
+                            price:'${item['price'] * item['count']}' ,
+                            originalPrice: '${item['strike_price']?? 0  *item['count']}',
+                          ),
+
+                        ],
                       ),
+
                       Row(
                         children: [
                           Spacer(),
@@ -549,7 +559,7 @@ class _PriceDisplay extends StatelessWidget {
     return Row(
       children: [
         Text(
-          price,
+          "₹${price}",
           style: AppTextStyles.price(context),
         ),
         const SizedBox(width: 8),

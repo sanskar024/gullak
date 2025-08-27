@@ -1,18 +1,28 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:hello_store/screens/home_menu.dart';
 import 'package:hello_store/screens/login_screen.dart';
 import 'package:hello_store/screens/login_screen2.dart';
+import 'package:hello_store/screens/login_screen3.dart';
+import 'package:hello_store/screens/otp_screen_signup.dart';
 import 'package:hello_store/screens/verify_email_screen.dart';
 import 'package:hello_store/utils/snackbar.dart';
 import 'package:permission_handler/permission_handler.dart';
+
+
 
 class AuthController extends GetxController
 {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   var isLoading = false.obs;
+  var isOtpSent = false.obs;
+  var verificationId = ''.obs;
+  var nameUser="";
+  var mobileuser="";
+  var emailUser="";
 
   Future<void> askLocationPermission() async {
     var status = await Permission.location.request();
@@ -24,8 +34,84 @@ class AuthController extends GetxController
       print("Location permission denied.");
     }
   }
+ /* Future<void> sendOTP(String phoneNumber) async {
+    isLoading.value = true;
+    await _auth.verifyPhoneNumber(
+      phoneNumber: phoneNumber,
+      timeout: const Duration(seconds: 60),
 
-  Future<void> login(String email, String password) async {
+      verificationCompleted: (PhoneAuthCredential credential) async {
+        // Auto-login if instant verification works (Android)
+        await _auth.signInWithCredential(credential);
+        isLoading.value = false;
+        Get.snackbar("Success", "Auto-verified");
+        Get.offAll(() => HomeMenu());
+      },
+
+      verificationFailed: (FirebaseAuthException e) {
+        isLoading.value = false;
+        Get.snackbar("Error", e.message ?? "Verification failed");
+      },
+
+      codeSent: (String verId, int? resendToken) {
+        verificationId.value = verId;
+        isOtpSent.value = true;
+        isLoading.value = false;
+
+        // ✅ Navigate to OTP screen after code is sent
+       // Get.to(() => OtpScreenSignup());
+
+      },
+
+      codeAutoRetrievalTimeout: (String verId) {
+        verificationId.value = verId;
+      },
+    );
+  }
+
+  // Called from OtpScreen
+  Future<void> verifyOTP(String smsCode) async {
+    isLoading.value = true;
+
+    try {
+      final credential = PhoneAuthProvider.credential(
+        verificationId: verificationId.value,
+        smsCode: smsCode,
+      );
+
+      await _auth.signInWithCredential(credential);
+      isLoading.value = false;
+
+      await askLocationPermission();
+
+      User? user = FirebaseAuth.instance.currentUser;
+
+      if (user != null) {
+        final userDoc = await FirebaseFirestore.instance
+            .collection('users')
+            .doc(user.uid)
+            .get();
+
+        if (!userDoc.exists) {
+          // First-time signup → store user details
+          await storeUserDetails(
+            name: nameUser,
+            email: emailUser,
+            mobile: mobileuser,
+          );
+        }
+      }
+
+      Get.offAll(() => HomeMenu());
+    } catch (e) {
+      isLoading.value = false;
+      snackBarMsg("Invalid OTP, Please try again");
+    }
+  }*/
+
+
+
+  Future<void> login(String email, String password, BuildContext context) async {
     if (!isValidEmail(email)) {
       snackBarMsg("Invalid Email ,Please enter a valid email address");
       return;
@@ -39,6 +125,7 @@ class AuthController extends GetxController
     try {
       isLoading.value = true;
       await _auth.signInWithEmailAndPassword(email: email, password: password);
+      saveUserFCMToken();
       await askLocationPermission();
       Get.offAll(()=>HomeMenu());
     } catch (e) {
@@ -56,7 +143,8 @@ class AuthController extends GetxController
     required String email,
     required String password,
     required String confirmPassword,
-  }) {
+  })
+  {
     // Name validation
     if (name.trim().length < 5) {
       snackBarMsg("Name must be at least 5 characters");
@@ -91,24 +179,76 @@ class AuthController extends GetxController
 
   }
 
+  bool validate2({
+    required BuildContext context,
+    required String name,
+    required String mobile,
+    required String email,
+
+  })
+  {
+    // Name validation
+    if (name.trim().length < 5) {
+      snackBarMsg("Name must be at least 5 characters");
+      return false;
+    }
+
+    // Mobile validation
+    if (!RegExp(r'^[0-9]{10}$').hasMatch(mobile)) {
+      snackBarMsg("Mobile number must be 10 digits");
+      return false;
+    }
+
+    // Email validation
+    if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w]{2,4}$').hasMatch(email)) {
+      snackBarMsg("Enter a valid email address");
+      return false;
+    }
+
+
+
+    return true;
+
+  }
+
   Future<void> storeUserDetails({
     required String name,
     required String email,
     required String mobile,
-  }) async {
+  }) async
+  {
     try {
       final uid = FirebaseAuth.instance.currentUser!.uid;
+
+      final token = await FirebaseMessaging.instance.getToken();
 
       await FirebaseFirestore.instance.collection('users').doc(uid).set({
         'name': name,
         'email': email,
         'mobile': mobile,
         'createdAt': FieldValue.serverTimestamp(),
+        'fcmToken':token.toString()
+
       });
 
       print("✅ User details stored successfully.");
     } catch (e) {
       print("❌ Error storing user details: $e");
+    }
+  }
+  Future<void> saveUserFCMToken() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    final token = await FirebaseMessaging.instance.getToken();
+
+    if (token != null) {
+      await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
+        'fcmToken': token,
+      }, SetOptions(merge: true));
+      print("FCM token saved to Firestore for UID: ${user.uid}");
+    } else {
+      print("Failed to get FCM token");
     }
   }
 
@@ -133,12 +273,12 @@ class AuthController extends GetxController
       storeUserDetails(name: name, email: email, mobile: mobile);
       User? user = FirebaseAuth.instance.currentUser;
 
-      if (user != null && !user.emailVerified) {
-        await user.sendEmailVerification();
-        snackBarMsg("Verification email sent. Please check your inbox.");
-      }
+    //  if (user != null && !user.emailVerified) {
+      //  await user.sendEmailVerification();
+        //snackBarMsg("Verification email sent. Please check your inbox.");
+      //}
      // Get.to(()=>VerifyEmailScreen());
-      Get.offAll(()=>VerifyEmailScreen());
+      Get.offAll(()=>HomeMenu());
 
     }  on FirebaseAuthException catch (e)  {
       snackBarMsg(e.message.toString());
@@ -152,7 +292,8 @@ class AuthController extends GetxController
     //ScaffoldMessenger.of(context).showSnackBar(
     //  SnackBar(content: Text("Logged out successfully")),
     //);
-    Get.to(() => LoginScreen2());
+    Get.offAll(()=>LoginScreen3());
+  //  Get.to(() => LoginScreen3());
 
   }
 
@@ -184,8 +325,105 @@ class AuthController extends GetxController
     return password.length >= 6;
   }
 
+  Future<void> signUpWithEmailAndPassword(
+      String email, String password, String phoneNumber, String name) async {
+    try {
+      isLoading.value = true;
 
+      // Step 1: Create email account
+      UserCredential emailUser = await _auth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
 
+      print("✅ Email account created: ${emailUser.user?.uid}");
+      storeUserDetails(name: name, email: email, mobile: phoneNumber);
 
+      // Step 2: Send OTP for phone verification
+      await sendOTP(phoneNumber, isLogin: false, emailUser: emailUser);
+    } catch (e) {
+      print("❌ Error in email sign up: $e");
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+// ==================== PHONE LOGIN ====================
+  Future<void> loginWithPhone(String phoneNumber) async {
+    try {
+      isLoading.value = true;
+      await sendOTP(phoneNumber, isLogin: true);
+    } catch (e) {
+      print("❌ Error sending OTP for login: $e");
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+// ==================== COMMON SEND OTP ====================
+  Future<void> sendOTP(String phoneNumber, {required bool isLogin, UserCredential? emailUser}) async {
+    await _auth.verifyPhoneNumber(
+      phoneNumber: "+91${phoneNumber}",
+      timeout: const Duration(seconds: 60),
+
+      verificationCompleted: (PhoneAuthCredential credential) async {
+        await handleVerification(credential, isLogin, emailUser);
+      },
+
+      verificationFailed: (FirebaseAuthException e) {
+        print("❌ Phone verification failed: ${e.message}");
+      },
+
+      codeSent: (String verificationId, int? resendToken) {
+        print("📩 OTP sent to $phoneNumber");
+        // Pass isLogin and emailUser to OTP screen
+        Get.to(() => OtpScreenSignUp(
+          verificationId: verificationId,
+          isLogin: isLogin,
+          emailUser: emailUser,
+        ));
+      },
+
+      codeAutoRetrievalTimeout: (String verificationId) {
+        print("⌛ Auto retrieval timeout");
+      },
+    );
+  }
+
+// ==================== VERIFY OTP ====================
+  Future<void> verifyOTP(String verificationId, String smsCode, bool isLogin, UserCredential? emailUser) async {
+    try {
+      PhoneAuthCredential phoneCredential = PhoneAuthProvider.credential(
+        verificationId: verificationId,
+        smsCode: smsCode,
+      );
+      await handleVerification(phoneCredential, isLogin, emailUser);
+    } catch (e) {
+      print("❌ Error verifying OTP: $e");
+    }
+  }
+
+// ==================== HANDLE VERIFICATION ====================
+  Future<void> handleVerification(PhoneAuthCredential phoneCredential, bool isLogin, UserCredential? emailUser) async {
+    try {
+      if (isLogin) {
+        // LOGIN FLOW
+        await _auth.signInWithCredential(phoneCredential);
+        print("✅ Logged in with phone");
+      } else {
+        // SIGN-UP FLOW: Link phone to email account
+        User? currentUser = _auth.currentUser;
+        if (currentUser != null) {
+          await currentUser.linkWithCredential(phoneCredential);
+          print("✅ Phone linked to: ${currentUser.uid}");
+        } else {
+          print("⚠ No user signed in to link");
+        }
+      }
+      Get.offAll(() => HomeMenu());
+    } catch (e) {
+      print("❌ Error in handleVerification: $e");
+    }
+  }
 
 }
