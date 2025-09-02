@@ -792,4 +792,145 @@ class PaymentController extends GetxController {
 
 
 
+
+  Future<void> updateAllStats({
+    required SupabaseClient supabase,
+    required int orderValue,
+  }) async {
+    final now = DateTime.now();
+    final dayKey = DateFormat('yyyy-MM-dd').format(now); // 2025-08-06
+    final weekKey = '${now.year}-W${getIsoWeekNumber(now).toString().padLeft(2, '0')}'; // 2025-W32
+    final monthKey = DateFormat('yyyy-MM').format(now); // 2025-08
+    final yearKey = now.year; // 2025
+
+    final dayOfMonth = now.day;
+    final weekOfMonth = ((now.day - 1) / 7).ceil() + 1;
+    final weekOfYear = getIsoWeekNumber(now);
+    final monthOfYear = now.month;
+    final orderedMonth = DateFormat('MMM').format(now); // Aug
+    final createdAt = now.toUtc().toIso8601String(); // UTC ISO format
+
+    // === 1. Update day_stats ===
+    final existingDay = await supabase
+        .from('day_stats')
+        .select()
+        .eq('day_key', dayKey)
+        .maybeSingle();
+
+    if (existingDay != null) {
+      await supabase.from('day_stats').update({
+        'orders_count': (existingDay['orders_count'] ?? 0) + 1,
+        'orders_value': (double.tryParse(existingDay['orders_value'].toString()) ?? 0) + orderValue,
+        'created_at': createdAt,
+      }).eq('day_key', dayKey);
+    } else {
+      await supabase.from('day_stats').insert({
+        'day_key': dayKey,
+        'orders_count': 1,
+        'orders_value': orderValue,
+        'orders_cancelled': 0,
+        'orders_returned_from_this_date': 0,
+        'cancelled_value': 0,
+        'created_at': createdAt,
+        'day_of_month': dayOfMonth,
+        'week_of_month': weekOfMonth,
+        'week_of_year': weekOfYear,
+        'month_of_year': monthOfYear,
+        'ordered_month': orderedMonth,
+        'cancelled_month': null,
+      });
+    }
+
+    // === 2. Update week_stats ===
+    final existingWeek = await supabase
+        .from('week_stats')
+        .select()
+        .eq('week_key', weekKey)
+        .maybeSingle();
+
+    if (existingWeek != null) {
+      await supabase.from('week_stats').update({
+        'orders_count': (existingWeek['orders_count'] ?? 0) + 1,
+        'orders_value': (double.tryParse(existingWeek['orders_value'].toString()) ?? 0) + orderValue,
+        'created_at': createdAt,
+      }).eq('week_key', weekKey);
+    } else {
+      await supabase.from('week_stats').insert({
+        'week_key': weekKey,
+        'week_no': weekOfYear,
+        'year': yearKey,
+        'orders_count': 1,
+        'orders_value': orderValue,
+        'orders_cancelled': 0,
+        'orders_returned_from_this_date': 0,
+        'cancelled_value': 0,
+        'created_at': createdAt,
+        'ordered_month': orderedMonth,
+        'cancelled_month': null,
+      });
+    }
+
+    // === 3. Update month_stats ===
+    final existingMonth = await supabase
+        .from('month_stats')
+        .select()
+        .eq('month_key', monthKey)
+        .maybeSingle();
+
+    if (existingMonth != null) {
+      await supabase.from('month_stats').update({
+        'orders_count': (existingMonth['orders_count'] ?? 0) + 1,
+        'orders_value': (double.tryParse(existingMonth['orders_value'].toString()) ?? 0) + orderValue,
+        'created_at': createdAt,
+      }).eq('month_key', monthKey);
+    } else {
+      await supabase.from('month_stats').insert({
+        'month_key': monthKey,
+        'month_no': monthOfYear,
+        'year': yearKey,
+        'orders_count': 1,
+        'orders_value': orderValue,
+        'orders_cancelled': 0,
+        'orders_returned_from_this_date': 0,
+        'cancelled_value': 0,
+        'created_at': createdAt,
+        'ordered_month': orderedMonth,
+        'cancelled_month': null,
+      });
+    }
+
+    // === 4. Update year_stats ===
+    final existingYear = await supabase
+        .from('year_stats')
+        .select()
+        .eq('year', yearKey)
+        .maybeSingle();
+
+    if (existingYear != null) {
+      await supabase.from('year_stats').update({
+        'orders_count': (existingYear['orders_count'] ?? 0) + 1,
+        'orders_value': (double.tryParse(existingYear['orders_value'].toString()) ?? 0) + orderValue,
+        'created_at': createdAt,
+      }).eq('year', yearKey);
+    } else {
+      await supabase.from('year_stats').insert({
+        'year': yearKey,
+        'orders_count': 1,
+        'orders_value': orderValue,
+        'orders_cancelled': 0,
+        'orders_returned_from_this_date': 0,
+        'cancelled_value': 0,
+        'created_at': createdAt,
+        'ordered_month': orderedMonth,
+        'cancelled_month': null,
+      });
+    }
+  }
+  int getIsoWeekNumber(DateTime date) {
+    final dayOfYear = int.parse(DateFormat("D").format(date));
+    return ((dayOfYear - date.weekday + 10) / 7).floor();
+  }
+
+
+
 }

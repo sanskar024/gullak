@@ -168,35 +168,6 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
 
 
                       SizedBox(height: widget.height * 0.006),
-                      (product['max_qty']>0)?
-                      SizedBox.shrink():
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            "Stock Out of Quantity",
-                            style: TextStyle(
-                              fontSize: widget.height * 0.013,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          SizedBox(height: widget.height*0.001,),
-                          InkWell(
-                            onTap: ()
-                            {
-                              widget.homecontroller.notifyClick(product['id']);
-                            },
-                            child: Text(
-                              "Notify me",
-                              style: TextStyle(
-                                fontSize: widget.height * 0.013,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: widget.height * 0.006),
                     ],
                   ),
                 ),
