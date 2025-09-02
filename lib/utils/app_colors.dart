@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 class AppColors {
   static const primaryGreen = Color(0xFF007E33);
+  static const primaryOrange =  Color.fromRGBO(244, 73, 33, 1);
   static const secondaryGreen = Color(0xFFE7F7ED);
   static const darkText = Color(0xFF191919);
   static const mediumText = Color(0xFF666666);

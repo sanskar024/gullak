@@ -1,11 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:hello_store/screens/cart_screen.dart';
 import 'package:hello_store/utils/app_colors.dart';
 
-class CouponsScreen extends StatelessWidget {
+import '../controllers/cart_controller.dart';
+import '../utils/snackbar.dart';
+
+
+class CouponsScreen extends StatefulWidget {
+
+
+  @override
+  State<CouponsScreen> createState() => _CouponsScreenState();
+}
+
+class _CouponsScreenState extends State<CouponsScreen> {
+
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
-    
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -41,8 +55,8 @@ class CouponList extends StatelessWidget {
         SizedBox(height: screenHeight * 0.03),
         SectionTitle(title: 'Best coupons for you'),
         SizedBox(height: screenHeight * 0.015),
-        BestCouponCard(priceorpercent: 50,type: "price",),
-        BestCouponCard(priceorpercent: 5,type: "percent",),
+      //  BestCouponCard(priceorpercent: 50,type: "price",code:'STE123'),
+        BestCouponCard(priceorpercent: 5,type: "percent",code:'HSWO123'),
         SizedBox(height: screenHeight * 0.03),
         SectionTitle(title: 'Bank offers'),
         SizedBox(height: screenHeight * 0.015),
@@ -259,17 +273,25 @@ class BestCouponCard extends StatefulWidget {
 
  final int priceorpercent;
  final String type;
+ final String code;
 
- const BestCouponCard({required this.priceorpercent,required this.type,Key? key}) : super (key: key);
+
+ const BestCouponCard({required this.priceorpercent,required this.type,required this.code,Key? key}) : super (key: key);
 
   @override
   _BestCouponCardState createState() => _BestCouponCardState();
 }
 
 class _BestCouponCardState extends State<BestCouponCard> {
-  bool isApplied = false;
 
-  void _showOverlay(BuildContext context) {
+  final controller=Get.find<CartController>();
+
+
+
+
+  void _showOverlay(BuildContext context,int discount) {
+
+
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
 
@@ -287,7 +309,7 @@ class _BestCouponCardState extends State<BestCouponCard> {
               children: [
                 Image.asset("assets/images/coupon_applied.gif"),
                 Text(
-                  'HSW0123 Applied',
+                  '${widget.code} Applied',
                   style: TextStyle(
                       fontSize: screenWidth * 0.04,
                       fontWeight: FontWeight.w600
@@ -295,7 +317,7 @@ class _BestCouponCardState extends State<BestCouponCard> {
                 ),
                 SizedBox(height: screenHeight * 0.01),
                 Text(
-                  'You saved ₹50\nwith this promo code',
+                  'You saved ₹${discount}\nwith this promo code',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: screenWidth * 0.035,
@@ -306,9 +328,7 @@ class _BestCouponCardState extends State<BestCouponCard> {
                 GestureDetector(
                   onTap: () {
                     Navigator.pop(ctx);
-                    setState(() {
-                      isApplied = true;
-                    });
+
                   },
                   child: Text(
                     'Got it, thanks',
@@ -327,8 +347,15 @@ class _BestCouponCardState extends State<BestCouponCard> {
     );
   }
 
+
+
+
   @override
   Widget build(BuildContext context) {
+
+    int discount = ((5 / 100) * controller.totalPrice.value).round();
+
+
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
 
@@ -365,7 +392,7 @@ class _BestCouponCardState extends State<BestCouponCard> {
                         ),
                       ),
                       Text(
-                        'Use code HSW0123',
+                        'Use code ${widget.code}',
                         style: TextStyle(
                           fontSize: screenWidth * 0.03,
                           fontWeight: FontWeight.bold,
@@ -376,9 +403,46 @@ class _BestCouponCardState extends State<BestCouponCard> {
                   ),
                 ),
                 ElevatedButton(
-                  onPressed: isApplied ? null : () => _showOverlay(context),
+                  onPressed: controller.issecondCouponApplied.value
+                      ? ()
+                  {
+                   controller.issecondCouponApplied.value=false;
+                    controller.secondcouponvalue.value=0;
+                    controller.totalcouponvalue.value-=discount;
+                 //   controller.totalPrice.value=controller.totalPrice.value+discount;
+                    controller.finaltotalPrice.value=controller.finaltotalPrice.value+discount;
+                    setState(() {
+                      controller.issecondCouponApplied.value = false;
+                    });
+                  }
+                      : () {
+
+
+                    if(controller.totalPrice.value<500)
+                    {
+                      snackBarMsg("Coupon Applicable for ₹500 or more orders");
+                    }
+                    else
+                    {
+                      _showOverlay(context,discount);
+                   //   snackBarMsg("Coupon Applied");
+                      controller.issecondCouponApplied.value=true;
+                      controller.secondcouponvalue.value=discount;
+                      controller.totalcouponvalue.value+=discount;
+                     // controller.totalPrice.value-=discount;
+                      controller.finaltotalPrice.value-=discount;
+                      setState(() {
+                        controller.issecondCouponApplied.value = true;
+                      });
+                    }
+
+
+
+
+
+                  },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: isApplied ? Colors.grey : AppColors.primaryGreen,
+                    backgroundColor: controller.issecondCouponApplied.value? Colors.grey : AppColors.primaryGreen,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(screenWidth * 0.025),
                     ),
@@ -388,7 +452,7 @@ class _BestCouponCardState extends State<BestCouponCard> {
                     ),
                   ),
                   child: Text(
-                    isApplied ? 'Applied' : 'Apply',
+                    controller.issecondCouponApplied.value ? 'Remove' : 'Apply',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: screenWidth * 0.035,
@@ -405,7 +469,7 @@ class _BestCouponCardState extends State<BestCouponCard> {
             CouponDetailText(
               'Select grocery categories Fruits, Vegetables, Dairy and Bakery',
             ),
-            CouponDetailText('First-time users only'),
+          //  CouponDetailText('First-time users only'),
             CouponDetailText(
               'Applicable on prepaid orders (UPI/ Debit/ Credit Card)',
             ),

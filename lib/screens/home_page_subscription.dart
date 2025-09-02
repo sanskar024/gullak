@@ -84,7 +84,7 @@ class _HomePageSubscriptionState extends State<HomePageSubscription> {
               ),
             ),
             // SliverToBoxAdapter(child: buildStealDealsSection(context, height, width)),
-            SliverToBoxAdapter(child: _buildmainthings(context, height, width)),
+        //    SliverToBoxAdapter(child: _buildmainthings(context, height, width)),
             SliverToBoxAdapter(child: _buildTodaysOffers(context, height, width)),
             // SliverToBoxAdapter(child: Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,)),
             ...[
@@ -151,7 +151,7 @@ class _HomePageSubscriptionState extends State<HomePageSubscription> {
                     Row(
                       children: [
                         Text(
-                          "CLUCK AND ",
+                          "HELLO ",
                           style: GoogleFonts.outfit(
                             color: Color(0xFF0118BAB),
                             fontSize: height * 0.024,
@@ -159,7 +159,7 @@ class _HomePageSubscriptionState extends State<HomePageSubscription> {
                           ),
                         ),
                         Text(
-                          "EGGS",
+                          "STORES",
                           style: GoogleFonts.outfit(
                             color: Color(0xFFF15A29),
                             fontSize: height * 0.024,

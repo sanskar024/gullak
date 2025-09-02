@@ -6,9 +6,10 @@ plugins {
     id("com.google.gms.google-services")
 }
 
+
 android {
     namespace = "com.organicstore"
-    compileSdk = 35
+    compileSdk = flutter.compileSdkVersion
     ndkVersion = "29.0.13113456"
 
     compileOptions {
@@ -19,6 +20,15 @@ android {
 
     kotlinOptions {
         jvmTarget = JavaVersion.VERSION_11.toString()
+    }
+
+    signingConfigs {
+        create("release") {
+            storeFile = file("key.jks")
+            storePassword = "cluckandeggs"
+            keyAlias = "my-key-alias"
+            keyPassword = "cluckandeggs"
+        }
     }
 
     defaultConfig {
@@ -33,18 +43,18 @@ android {
     }
 
     buildTypes {
-
         release {
-
-            isMinifyEnabled = true
-
-            isShrinkResources = true
-            proguardFiles(
-                // Default file with automatically generated optimization rules.
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-            )
-
-            signingConfig = signingConfigs.getByName("debug")
+            // TODO: Add your own signing config for the release build.
+            // Signing with the debug keys for now, so `flutter run --release` works.
+            getByName("release") {
+                signingConfig = signingConfigs.getByName("release")
+                isMinifyEnabled = false
+                isShrinkResources = false
+                proguardFiles(
+                    getDefaultProguardFile("proguard-android-optimize.txt"),
+                    "proguard-rules.pro"
+                )
+            }
         }
     }
 }

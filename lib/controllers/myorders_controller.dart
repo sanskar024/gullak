@@ -87,64 +87,76 @@ class MyOrdersController extends GetxController
 
 
   void fetchOrdersWithProductDetails() async {
-    String uid = _auth.currentUser!.uid;
+    final user = _auth.currentUser;
 
-    // Fetch all orders of the current user
-    QuerySnapshot snapshot = await _firestore
-        .collection('p_orders')
-        .where('user_id', isEqualTo: uid)
-        .get();
-
-    if (snapshot.docs.isEmpty) {
-      print("No orders found for user.");
+    // 🛑 Check if user is null
+    if (user == null) {
+      print("User not logged in. Skipping fetchOrdersWithProductDetails.");
       return;
     }
 
-    List<Map<String, dynamic>> tempOrders = [];
+    String uid = user.uid;
 
-    for (var doc in snapshot.docs) {
-      Map<String, dynamic> order = doc.data() as Map<String, dynamic>;
-      String orderId = order['id'];
-
-      // Fetch all items in p_order_items for this order
-      QuerySnapshot itemsSnapshot = await _firestore
-          .collection('p_order_items')
-          .where('order_id', isEqualTo: orderId)
+    try {
+      // Fetch all orders of the current user
+      QuerySnapshot snapshot = await _firestore
+          .collection('p_orders')
+          .where('user_id', isEqualTo: uid)
           .get();
 
-      List<Map<String, dynamic>> productDetails = [];
-
-      for (var itemDoc in itemsSnapshot.docs) {
-        Map<String, dynamic> item = itemDoc.data() as Map<String, dynamic>;
-        String productId = item['product_id'];
-        int quantity = item['quantity'];
-        double subtotal = (item['subtotal'] ?? 0).toDouble();
-
-        // Fetch product info
-        DocumentSnapshot productDoc =
-        await _firestore.collection('T_products').doc(productId).get();
-
-        if (productDoc.exists) {
-          Map<String, dynamic> productData =
-          productDoc.data() as Map<String, dynamic>;
-
-          productDetails.add({
-            'productId': productId,
-            'name': productData['title']['en'],
-            'img': productData['img'],
-            'price': productData['price'],
-            'quantity': quantity,
-            'subtotal': subtotal,
-          });
-        }
+      if (snapshot.docs.isEmpty) {
+        print("No orders found for user.");
+        return;
       }
 
-      // Add full order with its product details
-      order['productDetails'] = productDetails;
-      tempOrders.add(order);
-    }
+      List<Map<String, dynamic>> tempOrders = [];
 
-    myorderslist.value = tempOrders.reversed.toList();
+      for (var doc in snapshot.docs) {
+        Map<String, dynamic> order = doc.data() as Map<String, dynamic>;
+        String orderId = order['id'];
+
+        // Fetch all items in p_order_items for this order
+        QuerySnapshot itemsSnapshot = await _firestore
+            .collection('p_order_items')
+            .where('order_id', isEqualTo: orderId)
+            .get();
+
+        List<Map<String, dynamic>> productDetails = [];
+
+        for (var itemDoc in itemsSnapshot.docs) {
+          Map<String, dynamic> item = itemDoc.data() as Map<String, dynamic>;
+          String productId = item['product_id'];
+          int quantity = item['quantity'];
+          double subtotal = (item['subtotal'] ?? 0).toDouble();
+
+          // Fetch product info
+          DocumentSnapshot productDoc =
+          await _firestore.collection('T_products').doc(productId).get();
+
+          if (productDoc.exists) {
+            Map<String, dynamic> productData =
+            productDoc.data() as Map<String, dynamic>;
+
+            productDetails.add({
+              'productId': productId,
+              'name': productData['title']['en'],
+              'img': productData['img'],
+              'price': productData['price'],
+              'quantity': quantity,
+              'subtotal': subtotal,
+            });
+          }
+        }
+
+        // Add full order with its product details
+        order['productDetails'] = productDetails;
+        tempOrders.add(order);
+      }
+
+      myorderslist.value = tempOrders.reversed.toList();
+    } catch (e) {
+      print("Error while fetching orders: $e");
+    }
   }
 
 

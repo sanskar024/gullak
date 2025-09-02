@@ -21,6 +21,7 @@ class HomePageController extends GetxController {
   var city2="".obs;
   var state2="".obs;
   var pincode="".obs;
+  var searchText = ''.obs;
 
   RxList<CategoryModel> categoryList = <CategoryModel>[].obs;
   var productList = <Map<String, dynamic>>[].obs;
@@ -40,7 +41,7 @@ class HomePageController extends GetxController {
 
    fetchCategories();
    fetchProductsByCategoryHomePage();
-   fetchProductsByCategory('101d13e1-ae85-4ae5-8c6d-1f7707584c1e');
+   fetchProductsByCategory('57e5fe64-37f3-4308-b07e-0db129c161e6');
    getProductIdsFromCart();
    getDetailedAddress();
   }
@@ -61,6 +62,7 @@ class HomePageController extends GetxController {
 
     final response = await http.get(Uri.parse(url));
     final data = json.decode(response.body);
+    print("API response: ${response.body}");
 
     if (data['status'] == 'OK') {
       var components = data['results'][0]['address_components'];
@@ -251,12 +253,21 @@ class HomePageController extends GetxController {
       final items = querySnapshot.docs
           .map((doc) => CategoryModel.fromJson(doc.data()))
           .toList();
+ print(' Categoty Error fetching items: ${items[0]}');
       categoryList.value = items;
     } catch (e) {
       print(' Categoty Error fetching items: $e');
     }
   }
 
+  Stream<List<CategoryModel>> getCategoriesStream() {
+    return FirebaseFirestore.instance
+        .collection('p_category')
+        .snapshots()
+        .map((snapshot) => snapshot.docs
+        .map((doc) => CategoryModel.fromJson(doc.data()))
+        .toList());
+  }
   Future<void> notifyClick(String productId) async {
     final FirebaseFirestore firestore = FirebaseFirestore.instance;
     final FirebaseAuth auth = FirebaseAuth.instance;
@@ -282,7 +293,6 @@ class HomePageController extends GetxController {
     }
   }
 
-
   void fetchProductsByCategoryHomePage() async {
     try {
       final querySnapshot = await FirebaseFirestore.instance.collection('T_products').get();
@@ -303,7 +313,7 @@ class HomePageController extends GetxController {
       int third = total - first - second;
 
       // Assign to the lists
-      firstProductList.value = limitedProducts;
+      firstProductList.value = limitedProducts.sublist(0, total);
       secondProductList.value = limitedProducts.sublist(first, first + second);
       thirdProductList.value = limitedProducts.sublist(first + second);
 
@@ -325,6 +335,14 @@ class HomePageController extends GetxController {
           .map((snapshot) =>
               snapshot.docs.map((doc) => doc.data() as Map<String, dynamic>).toList());
     }
+
+  Stream<List<Map<String, dynamic>>> getAllProductsStream() {
+    return FirebaseFirestore.instance
+        .collection('T_products')
+        .snapshots()
+        .map((snapshot) =>
+        snapshot.docs.map((doc) => doc.data() as Map<String, dynamic>).toList());
+  }
 
 
 

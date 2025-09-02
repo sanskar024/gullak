@@ -9,9 +9,12 @@ import 'package:hello_store/controllers/cart_controller.dart';
 import 'package:hello_store/controllers/homepage_controller.dart';
 import 'package:hello_store/controllers/product_details_cotroller.dart';
 import 'package:hello_store/screens/cart_screen.dart';
+import 'package:hello_store/screens/product_details.dart';
 import 'package:hello_store/screens/product_details_screen.dart';
 import 'package:hello_store/widgets/projectDisplay.dart';
 
+import '../controllers/category.dart';
+import '../utils/app_colors.dart';
 import 'home_menu.dart';
 import 'homepage.dart';
 
@@ -27,68 +30,112 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
   final productcontroller=Get.find<ProductDetailsCotroller>();
   final appcontroller = Get.find<AppScreenController>();
   final CartController cartcontroller=Get.find<CartController>();
+  final categoryController = Get.put(CategoryController());
+
 
   int currentIndexCategory = 0;
 
   @override
   Widget build(BuildContext context) {
+    currentIndexCategory=appcontroller.passedIndex.value;
     print(currentIndexCategory);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
+    return WillPopScope(
+      onWillPop: () async {
+       appcontroller.selectedMenu.value=0;
+        // return false to prevent going back
+        return false;
+      },
+      child: Scaffold(
         backgroundColor: Colors.white,
-        title: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('All Categories', textAlign: TextAlign.left, style: GoogleFonts.inter(
-                color: Color.fromRGBO(25, 25, 25, 1),
-                fontSize: 19,
-                letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                fontWeight: FontWeight.w500,
-                height: 1
-            ),),
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: SvgPicture.asset("assets/images/home/search.svg",color: Colors.black,height: 23,),
-            )
-          ],
-        ),
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          elevation: 0,
+          automaticallyImplyLeading: false,
+          title:
 
-      ),
-      body:
-         Stack(
-          children: [
-            SingleChildScrollView(
-            child: Column(
-
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-               // Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,),
-                _buildmainthings(context, height, width),
-             //   Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,),
-             _buildProducts(context, height, width),
-                //_buildFreeDelivery(context, height, width)
-               // _buildViewCart(context,height,width)
-              ],
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'All Categories',
+                textAlign: TextAlign.left,
+                style: GoogleFonts.inter(
+                  color: Color.fromRGBO(25, 25, 25, 1),
+                  fontSize: 19,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              /*   GestureDetector(
+                onTap: () => categoryController.toggleSearch(),
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: SvgPicture.asset(
+                    "assets/images/home/search.svg",
+                    color: Colors.black,
+                    height: 23,
+                  ),
+                ),
+              )*/
+            ],
           ),
-           /* Positioned(
-              left: 0,
-              right: 0,
-              bottom: height * 0.07,
-              child: _buildFreeDelivery(context, height, width),
+       /* TextField(
+            controller: categoryController.searchController,
+            autofocus: true,
+            style: GoogleFonts.inter(
+              color: Colors.black,
+              fontSize: 16,
             ),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 200,
-              child: _buildViewCart(context, height, width),
-            ),*/
-            ]
-        ),
+            decoration: InputDecoration(
+              hintText: 'Search categories...',
+              hintStyle: TextStyle(fontSize: 14, color: Colors.grey),
+              border: InputBorder.none,
+              suffixIcon: IconButton(
+                icon: Icon(Icons.clear, color: Colors.black),
+                onPressed: () => categoryController.toggleSearch(),
+              ),
+            ),
+            onChanged: categoryController.onSearchChanged,
+          )*/
+
+         ),
+
+
+
+        body:
+           Stack(
+            children: [
+              SingleChildScrollView(
+              child: Column(
+
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                 // Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,),
+                  _buildmainthings(context, height, width),
+               //   Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,),
+               _buildProducts(context, height, width),
+                  //_buildFreeDelivery(context, height, width)
+                 // _buildViewCart(context,height,width)
+                ],
+              ),
+            ),
+             /* Positioned(
+                left: 0,
+                right: 0,
+                bottom: height * 0.07,
+                child: _buildFreeDelivery(context, height, width),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 200,
+                child: _buildViewCart(context, height, width),
+              ),*/
+              ]
+          ),
+      ),
     );
   }
   Widget _buildViewCart(BuildContext context, var height, var width) {
@@ -301,162 +348,160 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
       return Center(child: Text('Error: ${snapshot.error}'));
     }
 
-    final productList = snapshot.data ?? [];
-
-    if (productList.isEmpty) {
-      return Center(child: Text('No products found'));
-    }
 
 
-return  GridView.builder(
-              shrinkWrap: true,
-              physics: NeverScrollableScrollPhysics(), // Prevent scroll if inside another scroll
-              itemCount: productList.length,
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 3, // 3 columns
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 12,
-                childAspectRatio: 0.6, // Adjust this to fit your layout nicely
-              ),
-              itemBuilder: (context, index) {
-                var item = productList[index]; 
-                return InkWell(
-                  onTap: ()
-                  {
-                 //   Get.to(ProductDetailsScreen(),arguments: item);
-                  },
+
+
+    return Obx(() {
+      final query = categoryController.searchText.value.toLowerCase().trim();
+      final filteredProducts = query.isEmpty
+          ? snapshot.data ?? []
+          : (snapshot.data ?? []).where((item) {
+        final title = (item['title']['en'] ?? '').toString().toLowerCase();
+        return title.contains(query);
+      }).toList();
+
+      if (filteredProducts.isEmpty) {
+        return Center(child: Text("No matching products"));
+      }
+
+      return GridView.builder(
+        shrinkWrap: true,
+        physics: NeverScrollableScrollPhysics(), // Prevent scroll if inside another scroll
+        itemCount: filteredProducts.length,
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 3, // 3 columns
+          crossAxisSpacing: 15,
+          mainAxisSpacing: 12,
+          childAspectRatio: 0.5,
+        ),
+        itemBuilder: (context, index) {
+          var item = filteredProducts[index];
+          return InkWell(
+            onTap: () {
+             // Get.to(() => ProductDetailsScreen(), arguments: item);
+              Get.to(()=>ProductDetails(product: item,));
+            },
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: width * 0.3,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
+                        height: height * 0.15,
                         width: width * 0.3,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        decoration: BoxDecoration(
+                          color: Color(0xFFF5F5F5),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Stack(
                           children: [
-                            Container(
-                              height: height * 0.15,
-                              width: width * 0.3,
-                              decoration: BoxDecoration(
-                                color: Color(0xFFF5F5F5),
-                              //  color:  Color.fromRGBO(245,245,245,1),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Stack(
-                                children: [
-                                  Center(
-                                    child: Image.network(item['img']),
-                                  ),
-                                  item['discount_percent']!=null?
-                                Positioned(
-                                    top: 0,
-                                    left: 0,
-                                    child: Container(
-                                      padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                      decoration: BoxDecoration(
-                                        color: Colors.green,
-                                        borderRadius: BorderRadius.only(topLeft: Radius.circular(10)),
-                                      ),
-                                      child: Text(
-                                        "${item['discount_percent']}%\nOFF",
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: height * 0.01,
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      ),
-                                    ),
-                                  ):SizedBox.shrink(),
-                                  Positioned(
-                                    bottom: 0,
-                                    right: 0,
-                                    child: Obx(
-                                          ()=> Center(
-                                        child: homecontroller.isInCart(item['id'])?
-                                        QuantitySelector2(index, item, homecontroller.getQuantity(item['id'])):
-                                        InkWell(
-                                          onTap: ()
-                                          {
-                                            productcontroller.addToCart(item, context);
-                                            homecontroller.getProductIdsFromCart();
-                                          },
-                                          child: Container(
-                                            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                                            decoration: BoxDecoration(
-                                              border: Border.all(color: Colors.green),
-                                              borderRadius: BorderRadius.circular(8),
-                                            ),
-                                            child: Text(
-                                              "ADD",
-                                              style: TextStyle(
-                                                color: Color.fromRGBO(11, 144, 97, 1),
-                                                fontWeight: FontWeight.w600,
-                                                fontSize: height * 0.016,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            SizedBox(height: height * 0.01),
-                            // Text(
-                            //   '',
-                            //   textAlign: TextAlign.left,
-                            //   style: GoogleFonts.inter(
-                            //     color: Color.fromRGBO(127, 127, 127, 1),
-                            //     fontSize: 10,
-                            //     fontWeight: FontWeight.normal,
-                            //     height: 1,
-                            //   ),
-                            // ),
-                            // SizedBox(height: height * 0.007),
-                            Text(
-                              '${item['title']['en'] ?? "No Name"}',
-                              textAlign: TextAlign.left,
-                              style: GoogleFonts.inter(
-                                color: Color.fromRGBO(25, 25, 25, 1),
-                                fontSize: 10,
-                                fontWeight: FontWeight.w500,
-                                height: 1,
-                              ),
-
-                            ),
-
-                            SizedBox(height: height * 0.006),
-                            Row(
-                              children: [
-                                Text(
-                            "₹${item['price'] ?? '0'}",
+                            Center(child: Image.network(item['img'])),
+                            item['discount_percent'] != null &&  item['discount_percent']>=1
+                                ? Positioned(
+                              top: 0,
+                              left: 0,
+                              child: Container(
+                                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primaryGreen,
+                                  borderRadius: BorderRadius.only(topLeft: Radius.circular(10)),
+                                ),
+                                child: Text(
+                                  "${(double.tryParse(item['discount_percent'].toString())?.floor() ?? 0)}%\nOFF",
                                   style: TextStyle(
-                                    fontSize: height * 0.016,
-                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                    fontSize: height * 0.01,
+                                    fontWeight: FontWeight.w800,
                                   ),
                                 ),
-                                SizedBox(width: width * 0.02),
-                                item['strike_price']!=null?
-                                Text(
-                                  "₹${((item['strike_price'] ?? 0) + 10)}",
-                                  style: TextStyle(
-                                    fontSize: height * 0.016,
-                                    color: Colors.black.withOpacity(0.4),
-                                    decoration: TextDecoration.lineThrough,
+                              ),
+                            )
+                                : SizedBox.shrink(),
+                            Positioned(
+                              bottom: 0,
+                              right: 0,
+                              child: Obx(
+                                    () => Center(
+                                  child: homecontroller.isInCart(item['id'])
+                                      ? QuantitySelector2(index, item, homecontroller.getQuantity(item['id']))
+                                      : InkWell(
+                                    onTap: () {
+                                      productcontroller.addToCart(item, context);
+                                      homecontroller.getProductIdsFromCart();
+                                    },
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        border: Border.all(color: AppColors.primaryGreen),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Text(
+                                        "ADD",
+                                        style: TextStyle(
+                                          color: AppColors.primaryGreen,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: height * 0.016,
+                                        ),
+                                      ),
+                                    ),
                                   ),
-                                ):SizedBox.shrink()
-                              ],
+                                ),
+                              ),
                             ),
                           ],
                         ),
                       ),
+                      SizedBox(height: height * 0.01),
+                      Text(
+                        '${item['title']['en'] ?? "No Name"}',
+                        textAlign: TextAlign.left,
+                        style: GoogleFonts.inter(
+                          color: Color.fromRGBO(25, 25, 25, 1),
+                          fontSize: 10,
+                          fontWeight: FontWeight.w500,
+                          height: 1,
+                        ),
+                      ),
+                      SizedBox(height: height * 0.006),
+                      Row(
+                        children: [
+                          Text(
+                            "₹${item['price'] ?? '0'}",
+                            style: TextStyle(
+                              fontSize: height * 0.016,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(width: width * 0.02),
+                          item['strike_price'] != null && item['strike_price'] >item['price']
+                              ? Text(
+                            "₹${((item['strike_price'] ?? 0) + 10)}",
+                            style: TextStyle(
+                              fontSize: height * 0.016,
+                              color: Colors.black.withOpacity(0.4),
+                              decoration: TextDecoration.lineThrough,
+                            ),
+                          )
+                              : SizedBox.shrink(),
+                        ],
+                      ),
                     ],
                   ),
-                );
-              },
-            );
-        
-  
+                ),
+              ],
+            ),
+          );
+        },
+      );
+    });
+
+
+
   },
 ),
          
@@ -480,6 +525,7 @@ return  GridView.builder(
 
           return InkWell(
             onTap: () {
+              categoryController.toggleSearch();
               appcontroller.passedIndex.value=index;
               print('check===> ${productDetails?.title}');
               appcontroller.selCategoryKey.value=category_id;
@@ -500,7 +546,7 @@ return  GridView.builder(
                     decoration: BoxDecoration(
                       border: Border.all(
                         color: isSelected
-                            ? Color.fromRGBO(11, 144, 97, 1)
+                            ? AppColors.primaryGreen
                             : Colors.transparent,
                         width: 2,
                       ),
@@ -530,7 +576,7 @@ return  GridView.builder(
                     style: GoogleFonts.outfit(
                       fontSize: height * 0.015,
                       color: isSelected
-                          ? Color.fromRGBO(11, 144, 97, 1)
+                          ? AppColors.primaryGreen
                           : Colors.black,
                     ),
                     textAlign: TextAlign.center,

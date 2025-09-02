@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hello_store/screens/homepage.dart';
-import 'package:hello_store/utils/snackbar.dart';
+import 'package:hello_store/screens/product_details.dart';
+import 'package:hello_store/screens/product_details_screen.dart';
+import 'package:hello_store/utils/app_colors.dart';
 
 class HorizontalProductList extends StatefulWidget {
   final List<dynamic> products;
@@ -41,9 +43,10 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
 
           return InkWell(
             onTap: () {
-              // if (onProductTap != null) {
+              //if (onProductTap != null) {
               //   onProductTap!(product);
               // }
+            Get.to(()=>ProductDetails(product: product,));
             },
             child: Material(
                color: Colors.transparent,
@@ -66,18 +69,18 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
                             Center(
                               child: Image.network(product['img']),
                             ),
-                            product['discount_percent']!=null?
+                            product['discount_percent']!=null && product['discount_percent']>=1?
                           Positioned(
                               top: 0,
                               left: 0,
                               child: Container(
                                 padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                 decoration: BoxDecoration(
-                                  color: Colors.green,
+                                  color: AppColors.primaryGreen,
                                   borderRadius: BorderRadius.only(topLeft: Radius.circular(8)),
                                 ),
                                 child: Text(
-                                  "${product['discount_percent']}%\nOFF",
+                                  "${(double.tryParse(product['discount_percent'].toString())?.floor() ?? 0)}%\nOFF",
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: widget.height * 0.013,
@@ -90,40 +93,38 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
                               bottom: 0,
                               right: 0,
                               child: Obx(
-                                () => Center(
+                                    () => Center(
                                   child: widget.homecontroller.isInCart(product['id'])
                                       ? QuantitySelector2(
-                                          index,
-                                          product,
-                                          widget.homecontroller.getQuantity(product['id']),
-                                        )
+                                    index,
+                                    product,
+                                    widget.homecontroller.getQuantity(product['id']),
+                                  )
                                       : InkWell(
-                                          onTap: () {
-                                            if(product['max_qty']>0) {
-                                              widget.controller.addToCart(
-                                                  product, context);
-                                              widget.homecontroller
-                                                  .getProductIdsFromCart();
-                                            }
-                                          },
-                                          child: Container(
+                                    onTap: () {
+                                      widget.controller.addToCart(
+                                            product, context);
+                                        widget.homecontroller
+                                            .getProductIdsFromCart();
+                                    },
+                                    child: Container(
 
-                                            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                                            decoration: BoxDecoration(
-                                              color: Colors.white,
-                                              border: Border.all(color: Colors.green),
-                                              borderRadius: BorderRadius.circular(8),
-                                            ),
-                                            child: Text(
-                                              "ADD",
-                                              style: TextStyle(
-                                                color: Color.fromRGBO(11, 144, 97, 1),
-                                                fontWeight: FontWeight.w600,
-                                                fontSize: widget.height * 0.016,
-                                              ),
-                                            ),
-                                          ),
+                                      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        border: Border.all(color: Colors.green),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Text(
+                                        "ADD",
+                                        style: TextStyle(
+                                          color: Color.fromRGBO(11, 144, 97, 1),
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: widget.height * 0.016,
                                         ),
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
@@ -152,7 +153,7 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
                             ),
                           ),
                           SizedBox(width: widget.width * 0.02),
-                          product['strike_price'] != null
+                          product['strike_price'] != null && product['strike_price']>product['price']
                               ? Text(
                                   "₹${product['strike_price']}",
                                   style: TextStyle(
@@ -164,6 +165,8 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
                               : SizedBox.shrink(),
                         ],
                       ),
+
+
                       SizedBox(height: widget.height * 0.006),
                       (product['max_qty']>0)?
                       SizedBox.shrink():
