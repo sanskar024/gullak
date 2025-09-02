@@ -225,9 +225,9 @@ class AuthController extends GetxController
       final uid = FirebaseAuth.instance.currentUser!.uid;
       final token = await FirebaseMessaging.instance.getToken();
 
-      final token = await FirebaseMessaging.instance.getToken();
+     // final token = await FirebaseMessaging.instance.getToken();
 
-      final token = await FirebaseMessaging.instance.getToken();
+    //  final token = await FirebaseMessaging.instance.getToken();
 
       await FirebaseFirestore.instance.collection('users').doc(uid).set({
         'name': name,
@@ -380,6 +380,10 @@ class AuthController extends GetxController
 
       verificationFailed: (FirebaseAuthException e) {
         print("❌ Phone verification failed: ${e.message}");
+        if(FirebaseAuth.instance.currentUser!=null)
+          {
+            Get.offAll(()=>HomeMenu());
+          }
       },
 
       codeSent: (String verificationId, int? resendToken) {

@@ -245,6 +245,8 @@ class HomePageController extends GetxController {
 
 
 
+
+
   void fetchCategories() async {
     try {
       final querySnapshot = await FirebaseFirestore.instance.collection('p_category').get();
@@ -260,14 +262,7 @@ class HomePageController extends GetxController {
     }
   }
 
-  Stream<List<CategoryModel>> getCategoriesStream() {
-    return FirebaseFirestore.instance
-        .collection('p_category')
-        .snapshots()
-        .map((snapshot) => snapshot.docs
-        .map((doc) => CategoryModel.fromJson(doc.data()))
-        .toList());
-  }
+
   Future<void> notifyClick(String productId) async {
     final FirebaseFirestore firestore = FirebaseFirestore.instance;
     final FirebaseAuth auth = FirebaseAuth.instance;

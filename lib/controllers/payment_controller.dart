@@ -655,7 +655,8 @@ class PaymentController extends GetxController {
   Future<void> updateAllStats({
     required SupabaseClient supabase,
     required int orderValue,
-  }) async {
+  }) async
+  {
     final now = DateTime.now();
     final dayKey = DateFormat('yyyy-MM-dd').format(now); // 2025-08-06
     final weekKey = '${now.year}-W${getIsoWeekNumber(now).toString().padLeft(2, '0')}'; // 2025-W32
@@ -785,18 +786,13 @@ class PaymentController extends GetxController {
       });
     }
   }
-  int getIsoWeekNumber(DateTime date) {
-    final dayOfYear = int.parse(DateFormat("D").format(date));
-    return ((dayOfYear - date.weekday + 10) / 7).floor();
-  }
 
 
-
-
-  Future<void> updateAllStats({
+ /* Future<void> updateAllStats({
     required SupabaseClient supabase,
     required int orderValue,
-  }) async {
+  }) async
+  {
     final now = DateTime.now();
     final dayKey = DateFormat('yyyy-MM-dd').format(now); // 2025-08-06
     final weekKey = '${now.year}-W${getIsoWeekNumber(now).toString().padLeft(2, '0')}'; // 2025-W32
@@ -925,11 +921,19 @@ class PaymentController extends GetxController {
         'cancelled_month': null,
       });
     }
-  }
+  }*/
   int getIsoWeekNumber(DateTime date) {
     final dayOfYear = int.parse(DateFormat("D").format(date));
     return ((dayOfYear - date.weekday + 10) / 7).floor();
   }
+
+
+
+
+  /*int getIsoWeekNumber(DateTime date) {
+    final dayOfYear = int.parse(DateFormat("D").format(date));
+    return ((dayOfYear - date.weekday + 10) / 7).floor();
+  }*/
 
 
 
