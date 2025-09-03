@@ -796,10 +796,10 @@ class PaymentController extends GetxController {
 
 
 
-  /*int getIsoWeekNumber(DateTime date) {
+  int getIsoWeekNumber(DateTime date) {
     final dayOfYear = int.parse(DateFormat("D").format(date));
     return ((dayOfYear - date.weekday + 10) / 7).floor();
-  }*/
+  }
 
 
 
