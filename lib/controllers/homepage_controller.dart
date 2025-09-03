@@ -362,6 +362,8 @@ class HomePageController extends GetxController {
 
 
 
+
+
   void fetchCategories() async {
     try {
       final querySnapshot = await FirebaseFirestore.instance.collection('p_category').get();
@@ -376,6 +378,7 @@ class HomePageController extends GetxController {
       print(' Categoty Error fetching items: $e');
     }
   }
+
 
   Future<void> notifyClick(String productId) async {
     final FirebaseFirestore firestore = FirebaseFirestore.instance;
