@@ -50,54 +50,167 @@ class HomePageController extends GetxController {
     return cartProductList.any((item) => item['id'] == productId);
   }
 
+  // Future<void> getDetailedAddress() async {
+  //       try {
+  //     bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+  //     if (!serviceEnabled) {
+  //       print("Location services are disabled.");
+  //       return;
+  //     }
+
+  //     LocationPermission permission = await Geolocator.checkPermission();
+  //     if (permission == LocationPermission.denied ||
+  //         permission == LocationPermission.deniedForever) {
+  //             permission = await Geolocator.requestPermission();
+  //   if (permission == LocationPermission.denied) {
+  //     return 
+  //   }
+  //       print("Location permission not granted.");
+  //       return;
+  //     }
+
+   
+  //   Position position = await Geolocator.getCurrentPosition(
+  //       desiredAccuracy: LocationAccuracy.high);
+  //   double lat = position.latitude;
+  //   double lng = position.longitude;
+
+  //   final apiKey = 'AIzaSyD7uO6L6we2bXx8zJgdUgXxHcKqwFvW-hE';
+  //   final url =
+  //       'https://maps.googleapis.com/maps/api/geocode/json?latlng=$lat,$lng&key=$apiKey';
+
+  //   final response = await http.get(Uri.parse(url));
+  //   final data = json.decode(response.body);
+  //   print("API response: ${response.body}");
+
+  //   if (data['status'] == 'OK') {
+  //     var components = data['results'][0]['address_components'];
+
+  //     String? houseNumber,
+  //         street,
+  //         area,
+  //         city,
+  //         state,
+  //         country,
+  //         postalCode;
+
+  //     for (var component in components) {
+  //       var types = component['types'] as List;
+
+  //       if (types.contains('street_number')) {
+  //         houseNumber = component['long_name'];
+  //         house.value=houseNumber?? "";
+  //       } else if (types.contains('route')) {
+  //         street = component['long_name'];
+  //         street2.value=street?? "";
+  //       } else if (types.contains('sublocality_level_1')) {
+  //         area = component['long_name'];
+  //         area2.value=area??"";
+  //       } else if (types.contains('locality')) {
+  //         city = component['long_name'];
+  //         city2.value=city??"";
+  //       } else if (types.contains('administrative_area_level_1')) {
+  //         state = component['long_name'];
+  //         state2.value=state??"";
+  //       } else if (types.contains('country')) {
+  //         country = component['long_name'];
+  //       } else if (types.contains('postal_code')) {
+  //         postalCode = component['long_name'];
+  //         pincode.value=postalCode??"";
+  //       }
+  //     }
+
+  //     print('🏠 House/Flat No: $houseNumber');
+  //     print('🛣️ Street: $street');
+  //     print('📍 Area: $area');
+  //     print('🏙️ City: $city');
+  //     print('🌆 State: $state');
+  //     print('📮 Pincode: $postalCode');
+  //     print('🌍 Country: $country');
+  //   } else {
+  //     print('❌ Failed to get address details ${response.body}');
+  //   }
+
+  //     print("Coordinates: ${position.latitude}, ${position.longitude}");
+  //   }
+  //   catch (e) {
+  //     print("Error fetching location/address: $e");
+  //   }
+  // }
+
+
   Future<void> getDetailedAddress() async {
+  try {
+    // Check if location services are enabled
+    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      print("❌ Location services are disabled.");
+      return;
+    }
+
+    // Check permissions
+    LocationPermission permission = await Geolocator.checkPermission();
+
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+        print("❌ Location permission denied by user.");
+        return;
+      }
+    }
+
+    if (permission == LocationPermission.deniedForever) {
+      print("🚫 Location permissions are permanently denied. "
+          "Ask user to enable from Settings.");
+      return;
+    }
+
+    // Get current position
     Position position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high);
+      desiredAccuracy: LocationAccuracy.high,
+    );
+
     double lat = position.latitude;
     double lng = position.longitude;
 
-    final apiKey = 'AIzaSyD7uO6L6we2bXx8zJgdUgXxHcKqwFvW-hE';
+    print("📍 Coordinates: $lat, $lng");
+
+    // Call Google Geocoding API
+    const apiKey = 'AIzaSyD7uO6L6we2bXx8zJgdUgXxHcKqwFvW-hE'; // put in secure storage / env
     final url =
         'https://maps.googleapis.com/maps/api/geocode/json?latlng=$lat,$lng&key=$apiKey';
 
     final response = await http.get(Uri.parse(url));
     final data = json.decode(response.body);
-    print("API response: ${response.body}");
 
     if (data['status'] == 'OK') {
       var components = data['results'][0]['address_components'];
 
-      String? houseNumber,
-          street,
-          area,
-          city,
-          state,
-          country,
-          postalCode;
+      String? houseNumber, street, area, city, state, country, postalCode;
 
       for (var component in components) {
-        var types = component['types'] as List;
+        var types = List<String>.from(component['types']);
 
         if (types.contains('street_number')) {
           houseNumber = component['long_name'];
-          house.value=houseNumber?? "";
+          house.value = houseNumber ?? "";
         } else if (types.contains('route')) {
           street = component['long_name'];
-          street2.value=street?? "";
+          street2.value = street ?? "";
         } else if (types.contains('sublocality_level_1')) {
           area = component['long_name'];
-          area2.value=area??"";
+          area2.value = area ?? "";
         } else if (types.contains('locality')) {
           city = component['long_name'];
-          city2.value=city??"";
+          city2.value = city ?? "";
         } else if (types.contains('administrative_area_level_1')) {
           state = component['long_name'];
-          state2.value=state??"";
+          state2.value = state ?? "";
         } else if (types.contains('country')) {
           country = component['long_name'];
         } else if (types.contains('postal_code')) {
           postalCode = component['long_name'];
-          pincode.value=postalCode??"";
+          pincode.value = postalCode ?? "";
         }
       }
 
@@ -109,9 +222,13 @@ class HomePageController extends GetxController {
       print('📮 Pincode: $postalCode');
       print('🌍 Country: $country');
     } else {
-      print('❌ Failed to get address details ${response.body}');
+      print('❌ Failed to get address: ${data['status']} - ${response.body}');
     }
+  } catch (e) {
+    print("⚠️ Error fetching location/address: $e");
   }
+}
+
 
 
 
@@ -260,14 +377,6 @@ class HomePageController extends GetxController {
     }
   }
 
-  Stream<List<CategoryModel>> getCategoriesStream() {
-    return FirebaseFirestore.instance
-        .collection('p_category')
-        .snapshots()
-        .map((snapshot) => snapshot.docs
-        .map((doc) => CategoryModel.fromJson(doc.data()))
-        .toList());
-  }
   Future<void> notifyClick(String productId) async {
     final FirebaseFirestore firestore = FirebaseFirestore.instance;
     final FirebaseAuth auth = FirebaseAuth.instance;

@@ -223,9 +223,6 @@ class AuthController extends GetxController
   {
     try {
       final uid = FirebaseAuth.instance.currentUser!.uid;
-      final token = await FirebaseMessaging.instance.getToken();
-
-      final token = await FirebaseMessaging.instance.getToken();
 
       final token = await FirebaseMessaging.instance.getToken();
 
