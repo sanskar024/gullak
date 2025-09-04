@@ -12,6 +12,9 @@ import 'package:hello_store/screens/category_screen.dart';
 import 'package:hello_store/screens/product_details.dart';
 import 'package:hello_store/screens/product_details_screen.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:hello_store/screens/profile_screen.dart';
+import 'package:hello_store/screens/profile_screen2.dart';
+import 'package:hello_store/utils/app_colors.dart';
 
 import '../controllers/product_details_cotroller.dart';
 import 'cart_screen.dart';
@@ -54,7 +57,9 @@ class HomeMenu extends StatelessWidget {
               ],
             ),
             child: NavigationBarTheme(
+
               data: NavigationBarThemeData(
+
                 labelTextStyle: MaterialStateProperty.resolveWith<TextStyle>(
                       (states) {
                     final isSelected = states.contains(MaterialState.selected);
@@ -62,7 +67,7 @@ class HomeMenu extends StatelessWidget {
                       fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
                       //color: isSelected ? Colors.green : Colors.grey,
                       fontFamily: 'regular',
-                      fontSize: height*0.016
+                      fontSize: 10
                     );
                   },
                 ),
@@ -92,16 +97,16 @@ class HomeMenu extends StatelessWidget {
                   ),
 
                   buildCustomDestination(
-                    'assets/icons/bottombar/category.svg',
-                    'assets/icons/bottombar/category_selected.svg',
-                    'Categories',
+                    'assets/icons/bottombar/myorders.svg',
+                    'assets/icons/bottombar/myorders_selected.svg',
+                    'My Orders',
                     1,
                     controller,
                   ),
                   buildCustomDestination(
-                    'assets/icons/bottombar/myorders.svg',
-                    'assets/icons/bottombar/myorders_selected.svg',
-                    'My Orders',
+                    'assets/icons/bottombar/category.svg',
+                    'assets/icons/bottombar/category_selected.svg',
+                    'Profile',
                     2,
                     controller,
                   ),
@@ -146,11 +151,14 @@ class HomeMenu extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              height: 2,
+              height: 4,
               width: 46,
               decoration: BoxDecoration(
-                color: isSelected ? Colors.black : Colors.transparent,
-                borderRadius: BorderRadius.circular(2),
+                color: isSelected ? Color(0xFF0D7600) : Colors.transparent,
+                borderRadius: BorderRadius.only(
+                  bottomLeft: Radius.circular(4),
+                  bottomRight: Radius.circular(4),
+                ),
               ),
             ),
             const SizedBox(height: 4),
@@ -163,7 +171,8 @@ class HomeMenu extends StatelessWidget {
                 Positioned(
                   right: 0,
                      top: 0,
-                     child: (label=="Cart") ?Container(
+                     child: (label=="Cart")
+                         ?Container(
                        width: 12,
                        height: 12,
                        decoration: BoxDecoration(
@@ -213,8 +222,8 @@ class AppScreenController extends GetxController {
   final screens = [
 
     HomePage(),
-    CategoryProductScreen(),
     MyOrdersScreen(),
+    ProfileScreen2(),
     CartScreen(),
   ];
 

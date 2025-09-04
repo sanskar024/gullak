@@ -14,6 +14,7 @@ import '../models/cart_item.dart';
 import '../utils/app_colors.dart';
 import 'address_screen.dart';
 import 'home_menu.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 final CartController controller=Get.put<CartController>(CartController());
 class CartScreen extends StatefulWidget {
   @override
@@ -41,134 +42,143 @@ class _CartScreenState extends State<CartScreen> {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
+    return PopScope(
+      canPop: false, // blocks the back button
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) {
+          appcontroller.selectedMenu.value = 0;
+        }
+      },
+      child: Scaffold(
         backgroundColor: Colors.white,
-        title: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('My Cart', textAlign: TextAlign.left, style: GoogleFonts.inter(
-                color: Color.fromRGBO(25, 25, 25, 1),
-                fontSize: 19,
-                letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                fontWeight: FontWeight.w500,
-                height: 1
-            ),),
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: SvgPicture.asset("assets/images/home/search.svg",color: Colors.black,height: 23,),
-            )
-          ],
-        ),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1.0), // height of the divider
-          child: Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,),
-        ),
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          title: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('My Cart', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                  color: Color.fromRGBO(25, 25, 25, 1),
+                  fontSize: 19,
+                  letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                  fontWeight: FontWeight.w500,
+                  height: 1
+              ),),
+             /* Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: SvgPicture.asset("assets/images/home/search.svg",color: Colors.black,height: 23,),
+              )*/
+            ],
+          ),
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(1.0), // height of the divider
+            child: Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,),
+          ),
 
-      ),
-      body: Obx(
-          ()=> SafeArea(
-          child: (controller.cartItems.isEmpty) ?
-          Center(
-            child: Container(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SvgPicture.asset("assets/images/emptycart.svg"),
-                  Text("Your Cart is empty",style: TextStyle(
-                    fontSize: screenHeight*0.022,
-                    fontWeight: FontWeight.w800
-                  ),),
-                  SizedBox(height: screenHeight*0.005,),
-                  Text("Add items to get started",style: TextStyle(
-                      fontSize: screenHeight*0.017,
-                      fontWeight: FontWeight.w300
-                  ),),
-                  SizedBox(height: screenHeight*0.02,),
-                  InkWell(
-                    onTap:()
-                    {
-                      appcontroller.selectedMenu.value=1;
-                    },
-                    child: Container(
-                      width: screenWidth*0.6,
-                      padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 14),
-                      decoration: BoxDecoration(
-                        color : Color(0xFF0B9061),
-                        borderRadius: BorderRadius.circular(8), // Rounded corners
-                      ),
-                      child: Center(
-                        child: const Text(
-                          "Discover Products",
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
+        ),
+        body: Obx(
+            ()=> SafeArea(
+            child: (controller.cartItems.isEmpty) ?
+            Center(
+              child: Container(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SvgPicture.asset("assets/images/emptycart.svg"),
+                    Text("Your Cart is empty",style: TextStyle(
+                      fontSize: screenHeight*0.022,
+                      fontWeight: FontWeight.w800
+                    ),),
+                    SizedBox(height: screenHeight*0.005,),
+                    Text("Add items to get started",style: TextStyle(
+                        fontSize: screenHeight*0.017,
+                        fontWeight: FontWeight.w300
+                    ),),
+                    SizedBox(height: screenHeight*0.02,),
+                    InkWell(
+                      onTap:()
+                      {
+                        appcontroller.selectedMenu.value=1;
+                      },
+                      child: Container(
+                        width: screenWidth*0.6,
+                        padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 14),
+                        decoration: BoxDecoration(
+                          color : Color(0xFF0B9061),
+                          borderRadius: BorderRadius.circular(8), // Rounded corners
+                        ),
+                        child: Center(
+                          child: const Text(
+                            "Discover Products",
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  )
+                    )
 
-                ],
-              )
-            ),
-          ):
-          Column(
-            children: [
-              // Scrollable part: Cart items + Price summary
-              Expanded(
-                child: Obx(() => SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-
-                      _buildExpectedDelivery(screenHeight, screenWidth, context),
-                      _buildcartItemsText(screenHeight,screenWidth,context),
-                      ...List.generate(controller.cartItems.length, (index) {
-                        var item = controller.cartItems[index];
-                        return ProductCard(item: item, index: index);
-                      }),
-                      SizedBox(height: 16),
-                      _Coupon2(screenHeight,screenWidth),
-                      SizedBox(height: 16),
-                    //  _CouponSection(),
-                      PriceSummary(),
-                      SizedBox(height: 16), // optional for spacing
-                    ],
-                  ),
-                )),
-              ),
-        
-              // Fixed bottom button with some padding
-              Container(
-                // margin: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
-                decoration: BoxDecoration(
-                  color: Colors.white, // or match your background
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.2),
-                      blurRadius: 10,
-                      offset: const Offset(0, -4), // shadow upwards
-                    ),
                   ],
-
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: ProceedToBuySection(),
-                ),
+                )
               ),
+            ):
+            Column(
+              children: [
+                // Scrollable part: Cart items + Price summary
+                Expanded(
+                  child: Obx(() => SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        (controller.cartItems.length>=2)?
+                      _buildExpectedDelivery(screenHeight, screenWidth, context):
+                            SizedBox.shrink(),
+                        _buildcartItemsText(screenHeight,screenWidth,context),
+                        ...List.generate(controller.cartItems.length, (index) {
+                          var item = controller.cartItems[index];
+                          return ProductCard(item: item, index: index);
+                        }),
+                        SizedBox(height: 16),
+                       // _Coupon2(screenHeight,screenWidth),
+                        //SizedBox(height: 16),
+                      //  _CouponSection(),
+                        PriceSummary(),
+                        SizedBox(height: 16), // optional for spacing
+                      ],
+                    ),
+                  )),
+                ),
+
+                // Fixed bottom button with some padding
+                Container(
+                  // margin: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.white, // or match your background
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.2),
+                        blurRadius: 10,
+                        offset: const Offset(0, -4), // shadow upwards
+                      ),
+                    ],
+
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: ProceedToBuySection(),
+                  ),
+                ),
 
 
-            ],
+              ],
+            ),
           ),
         ),
+
+
+
       ),
-
-
-
     );
   }
   Widget _buildcartItemsText(height, width, context)
@@ -178,7 +188,7 @@ class _CartScreenState extends State<CartScreen> {
       child: Text("Cart Items  (${controller.cartItems.length})",style: TextStyle(
           color: Color.fromRGBO(76, 76, 76, 1),
           // fontFamily: 'regular',
-          fontSize: height*0.022,
+          fontSize: 14,
           letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
           fontWeight: FontWeight.w600,
           height: 1.4
@@ -237,7 +247,7 @@ class _CartScreenState extends State<CartScreen> {
                     ),),
                   ],
                 ),
-                Text('your items will be delivered from 5 differnt stores', textAlign: TextAlign.left, style: TextStyle(
+                Text('your items will be delivered from differnt stores', textAlign: TextAlign.left, style: TextStyle(
                     color: Color.fromRGBO(76, 76, 76, 1),
                     // fontFamily: 'regular',
                     fontSize: height*0.013,
@@ -399,6 +409,7 @@ class ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print(item['id']);
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 12),
       decoration: BoxDecoration(
@@ -456,7 +467,7 @@ class ProductCard extends StatelessWidget {
                       Row(
                         children: [
                           Spacer(),
-                          _QuantitySelector(index,item),
+
                         ],
                       ),
                     ],
@@ -464,22 +475,25 @@ class ProductCard extends StatelessWidget {
                 ),
               ],
             ),
-            /* SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-              //  _DeliveryInfo(
-                //  info: 'Delivery by Mon, 25th Sep',
-                  //originalPrice: "₹600",
-                //),
-                isWishlist
-                    ? _WishlistActions(
-                        onRemove: onRemove,
-                        onMoveToCart: onMoveToCart,
-                      )
-                    : _QuantitySelector(index,item),
-              ],
-            ),*/
+
+             SizedBox(height: 12),
+            SizedBox(
+              width: MediaQuery.of(context).size.width,
+              child: Row(
+              //  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  /*_DeliveryInfo(
+                    info: 'Delivers on ',
+                  //  originalPrice: "₹600",
+                    originalPrice: '',
+                    productId: item['id'],
+                  ),*/
+                  DeliveryInfo(productId: item['id']),
+                  Spacer(),
+                  _QuantitySelector(index,item),
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -653,12 +667,147 @@ class __QuantitySelectorState extends State<_QuantitySelector> {
     );
   }
 }
+class DeliveryInfo extends StatelessWidget {
+  final String productId;
+
+  const DeliveryInfo({super.key, required this.productId});
+
+  @override
+  Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+
+    return StreamBuilder<QuerySnapshot>(
+      stream: FirebaseFirestore.instance
+          .collection('delivery_schedules')
+          .where('product_ids', arrayContains: productId)
+          .snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const SizedBox.shrink(); // loading
+        }
+        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+          return const SizedBox.shrink(); // no delivery info
+        }
+
+        final now = DateTime.now();
+        String? deliveryMessage;
+
+        for (var doc in snapshot.data!.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+
+          final orderStart = data['order_start'] as String;
+          final orderEnd = data['order_end'] as String;
+          final deliveryTime = data['delivery_time'] as String;
+          final offset = data['delivery_day_offset'] as int;
+
+          // parse times
+          final startParts = orderStart.split(':');
+          final endParts = orderEnd.split(':');
+          final startTime = DateTime(now.year, now.month, now.day,
+              int.parse(startParts[0]), int.parse(startParts[1]));
+          final endTime = DateTime(now.year, now.month, now.day,
+              int.parse(endParts[0]), int.parse(endParts[1]));
+
+          if (now.isAfter(startTime) && now.isBefore(endTime)) {
+            final deliveryDate = now.add(Duration(days: offset));
+
+            // format deliveryTime to AM/PM
+            String formatTime(String time) {
+              final parts = time.split(':');
+              int hour = int.parse(parts[0]);
+              int minute = int.parse(parts[1]);
+
+              final isPM = hour >= 12;
+              final displayHour = (hour % 12 == 0) ? 12 : hour % 12;
+              final displayMinute = minute.toString().padLeft(2, '0');
+              final suffix = isPM ? "PM" : "AM";
+
+              return "$displayHour:$displayMinute $suffix";
+            }
+
+            final formattedTime = formatTime(deliveryTime);
+
+            if (offset == 0) {
+              // today → countdown
+              final deliveryParts = deliveryTime.split(':');
+              final deliveryDateTime = DateTime(
+                now.year,
+                now.month,
+                now.day,
+                int.parse(deliveryParts[0]),
+                int.parse(deliveryParts[1]),
+              );
+
+              final diff = deliveryDateTime.difference(now);
+              if (diff.isNegative) {
+                deliveryMessage = "Delivering soon";
+              } else {
+                final hours = diff.inHours;
+                final minutes = diff.inMinutes % 60;
+                deliveryMessage = "In ${hours}h ${minutes}m";
+              }
+            } else if (offset == 1) {
+              // tomorrow
+              deliveryMessage = "Tomorrow at $formattedTime";
+            } else {
+              // later date
+              final weekdayNames = [
+                "Mon",
+                "Tue",
+                "Wed",
+                "Thu",
+                "Fri",
+                "Sat",
+                "Sun"
+              ];
+              final weekday = weekdayNames[deliveryDate.weekday - 1];
+
+              deliveryMessage =
+              "Delivery on ${deliveryDate.day}, $weekday  $formattedTime";
+            }
+            break;
+          }
+
+
+        }
+
+        if (deliveryMessage == null) {
+          return const SizedBox.shrink(); // no active slot
+        }
+
+        return SizedBox(
+          width: screenWidth*0.53,
+          child: Row(
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(left: 0),
+                child: SizedBox(
+                  height: 12,
+                    child: SvgPicture.asset("assets/images/vehicle.svg")),
+              ),
+              Text(
+                '  $deliveryMessage',
+                style: const TextStyle(
+                  color: Color(0xFF666666),
+                  fontSize: 11,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
 
 class _DeliveryInfo extends StatelessWidget {
   final String info;
   final String originalPrice;
+  final String productId;
 
-  const _DeliveryInfo({required this.info, required this.originalPrice});
+  const _DeliveryInfo({required this.info, required this.originalPrice,required this.productId});
 
 
 
@@ -689,23 +838,7 @@ class _DeliveryInfo extends StatelessWidget {
               borderRadius: BorderRadius.circular(screenWidth * 0.008),
             ),
           ),
-          SizedBox(width: screenWidth * 0.02),
-          Text(
-            originalPrice,
-            style: TextStyle(
-              color: AppColors.mediumText,
-              decoration: TextDecoration.lineThrough,
-              fontSize: 9,
-            ),
-          ),
-          SizedBox(width: screenWidth * 0.01),
-          Text(
-            'Free',
-            style: TextStyle(
-              color: AppColors.primaryGreen, 
-              fontSize:9
-            ),
-          ),
+
         ],
       ),
     );
@@ -856,102 +989,163 @@ class _CouponSection extends StatelessWidget {
 class PriceSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16,0,16,8),
+    return StreamBuilder<DocumentSnapshot>(
+      stream: FirebaseFirestore.instance
+          .collection("pricing_details")
+          .doc("pricing")
+          .snapshots(), // stream for live updates
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return Center(child: CircularProgressIndicator()); // loader
+        }
+        if (!snapshot.hasData || !snapshot.data!.exists) {
+          return Center(child: Text("⚠️ No pricing details found"));
+        }
+
+        var data = snapshot.data!.data() as Map<String, dynamic>;
+
+        // Platform fee
+        var platformFee = data["platform_fee"]["fee"] ?? 0;
+        var platformStatus = data["platform_fee"]["status"] ?? false;
+
+        // Shipping fee
+        var shippingFee = data["shipping_fee"]["fee"] ?? 0;
+        var shippingStrikedFee = data["shipping_fee"]["striked_fee"] ?? 0;
+
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border.all( 
-                color: Colors.black.withOpacity(0.2), // Thin black border
-                width: 1, // You can use 0.5 for even thinner
-              ),
-              borderRadius: BorderRadius.circular(10)
-            ),
-          padding: const EdgeInsets.fromLTRB(1,16,1,0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Obx(
-              ()=> Padding(
-                  padding: const EdgeInsets.only(left: 16,right: 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Price Details',
-                        style: TextStyle(
-                         fontSize: 14,
-                         fontWeight: FontWeight.w700
+                color: Colors.white,
+                border: Border.all(
+                  color: Colors.black.withOpacity(0.2),
+                  width: 1,
+                ),
+                borderRadius: BorderRadius.circular(10)),
+            padding: const EdgeInsets.fromLTRB(1, 16, 1, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Obx(
+                      () => Padding(
+                    padding: const EdgeInsets.only(left: 16, right: 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Price Details',
+                          style: TextStyle(
+                              fontSize: 14, fontWeight: FontWeight.w700),
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      DashedDivider(),
-                      const SizedBox(height: 12),
-                      _buildPriceRow('Price (${controller.cartItems.length} items)', '₹${controller.totalPrice}',null),
+                        const SizedBox(height: 12),
+                        DashedDivider(),
+                        const SizedBox(height: 12),
+                        _buildPriceRow(
+                          'Price (${controller.cartItems.length} items)',
+                          '₹${controller.totalPrice}',
+                          null,
+                        ),
 
-                      (controller.isfirstCoupnApplied.value|| controller.issecondCouponApplied.value)?
-                      Column(
-                        children: [
-                          const SizedBox(height: 4),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            children: [
-                              Text('Promo Discount',style: TextStyle(color: Colors.green,fontSize: 11),),
-                              Spacer(),
-                              Text(controller.totalcouponvalue.value.toString(),style: TextStyle(color: Colors.green),)
-                            ],
-                          ),
-                        ],
-                      ):SizedBox.shrink(),
-                      //const SizedBox(height: 8),
-                     // _buildPriceRow('Discount', '-₹${controller.discount}', null),
-                      const SizedBox(height: 8),
-                      _buildPriceRow('Platform fee', '₹${controller.platformFee}', null, isUnderlined: true),
-                      const SizedBox(height: 8),
-                      _buildPriceRow('Shipping fee', 'Free ', '-40₹', isUnderlined: true),
-                      const SizedBox(height: 12),
-                      DashedDivider(),
-                      const SizedBox(height: 12),
-                      _buildPriceRow('TOTAL AMOUNT', '₹${controller.finaltotalPrice}', null, isTotal: true),
-                      const SizedBox(height: 12),
-                    ],
+                        // Promo discount
+                        (controller.isfirstCoupnApplied.value ||
+                            controller.issecondCouponApplied.value)
+                            ? Column(
+                          children: [
+                            const SizedBox(height: 4),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Promo Discount',
+                                  style: TextStyle(
+                                      color: Colors.green, fontSize: 11),
+                                ),
+                                Spacer(),
+                                Text(
+                                  controller.totalcouponvalue.value
+                                      .toString(),
+                                  style:
+                                  TextStyle(color: Colors.green),
+                                )
+                              ],
+                            ),
+                          ],
+                        )
+                            : SizedBox.shrink(),
+
+                        const SizedBox(height: 8),
+
+                        // ✅ Dynamic Platform Fee
+                        _buildPriceRow(
+                          'Platform fee',
+                          platformStatus ? "₹$platformFee" : "Free",
+                          null,
+                          isUnderlined: true,
+                        ),
+
+                        const SizedBox(height: 8),
+
+                        // ✅ Dynamic Shipping Fee
+                        _buildPriceRow(
+                          'Shipping fee',
+                          shippingStrikedFee > 0
+                              ? "₹$shippingStrikedFee"
+                              : '',
+                          shippingFee == 0 ? "Free" : "₹$shippingFee",
+                     //     shippingStrikedFee > 0
+                       //       ? "₹$shippingStrikedFee"
+                         //     : null,
+                          isUnderlined: true,
+                        ),
+
+                        const SizedBox(height: 12),
+                        DashedDivider(),
+                        const SizedBox(height: 12),
+                        _buildPriceRow(
+                          'TOTAL AMOUNT',
+                          '₹${controller.finaltotalPrice}',
+                          null,
+                          isTotal: true,
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-
-              Container(
-                width: 620,
-                padding: const EdgeInsets.all(8),
-                color: const Color(0xFFE4EDE2),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    SvgPicture.asset("assets/images/discount_star.svg"),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Saved ₹${controller.discount} on this order',
-                      style: TextStyle(
-                        color: AppColors.primaryGreen,
-                        fontSize: 14,
+              /*  Container(
+                  width: 620,
+                  padding: const EdgeInsets.all(8),
+                  color: const Color(0xFFE4EDE2),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SvgPicture.asset("assets/images/discount_star.svg"),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Saved ₹${controller.discount} on this order',
+                        style: TextStyle(
+                          color: AppColors.primaryGreen,
+                          fontSize: 14,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+                    ],
+                  ),
+                ),*/
+              ],
+            ),
           ),
-                ),
         );
+      },
+    );
   }
 
   Widget _buildPriceRow(
-    String label,
-    String value1,
-    String? value2, {
-    bool isUnderlined = false,
-    bool isTotal = false,
-  }) {
+      String label,
+      String value1,
+      String? value2, {
+        bool isUnderlined = false,
+        bool isTotal = false,
+      }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -968,11 +1162,12 @@ class PriceSummary extends StatelessWidget {
               Text(
                 value1,
                 style: TextStyle(
-                  decoration: isUnderlined ? TextDecoration.underline : null,
+                  decoration: (label=="Shipping fee")? TextDecoration.lineThrough : null,
                   fontWeight: isTotal ? FontWeight.bold : null,
                   fontSize: isTotal ? 16 : 14,
-                  color:   (label=="Discount" ||label=="TOTAL AMOUNT")?  Color.fromRGBO(11, 144, 97, 1):Colors.black
-
+                  color: (label == "Discount" || label == "TOTAL AMOUNT")
+                      ? Color.fromRGBO(11, 144, 97, 1)
+                      : Colors.black,
                 ),
               ),
             if (value2 != null) ...[
@@ -980,8 +1175,8 @@ class PriceSummary extends StatelessWidget {
               Text(
                 value2,
                 style: TextStyle(
-                  color: AppColors.mediumText,
-                  decoration: TextDecoration.lineThrough,
+                  color: Colors.green,
+                //  decoration: TextDecoration.lineThrough,
                   fontSize: 14,
                 ),
               ),
@@ -1034,6 +1229,14 @@ class ProceedToBuySection extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Text(
+                        'Amount to pay',
+                        style: GoogleFonts.inter(
+                          color: const Color(0xFF4C4C4C) /* Black-70 */,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
                      /* Text(
                         '₹${controller.totalwithDiscount}',
                         style: TextStyle(
@@ -1052,8 +1255,7 @@ class ProceedToBuySection extends StatelessWidget {
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          SvgPicture.asset("assets/images/instruct.svg"),
+
                         ],
                       ),
                     ],

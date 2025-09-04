@@ -246,7 +246,7 @@ class _LoginScreen3State extends State<LoginScreen3> {
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(12),
                               color: (_isMobileValid && _isPasswordValid)
-                                  ? AppColors.primaryOrange
+                                  ? AppColors.primaryGreen
                                   : const Color(0xFFFCDDD2),
                             ),
                             child: Obx(
@@ -285,7 +285,7 @@ class _LoginScreen3State extends State<LoginScreen3> {
                               child:  Text(
                                 "Sign Up",
                                 style: TextStyle(
-                                  color: AppColors.primaryOrange,
+                                  color: AppColors.primaryGreen,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -304,7 +304,7 @@ class _LoginScreen3State extends State<LoginScreen3> {
                             'Login with Mobile',
                             style: GoogleFonts.manrope(
                               fontSize: height * 0.018,
-                              color: AppColors.primaryOrange,
+                              color: AppColors.primaryGreen,
                             ),
                           ),
                         ),

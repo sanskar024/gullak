@@ -723,17 +723,21 @@ class _ImageCarouselWithIndicatorState extends State<ImageCarouselWithIndicator>
                 return Center(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Container(
 
+                    child: Container(
                       height: height * 0.31,
-                    //  width: height * 0.31,
                       width: width,
                       decoration: BoxDecoration(
-                      //  shape: BoxShape.circle,
-                        color: Colors.white,
-                        image: DecorationImage(
-                          image: NetworkImage(widget.imageUrls[index]),
-                            fit: BoxFit.contain
+                        color: Colors.white, // base background if image has transparency
+                        borderRadius: BorderRadius.circular(12), // set rounded corners
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12), // same as parent
+                        child: Image.network(
+                          widget.imageUrls[index],
+                          width: width,
+                          height: height * 0.31,
+                          fit: BoxFit.cover, // fills entire container
                         ),
                       ),
                     ),

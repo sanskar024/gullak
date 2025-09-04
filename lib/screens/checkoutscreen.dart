@@ -874,9 +874,12 @@ class _ProceedToBuySection2State extends State<ProceedToBuySection2> {
 
   void _openCheckout(int price) {
     var options = {
-      'key': 'rzp_test_4TrNSHC7GEqBeY', // Replace with your Razorpay API Key
+      'key':
+      //'rzp_test_4TrNSHC7GEqBeY',
+      'rzp_test_RDQerAiQvjmnMM',
+      // Replace with your Razorpay API Key
       'amount': price*100, // Amount in paise (₹500)
-      'name': 'Hello Stores',
+      'name': 'Cluck And Egg',
       'description': 'Payment for groceries',
 
     };

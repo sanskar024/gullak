@@ -47,7 +47,27 @@ class _HomePageState extends State<HomePage> {
   final ProductDetailsCotroller controller=Get.put<ProductDetailsCotroller>(ProductDetailsCotroller());
 
   @override
+  void initState() {
+    super.initState();
+    // Set status bar color
+    SystemChrome.setSystemUIOverlayStyle(
+      SystemUiOverlayStyle(
+        statusBarColor: Color(0xFFFFFF), // Your dark blue color
+        statusBarIconBrightness: Brightness.light, // Light icons for dark background
+        statusBarBrightness: Brightness.dark, // For iOS
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    SystemChrome.setSystemUIOverlayStyle(
+      SystemUiOverlayStyle(
+        statusBarColor: Color(0xFFFFFF), // Your dark blue color
+        statusBarIconBrightness: Brightness.light, // Light icons for dark background
+        statusBarBrightness: Brightness.dark, // For iOS
+      ),
+    );
    // homecontroller.getCurrentLocation();
     //homecontroller.fetchCategories();
     //homecontroller.getDetailedAddress();
@@ -64,7 +84,7 @@ class _HomePageState extends State<HomePage> {
       child: Scaffold(
         backgroundColor: Colors.white,
         body: Padding(
-          padding: const EdgeInsets.only(top: 0),
+          padding: const EdgeInsets.only(top: 20),
           child: CustomScrollView(
             slivers: [
               // Sticky Header
@@ -83,7 +103,7 @@ class _HomePageState extends State<HomePage> {
                   ),
 
                   height:
-                      height * 0.19, // Combined height of both previous headers
+                      height * 0.18, // Combined height of both previous headers
                 ),
               ),
               Obx(() {
@@ -107,7 +127,7 @@ class _HomePageState extends State<HomePage> {
 
 
              // SliverToBoxAdapter(child: Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,)),
-              Obx(() {
+           /*   Obx(() {
                 final search = homecontroller.searchText.value;
 
                 if (search.isEmpty) {
@@ -130,7 +150,7 @@ class _HomePageState extends State<HomePage> {
                   // 🔹 User IS searching → return single SliverToBoxAdapter with search results
                   return SliverToBoxAdapter(child: _buildSearchResults(context, height, width));
                 }
-              }),
+              }),*/
 
 
               // SliverToBoxAdapter(child: _buildVegetables(context, height, width)),
@@ -171,125 +191,231 @@ class _HomePageState extends State<HomePage> {
 
   Widget _buildAppBar(BuildContext context, var height, var width) {
     GlobalKey _buttonKey = GlobalKey();
-    return Column(
-      children: [
-        // Header Section
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 33, 12, 8),
-          child: Container (
+    return Container(
+      width: width,
+      padding: const EdgeInsets.only(bottom: 12),
+      decoration: ShapeDecoration(
+        color: const Color(0xFF020F1D),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.only(
+            bottomLeft: Radius.circular(24),
+            bottomRight: Radius.circular(24),
+          ),
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header Section
+          Container(
+            width: double.infinity,
+            height: 66,
+            padding: const EdgeInsets.only(top: 10, left: 16, right: 16),
             child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 6,
                   children: [
-                    Row(
-                      children: [
-                        Text(
-                          "CLUCK AND",
-                          style: GoogleFonts.outfit(
-                            color: Color(0xFF0118BAB),
-                            fontSize: height * 0.024,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Text(
-                          "EGGS",
-                          style: GoogleFonts.outfit(
-                            color: Color(0xFFF15A29),
-                            fontSize: height * 0.024,
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    SizedBox(height: height * 0.009),
-                    Row(
-                      children: [
-                        Obx(
-                          () => Text(
-                            '${homecontroller.house} ${homecontroller.street2} ${homecontroller.area2} ${homecontroller.city2}',
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.outfit(
-                              color: Color.fromRGBO(61, 61, 61, 1),
-                              fontSize: height * 0.015,
-                              letterSpacing: 0,
-                              fontWeight: FontWeight.normal,
-                              height: 1,
+                    SizedBox(
+                      width: width * 0.6, // Responsive width
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: 'CLUCK & ',
+                              style: GoogleFonts.lexendDeca(
+                                color: const Color(0xFF1EBDE7),
+                                fontSize: height * 0.024,
+                              //  fontFamily: 'Gilroy',
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
-                          ),
+                            TextSpan(
+                              text: 'EGGS',
+                              style: GoogleFonts.lexendDeca(
+                                color: const Color(0xFFFD8319),
+                                fontSize: height * 0.024,
+                               // fontFamily: 'Gilroy',
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
                         ),
-                        SizedBox(width: width * 0.01),
-                        SvgPicture.asset("assets/images/chevron_down.svg"),
-                      ],
+                      ),
+                    ),
+                    Container(
+                      width: width * 0.6, // Responsive width
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        spacing: 0,
+                        children: [
+                          /*Flexible(
+                            child: Obx(
+                                  () => Text(
+                                '${homecontroller.house} ${homecontroller.street2} ${homecontroller.area2} ${homecontroller.city2}',
+                                textAlign: TextAlign.left,
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: height * 0.015,
+                                  fontFamily: 'Gilroy-Medium',
+                                  fontWeight: FontWeight.w400,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ),*/
+                          SizedBox(height: 2,),
+                          Text(
+                            'No Location',
+                            textAlign: TextAlign.left,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: height * 0.015,
+                              fontFamily: 'Gilroy',
+                              fontWeight: FontWeight.w400,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        /*  Container(
+                            width: 13,
+                            height: 13,
+                            child: SvgPicture.asset(
+                              "assets/images/chevron_down.svg",
+                              color: Colors.white,
+                            ),
+                          ),*/
+                        ],
+                      ),
                     ),
                   ],
                 ),
-                Spacer(),
                 GestureDetector(
                   key: _buttonKey,
                   onTap: () {
-                   Get.to(()=>ProfileScreen2());
+                    Get.to(() => ProfileScreen2());
                   },
-                  child: Padding(
-                    padding: const EdgeInsets.only(right: 8.0),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
+                  child: Container(
+                    width: 38,
+                    height: 38,
+                    padding: const EdgeInsets.all(3),
+                    decoration: ShapeDecoration(
+                      color: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(18),
                       ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(2.0),
-                        child: Icon(
-                          Icons.person_outline,
-                          color: Colors.black,
-                          size: height * 0.04,
-                        ),
-                      ),
+                    ),
+                    child: Icon(
+                      Icons.person_outline,
+                      color: Colors.black,
+                      size: 20,
                     ),
                   ),
                 ),
               ],
             ),
           ),
-        ),
 
-        // Search Bar Section
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-          child: TextField(
-            onChanged: (value) {
-              homecontroller.searchText.value = value.toLowerCase().trim();
-            },
-            style: GoogleFonts.outfit(fontSize: height * 0.017),
-            decoration: InputDecoration(
-              hintText: 'Search "pooja needs"',
-              prefixIcon: Padding(
-                padding: const EdgeInsets.all(12.0),
-                child: SvgPicture.asset('assets/images/home/search.svg'),
-              ),
-              suffixIcon: Padding(
-                padding: const EdgeInsets.fromLTRB(0, 4, 8, 4),
-                child: SvgPicture.asset(
-                  'assets/images/home/Frame 1321314348.svg',
+          // Search Bar Section
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.only(
+              top: 16,
+              left: 16,
+              right: 16,
+              bottom: 10,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Container(
+                  width: width - 32, // Responsive width
+                  height: 40,
+                  padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 5),
+                  decoration: ShapeDecoration(
+                    color: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: TextField(
+                    onChanged: (value) {
+                      homecontroller.searchText.value = value.toLowerCase().trim();
+                    },
+                    style: TextStyle(
+                      fontSize: height * 0.015,
+                      fontFamily: 'Inter',
+                      fontWeight: FontWeight.w400,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: 'Search "meat"',
+                      hintStyle: TextStyle(
+                        color: const Color(0xFF6D6D6D),
+                        fontSize: height * 0.015,
+                        fontFamily: 'Inter',
+                        fontWeight: FontWeight.w400,
+                      ),
+                      prefixIcon: Padding(
+                        padding: const EdgeInsets.all(5),
+                        child: SvgPicture.asset(
+                          'assets/images/home/search.svg',
+                          width: 6,
+                          height: 6,
+                        ),
+                      ),
+                      suffixIcon: Container(
+                        width: 28,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                          /*  Container(
+                              width: 1,
+                              height: 32,
+                              decoration: BoxDecoration(
+                                border: Border(
+                                  left: BorderSide(
+                                    width: 1,
+                                    color: const Color(0xFFE0E0E0),
+                                  ),
+                                ),
+                              ),
+                            ),*/
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8.0),
+                              child: SvgPicture.asset(
+                                'assets/images/home/Frame 1321314348.svg',
+                                width: 26,
+                                height: 26,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
                 ),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Colors.grey, width: 0.5),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Colors.black, width: 1),
-              ),
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 12,
-              ),
+              ],
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
   Widget _buildElectronics(BuildContext context, var height, var width) {
@@ -1320,30 +1446,17 @@ class _HomePageState extends State<HomePage> {
         mainAxisAlignment: MainAxisAlignment.start,
          children: [
            Padding(
-             padding: const EdgeInsets.only(left: 0,bottom: 9),
+             padding: const EdgeInsets.only(left: 5,bottom: 9),
              child: Row(
                mainAxisAlignment: MainAxisAlignment.start,
                children: [
-                 Text('Today’s offer', textAlign: TextAlign.left, style: GoogleFonts.inter(
-                     color: Color.fromRGBO(51, 51, 51, 1),
-                     fontSize: 17,
-                     letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                     fontWeight: FontWeight.bold,
-                     height: 1.1428571428571428
-                 ),),
-                 Spacer(),
-                 InkWell(
-                   onTap: ()
-                   {
-                     Get.to(()=>CategoryProductScreen());
-                   },
-                   child: Text(
-                     "View all",
-                     style: GoogleFonts.inter(
-                       fontSize: height * 0.017,
-                       color: Color(0xff666666),
-                       fontWeight: FontWeight.w700,
-                     ),
+                 Text(
+                   'Lowest deal',
+                   textAlign: TextAlign.center,
+                   style: GoogleFonts.lexendDeca(
+                     color: Colors.black,
+                     fontSize: 18,
+                     fontWeight: FontWeight.w500,
                    ),
                  ),
                ],
@@ -1457,7 +1570,7 @@ class _HomePageState extends State<HomePage> {
         }
 
         return Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+          padding: const EdgeInsets.fromLTRB(12, 0, 0, 0),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
@@ -1536,25 +1649,25 @@ class _HomePageState extends State<HomePage> {
             final totalCategories = homecontroller.categoryList.length;
             final rows = (totalCategories / 4).ceil();
 
-            final rowHeight = height * 0.11 + height * 0.036;
+            final rowHeight = height * 0.1  + height * 0.036;
             final totalHeight = (rows * rowHeight + 16).toDouble();
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 16, 12, 0),
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
+                    padding: const EdgeInsets.fromLTRB(3, 8, 8, 0),
                     child: Text(
                       "Category ",
-                      style: GoogleFonts.inter(
-                        fontSize: height * 0.02,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xff333333),
+                      style: GoogleFonts.lexendDeca(
+                        color: Colors.black,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -1564,7 +1677,7 @@ class _HomePageState extends State<HomePage> {
 
             Container(
               height: totalHeight,
-              padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+              padding: const EdgeInsets.fromLTRB(8, 3, 8, 8),
               child: GridView.builder(
                 padding: const EdgeInsets.only(top: 9, bottom: 0),
                 physics: const NeverScrollableScrollPhysics(),
@@ -1588,29 +1701,56 @@ class _HomePageState extends State<HomePage> {
                     child: Column(
                       children: [
                         Container(
+                          width: height * 0.09, // Figma size mapped to screen height
                           height: height * 0.09,
-                          width: height * 0.09,
-                          clipBehavior: Clip.hardEdge,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Image.network(
-                            homecontroller.categoryList[index].img,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Image.asset(
-                                'assets/refrigerator.png',
-                                fit: BoxFit.cover,
-                              );
-                            },
+                          child: Stack(
+                            children: [
+                              // Circular background with shadow
+                              Positioned.fill(
+                                child: Container(
+                                  decoration: ShapeDecoration(
+                                    color: Colors.white,
+                                    shape: OvalBorder(),
+                                    shadows: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.12),
+                                        blurRadius: 12.6,
+                                        offset: Offset(0, 0),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              // Image inside the circle
+                              Positioned(
+                                left: height * 0.008, // adjust positioning relative to container size
+                                top: height * 0.01,
+                                right: height * 0.008,
+                                bottom: height * 0.01,
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(4), // small rounding if needed
+                                  child: Image.network(
+                                    homecontroller.categoryList[index].img,
+                                    fit: BoxFit.fill,
+                                    errorBuilder: (context, error, stackTrace) {
+                                      return Image.asset(
+                                        'assets/refrigerator.png',
+                                        fit: BoxFit.fill,
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
+
                         SizedBox(height: height * 0.007),
                         Text(
                           title != null
                               ? (title.length > 10 ? '${title.substring(0, 10)}...' : title)
                               : 'No title',
-                          style: GoogleFonts.outfit(fontSize: height * 0.015),
+                          style: GoogleFonts.lexendDeca(fontSize: height * 0.015),
                           textAlign: TextAlign.center,
                         ),
                       ],
