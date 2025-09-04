@@ -36,88 +36,91 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
 
 
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-   appBar: AppBar(
-     backgroundColor: Colors.white,
-     leading: IconButton(
-       icon: Icon(Icons.arrow_back),
-       onPressed: () {
-         Navigator.pop(context);
-       },
-     ),
-     title: Text('My Orders',style: TextStyle(
-       fontSize: height*0.026
-     ),),
-     bottom:  PreferredSize(
-       preferredSize: const Size.fromHeight(1.0), // height of the divider
-       child: Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,),
-     ),
-   ),
-      body: Obx(
-        ()=>  (myorderscontroller.myorderslist.isEmpty)?Center(
-          child: Container(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SvgPicture.asset("assets/images/emptymyorders.svg"),
-                  Text("Oops! You didn't place any\n order yet",style: TextStyle(
-                      fontSize: height*0.022,
-                      fontStyle: FontStyle.italic,
-                      fontWeight: FontWeight.w800
-                  ),),
-                  SizedBox(height: height*0.02,),
-                  InkWell(
-                    onTap:()
-                    {
-                      appcontroller.selectedMenu.value=1;
-                    },
-                    child: Container(
-                      width: width*0.6,
-                      padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 14),
-                      decoration: BoxDecoration(
-                        color : Color(0xFF0B9061),
-                        borderRadius: BorderRadius.circular(8), // Rounded corners
-                      ),
-                      child: Center(
-                        child: const Text(
-                          "Discover Products",
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
+    return PopScope(
+      canPop: false, // blocks the back button
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) {
+          appcontroller.selectedMenu.value = 0;
+        }
+      },
+      child: Scaffold(
+        backgroundColor: Colors.white,
+         appBar: AppBar(
+       backgroundColor: Colors.white,
+
+       title: Text('My Orders',style: TextStyle(
+         fontSize: height*0.026
+       ),),
+       bottom:  PreferredSize(
+         preferredSize: const Size.fromHeight(1.0), // height of the divider
+         child: Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,),
+       ),
+         ),
+        body: Obx(
+          ()=>  (myorderscontroller.myorderslist.isEmpty)?Center(
+            child: Container(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SvgPicture.asset("assets/images/emptymyorders.svg"),
+                    Text("Oops! You didn't place any\n order yet",style: TextStyle(
+                        fontSize: height*0.022,
+                        fontStyle: FontStyle.italic,
+                        fontWeight: FontWeight.w800
+                    ),),
+                    SizedBox(height: height*0.02,),
+                    InkWell(
+                      onTap:()
+                      {
+                        appcontroller.selectedMenu.value=1;
+                      },
+                      child: Container(
+                        width: width*0.6,
+                        padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 14),
+                        decoration: BoxDecoration(
+                          color : Color(0xFF0B9061),
+                          borderRadius: BorderRadius.circular(8), // Rounded corners
+                        ),
+                        child: Center(
+                          child: const Text(
+                            "Discover Products",
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  )
+                    )
 
-                ],
-              )
-          ),
-        ): SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [ 
-            //  Divider(thickness: 0.5,),
+                  ],
+                )
+            ),
+          ): SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+              //  Divider(thickness: 0.5,),
 
-             /* _buildSearchAndFilter(height,width,context),*/
-              _buildOrders(height,width,context),
-            //  _buildListOfDeliveryItems(height,width,context),
+               /* _buildSearchAndFilter(height,width,context),*/
+                _buildOrders(height,width,context),
+              //  _buildListOfDeliveryItems(height,width,context),
 
-            //  _buildItem(height,width,context,"Arriving Tomorrow",
-              //    Color.fromRGBO(13, 118, 0, 1)),
+              //  _buildItem(height,width,context,"Arriving Tomorrow",
+                //    Color.fromRGBO(13, 118, 0, 1)),
 
-              //_buildplus20(height,width,context),
-              //_buildItem(height,width,context,"Cancelled on 12 Mar, 2025",Color.fromRGBO(237, 0, 0, 1)),
-              //_buildItem(height,width,context,"Order not placed", Color.fromRGBO(253, 131, 25, 1)),
+                //_buildplus20(height,width,context),
+                //_buildItem(height,width,context,"Cancelled on 12 Mar, 2025",Color.fromRGBO(237, 0, 0, 1)),
+                //_buildItem(height,width,context,"Order not placed", Color.fromRGBO(253, 131, 25, 1)),
 
-              //_buildDeliveryItem2(height,width,context),
-              //_buildDeliveryItem(height,width,context),
-              SizedBox(height: 100,)
+                //_buildDeliveryItem2(height,width,context),
+                //_buildDeliveryItem(height,width,context),
+                SizedBox(height: 100,)
 
 
-            ],
+              ],
+            ),
           ),
         ),
       ),

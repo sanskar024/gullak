@@ -42,100 +42,99 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    return WillPopScope(
-      onWillPop: () async {
-       appcontroller.selectedMenu.value=0;
-        // return false to prevent going back
-        return false;
-      },
-      child: Scaffold(
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
         backgroundColor: Colors.white,
-        appBar: AppBar(
-          backgroundColor: Colors.white,
-          elevation: 0,
-          automaticallyImplyLeading: false,
-          title:
+        elevation: 0,
+        automaticallyImplyLeading: false,
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+        ),
+        title:
 
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'All Categories',
-                textAlign: TextAlign.left,
-                style: GoogleFonts.inter(
-                  color: Color.fromRGBO(25, 25, 25, 1),
-                  fontSize: 19,
-                  fontWeight: FontWeight.w500,
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'All Categories',
+              textAlign: TextAlign.left,
+              style: GoogleFonts.inter(
+                color: Color.fromRGBO(25, 25, 25, 1),
+                fontSize: 19,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            /*   GestureDetector(
+              onTap: () => categoryController.toggleSearch(),
+              child: Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: SvgPicture.asset(
+                  "assets/images/home/search.svg",
+                  color: Colors.black,
+                  height: 23,
                 ),
               ),
-              /*   GestureDetector(
-                onTap: () => categoryController.toggleSearch(),
-                child: Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: SvgPicture.asset(
-                    "assets/images/home/search.svg",
-                    color: Colors.black,
-                    height: 23,
-                  ),
-                ),
-              )*/
-            ],
+            )*/
+          ],
+        ),
+     /* TextField(
+          controller: categoryController.searchController,
+          autofocus: true,
+          style: GoogleFonts.inter(
+            color: Colors.black,
+            fontSize: 16,
           ),
-       /* TextField(
-            controller: categoryController.searchController,
-            autofocus: true,
-            style: GoogleFonts.inter(
-              color: Colors.black,
-              fontSize: 16,
+          decoration: InputDecoration(
+            hintText: 'Search categories...',
+            hintStyle: TextStyle(fontSize: 14, color: Colors.grey),
+            border: InputBorder.none,
+            suffixIcon: IconButton(
+              icon: Icon(Icons.clear, color: Colors.black),
+              onPressed: () => categoryController.toggleSearch(),
             ),
-            decoration: InputDecoration(
-              hintText: 'Search categories...',
-              hintStyle: TextStyle(fontSize: 14, color: Colors.grey),
-              border: InputBorder.none,
-              suffixIcon: IconButton(
-                icon: Icon(Icons.clear, color: Colors.black),
-                onPressed: () => categoryController.toggleSearch(),
-              ),
-            ),
-            onChanged: categoryController.onSearchChanged,
-          )*/
-
-         ),
-
-
-
-        body:
-           Stack(
-            children: [
-              SingleChildScrollView(
-              child: Column(
-
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                 // Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,),
-                  _buildmainthings(context, height, width),
-               //   Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,),
-               _buildProducts(context, height, width),
-                  //_buildFreeDelivery(context, height, width)
-                 // _buildViewCart(context,height,width)
-                ],
-              ),
-            ),
-             /* Positioned(
-                left: 0,
-                right: 0,
-                bottom: height * 0.07,
-                child: _buildFreeDelivery(context, height, width),
-              ),
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 200,
-                child: _buildViewCart(context, height, width),
-              ),*/
-              ]
           ),
-      ),
+          onChanged: categoryController.onSearchChanged,
+        )*/
+
+       ),
+
+
+
+      body:
+         Stack(
+          children: [
+            SingleChildScrollView(
+            child: Column(
+
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+               // Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,),
+                _buildmainthings(context, height, width),
+             //   Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,),
+             _buildProducts(context, height, width),
+                //_buildFreeDelivery(context, height, width)
+               // _buildViewCart(context,height,width)
+              ],
+            ),
+          ),
+           /* Positioned(
+              left: 0,
+              right: 0,
+              bottom: height * 0.07,
+              child: _buildFreeDelivery(context, height, width),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 200,
+              child: _buildViewCart(context, height, width),
+            ),*/
+            ]
+        ),
     );
   }
   Widget _buildViewCart(BuildContext context, var height, var width) {

@@ -13,7 +13,7 @@ class CartController extends GetxController {
 
   RxInt totalPrice=0.obs;
   RxInt discount=300.obs;
-  RxInt platformFee=10.obs;
+  RxInt platformFee=0.obs;
   RxInt finaltotalPrice=0.obs;
   RxInt totalwithDiscount=0.obs;
   RxInt cartitemslength=0.obs;
@@ -31,6 +31,30 @@ class CartController extends GetxController {
     // TODO: implement onInit
     super.onInit();
    fetchCartItems();
+  fetchFees();
+  }
+
+  Future<void> fetchFees() async {
+    try {
+      // Get all documents in the collection (assuming only one)
+      final querySnapshot = await FirebaseFirestore.instance
+          .collection('pricing_details')
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        final data = querySnapshot.docs.first.data();
+
+        // Extract platform_fee details
+        platformFee.value = (data['platform_fee']?['fee'] ?? 0) as int;
+      //  platformStatus.value = (data['platform_fee']?['status'] ?? false) as bool;
+
+        // Extract shipping_fee details
+        //shippingFee.value = (data['shipping_fee']?['fee'] ?? 0) as int;
+        //strikedFee.value = (data['shipping_fee']?['striked_fee'] ?? 0) as int;
+      }
+    } catch (e) {
+      print("Error fetching pricing details: $e");
+    }
   }
 
 
