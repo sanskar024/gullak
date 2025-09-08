@@ -347,9 +347,10 @@ class AuthController extends GetxController
 
       print("✅ Email account created: ${emailUser.user?.uid}");
      await  storeUserDetails(name: name, email: email, mobile: phoneNumber);
+      Get.offAll(()=>HomeMenu());
 
       // Step 2: Send OTP for phone verification
-      await sendOTP(phoneNumber, isLogin: false, emailUser: emailUser);
+    //  await sendOTP(phoneNumber, isLogin: false, emailUser: emailUser);
     } catch (e) {
       print("❌ Error in email sign up: $e");
     } finally {
