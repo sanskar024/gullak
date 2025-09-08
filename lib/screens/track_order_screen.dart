@@ -542,7 +542,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                       ),
                     ),*/
                     SizedBox(width: width*0.02,),
-                    Text('₹${widget.order['total_price']-10 ?? ' '}',
+                    Text('₹${widget.order['total_price']-12 ?? ' '}',
                       style: TextStyle(
                           fontSize: height*0.016,
                           fontWeight: FontWeight.bold
@@ -597,7 +597,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
               Spacer(),
               Padding(
                 padding: const EdgeInsets.only(right: 13),
-                child: Text('₹10', textAlign: TextAlign.left, style: TextStyle(
+                child: Text('₹12', textAlign: TextAlign.left, style: TextStyle(
                     color: Color.fromRGBO(25, 25, 25, 1),
                     fontFamily: 'Inter',
                     fontSize: height*0.016,

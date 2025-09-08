@@ -277,7 +277,7 @@ class AuthController extends GetxController
      await  askLocationPermission();
 
     //  Get.snackbar("Success", "Signup Successful");
-      storeUserDetails(name: name, email: email, mobile: mobile);
+      await storeUserDetails(name: name, email: email, mobile: mobile);
       User? user = FirebaseAuth.instance.currentUser;
       //Get.offAll(()=>HomeMenu());
 
@@ -334,7 +334,8 @@ class AuthController extends GetxController
   }
 
   Future<void> signUpWithEmailAndPassword(
-      String email, String password, String phoneNumber, String name) async {
+      String email, String password, String phoneNumber, String name) async
+  {
     try {
       isLoading.value = true;
 
@@ -345,7 +346,7 @@ class AuthController extends GetxController
       );
 
       print("✅ Email account created: ${emailUser.user?.uid}");
-      storeUserDetails(name: name, email: email, mobile: phoneNumber);
+     await  storeUserDetails(name: name, email: email, mobile: phoneNumber);
 
       // Step 2: Send OTP for phone verification
       await sendOTP(phoneNumber, isLogin: false, emailUser: emailUser);

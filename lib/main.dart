@@ -48,8 +48,9 @@ Future<void> main() async {
   //await NotificationService.initialize();
   await Firebase.initializeApp();
   await Supabase.initialize(
-    url: 'https://gwvxgqyfwfmdfwzvhxru.supabase.co',
-    anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd3dnhncXlmd2ZtZGZ3enZoeHJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTM3ODEyOTAsImV4cCI6MjA2OTM1NzI5MH0.-FoQb0mF_6x8zUzlkAj4a9ha4ecl-CKBLU_wxyruCII',
+    url: 'https://fteuqpjrypixwlmwkixb.supabase.co',
+    anonKey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ0ZXVxcGpyeXBpeHdsbXdraXhiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQxMjE3ODIsImV4cCI6MjA2OTY5Nzc4Mn0.zbERBZ7SCO-3v1uIDVdYb4P1MfOsJuoEjV-i6l-ipIQ'
+    //'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd3dnhncXlmd2ZtZGZ3enZoeHJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTM3ODEyOTAsImV4cCI6MjA2OTM1NzI5MH0.-FoQb0mF_6x8zUzlkAj4a9ha4ecl-CKBLU_wxyruCII',
   );
   //await _checkNotificationPermission(); // Check permission on app start
   runApp(const App());

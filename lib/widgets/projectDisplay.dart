@@ -182,17 +182,6 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
                     final isOutOfStock = matchingStock.isNotEmpty &&
                         (matchingStock['quantity'] ?? 0) == 0;
 
-                    if (isOutOfStock) {
-                      // ❌ Out of Stock
-                      return Text(
-                        "Out of stock",
-                        style: const TextStyle(
-                          color: Colors.red,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      );
-                    }
 
                     // ✅ Stock available → show delivery info
                     return StreamBuilder<QuerySnapshot>(

@@ -241,7 +241,7 @@ class _LoginScreen3MobileState extends State<LoginScreen3Mobile> {
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(12),
                               color: (_isMobileValid )
-                                  ? AppColors.primaryOrange
+                                  ? AppColors.primaryGreen
                                   : const Color(0xFFFCDDD2),
                             ),
                             child: Obx(

@@ -244,7 +244,7 @@ class _ProfileScreenState2 extends State<ProfileScreen2> {
                 InkWell(
                   onTap: ()
                   {
-                    Get.to(()=>MyOrdersScreen());
+                    appController.selectedMenu.value=1;
                   },
                   child: Container(
                     width: width,

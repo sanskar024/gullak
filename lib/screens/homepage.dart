@@ -84,7 +84,7 @@ class _HomePageState extends State<HomePage> {
       child: Scaffold(
         backgroundColor: Colors.white,
         body: Padding(
-          padding: const EdgeInsets.only(top: 20),
+          padding: EdgeInsets.only(top: height*0.0),
           child: CustomScrollView(
             slivers: [
               // Sticky Header
@@ -103,7 +103,7 @@ class _HomePageState extends State<HomePage> {
                   ),
 
                   height:
-                      height * 0.18, // Combined height of both previous headers
+                      height * 0.227, // Combined height of both previous headers
                 ),
               ),
               Obx(() {
@@ -189,43 +189,42 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _buildAppBar(BuildContext context, var height, var width) {
+  Widget _buildAppBar(BuildContext context, double height, double width) {
     GlobalKey _buttonKey = GlobalKey();
     return Container(
       width: width,
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: EdgeInsets.only(bottom: height * 0.015,), // responsive
       decoration: ShapeDecoration(
         color: const Color(0xFF020F1D),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.only(
-            bottomLeft: Radius.circular(24),
-            bottomRight: Radius.circular(24),
+            bottomLeft: Radius.circular(height * 0.03),
+            bottomRight: Radius.circular(height * 0.03),
           ),
         ),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Container(color: Colors.black,height: height*0.035,),
           // Header Section
           Container(
             width: double.infinity,
-            height: 66,
-            padding: const EdgeInsets.only(top: 10, left: 16, right: 16),
+            height: height * 0.09, // responsive height
+            padding: EdgeInsets.symmetric(
+              horizontal: width * 0.04,
+              vertical: height * 0.012,
+            ),
             child: Row(
-              mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Column(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 6,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     SizedBox(
-                      width: width * 0.6, // Responsive width
+                      width: width * 0.6,
                       child: Text.rich(
                         TextSpan(
                           children: [
@@ -234,7 +233,6 @@ class _HomePageState extends State<HomePage> {
                               style: GoogleFonts.lexendDeca(
                                 color: const Color(0xFF1EBDE7),
                                 fontSize: height * 0.024,
-                              //  fontFamily: 'Gilroy',
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -243,7 +241,6 @@ class _HomePageState extends State<HomePage> {
                               style: GoogleFonts.lexendDeca(
                                 color: const Color(0xFFFD8319),
                                 fontSize: height * 0.024,
-                               // fontFamily: 'Gilroy',
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -251,49 +248,21 @@ class _HomePageState extends State<HomePage> {
                         ),
                       ),
                     ),
-                    Container(
-                      width: width * 0.6, // Responsive width
+                    SizedBox(height: height*0.005,),
+                    SizedBox(
+                      width: width * 0.6,
                       child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        spacing: 0,
                         children: [
-                          /*Flexible(
-                            child: Obx(
-                                  () => Text(
-                                '${homecontroller.house} ${homecontroller.street2} ${homecontroller.area2} ${homecontroller.city2}',
-                                textAlign: TextAlign.left,
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: height * 0.015,
-                                  fontFamily: 'Gilroy-Medium',
-                                  fontWeight: FontWeight.w400,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ),*/
-                          SizedBox(height: 2,),
                           Text(
                             'No Location',
-                            textAlign: TextAlign.left,
                             style: TextStyle(
                               color: Colors.white,
-                              fontSize: height * 0.015,
+                              fontSize: height * 0.016,
                               fontFamily: 'Gilroy',
                               fontWeight: FontWeight.w400,
                             ),
                             overflow: TextOverflow.ellipsis,
                           ),
-                        /*  Container(
-                            width: 13,
-                            height: 13,
-                            child: SvgPicture.asset(
-                              "assets/images/chevron_down.svg",
-                              color: Colors.white,
-                            ),
-                          ),*/
                         ],
                       ),
                     ),
@@ -302,22 +271,22 @@ class _HomePageState extends State<HomePage> {
                 GestureDetector(
                   key: _buttonKey,
                   onTap: () {
-                    Get.to(() => ProfileScreen2());
+                    appcontroller.selectedMenu.value = 2;
                   },
                   child: Container(
-                    width: 38,
-                    height: 38,
-                    padding: const EdgeInsets.all(3),
+                    width: height * 0.055,
+                    height: height * 0.055,
+                    padding: EdgeInsets.all(height * 0.007),
                     decoration: ShapeDecoration(
                       color: Colors.white,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: BorderRadius.circular(height * 0.027),
                       ),
                     ),
                     child: Icon(
                       Icons.person_outline,
                       color: Colors.black,
-                      size: 20,
+                      size: height * 0.025,
                     ),
                   ),
                 ),
@@ -326,98 +295,78 @@ class _HomePageState extends State<HomePage> {
           ),
 
           // Search Bar Section
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.only(
-              top: 16,
-              left: 16,
-              right: 16,
-              bottom: 10,
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: width * 0.04,
+              vertical: height * 0.015,
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.start,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Container(
-                  width: width - 32, // Responsive width
-                  height: 40,
-                  padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 5),
-                  decoration: ShapeDecoration(
-                    color: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+            child: Container(
+              width: width,
+              height: height * 0.055,
+              padding: EdgeInsets.symmetric(horizontal: width * 0.02),
+              decoration: ShapeDecoration(
+                color: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(height * 0.015),
+                ),
+              ),
+              child: Row(
+                children: [
+                  // Search icon
+                  Padding(
+                    padding: EdgeInsets.only(right: width * 0.02),
+                    child: SvgPicture.asset(
+                      'assets/images/home/search.svg',
+                      width: height * 0.022,
+                      height: height * 0.022,
                     ),
                   ),
-                  child: TextField(
-                    onChanged: (value) {
-                      homecontroller.searchText.value = value.toLowerCase().trim();
-                    },
-                    style: TextStyle(
-                      fontSize: height * 0.015,
-                      fontFamily: 'Inter',
-                      fontWeight: FontWeight.w400,
-                    ),
-                    decoration: InputDecoration(
-                      hintText: 'Search "meat"',
-                      hintStyle: TextStyle(
-                        color: const Color(0xFF6D6D6D),
-                        fontSize: height * 0.015,
+
+                  // Search text field
+                  Expanded(
+                    child: TextField(
+                      onChanged: (value) {
+                        homecontroller.searchText.value =
+                            value.toLowerCase().trim();
+                      },
+                      style: TextStyle(
+                        fontSize: height * 0.017,
                         fontFamily: 'Inter',
                         fontWeight: FontWeight.w400,
                       ),
-                      prefixIcon: Padding(
-                        padding: const EdgeInsets.all(5),
-                        child: SvgPicture.asset(
-                          'assets/images/home/search.svg',
-                          width: 6,
-                          height: 6,
+                      decoration: InputDecoration(
+                        hintText: 'Search "meat"',
+                        hintStyle: TextStyle(
+                          color: const Color(0xFF6D6D6D),
+                          fontSize: height * 0.017,
+                          fontFamily: 'Inter',
+                          fontWeight: FontWeight.w400,
                         ),
+                        border: InputBorder.none,
+                        isCollapsed: true, // <-- important for vertical alignment
+                        contentPadding: EdgeInsets.zero,
                       ),
-                      suffixIcon: Container(
-                        width: 28,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                          /*  Container(
-                              width: 1,
-                              height: 32,
-                              decoration: BoxDecoration(
-                                border: Border(
-                                  left: BorderSide(
-                                    width: 1,
-                                    color: const Color(0xFFE0E0E0),
-                                  ),
-                                ),
-                              ),
-                            ),*/
-                            Padding(
-                              padding: const EdgeInsets.only(right: 8.0),
-                              child: SvgPicture.asset(
-                                'assets/images/home/Frame 1321314348.svg',
-                                width: 26,
-                                height: 26,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      contentPadding: EdgeInsets.zero,
                     ),
                   ),
-                ),
-              ],
+
+                  // Mic icon
+                  Padding(
+                    padding: EdgeInsets.only(left: width * 0.02),
+                    child: SvgPicture.asset(
+                      'assets/images/home/Frame 1321314348.svg',
+                      width: height * 0.037,
+                      height: height * 0.037,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
       ),
     );
   }
+
   Widget _buildElectronics(BuildContext context, var height, var width) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 24,8,16),

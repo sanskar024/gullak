@@ -41,8 +41,10 @@ class _LoginScreen3State extends State<LoginScreen3> {
   bool get _isPasswordValid => _passwordController.text.length >= 6;
 
   Color _getColor(bool isValid, bool touched) =>
-      (!touched || isValid) ? Color(0xFF262626) : Color(0xFFA83A19);
-
+      (!touched || isValid) ?
+      Color(0xFF262626) :
+      //Color(0xFFA83A19);
+    AppColors.primaryGreen;
   OutlineInputBorder _getBorder(Color color) => OutlineInputBorder(
     borderSide: BorderSide(color: color, width: 0),
     borderRadius: BorderRadius.circular(8),
@@ -247,7 +249,7 @@ class _LoginScreen3State extends State<LoginScreen3> {
                               borderRadius: BorderRadius.circular(12),
                               color: (_isMobileValid && _isPasswordValid)
                                   ? AppColors.primaryGreen
-                                  : const Color(0xFFFCDDD2),
+                                  : Colors.grey,
                             ),
                             child: Obx(
                                   () => Center(
