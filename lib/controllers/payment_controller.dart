@@ -5,7 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
-import 'package:hello_store/controllers/cart_controller.dart';
+import 'package:cluckandegg/controllers/cart_controller.dart';
 import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -224,6 +224,9 @@ class PaymentController extends GetxController {
       final order = {
         'id': orderid,
         'user_id': uid,
+        "products_price":cartcontroller.finaltotalPrice.value-cartcontroller.ShippingFee.value-
+        cartcontroller.platformFee.value,
+        "other_charges":cartcontroller.platformFee.value+cartcontroller.ShippingFee.value,
         "total_price": cartcontroller.finaltotalPrice.value,
         "order_details_count": cartcontroller.cartItems.length,
         "tax": 0,

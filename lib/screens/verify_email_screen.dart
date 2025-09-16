@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
-import 'package:hello_store/screens/home_menu.dart';
-import 'package:hello_store/screens/homepage.dart';
+import 'package:cluckandegg/screens/home_menu.dart';
+import 'package:cluckandegg/screens/homepage.dart';
 
 class VerifyEmailScreen extends StatefulWidget {
   const VerifyEmailScreen({Key? key}) : super(key: key);

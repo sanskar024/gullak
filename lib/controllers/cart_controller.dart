@@ -14,6 +14,8 @@ class CartController extends GetxController {
   RxInt totalPrice=0.obs;
   RxInt discount=300.obs;
   RxInt platformFee=0.obs;
+  RxInt ShippingFee=0.obs;
+  RxInt ShippingStrikedFee=0.obs;
   RxInt finaltotalPrice=0.obs;
   RxInt totalwithDiscount=0.obs;
   RxInt cartitemslength=0.obs;
@@ -46,11 +48,10 @@ class CartController extends GetxController {
 
         // Extract platform_fee details
         platformFee.value = (data['platform_fee']?['fee'] ?? 0) as int;
-      //  platformStatus.value = (data['platform_fee']?['status'] ?? false) as bool;
 
         // Extract shipping_fee details
-        //shippingFee.value = (data['shipping_fee']?['fee'] ?? 0) as int;
-        //strikedFee.value = (data['shipping_fee']?['striked_fee'] ?? 0) as int;
+        ShippingFee.value = (data['shipping_fee']?['fee'] ?? 0) as int;
+        ShippingStrikedFee.value = (data['shipping_fee']?['striked_fee'] ?? 0) as int;
       }
     } catch (e) {
       print("Error fetching pricing details: $e");
@@ -113,8 +114,7 @@ class CartController extends GetxController {
           };
         }).toList();
 
-        finaltotalPrice.value = totalPrice.value + platformFee.value;
-        totalwithDiscount.value = finaltotalPrice.value + discount.value;
+        finaltotalPrice.value = totalPrice.value + platformFee.value+ShippingFee.value;
         cartitemslength.value = cartItems.length;
       } else {
         throw Exception("Cart data not found for user: $userId");

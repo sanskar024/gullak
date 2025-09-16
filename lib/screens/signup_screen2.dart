@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:hello_store/controllers/auth_controller.dart';
-import 'package:hello_store/screens/login_screen2.dart';
+import 'package:cluckandegg/controllers/auth_controller.dart';
+import 'package:cluckandegg/screens/login_screen2.dart';
 
 class SignUpScreen2 extends StatefulWidget
 
@@ -280,7 +280,7 @@ class WelcomeHeader2 extends StatelessWidget {
                 //  SvgPicture.asset("assets/icons/hello_icon"),
                 const SizedBox(width: 10),
                 Text(
-                  'Hello Stores',
+                  'cluckandegg',
                   textAlign: TextAlign.left,
                   style: GoogleFonts.manrope(
                     color: const Color.fromRGBO(25, 25, 25, 1),

@@ -248,7 +248,7 @@ class SignupScreen extends StatelessWidget {
                         alignment: WrapAlignment.center,
                         children: [
                           const Text(
-                            "By continuing you agree to the Hello Store’s ",
+                            "By continuing you agree to the cluckandegg’s ",
                             style: TextStyle(fontSize: 12, color: Colors.grey),
                           ),
                           GestureDetector(

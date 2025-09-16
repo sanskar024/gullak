@@ -2,10 +2,11 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:hello_store/screens/homepage.dart';
-import 'package:hello_store/screens/product_details.dart';
-import 'package:hello_store/screens/product_details_screen.dart';
-import 'package:hello_store/utils/app_colors.dart';
+import 'package:cluckandegg/screens/homepage.dart';
+import 'package:cluckandegg/screens/product_details.dart';
+import 'package:cluckandegg/screens/product_details_screen.dart';
+import 'package:cluckandegg/utils/app_colors.dart';
+import 'package:cluckandegg/utils/snackbar.dart';
 class HorizontalProductList extends StatefulWidget {
   final List<dynamic> products;
   final double height;
@@ -31,6 +32,8 @@ class HorizontalProductList extends StatefulWidget {
 }
 
 class _HorizontalProductListState extends State<HorizontalProductList> {
+
+  bool isoutofstock=false;
   @override
   Widget build(BuildContext context) {
     return GridView.builder(
@@ -89,7 +92,7 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
                           top: 0,
                           child: Container(
                             padding: const EdgeInsets.all(4),
-                            color: const Color(0xFF5BB56F),
+                            color: AppColors.primaryGreen,
                             child: Text(
                               "${(double.tryParse(product['discount_percent'].toString())?.floor() ?? 0)}%\nOFF",
                               style: TextStyle(
@@ -114,6 +117,8 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
                         )
                             : InkWell(
                           onTap: () {
+                            (isoutofstock)?
+                                snackBarMsg("Cannot Add Now"):
                             widget.controller.addToCart(product, context);
                             widget.homecontroller.getProductIdsFromCart();
                           },
@@ -181,6 +186,20 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
 
                     final isOutOfStock = matchingStock.isNotEmpty &&
                         (matchingStock['quantity'] ?? 0) == 0;
+                    isoutofstock=isOutOfStock;
+
+                   if (isOutOfStock)
+                     {
+                       return Text(
+                         "Out Of Stock",
+                         style: GoogleFonts.inter(
+                           fontSize: 11,
+                           color: Colors.red
+
+                         ),
+                       );
+                    }
+
 
 
                     // ✅ Stock available → show delivery info

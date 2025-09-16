@@ -12,6 +12,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: Colors.white,
   leading: IconButton(
     icon: Icon(Icons.arrow_back),
     onPressed: () {
@@ -20,7 +21,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   ),
   title: Text(
     'Profile',
-    style: TextStyle(fontWeight: FontWeight.bold),
+    style: TextStyle(),
   ),
   actions: [
     IconButton(
@@ -31,6 +32,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     ),
   ],
 ),
+      backgroundColor: Colors.white,
 
       body: SingleChildScrollView(
         child: Column(
@@ -71,7 +73,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Row(
         children: [
           CircleAvatar(
-            radius: 40,
+            radius: 35,
             // backgroundImage: AssetImage('assets/profile_placeholder.png'),
             backgroundColor: Colors.grey,
           ),
@@ -80,7 +82,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Rubika v', 
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
               SizedBox(height: 4),
               Text('rubika@gmail.com', style: TextStyle(color: Colors.grey)),
               Text('2345168206', style: TextStyle(color: Colors.grey)),

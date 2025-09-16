@@ -7,8 +7,8 @@ import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 
 import 'package:get/get.dart';
-import 'package:hello_store/models/category_model.dart';
-import 'package:hello_store/models/product_model.dart';
+import 'package:cluckandegg/models/category_model.dart';
+import 'package:cluckandegg/models/product_model.dart';
 import 'package:http/http.dart' as http;
 
 import '../utils/snackbar.dart';

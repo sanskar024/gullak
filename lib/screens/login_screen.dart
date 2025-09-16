@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:hello_store/screens/signup_screen.dart';
+import 'package:cluckandegg/screens/signup_screen.dart';
 
 import '../utils/app_colors.dart';
 
@@ -246,7 +246,7 @@ class LoginScreen extends StatelessWidget {
                         alignment: WrapAlignment.center,
                         children: [
                           Text(
-                            "By continuing you agree to the Hello Store’s ",
+                            "By continuing you agree to the cluckandegg’s ",
                             style: GoogleFonts.inter(fontSize: 11, color: Colors.grey),
                           ),
                           GestureDetector(

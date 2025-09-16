@@ -4,8 +4,8 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:hello_store/screens/product_details.dart';
-import 'package:hello_store/screens/weekly_twice_subsrciption.dart';
+import 'package:cluckandegg/screens/product_details.dart';
+import 'package:cluckandegg/screens/weekly_twice_subsrciption.dart';
 
 import '../utils/app_colors.dart';
 

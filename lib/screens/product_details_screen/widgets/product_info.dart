@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:hello_store/controllers/product_details_cotroller.dart';
-import 'package:hello_store/screens/home_menu.dart';
-import 'package:hello_store/screens/homepage.dart';
-import 'package:hello_store/screens/product_details_screen.dart';
+import 'package:cluckandegg/controllers/product_details_cotroller.dart';
+import 'package:cluckandegg/screens/home_menu.dart';
+import 'package:cluckandegg/screens/homepage.dart';
+import 'package:cluckandegg/screens/product_details_screen.dart';
 
 class ProductInfo extends StatefulWidget {
   final dynamic item;

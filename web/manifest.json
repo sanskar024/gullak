@@ -1,6 +1,6 @@
 {
-    "name": "hello_store",
-    "short_name": "hello_store",
+    "name": "cluckandegg",
+    "short_name": "cluckandegg",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

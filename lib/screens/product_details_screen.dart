@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
-import 'package:hello_store/controllers/product_details_cotroller.dart';
-import 'package:hello_store/screens/product_details_screen/widgets/product_image_display.dart';
+import 'package:cluckandegg/controllers/product_details_cotroller.dart';
+import 'package:cluckandegg/screens/product_details_screen/widgets/product_image_display.dart';
 import 'product_details_screen/widgets/custom_bottom_nav_bar.dart';
 import 'product_details_screen/widgets/product_info.dart';
 import 'product_details_screen/widgets/offers_section.dart';

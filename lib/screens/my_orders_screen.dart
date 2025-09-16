@@ -6,9 +6,9 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:hello_store/controllers/myorders_controller.dart';
-import 'package:hello_store/screens/expandable_item_card2.dart';
-import 'package:hello_store/screens/track_order_screen.dart';
+import 'package:cluckandegg/controllers/myorders_controller.dart';
+import 'package:cluckandegg/screens/expandable_item_card2.dart';
+import 'package:cluckandegg/screens/track_order_screen.dart';
 import 'package:intl/intl.dart';
 
 import 'home_menu.dart';
@@ -72,7 +72,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                     InkWell(
                       onTap:()
                       {
-                        appcontroller.selectedMenu.value=1;
+                        appcontroller.selectedMenu.value=0;
                       },
                       child: Container(
                         width: width*0.6,

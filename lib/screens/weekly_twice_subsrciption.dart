@@ -4,8 +4,8 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:hello_store/screens/homepage.dart';
-import 'package:hello_store/screens/product_details.dart';
+import 'package:cluckandegg/screens/homepage.dart';
+import 'package:cluckandegg/screens/product_details.dart';
 
 import 'horizontal_option_selector.dart';
 

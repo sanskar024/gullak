@@ -2,7 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
-import 'package:hello_store/controllers/homepage_controller.dart';
+import 'package:cluckandegg/controllers/homepage_controller.dart';
 import '../controllers/category_controller.dart';
 import '../widgets/category_product_widget.dart';
 import '../widgets/custom_dropdown.dart';

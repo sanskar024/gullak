@@ -1,4 +1,4 @@
-# hello_store
+# cluckandegg
 
 A new Flutter project.
 

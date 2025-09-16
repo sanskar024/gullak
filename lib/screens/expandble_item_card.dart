@@ -2,7 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
-import 'package:hello_store/controllers/cart_controller.dart';
+import 'package:cluckandegg/controllers/cart_controller.dart';
 
 class ExpandableItemCard extends StatefulWidget {
   const ExpandableItemCard({super.key});

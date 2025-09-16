@@ -7,26 +7,26 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:hello_store/controllers/auth_controller.dart';
-import 'package:hello_store/controllers/homepage_controller.dart';
-import 'package:hello_store/controllers/product_details_cotroller.dart';
-import 'package:hello_store/screens/cart_screen.dart';
-import 'package:hello_store/screens/category_product.dart';
-import 'package:hello_store/screens/category_screen.dart';
-// import 'package:hello_store/screens/login_screen2.dart';
+import 'package:cluckandegg/controllers/auth_controller.dart';
+import 'package:cluckandegg/controllers/homepage_controller.dart';
+import 'package:cluckandegg/controllers/product_details_cotroller.dart';
+import 'package:cluckandegg/screens/cart_screen.dart';
+import 'package:cluckandegg/screens/category_product.dart';
+import 'package:cluckandegg/screens/category_screen.dart';
+// import 'package:cluckandegg/screens/login_screen2.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
-import 'package:hello_store/screens/product_details_screen.dart';
-import 'package:hello_store/screens/profile_screen.dart';
-import 'package:hello_store/screens/profile_screen2.dart';
-import 'package:hello_store/widgets/projectDisplay.dart';
+import 'package:cluckandegg/screens/product_details_screen.dart';
+import 'package:cluckandegg/screens/profile_screen.dart';
+import 'package:cluckandegg/screens/profile_screen2.dart';
+import 'package:cluckandegg/widgets/projectDisplay.dart';
 
 import '../controllers/cart_controller.dart';
 import '../models/category_model.dart';
 import '../utils/app_colors.dart';
 import 'home_menu.dart';
 
-import 'package:hello_store/screens/login_screen.dart';
+import 'package:cluckandegg/screens/login_screen.dart';
 
 
 var cartitems = 0.obs;
