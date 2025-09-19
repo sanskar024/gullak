@@ -87,57 +87,79 @@ class MyOrdersController extends GetxController
 
 
   void fetchOrdersWithProductDetails() async {
-    String uid = _auth.currentUser!.uid;
+    final user = _auth.currentUser;
 
-    DocumentSnapshot doc = await _firestore.collection('p_orders').doc(uid).get();
-
-    if (!doc.exists) {
-      print("No order document for user.");
+    // 🛑 Check if user is null
+    if (user == null) {
+      print("User not logged in. Skipping fetchOrdersWithProductDetails.");
       return;
     }
 
-    List orders = doc['orders'];
+    String uid = user.uid;
 
-    List<Map<String, dynamic>> tempOrders = [];
+    try {
+      // Fetch all orders of the current user
+      QuerySnapshot snapshot = await _firestore
+          .collection('p_orders')
+          .where('user_id', isEqualTo: uid)
+          .get();
 
-    for (var order in orders) {
-      // Preserve original order structure
-      Map<String, dynamic> productsMap = Map<String, dynamic>.from(order['products']);
-      List<Map<String, dynamic>> productDetails = [];
-
-      for (String productId in productsMap.keys) {
-        int quantity = productsMap[productId];
-
-        DocumentSnapshot productDoc =
-        await _firestore.collection('T_products').doc(productId).get();
-
-        if (productDoc.exists) {
-          Map<String, dynamic> data = productDoc.data() as Map<String, dynamic>;
-
-          productDetails.add({
-            'productId': productId,
-            'name': data['title']['en'],
-            'img': data['img'],
-            'price': data['price'],
-            'quantity': quantity,
-          });
-        }
+      if (snapshot.docs.isEmpty) {
+        print("No orders found for user.");
+        return;
       }
 
-      // Copy the full original order
-      Map<String, dynamic> fullOrder = Map<String, dynamic>.from(order);
+      List<Map<String, dynamic>> tempOrders = [];
 
-      // Add detailed product data in separate field
-      fullOrder['productDetails'] = productDetails;
+      for (var doc in snapshot.docs) {
+        Map<String, dynamic> order = doc.data() as Map<String, dynamic>;
+        String orderId = order['id'];
 
+        // Fetch all items in p_order_items for this order
+        QuerySnapshot itemsSnapshot = await _firestore
+            .collection('p_order_items')
+            .where('order_id', isEqualTo: orderId)
+            .get();
 
-      tempOrders.add(fullOrder);
+        List<Map<String, dynamic>> productDetails = [];
+
+        for (var itemDoc in itemsSnapshot.docs) {
+          Map<String, dynamic> item = itemDoc.data() as Map<String, dynamic>;
+          String productId = item['product_id'];
+          int quantity = item['quantity'];
+          double subtotal = (item['subtotal'] ?? 0).toDouble();
+
+          // Fetch product info
+          DocumentSnapshot productDoc =
+          await _firestore.collection('T_products').doc(productId).get();
+
+          if (productDoc.exists) {
+            Map<String, dynamic> productData =
+            productDoc.data() as Map<String, dynamic>;
+
+            productDetails.add({
+              'productId': productId,
+              'name': productData['title']['en'],
+              'img': productData['img'],
+              'price': productData['price'],
+              'quantity': quantity,
+              'subtotal': subtotal,
+            });
+          }
+        }
+
+        // Add full order with its product details
+        order['productDetails'] = productDetails;
+        tempOrders.add(order);
+      }
+
+      myorderslist.value = tempOrders.reversed.toList();
+    } catch (e) {
+      print("Error while fetching orders: $e");
     }
-
-    myorderslist.value = tempOrders;
-    myorderslist.value=myorderslist.reversed.toList();
-
   }
+
+
 
 
 

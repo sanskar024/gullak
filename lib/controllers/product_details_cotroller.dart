@@ -13,29 +13,31 @@ import 'cart_controller.dart';
 
 class ProductDetailsCotroller {
   final cartcontroller=Get.find<CartController>();
-  void addToCart(Map<String, dynamic> item,BuildContext context) async {
+  void addToCart(
+      Map<String, dynamic> item,
+      BuildContext context, {
+        String? variantOverride,
+       int? variantprice, // ✅ added comma
+      })async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
 
     final cartItem = {
       'id': item['uuid'],
-      'title':  item['title']?['en'] ?? 'No Name',
-      'price': (item['price'] == null || item['price'] == 0 || item['price'].toString().isEmpty)
-          ? 500
-          : item['price'],
+      'title': item['title']?['en'] ?? 'No Name',
+      'price': variantprice ??  item['price'] ?? 0,
       'image': item['img'],
-      'count':1
+      'count': 1,
+      'variant': variantOverride ?? item['default'] ?? '',
     };
 
-    final cartRef = FirebaseFirestore.instance.collection('cart').doc(uid);
+    final cartRef =
+    FirebaseFirestore.instance.collection('cart').doc(uid);
 
     try {
       await cartRef.set({
         'cart_items': FieldValue.arrayUnion([cartItem])
-
       }, SetOptions(merge: true));
-
-
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -43,20 +45,18 @@ class ProductDetailsCotroller {
             'Item added to cart',
             style: TextStyle(color: Colors.white),
           ),
-
-          backgroundColor:   AppColors.primaryGreen,
-          duration: Duration(seconds: 2),
+          backgroundColor: AppColors.primaryGreen,
+          duration: const Duration(seconds: 2),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          margin: EdgeInsets.all(16),
+          margin: const EdgeInsets.all(16),
         ),
       );
+
       cartcontroller.fetchCartItems();
-
     } catch (e) {
-
       Get.snackbar(
         'Error',
         'Failed to add to cart',
@@ -66,5 +66,10 @@ class ProductDetailsCotroller {
       );
     }
   }
+
+
+
+
+
 
 }

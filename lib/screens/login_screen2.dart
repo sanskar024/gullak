@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:hello_store/screens/reset_password.dart';
 import 'package:hello_store/screens/signup_screen2.dart';
 
 import '../controllers/auth_controller.dart';
+import 'login_screen3.dart';
 
 
 
@@ -33,6 +36,7 @@ class _LoginScreenState extends State<LoginScreen2> {
     return Obx(
           ()=> Stack(
           children: [ Scaffold(
+            backgroundColor: Colors.white,
             resizeToAvoidBottomInset: true, // Prevents overflow when keyboard appears
             body: SafeArea(
               child: LayoutBuilder(
@@ -46,7 +50,7 @@ class _LoginScreenState extends State<LoginScreen2> {
                         child: Column(
                           children: [
                             // Black Header (40% of screen)
-                            Container(
+                           /* Container(
                               height: screenHeight * 0.4,
                               width: double.infinity,
                               color: Colors.black,
@@ -60,7 +64,17 @@ class _LoginScreenState extends State<LoginScreen2> {
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
+                            ),*/
+                            Container(
+                              height:  screenHeight * 0.12,
                             ),
+
+                            WelcomeHeader(str: 'Login with your credentials',),
+                            Container(
+                              height:  screenHeight * 0.1,
+                            ),
+
+
 
                             // White Section
                             Container(
@@ -78,7 +92,7 @@ class _LoginScreenState extends State<LoginScreen2> {
                                       hintText: "Email",
                                       // labelText: "Email",
                                       border: OutlineInputBorder(),
-                                      suffixIcon: Icon(Icons.check_circle, color: Colors.green),
+                                      suffixIcon: Icon(Icons.email),
                                     ),
                                   ),
 
@@ -131,7 +145,7 @@ class _LoginScreenState extends State<LoginScreen2> {
                                         // Handle login
                                         String email = emailController.text.trim();
                                         String password = passwordController.text.trim();
-                                        authController.login(email, password);
+                                      //  authController.login(email, password);
                                       },
                                       child: Row(
                                         mainAxisAlignment: MainAxisAlignment.center,
@@ -220,3 +234,4 @@ class _LoginScreenState extends State<LoginScreen2> {
     );
   }
 }
+

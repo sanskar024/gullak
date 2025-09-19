@@ -11,6 +11,8 @@ import 'package:hello_store/models/category_model.dart';
 import 'package:hello_store/models/product_model.dart';
 import 'package:http/http.dart' as http;
 
+import '../utils/snackbar.dart';
+
 class HomePageController extends GetxController {
 
   var house="".obs;
@@ -19,6 +21,7 @@ class HomePageController extends GetxController {
   var city2="".obs;
   var state2="".obs;
   var pincode="".obs;
+  var searchText = ''.obs;
 
   RxList<CategoryModel> categoryList = <CategoryModel>[].obs;
   var productList = <Map<String, dynamic>>[].obs;
@@ -250,6 +253,38 @@ class HomePageController extends GetxController {
     }
   }
 
+  Stream<List<CategoryModel>> getCategoriesStream() {
+    return FirebaseFirestore.instance
+        .collection('p_category')
+        .snapshots()
+        .map((snapshot) => snapshot.docs
+        .map((doc) => CategoryModel.fromJson(doc.data()))
+        .toList());
+  }
+  Future<void> notifyClick(String productId) async {
+    final FirebaseFirestore firestore = FirebaseFirestore.instance;
+    final FirebaseAuth auth = FirebaseAuth.instance;
+
+    final String uid = auth.currentUser!.uid;
+    final int timestamp = DateTime.now().millisecondsSinceEpoch;
+
+    final DocumentReference productDoc = firestore.collection('notify').doc(productId);
+
+    try {
+      await productDoc.set(
+        {
+          uid: timestamp,
+        },
+        SetOptions(merge: true),
+      );
+
+      snackBarMsg("You Will be notified");
+
+      print("Notification entry saved for product: $productId by user: $uid");
+    } catch (e) {
+      print("Error updating notify collection: $e");
+    }
+  }
 
   void fetchProductsByCategoryHomePage() async {
     try {
@@ -293,6 +328,14 @@ class HomePageController extends GetxController {
           .map((snapshot) =>
               snapshot.docs.map((doc) => doc.data() as Map<String, dynamic>).toList());
     }
+
+  Stream<List<Map<String, dynamic>>> getAllProductsStream() {
+    return FirebaseFirestore.instance
+        .collection('T_products')
+        .snapshots()
+        .map((snapshot) =>
+        snapshot.docs.map((doc) => doc.data() as Map<String, dynamic>).toList());
+  }
 
 
 

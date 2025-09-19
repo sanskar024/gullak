@@ -12,22 +12,34 @@ import 'package:hello_store/screens/CheckOutScreen.dart';
 import 'package:hello_store/screens/address_screen.dart';
 import 'package:hello_store/screens/category_product.dart';
 import 'package:hello_store/screens/coupon_screen.dart';
+import 'package:hello_store/screens/daily_subscription.dart';
 
 //import 'package:hello_store/screens/login_screen2.dart';
 import 'package:hello_store/screens/home_menu.dart';
+import 'package:hello_store/screens/homepage.dart';
 import 'package:hello_store/screens/login_screen.dart';
 import 'package:hello_store/screens/login_screen2.dart';
+import 'package:hello_store/screens/login_screen3.dart';
 import 'package:hello_store/screens/my_orders_screen.dart';
 
 //import 'package:hello_store/notification_service.dart';
 import 'package:hello_store/screens/home_menu.dart';
 import 'package:hello_store/screens/otp_screen.dart';
+import 'package:hello_store/screens/otp_screen_signup.dart';
+import 'package:hello_store/screens/payment_subcription.dart';
+import 'package:hello_store/screens/product_details.dart';
+import 'package:hello_store/screens/search_screen.dart';
 import 'package:hello_store/screens/signup_screen2.dart';
+import 'package:hello_store/screens/signup_screen3.dart';
+import 'package:hello_store/screens/signup_screen_email.dart';
 import 'package:hello_store/screens/splash_screen.dart';
 import 'package:hello_store/screens/verify_email_screen.dart';
+import 'package:hello_store/screens/weekly_twice_subsrciption.dart';
 
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
@@ -35,6 +47,10 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   //await NotificationService.initialize();
   await Firebase.initializeApp();
+  await Supabase.initialize(
+    url: 'https://gwvxgqyfwfmdfwzvhxru.supabase.co',
+    anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd3dnhncXlmd2ZtZGZ3enZoeHJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTM3ODEyOTAsImV4cCI6MjA2OTM1NzI5MH0.-FoQb0mF_6x8zUzlkAj4a9ha4ecl-CKBLU_wxyruCII',
+  );
   //await _checkNotificationPermission(); // Check permission on app start
   runApp(const App());
 }
@@ -50,7 +66,7 @@ class App extends StatelessWidget {
     Get.put(AuthController());
     Get.put(HomePageController());
     Get.put(MyOrdersController());
-   // Get.put(CartController());
+
     bool isLoggedIn = FirebaseAuth.instance.currentUser != null;
     return GetMaterialApp(
       navigatorKey: navigatorKey,
@@ -60,11 +76,11 @@ class App extends StatelessWidget {
 
       home:
           (isLoggedIn)
-             ? //CheckoutScreen()
+             ?
              HomeMenu()
-         // VerifyEmailScreen()
+
            :
-        SignUpScreen2() // Set your desired starting screen
+       SignUpScreen3Email()   // Set your desired starting screen
 
       //SplashScreen(),
 
