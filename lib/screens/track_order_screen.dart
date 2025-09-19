@@ -392,7 +392,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                     height: 1
                 ),),
                 SizedBox(width: width*0.02,),
-                Icon(Icons.copy,color:Color.fromRGBO(51, 51, 51, 1),size: height*0.018,)
+
               ],
             ),
           ),
