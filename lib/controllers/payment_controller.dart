@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:geolocator/geolocator.dart';
+
 import 'package:get/get.dart';
 import 'package:cluckandegg/controllers/cart_controller.dart';
 import 'package:intl/intl.dart';
@@ -44,7 +44,7 @@ class PaymentController extends GetxController {
   void onInit() {
     // TODO: implement onInit
     super.onInit();
-    getCurrentLatitudeLongitude();
+    //getCurrentLatitudeLongitude();
     initializeproducts();
     deliverydate = getDeliveryDate();
     deliverydatetime = getDeliveryDate() + "17:11:00Z";
@@ -156,7 +156,7 @@ class PaymentController extends GetxController {
 
 
 
-  Future<void> getCurrentLatitudeLongitude() async {
+ /* Future<void> getCurrentLatitudeLongitude() async {
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
@@ -180,7 +180,7 @@ class PaymentController extends GetxController {
     catch (e) {
       print("Error fetching location/address: $e");
     }
-  }
+  }*/
 
   String getDeliveryDate() {
     final now = DateTime.now();

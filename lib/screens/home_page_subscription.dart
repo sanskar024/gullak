@@ -52,7 +52,6 @@ class _HomePageSubscriptionState extends State<HomePageSubscription> {
   Widget build(BuildContext context) {
     // homecontroller.getCurrentLocation();
     homecontroller.fetchCategories();
-    homecontroller.getDetailedAddress();
     homecontroller.fetchProductsByCategory('57e5fe64-37f3-4308-b07e-0db129c161e6');
     homecontroller.fetchProductsByCategoryHomePage();
     var height = MediaQuery.of(context).size.height;

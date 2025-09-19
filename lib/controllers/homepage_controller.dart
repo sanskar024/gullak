@@ -3,8 +3,7 @@ import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:geocoding/geocoding.dart';
-import 'package:geolocator/geolocator.dart';
+
 
 import 'package:get/get.dart';
 import 'package:cluckandegg/models/category_model.dart';
@@ -43,7 +42,7 @@ class HomePageController extends GetxController {
    fetchProductsByCategoryHomePage();
    fetchProductsByCategory('57e5fe64-37f3-4308-b07e-0db129c161e6');
    getProductIdsFromCart();
-   getDetailedAddress();
+   //getDetailedAddress();
   }
 
   bool isInCart(String productId) {
@@ -139,7 +138,7 @@ class HomePageController extends GetxController {
   // }
 
 
-  Future<void> getDetailedAddress() async {
+ /* Future<void> getDetailedAddress() async {
   try {
     // Check if location services are enabled
     bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
@@ -227,7 +226,7 @@ class HomePageController extends GetxController {
   } catch (e) {
     print("⚠️ Error fetching location/address: $e");
   }
-}
+}*/
 
 
 

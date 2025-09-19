@@ -33,7 +33,7 @@ class HorizontalProductList extends StatefulWidget {
 
 class _HorizontalProductListState extends State<HorizontalProductList> {
 
-  bool isoutofstock=false;
+
   @override
   Widget build(BuildContext context) {
     return GridView.builder(
@@ -48,6 +48,7 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
         childAspectRatio: 0.72, // adjust card shape
       ),
       itemBuilder: (context, index) {
+        bool isoutofstock=false;
         final product = widget.products[index];
 
         return InkWell(

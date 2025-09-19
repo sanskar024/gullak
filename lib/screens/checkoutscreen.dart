@@ -327,8 +327,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
                          ],
                        ),
-                       Spacer(),
-                       InkWell(
+                      // Spacer(),
+                     /*  InkWell(
                          onTap: ()
                          {
                          /*  Navigator.push(
@@ -356,7 +356,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                              ),),
                            ],
                          ),
-                       )
+                       )*/
 
 
 
@@ -1222,7 +1222,7 @@ void showBottomPopup(BuildContext context,var height,var width) {
 
                                     ],
                                   ),
-                                  Spacer(),
+                                /*  Spacer(),
                                   InkWell(
                                     onTap: ()
                                     {
@@ -1251,7 +1251,7 @@ void showBottomPopup(BuildContext context,var height,var width) {
                                         ),),
                                       ],
                                     ),
-                                  )
+                                  )*/
 
 
 

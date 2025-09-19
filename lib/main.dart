@@ -36,7 +36,7 @@ import 'package:cluckandegg/screens/splash_screen.dart';
 import 'package:cluckandegg/screens/verify_email_screen.dart';
 import 'package:cluckandegg/screens/weekly_twice_subsrciption.dart';
 
-import 'package:permission_handler/permission_handler.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 

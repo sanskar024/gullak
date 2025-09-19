@@ -46,7 +46,7 @@ class AddressController extends GetxController
   Future<void> fillTextswithLoction()
   async {
 
-    homecontroller.getDetailedAddress();
+   // homecontroller.getDetailedAddress();
     stateController.text=homecontroller.state2.value??"";
     pincodeController.text=homecontroller.pincode.value??"";
     cityController.text=homecontroller.city2.value??"";
