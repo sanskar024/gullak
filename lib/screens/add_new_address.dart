@@ -344,48 +344,48 @@ class _AddAdressScreenState extends State<AddAdressScreen> {
                     ],
                   ),
                   SizedBox(width: width*0.02,),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(height: height*0.03,),
-                      InkWell(
-                        onTap: ()
-                        {
+                  // Column(
+                  //   crossAxisAlignment: CrossAxisAlignment.start,
+                  //   children: [
+                  //     SizedBox(height: height*0.03,),
+                  //     InkWell(
+                  //       onTap: ()
+                  //       {
 
-                          addressController.fillTextswithLoction();
-                        },
-                        child: Container(
+                  //         addressController.fillTextswithLoction();
+                  //       },
+                  //       child: Container(
 
-                          height: height*0.053,
-                          width: width*0.44,
-                          decoration: BoxDecoration(
-                            borderRadius : BorderRadius.only(
-                              topLeft: Radius.circular(4),
-                              topRight: Radius.circular(4),
-                              bottomLeft: Radius.circular(4),
-                              bottomRight: Radius.circular(4),
-                            ),
-                            color : Color.fromRGBO(13, 118, 0, 1),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                               SvgPicture.asset("assets/images/location.svg"),
-                              SizedBox(width: width*0.03,),
-                              Text('Current Location', textAlign: TextAlign.left, style: TextStyle(
-                                  color: Color.fromRGBO(239, 239, 239, 1),
-                                  fontFamily: 'Inter',
-                                  fontSize: height*0.016,
-                                  letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                                  fontWeight: FontWeight.normal,
-                                  height: 1
-                              ),)
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                  //         height: height*0.053,
+                  //         width: width*0.44,
+                  //         decoration: BoxDecoration(
+                  //           borderRadius : BorderRadius.only(
+                  //             topLeft: Radius.circular(4),
+                  //             topRight: Radius.circular(4),
+                  //             bottomLeft: Radius.circular(4),
+                  //             bottomRight: Radius.circular(4),
+                  //           ),
+                  //           color : Color.fromRGBO(13, 118, 0, 1),
+                  //         ),
+                  //         child: Row(
+                  //           mainAxisAlignment: MainAxisAlignment.center,
+                  //           children: [
+                  //              SvgPicture.asset("assets/images/location.svg"),
+                  //             SizedBox(width: width*0.03,),
+                  //             Text('Current Location', textAlign: TextAlign.left, style: TextStyle(
+                  //                 color: Color.fromRGBO(239, 239, 239, 1),
+                  //                 fontFamily: 'Inter',
+                  //                 fontSize: height*0.016,
+                  //                 letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                  //                 fontWeight: FontWeight.normal,
+                  //                 height: 1
+                  //             ),)
+                  //           ],
+                  //         ),
+                  //       ),
+                  //     ),
+                  //   ],
+                  // ),
 
 
                 ],
