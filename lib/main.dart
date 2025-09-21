@@ -72,7 +72,7 @@ class App extends StatelessWidget {
     return GetMaterialApp(
       navigatorKey: navigatorKey,
       debugShowCheckedModeBanner: false,
-      title: 'Hello Stores',
+      title: 'Cluck and Egg',
       theme: ThemeData(primarySwatch: Colors.deepPurple),
 
       home:

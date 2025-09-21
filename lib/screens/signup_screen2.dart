@@ -280,7 +280,7 @@ class WelcomeHeader2 extends StatelessWidget {
                 //  SvgPicture.asset("assets/icons/hello_icon"),
                 const SizedBox(width: 10),
                 Text(
-                  'Hello Stores',
+                  'Cluck and Egg',
                   textAlign: TextAlign.left,
                   style: GoogleFonts.manrope(
                     color: const Color.fromRGBO(25, 25, 25, 1),
