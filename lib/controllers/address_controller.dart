@@ -3,8 +3,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:hello_store/controllers/payment_controller.dart';
-import 'package:hello_store/screens/checkoutscreen.dart';
+import 'package:cluckandegg/controllers/payment_controller.dart';
+import 'package:cluckandegg/screens/checkoutscreen.dart';
 
 import '../models/address_model.dart';
 import '../utils/snackbar.dart';
@@ -46,7 +46,7 @@ class AddressController extends GetxController
   Future<void> fillTextswithLoction()
   async {
 
-    homecontroller.getDetailedAddress();
+   // homecontroller.getDetailedAddress();
     stateController.text=homecontroller.state2.value??"";
     pincodeController.text=homecontroller.pincode.value??"";
     cityController.text=homecontroller.city2.value??"";

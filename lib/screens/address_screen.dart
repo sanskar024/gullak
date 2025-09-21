@@ -1,8 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:hello_store/screens/add_new_address.dart';
-import 'package:hello_store/screens/payment_screen.dart';
+import 'package:cluckandegg/screens/add_new_address.dart';
+import 'package:cluckandegg/screens/payment_screen.dart';
 
 class AddressScreen extends StatefulWidget
 {

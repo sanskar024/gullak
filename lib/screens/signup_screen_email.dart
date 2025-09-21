@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:hello_store/screens/login_screen3.dart';
-import 'package:hello_store/screens/signup_screen2.dart';
+import 'package:cluckandegg/screens/login_screen3.dart';
+import 'package:cluckandegg/screens/signup_screen2.dart';
 
 import '../controllers/auth_controller.dart';
 
@@ -207,19 +207,12 @@ class _SignUpScreen3EmailState extends State<SignUpScreen3Email> {
                         password: passwordController.text,
                         confirmPassword: confirmpasswordController.text,
                       )) {
-                       /*  authController.signup(
-                          emailController.text.trim(),
-                          passwordController.text.trim(),
-                          nameController.text.trim(),
-                          mobileController.text.trim(),
-                        );*/
                          authController.signUpWithEmailAndPassword(
                              emailController.text.trim(),
                              passwordController.text.trim(),
                              mobileController.text.trim(),
                            nameController.text.trim(),
                       );
-
                       }
                     },
                     child: Container(

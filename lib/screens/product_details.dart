@@ -7,9 +7,9 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:hello_store/controllers/homepage_controller.dart';
-import 'package:hello_store/controllers/product_details_cotroller.dart';
-import 'package:hello_store/utils/app_colors.dart';
+import 'package:cluckandegg/controllers/homepage_controller.dart';
+import 'package:cluckandegg/controllers/product_details_cotroller.dart';
+import 'package:cluckandegg/utils/app_colors.dart';
 
 import 'homepage.dart';
 import 'horizontal_option_selector.dart';

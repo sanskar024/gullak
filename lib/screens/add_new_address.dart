@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
-import 'package:hello_store/models/address_model.dart';
-import 'package:hello_store/utils/snackbar.dart';
+import 'package:cluckandegg/models/address_model.dart';
+import 'package:cluckandegg/utils/snackbar.dart';
 
 import '../controllers/address_controller.dart';
 
@@ -27,6 +27,8 @@ class _AddAdressScreenState extends State<AddAdressScreen> {
 
 
   final addressController=Get.put<AddressController>(AddressController());
+  List<Map<String, dynamic>> allAddresses = [];
+  List<Map<String, dynamic>> filteredAddresses = [];
 
   @override
   void initState() {
@@ -44,9 +46,56 @@ class _AddAdressScreenState extends State<AddAdressScreen> {
       addressController.isChecked = widget.addressModel!.defaultaddress;
       addressController.selectedAddressType = widget.addressModel!.addresstype;
     }
+    // Fetch all addresses from Firestore
+    fetchAllAddresses();
 
+    // Listen for typing in building/area field
+    addressController.streetController.addListener(() {
+      filterAddresses(addressController.streetController.text.trim());
+    });
   }
 
+
+
+  Future<void> fetchAllAddresses() async {
+    final snapshot = await FirebaseFirestore.instance
+        .collection("delivery-addresses")
+        .get();
+
+    setState(() {
+      allAddresses = snapshot.docs.map((doc) => doc.data()).toList();
+    });
+  }
+
+  void filterAddresses(String query) {
+    if (query.isEmpty) {
+      setState(() {
+        filteredAddresses = [];
+      });
+      return;
+    }
+
+    setState(() {
+      filteredAddresses = allAddresses
+          .where((addr) =>
+          addr["deliveryLocation"]
+              .toString()
+              .toLowerCase()
+              .startsWith(query.toLowerCase()))
+          .toList();
+    });
+  }
+
+  void fillAddressFields(Map<String, dynamic> selectedAddress) {
+    addressController.cityController.text = selectedAddress["city"];
+    addressController.pincodeController.text = selectedAddress["pincode"];
+    addressController.stateController.text = selectedAddress["state"];
+    addressController.streetController.text = selectedAddress["deliveryLocation"];
+
+    setState(() {
+      filteredAddresses = []; // hide dropdown
+    });
+  }
 
 
 
@@ -68,7 +117,9 @@ class _AddAdressScreenState extends State<AddAdressScreen> {
         .size
         .width;
     return Scaffold(
+      backgroundColor:Colors.white,
       appBar: AppBar(
+        backgroundColor: Colors.white,
         leading: IconButton(
             icon: const Icon(Icons.arrow_back),
             onPressed: () {
@@ -169,6 +220,74 @@ class _AddAdressScreenState extends State<AddAdressScreen> {
                     ),
                   ),
                 ),
+              ),
+
+              _buildHeadings(height,width,context,"Building name, Area, colony *"),
+              SizedBox(height: height*0.01,),
+              // Building Name Input + Suggestions
+              Stack(
+                children: [
+                  Container(
+                    height: height*0.08,
+                    width: width*0.9,
+                    child: TextField(
+                      controller: addressController.streetController,
+                      decoration: InputDecoration(
+
+                        hintText: 'Enter',
+                        hintStyle: TextStyle(
+                            color: Colors.grey
+                        ),
+                        labelStyle: TextStyle(
+                          color: Colors.grey,
+                        ),
+                        floatingLabelStyle: TextStyle(
+                          color: Colors.grey,
+
+                        ),
+                        isDense: true, // Makes it more compact
+                        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+
+
+                        enabledBorder: OutlineInputBorder(
+                          borderSide: BorderSide(color: Colors.grey, width: 0.8),
+                          borderRadius: BorderRadius.circular(3),
+
+                        ),
+
+
+                        focusedBorder: OutlineInputBorder(
+                          borderSide: BorderSide(color: Colors.grey, width: 1.2),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  // Suggestions dropdown
+                  if (filteredAddresses.isNotEmpty)
+                    Container(
+                      margin: EdgeInsets.only(top: height * 0.08),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        border: Border.all(color: Colors.grey.shade300),
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                      child: ListView.builder(
+                        shrinkWrap: true,
+                        itemCount: filteredAddresses.length,
+                        itemBuilder: (context, index) {
+                          final addr = filteredAddresses[index];
+                          return ListTile(
+                            title: Text(addr["deliveryLocation"]),
+                            subtitle: Text(
+                                "${addr["city"]}, ${addr["state"]}, ${addr["pincode"]}"),
+                            onTap: () => fillAddressFields(addr),
+                          );
+                        },
+                      ),
+                    ),
+                ],
               ),
 
 
@@ -380,7 +499,7 @@ class _AddAdressScreenState extends State<AddAdressScreen> {
               SizedBox(height: height*0.01,),
 
 
-              _buildHeadings(height,width,context,"Flat, House no, building name "),
+              _buildHeadings(height,width,context,"Flat or House no"),
               SizedBox(height: height*0.01,),
               Container(
                 height: height*0.08,
@@ -423,48 +542,7 @@ class _AddAdressScreenState extends State<AddAdressScreen> {
                 ),
               ),
 
-              _buildHeadings(height,width,context,"Road name, Area, colony *"),
-              SizedBox(height: height*0.01,),
-              Container(
-                height: height*0.08,
-                width: width*0.9,
-                child: TextField(
-                  style: TextStyle(
-                    fontSize: height*0.02,
 
-                  ),
-                  controller: addressController.streetController,
-                  decoration: InputDecoration(
-
-                    hintText: 'Enter',
-                    hintStyle: TextStyle(
-                        color: Colors.grey
-                    ),
-                    labelStyle: TextStyle(
-                      color: Colors.grey,
-                    ),
-                    floatingLabelStyle: TextStyle(
-                      color: Colors.grey,
-
-                    ),
-                    isDense: true, // Makes it more compact
-                    contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-
-
-                    enabledBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.grey, width: 0.8),
-                      borderRadius: BorderRadius.circular(3),
-
-                    ),
-
-
-                    focusedBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.grey, width: 1.2),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                ),
-              ),
 
               _buildHeadings(height,width,context,"Landmark "),
               SizedBox(height: height*0.01,),

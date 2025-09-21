@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cluckandegg/screens/product_details.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -7,26 +8,26 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:hello_store/controllers/auth_controller.dart';
-import 'package:hello_store/controllers/homepage_controller.dart';
-import 'package:hello_store/controllers/product_details_cotroller.dart';
-import 'package:hello_store/screens/cart_screen.dart';
-import 'package:hello_store/screens/category_product.dart';
-import 'package:hello_store/screens/category_screen.dart';
-// import 'package:hello_store/screens/login_screen2.dart';
+import 'package:cluckandegg/controllers/auth_controller.dart';
+import 'package:cluckandegg/controllers/homepage_controller.dart';
+import 'package:cluckandegg/controllers/product_details_cotroller.dart';
+import 'package:cluckandegg/screens/cart_screen.dart';
+import 'package:cluckandegg/screens/category_product.dart';
+import 'package:cluckandegg/screens/category_screen.dart';
+// import 'package:cluckandegg/screens/login_screen2.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
-import 'package:hello_store/screens/product_details_screen.dart';
-import 'package:hello_store/screens/profile_screen.dart';
-import 'package:hello_store/screens/profile_screen2.dart';
-import 'package:hello_store/widgets/projectDisplay.dart';
+import 'package:cluckandegg/screens/product_details_screen.dart';
+import 'package:cluckandegg/screens/profile_screen.dart';
+import 'package:cluckandegg/screens/profile_screen2.dart';
+import 'package:cluckandegg/widgets/projectDisplay.dart';
 
 import '../controllers/cart_controller.dart';
 import '../models/category_model.dart';
 import '../utils/app_colors.dart';
 import 'home_menu.dart';
 
-import 'package:hello_store/screens/login_screen.dart';
+import 'package:cluckandegg/screens/login_screen.dart';
 
 
 var cartitems = 0.obs;
@@ -116,10 +117,22 @@ class _HomePageState extends State<HomePage> {
                     ? SliverToBoxAdapter(child: _buildmainthings(context, height, width))
                     : SliverToBoxAdapter(child: SizedBox.shrink());
               }),
-              Obx(() {
+            /*  Obx(() {
                 return homecontroller.searchText.value.isEmpty
                     ? SliverToBoxAdapter(child: _buildTodaysOffers(context, height, width))
                     : SliverToBoxAdapter(child: SizedBox.shrink());
+              }),*/
+
+              Obx(() {
+                final search = homecontroller.searchText.value;
+
+                if (search.isEmpty) {
+                  // 🔹 User is NOT searching → return category blocks as a SliverList
+                  return SliverToBoxAdapter(child: _buildTodaysOffers(context, height, width));
+                } else {
+                  // 🔹 User IS searching → return single SliverToBoxAdapter with search results
+                  return SliverToBoxAdapter(child: _buildSearchResults(context, height, width));
+                }
               }),
 
 
@@ -237,7 +250,7 @@ class _HomePageState extends State<HomePage> {
                               ),
                             ),
                             TextSpan(
-                              text: 'EGGS',
+                              text: 'Egg',
                               style: GoogleFonts.lexendDeca(
                                 color: const Color(0xFFFD8319),
                                 fontSize: height * 0.024,
@@ -328,6 +341,7 @@ class _HomePageState extends State<HomePage> {
                       onChanged: (value) {
                         homecontroller.searchText.value =
                             value.toLowerCase().trim();
+                        print(homecontroller.searchText.value);
                       },
                       style: TextStyle(
                         fontSize: height * 0.017,
@@ -349,15 +363,6 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ),
 
-                  // Mic icon
-                  Padding(
-                    padding: EdgeInsets.only(left: width * 0.02),
-                    child: SvgPicture.asset(
-                      'assets/images/home/Frame 1321314348.svg',
-                      width: height * 0.037,
-                      height: height * 0.037,
-                    ),
-                  ),
                 ],
               ),
             ),
@@ -1478,16 +1483,295 @@ class _HomePageState extends State<HomePage> {
                 ),
                 itemBuilder: (context, index) {
                   final product = filtered[index];
-                  return ProductCard(
-                    product: product,
-                    height: height,
-                    width: width,
-                    homecontroller: homecontroller,
-                    cartController: cartcontroller,
-                    controller: controller,
-                    onTap: () {
-                    //  Get.to(() => ProductDetailsScreen(), arguments: product);
-                    },
+                  return InkWell(
+                    onTap: () => Get.to(() => ProductDetails(product: product)),
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(8),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 27,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Product Image + Discount + Add
+                          Expanded(
+                            child: Stack(
+                              children: [
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: Image.network(
+                                    product['img'],
+                                    width: double.infinity,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) =>
+                                        Image.asset('assets/refrigerator.png',
+                                            fit: BoxFit.cover),
+                                  ),
+                                ),
+
+                                // Discount Badge
+                                if (product['discount_percent'] != null &&
+                                    product['discount_percent'] >= 1)
+                                  Positioned(
+                                    left: 0,
+                                    top: 0,
+                                    child: Container(
+                                      padding: const EdgeInsets.all(4),
+                                      color: AppColors.primaryGreen,
+                                      child: Text(
+                                        "${(double.tryParse(product['discount_percent'].toString())?.floor() ?? 0)}%\nOFF",
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: height * 0.012,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+
+                                // ADD / Quantity
+                                // ADD / Quantity
+                                Positioned(
+                                  bottom: 0, // small inset from bottom
+                                  right: 0,  // small inset from right
+                                  child: Obx(() => homecontroller.isInCart(product['id'])
+                                      ? QuantitySelector2(
+                                    index,
+                                    product,
+                                    homecontroller.getQuantity(product['id']),
+                                  )
+                                      : InkWell(
+                                    onTap: () {
+                                     // (isoutofstock)?
+                                      //snackBarMsg("Cannot Add Now"):
+                                    controller.addToCart(product, context);
+                                      homecontroller.getProductIdsFromCart();
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.primaryGreen,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Text(
+                                        "ADD",
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: height * 0.014,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  )),
+                                ),
+
+                              ],
+                            ),
+                          ),
+
+                          const SizedBox(height: 6),
+
+                          // Title
+                          Text(
+                            product['title']['en'] ?? 'NA',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style:GoogleFonts.lexendDeca(
+                              color: const Color(0xFF333333) /* Black-80 */,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.20,
+                            ),
+                          ),
+                          const SizedBox(height: 0),
+                          Text(
+                            '${product['default']}',
+                            style: TextStyle(
+                              color: const Color(0xFF7F7F7F) /* Black-50 */,
+                              fontSize: 10,
+                              fontFamily: 'Gilroy',
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.20,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+
+                          // Instead of directly showing StreamBuilder (delivery info), wrap with stock check
+
+                          Builder(
+                            builder: (context) {
+                              final productPrice = product['price'];
+                              final stocks = (product['stocks'] as List?) ?? [];
+
+                              // 🔍 Find the stock entry matching product['price']
+                              final matchingStock = stocks.firstWhere(
+                                    (s) => (s as Map<String, dynamic>)['price'] == productPrice,
+                                orElse: () => {},
+                              );
+
+                           /*   final isOutOfStock = matchingStock.isNotEmpty &&
+                                  (matchingStock['quantity'] ?? 0) == 0;
+                              isoutofstock=isOutOfStock;
+
+                              if (isOutOfStock)
+                              {
+                                return Text(
+                                  "Out Of Stock",
+                                  style: GoogleFonts.inter(
+                                      fontSize: 11,
+                                      color: Colors.red
+
+                                  ),
+                                );
+                              }
+*/
+
+
+                              // ✅ Stock available → show delivery info
+                              return StreamBuilder<QuerySnapshot>(
+                                stream: FirebaseFirestore.instance
+                                    .collection('delivery_schedules')
+                                    .where('product_ids', arrayContains: product['id'])
+                                    .snapshots(),
+                                builder: (context, snapshot) {
+                                  if (snapshot.connectionState == ConnectionState.waiting) {
+                                    return const SizedBox.shrink();
+                                  }
+                                  if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                                    return const SizedBox.shrink();
+                                  }
+
+                                  final now = DateTime.now();
+                                  String? deliveryMessage;
+
+                                  for (var doc in snapshot.data!.docs) {
+                                    final data = doc.data() as Map<String, dynamic>;
+
+                                    final orderStart = data['order_start'] as String;
+                                    final orderEnd = data['order_end'] as String;
+                                    final deliveryTime = data['delivery_time'] as String;
+                                    final offset = data['delivery_day_offset'] as int;
+
+                                    final startParts = orderStart.split(':');
+                                    final endParts = orderEnd.split(':');
+                                    final startTime = DateTime(
+                                        now.year, now.month, now.day,
+                                        int.parse(startParts[0]), int.parse(startParts[1]));
+                                    final endTime = DateTime(
+                                        now.year, now.month, now.day,
+                                        int.parse(endParts[0]), int.parse(endParts[1]));
+
+                                    if (now.isAfter(startTime) && now.isBefore(endTime)) {
+                                      final deliveryDate = now.add(Duration(days: offset));
+
+                                      const monthNames = [
+                                        "Jan","Feb","Mar","Apr","May","Jun",
+                                        "Jul","Aug","Sep","Oct","Nov","Dec"
+                                      ];
+
+                                      String formatTime(String time) {
+                                        final parts = time.split(':');
+                                        int hour = int.parse(parts[0]);
+                                        int minute = int.parse(parts[1]);
+                                        final isPM = hour >= 12;
+                                        final displayHour = (hour % 12 == 0) ? 12 : hour % 12;
+                                        final displayMinute = minute.toString().padLeft(2, '0');
+                                        final suffix = isPM ? "PM" : "AM";
+                                        return "$displayHour:$displayMinute $suffix";
+                                      }
+
+                                      final formattedTime = formatTime(deliveryTime);
+
+                                      if (offset == 0) {
+                                        final deliveryParts = deliveryTime.split(':');
+                                        final deliveryDateTime = DateTime(
+                                          now.year,
+                                          now.month,
+                                          now.day,
+                                          int.parse(deliveryParts[0]),
+                                          int.parse(deliveryParts[1]),
+                                        );
+
+                                        final diff = deliveryDateTime.difference(now);
+                                        if (diff.isNegative) {
+                                          deliveryMessage = "Delivering soon";
+                                        } else {
+                                          final hours = diff.inHours;
+                                          final minutes = diff.inMinutes % 60;
+                                          deliveryMessage = "${hours}h ${minutes}m";
+                                        }
+                                      } else if (offset == 1) {
+                                        deliveryMessage = "Tomorrow $formattedTime";
+                                      } else {
+                                        const weekdayNames = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+                                        final weekday = weekdayNames[deliveryDate.weekday - 1];
+                                        final month = monthNames[deliveryDate.month - 1];
+                                        deliveryMessage =
+                                        "${deliveryDate.day} $month, $weekday  $formattedTime";
+                                      }
+                                      break;
+                                    }
+                                  }
+
+                                  if (deliveryMessage == null) {
+                                    return const SizedBox.shrink();
+                                  }
+
+                                  return Text(
+                                    deliveryMessage,
+                                    style: const TextStyle(
+                                      color: Color(0xFF0B9061),
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w400,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  );
+                                },
+                              );
+                            },
+                          ),
+
+
+
+
+                          const SizedBox(height: 6),
+
+                          // Price Row
+                          Row(
+                            children: [
+                              Text(
+                                "₹ ${product['price'] ?? ''}",
+                                style: TextStyle(
+                                  fontSize: height * 0.018,
+                                  //  fontFamily: 'Gilroy',
+                                  fontWeight: FontWeight.bold,
+                                  color: const Color(0xFF191919),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              if (product['strike_price'] != null &&
+                                  product['strike_price'] > product['price'])
+                                Text(
+                                  "₹${product['strike_price']}",
+                                  style: TextStyle(
+                                    fontSize: height * 0.015,
+                                    color: Colors.grey,
+                                    decoration: TextDecoration.lineThrough,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
                   );
                 },
               );

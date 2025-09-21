@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cluckandegg/screens/payment_sucess_screen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -6,19 +7,18 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:hello_store/controllers/cart_controller.dart';
-import 'package:hello_store/controllers/payment_controller.dart';
-import 'package:hello_store/screens/add_new_address.dart';
-import 'package:hello_store/screens/expandble_item_card.dart';
-import 'package:hello_store/screens/my_orders_screen.dart';
-import 'package:hello_store/screens/otp_screen.dart';
-import 'package:hello_store/screens/payment_sucess_screen.dart';
-import 'package:hello_store/utils/snackbar.dart';
 
+import '../controllers/cart_controller.dart';
+import '../controllers/payment_controller.dart';
 import '../utils/app_colors.dart';
+import '../utils/snackbar.dart';
+import 'add_new_address.dart';
 import 'cart_screen.dart';
 
 import 'package:razorpay_flutter/razorpay_flutter.dart';
+
+import 'expandble_item_card.dart';
+import 'otp_screen.dart';
 
 class CheckoutScreen extends StatefulWidget
 {
@@ -327,8 +327,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
                          ],
                        ),
-                       Spacer(),
-                       InkWell(
+                      // Spacer(),
+                     /*  InkWell(
                          onTap: ()
                          {
                          /*  Navigator.push(
@@ -356,7 +356,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                              ),),
                            ],
                          ),
-                       )
+                       )*/
 
 
 
@@ -758,6 +758,22 @@ class _ProceedToBuySection2State extends State<ProceedToBuySection2> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Text(
+                      'Amount to pay',
+                      style: GoogleFonts.inter(
+                        color: const Color(0xFF4C4C4C) /* Black-70 */,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                    /* Text(
+                        '₹${controller.totalwithDiscount}',
+                        style: TextStyle(
+                          color: AppColors.mediumText,
+                          decoration: TextDecoration.lineThrough,
+                          fontSize: 14,
+                        ),
+                      ),*/
                     const SizedBox(height: 4),
                     Row(
                       children: [
@@ -768,8 +784,7 @@ class _ProceedToBuySection2State extends State<ProceedToBuySection2> {
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        SvgPicture.asset("assets/images/instruct.svg"),
+
                       ],
                     ),
                   ],
@@ -896,91 +911,154 @@ class _ProceedToBuySection2State extends State<ProceedToBuySection2> {
 class PriceSummary2 extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return
-      Padding(
-        padding: const EdgeInsets.fromLTRB(13,0,13,8),
-        child: Container(
-          decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border.all(
-                color: Colors.black.withOpacity(0.2), // Thin black border
-                width: 1, // You can use 0.5 for even thinner
-              ),
-              borderRadius: BorderRadius.circular(10)
-          ),
-          padding: const EdgeInsets.fromLTRB(1,16,1,0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(left: 16,right: 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Price Details',
-                      style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w900
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    DashedDivider(),
-                    const SizedBox(height: 12),
-                    _buildPriceRow('Price (${controller.cartItems.length} items)', '₹${controller.totalPrice}', null),
-                    (controller.isfirstCoupnApplied.value|| controller.issecondCouponApplied.value)?
-                    Column(
+    return StreamBuilder<DocumentSnapshot>(
+      stream: FirebaseFirestore.instance
+          .collection("pricing_details")
+          .doc("pricing")
+          .snapshots(), // stream for live updates
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return Center(child: CircularProgressIndicator()); // loader
+        }
+        if (!snapshot.hasData || !snapshot.data!.exists) {
+          return Center(child: Text("⚠️ No pricing details found"));
+        }
+
+        var data = snapshot.data!.data() as Map<String, dynamic>;
+
+        // Platform fee
+        var platformFee = data["platform_fee"]["fee"] ?? 0;
+        var platformStatus = data["platform_fee"]["status"] ?? false;
+
+        // Shipping fee
+        var shippingFee = data["shipping_fee"]["fee"] ?? 0;
+        var shippingStrikedFee = data["shipping_fee"]["striked_fee"] ?? 0;
+
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: Container(
+            decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border.all(
+                  color: Colors.black.withOpacity(0.2),
+                  width: 1,
+                ),
+                borderRadius: BorderRadius.circular(10)),
+            padding: const EdgeInsets.fromLTRB(1, 16, 1, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Obx(
+                      () => Padding(
+                    padding: const EdgeInsets.only(left: 16, right: 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const SizedBox(height: 4),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            Text('Promo Discount',style: TextStyle(color: Colors.green,fontSize: 11),),
-                            Spacer(),
-                            Text(controller.totalcouponvalue.value.toString(),style: TextStyle(color: Colors.green),)
-                          ],
+                        Text(
+                          'Price Details',
+                          style: TextStyle(
+                              fontSize: 14, fontWeight: FontWeight.w700),
                         ),
+                        const SizedBox(height: 12),
+                        DashedDivider(),
+                        const SizedBox(height: 12),
+                        _buildPriceRow(
+                          'Price (${controller.cartItems.length} items)',
+                          '₹${controller.totalPrice}',
+                          null,
+                        ),
+
+                        // Promo discount
+                        (controller.isfirstCoupnApplied.value ||
+                            controller.issecondCouponApplied.value)
+                            ? Column(
+                          children: [
+                            const SizedBox(height: 4),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Promo Discount',
+                                  style: TextStyle(
+                                      color: Colors.green, fontSize: 11),
+                                ),
+                                Spacer(),
+                                Text(
+                                  controller.totalcouponvalue.value
+                                      .toString(),
+                                  style:
+                                  TextStyle(color: Colors.green),
+                                )
+                              ],
+                            ),
+                          ],
+                        )
+                            : SizedBox.shrink(),
+
+                        const SizedBox(height: 8),
+
+                        // ✅ Dynamic Platform Fee
+                        _buildPriceRow(
+                          'Platform fee',
+                          platformStatus ? "₹$platformFee" : "Free",
+                          null,
+                          isUnderlined: true,
+                        ),
+
+                        const SizedBox(height: 8),
+
+                        // ✅ Dynamic Shipping Fee
+                        _buildPriceRow(
+                          'Shipping fee',
+                          shippingStrikedFee > 0
+                              ? "₹$shippingStrikedFee"
+                              : '',
+                          shippingFee == 0 ? "Free" : "₹$shippingFee",
+                          //     shippingStrikedFee > 0
+                          //       ? "₹$shippingStrikedFee"
+                          //     : null,
+                          isUnderlined: true,
+                        ),
+
+                        const SizedBox(height: 12),
+                        DashedDivider(),
+                        const SizedBox(height: 12),
+                        _buildPriceRow(
+                          'TOTAL AMOUNT',
+                          '₹${controller.finaltotalPrice}',
+                          null,
+                          isTotal: true,
+                        ),
+                        const SizedBox(height: 12),
                       ],
-                    ):SizedBox.shrink(),
-                    const SizedBox(height: 8),
-
-                 //   _buildPriceRow('Discount', '-₹${controller.discount}', null),
-                   // const SizedBox(height: 8),
-                    _buildPriceRow('Platform fee', '₹${controller.platformFee}', null, isUnderlined: true),
-                    const SizedBox(height: 8),
-                    _buildPriceRow('Shipping fee', 'Free ', '-40₹', isUnderlined: true),
-                    const SizedBox(height: 12),
-                    DashedDivider(),
-                    const SizedBox(height: 12),
-                    _buildPriceRow('TOTAL AMOUNT', '₹${controller.finaltotalPrice}', null, isTotal: true),
-                    const SizedBox(height: 12),
-                  ],
-                ),
-              ),
-
-              Container(
-                width: 620,
-                padding: const EdgeInsets.all(8),
-                color: const Color(0xFFE4EDE2),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    SvgPicture.asset("assets/images/discount_star.svg"),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Saved ₹${controller.discount} on this order',
-                      style: TextStyle(
-                        color: AppColors.primaryGreen,
-                        fontSize: 14,
-                      ),
                     ),
-                  ],
+                  ),
                 ),
-              ),
-            ],
+                /*  Container(
+                  width: 620,
+                  padding: const EdgeInsets.all(8),
+                  color: const Color(0xFFE4EDE2),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SvgPicture.asset("assets/images/discount_star.svg"),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Saved ₹${controller.discount} on this order',
+                        style: TextStyle(
+                          color: AppColors.primaryGreen,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),*/
+              ],
+            ),
           ),
-        ),
-      );
+        );
+      },
+    );
   }
 
   Widget _buildPriceRow(
@@ -997,7 +1075,7 @@ class PriceSummary2 extends StatelessWidget {
           label,
           style: TextStyle(
             fontWeight: isTotal ? FontWeight.bold : null,
-            fontSize: isTotal ? 13 : 12,
+            fontSize: isTotal ? 14 : 12,
           ),
         ),
         Row(
@@ -1006,11 +1084,12 @@ class PriceSummary2 extends StatelessWidget {
               Text(
                 value1,
                 style: TextStyle(
-                    decoration: isUnderlined ? TextDecoration.underline : null,
-                    fontWeight: isTotal ? FontWeight.bold : null,
-                    fontSize: isTotal ? 16 : 14,
-                    color:   (label=="Discount" ||label=="TOTAL AMOUNT")?  Color.fromRGBO(11, 144, 97, 1):Colors.black
-
+                  decoration: (label=="Shipping fee")? TextDecoration.lineThrough : null,
+                  fontWeight: isTotal ? FontWeight.bold : null,
+                  fontSize: isTotal ? 16 : 14,
+                  color: (label == "Discount" || label == "TOTAL AMOUNT")
+                      ? Color.fromRGBO(11, 144, 97, 1)
+                      : Colors.black,
                 ),
               ),
             if (value2 != null) ...[
@@ -1018,8 +1097,8 @@ class PriceSummary2 extends StatelessWidget {
               Text(
                 value2,
                 style: TextStyle(
-                  color: AppColors.mediumText,
-                  decoration: TextDecoration.lineThrough,
+                  color: Colors.green,
+                  //  decoration: TextDecoration.lineThrough,
                   fontSize: 14,
                 ),
               ),
@@ -1029,7 +1108,6 @@ class PriceSummary2 extends StatelessWidget {
       ],
     );
   }
-
 
 }
 
@@ -1144,7 +1222,7 @@ void showBottomPopup(BuildContext context,var height,var width) {
 
                                     ],
                                   ),
-                                  Spacer(),
+                                /*  Spacer(),
                                   InkWell(
                                     onTap: ()
                                     {
@@ -1173,7 +1251,7 @@ void showBottomPopup(BuildContext context,var height,var width) {
                                         ),),
                                       ],
                                     ),
-                                  )
+                                  )*/
 
 
 

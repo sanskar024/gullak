@@ -3,14 +3,14 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:hello_store/screens/home_menu.dart';
-import 'package:hello_store/screens/login_screen.dart';
-import 'package:hello_store/screens/login_screen2.dart';
-import 'package:hello_store/screens/login_screen3.dart';
-import 'package:hello_store/screens/otp_screen_signup.dart';
-import 'package:hello_store/screens/verify_email_screen.dart';
-import 'package:hello_store/utils/snackbar.dart';
-import 'package:permission_handler/permission_handler.dart';
+import 'package:cluckandegg/screens/home_menu.dart';
+import 'package:cluckandegg/screens/login_screen.dart';
+import 'package:cluckandegg/screens/login_screen2.dart';
+import 'package:cluckandegg/screens/login_screen3.dart';
+import 'package:cluckandegg/screens/otp_screen_signup.dart';
+import 'package:cluckandegg/screens/verify_email_screen.dart';
+import 'package:cluckandegg/utils/snackbar.dart';
+
 import 'package:firebase_messaging/firebase_messaging.dart';
 
 
@@ -27,7 +27,7 @@ class AuthController extends GetxController
   var mobileuser="";
   var emailUser="";
 
-  Future<void> askLocationPermission() async {
+ /* Future<void> askLocationPermission() async {
     var status = await Permission.location.request();
     if (status.isGranted) {
       print("Location permission granted.");
@@ -36,7 +36,7 @@ class AuthController extends GetxController
 
       print("Location permission denied.");
     }
-  }
+  }*/
  /* Future<void> sendOTP(String phoneNumber) async {
     isLoading.value = true;
     await _auth.verifyPhoneNumber(
@@ -129,7 +129,7 @@ class AuthController extends GetxController
       isLoading.value = true;
       await _auth.signInWithEmailAndPassword(email: email, password: password);
       saveUserFCMToken();
-      await askLocationPermission();
+   //   await askLocationPermission();
       saveUserFCMToken();
       Get.offAll(()=>HomeMenu());
     } catch (e) {
@@ -274,7 +274,7 @@ class AuthController extends GetxController
     try {
       isLoading.value = true;
       await _auth.createUserWithEmailAndPassword(email: email, password: password);
-     await  askLocationPermission();
+    // await  askLocationPermission();
 
     //  Get.snackbar("Success", "Signup Successful");
       await storeUserDetails(name: name, email: email, mobile: mobile);

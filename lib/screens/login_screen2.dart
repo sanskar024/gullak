@@ -3,8 +3,8 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:hello_store/screens/reset_password.dart';
-import 'package:hello_store/screens/signup_screen2.dart';
+import 'package:cluckandegg/screens/reset_password.dart';
+import 'package:cluckandegg/screens/signup_screen2.dart';
 
 import '../controllers/auth_controller.dart';
 import 'login_screen3.dart';

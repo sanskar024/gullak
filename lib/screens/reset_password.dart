@@ -51,7 +51,7 @@ class _ResetPasswordState extends State<ResetPassword> {
                               padding: EdgeInsets.only(left: 20, bottom: 30),
                               alignment: Alignment.bottomLeft,
                               child: Text(
-                                "HelloStores Login\nTell us your login details.",
+                                "cluckandegg Login\nTell us your login details.",
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontSize: screenWidth * 0.06,

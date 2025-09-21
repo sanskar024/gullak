@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
-import 'package:hello_store/controllers/payment_controller.dart';
-import 'package:hello_store/screens/home_menu.dart';
-import 'package:hello_store/screens/homepage.dart';
-import 'package:hello_store/screens/track_order_screen.dart';
+import 'package:cluckandegg/controllers/payment_controller.dart';
+import 'package:cluckandegg/screens/home_menu.dart';
+import 'package:cluckandegg/screens/homepage.dart';
+import 'package:cluckandegg/screens/track_order_screen.dart';
 import 'package:intl/intl.dart';
 
 class OrderSummaryScreen extends StatefulWidget
@@ -50,16 +50,17 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
 
     print(formatted);
 
-    return WillPopScope(
-      onWillPop: () async {
-        print("App bar back pressed");
-        // Navigate to Home when back is pressed
-        Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute(builder: (context) => HomeMenu()),
-              (route) => false,
-        );
-        return false; // prevent default back
+    return PopScope(
+        canPop: false, // prevents default back action
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) {
+          print("App bar back pressed");
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(builder: (context) => HomeMenu()),
+                (route) => false,
+          );
+        }
       },
       child: Scaffold(
         backgroundColor: Colors.white,

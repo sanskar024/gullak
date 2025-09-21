@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:hello_store/screens/cart_screen.dart';
-import 'package:hello_store/utils/app_colors.dart';
+import 'package:cluckandegg/screens/cart_screen.dart';
+import 'package:cluckandegg/utils/app_colors.dart';
 
 import '../controllers/cart_controller.dart';
 import '../utils/snackbar.dart';

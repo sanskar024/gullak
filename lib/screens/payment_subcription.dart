@@ -4,9 +4,9 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:hello_store/screens/cart_screen.dart';
-import 'package:hello_store/screens/category_screen.dart';
-import 'package:hello_store/screens/weekly_twice_subsrciption.dart';
+import 'package:cluckandegg/screens/cart_screen.dart';
+import 'package:cluckandegg/screens/category_screen.dart';
+import 'package:cluckandegg/screens/weekly_twice_subsrciption.dart';
 
 import 'CheckOutScreen.dart';
 

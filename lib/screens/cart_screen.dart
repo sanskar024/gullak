@@ -1,15 +1,16 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:hello_store/controllers/cart_controller.dart';
-import 'package:hello_store/controllers/homepage_controller.dart';
-import 'package:hello_store/controllers/payment_controller.dart';
-import 'package:hello_store/screens/CheckOutScreen.dart';
-import 'package:hello_store/screens/coupon_screen.dart';
-import 'package:hello_store/screens/homepage.dart';
-import 'package:hello_store/utils/snackbar.dart';
+import 'package:cluckandegg/controllers/cart_controller.dart';
+import 'package:cluckandegg/controllers/homepage_controller.dart';
+import 'package:cluckandegg/controllers/payment_controller.dart';
+import 'package:cluckandegg/screens/CheckOutScreen.dart';
+import 'package:cluckandegg/screens/coupon_screen.dart';
+import 'package:cluckandegg/screens/homepage.dart';
+import 'package:cluckandegg/utils/snackbar.dart';
 import '../models/cart_item.dart';
 import '../utils/app_colors.dart';
 import 'address_screen.dart';
@@ -38,7 +39,9 @@ class _CartScreenState extends State<CartScreen> {
   @override
   Widget build(BuildContext context) {
 
+
     controller.fetchCartItems();
+    controller.fetchFees();
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
 
@@ -97,7 +100,7 @@ class _CartScreenState extends State<CartScreen> {
                     InkWell(
                       onTap:()
                       {
-                        appcontroller.selectedMenu.value=1;
+                        appcontroller.selectedMenu.value=0;
                       },
                       child: Container(
                         width: screenWidth*0.6,
@@ -1217,7 +1220,7 @@ class ProceedToBuySection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Obx(
-      ()=> Container(
+          ()=> Container(
         color: AppColors.white,
         child: Column(
           children: [
@@ -1237,7 +1240,7 @@ class ProceedToBuySection extends StatelessWidget {
                           fontWeight: FontWeight.w400,
                         ),
                       ),
-                     /* Text(
+                      /* Text(
                         '₹${controller.totalwithDiscount}',
                         style: TextStyle(
                           color: AppColors.mediumText,
