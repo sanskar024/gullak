@@ -265,24 +265,24 @@ class _HomePageState extends State<HomePage> {
                         ),
                       ),
                     ),
-                    SizedBox(height: height*0.005,),
-                    SizedBox(
-                      width: width * 0.6,
-                      child: Row(
-                        children: [
-                          Text(
-                            'No Location',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: height * 0.016,
-                              fontFamily: 'Gilroy',
-                              fontWeight: FontWeight.w400,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ),
+                    // SizedBox(height: height*0.005,),
+                    // SizedBox(
+                    //   width: width * 0.6,
+                    //   child: Row(
+                    //     children: [
+                    //       Text(
+                    //         'No Location',
+                    //         style: TextStyle(
+                    //           color: Colors.white,
+                    //           fontSize: height * 0.016,
+                    //           fontFamily: 'Gilroy',
+                    //           fontWeight: FontWeight.w400,
+                    //         ),
+                    //         overflow: TextOverflow.ellipsis,
+                    //       ),
+                    //     ],
+                    //   ),
+                    // ),
                   ],
                 ),
                 GestureDetector(

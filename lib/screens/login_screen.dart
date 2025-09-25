@@ -246,7 +246,7 @@ class LoginScreen extends StatelessWidget {
                         alignment: WrapAlignment.center,
                         children: [
                           Text(
-                            "By continuing you agree to the cluckandegg’s ",
+                            "By continuing you agree to the Cluck and Egg ",
                             style: GoogleFonts.inter(fontSize: 11, color: Colors.grey),
                           ),
                           GestureDetector(
