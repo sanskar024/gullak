@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cluckandegg/screens/product_details.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -21,6 +24,7 @@ import 'package:cluckandegg/screens/product_details_screen.dart';
 import 'package:cluckandegg/screens/profile_screen.dart';
 import 'package:cluckandegg/screens/profile_screen2.dart';
 import 'package:cluckandegg/widgets/projectDisplay.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../controllers/cart_controller.dart';
 import '../models/category_model.dart';
@@ -1926,10 +1930,10 @@ class _HomePageState extends State<HomePage> {
                   String? category_id = homecontroller.categoryList[index].category_id;
                   return InkWell(
                     onTap: () {
-                      appcontroller.selectedMenu.value = 1;
+                     // appcontroller.selectedMenu.value = 3;
                       appcontroller.passedIndex.value = index;
                       appcontroller.selCategoryKey.value=category_id;
-                      print("Selected index : ${index}");
+                      print("Selected index : ${appcontroller.selectedMenu.value}");
                     },
                     child: Column(
                       children: [
@@ -4112,91 +4116,117 @@ class _StickyHeaderDelegate extends SliverPersistentHeaderDelegate {
 
 class QuantitySelector2 extends StatefulWidget {
   final int index;
-  final  item;
-   final int count;
+  final dynamic item;
+  final int count;
 
-  const QuantitySelector2(this.index, this.item,this.count ,{Key? key}) : super(key: key);
+  const QuantitySelector2(this.index, this.item, this.count, {Key? key})
+      : super(key: key);
+
   @override
   QuantitySelectorState2 createState() => QuantitySelectorState2();
 }
 
 class QuantitySelectorState2 extends State<QuantitySelector2> {
   int _quantity = 1;
+  final homecontroller = Get.find<HomePageController>();
 
-  final homecontroller=Get.find<HomePageController>();
-
-  void _increment()
-  {
-    setState(() => _quantity++);
-
-  }
-
+  void _increment() => setState(() => _quantity++);
   void _decrement() => setState(() => _quantity = _quantity > 1 ? _quantity - 1 : 1);
 
   @override
   Widget build(BuildContext context) {
-
-    return  Container(
+    return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-
       decoration: BoxDecoration(
         color: AppColors.primaryGreen,
-        border: Border.all(color: AppColors.primaryGreen,),
+        border: Border.all(color: AppColors.primaryGreen),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         children: [
           GestureDetector(
-            onTap: ()
-            async {
-              if(widget.count>=2) {
+            onTap: () async {
+              if (widget.count >= 2) {
                 _decrement();
-                await homecontroller.decrementCountForHome(widget.item['id']);
-                await controller.fetchCartItems();
-                await homecontroller.getProductIdsFromCart();
+                await _updateQuantity(widget.item['id'], -1);
+              } else {
+                _decrement();
+                await _removeItem(widget.item['id']);
               }
-              else
-                {
-                  _decrement();
-                  await homecontroller.deleteItemFromCartById(widget.item['id']);
-                  await controller.fetchCartItems();
-                  await homecontroller.getProductIdsFromCart();
-                }
+              await controller.fetchCartItems();
+              await homecontroller.getProductIdsFromCart();
             },
-            child: Icon(
-              Icons.remove,
-              color: Colors.white,
-              size: 20,
-            ),
+            child: const Icon(Icons.remove, color: Colors.white, size: 20),
           ),
           const SizedBox(width: 12),
           Text(
             '${widget.count}',
-            style: const TextStyle(fontWeight: FontWeight.bold,color: Colors.white),
+            style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
           ),
           const SizedBox(width: 12),
           GestureDetector(
-            onTap: ()
-            async {
-
-              setState(() {
-                _increment();
-              });
-              await  homecontroller.incrementCountForHome(widget.item['id']);
+            onTap: () async {
+              _increment();
+              await _updateQuantity(widget.item['id'], 1);
               await controller.fetchCartItems();
               await homecontroller.getProductIdsFromCart();
             },
-            child: Icon(
-              Icons.add,
-              color: Colors.white,
-              size: 20,
-            ),
+            child: const Icon(Icons.add, color: Colors.white, size: 20),
           ),
         ],
       ),
     );
   }
+
+  /// 🔹 Helper: update quantity (+1 or -1)
+  Future<void> _updateQuantity(String productId, int change) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) {
+      // Guest → update SharedPreferences
+      final prefs = await SharedPreferences.getInstance();
+      final cartData = prefs.getStringList('guest_cart') ?? [];
+      List items = cartData.map((e) => jsonDecode(e)).toList();
+
+      for (var item in items) {
+        if (item['id'] == productId) {
+          item['count'] = (item['count'] ?? 1) + change;
+          if (item['count'] < 1) item['count'] = 1;
+        }
+      }
+
+      await prefs.setStringList('guest_cart', items.map((e) => jsonEncode(e)).toList());
+    } else {
+      // Logged-in → update Firestore
+      if (change > 0) {
+        await homecontroller.incrementCountForHome(productId);
+      } else {
+        await homecontroller.decrementCountForHome(productId);
+      }
+    }
+  }
+
+  /// 🔹 Helper: remove item completely
+  Future<void> _removeItem(String productId) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) {
+      // Guest → remove from SharedPreferences
+      final prefs = await SharedPreferences.getInstance();
+      final cartData = prefs.getStringList('guest_cart') ?? [];
+      List items = cartData.map((e) => jsonDecode(e)).toList();
+
+      items.removeWhere((item) => item['id'] == productId);
+      guestcartsize.value-=1;
+      if(guestcartsize.value<0)
+        guestcartsize.value=0;
+
+      await prefs.setStringList('guest_cart', items.map((e) => jsonEncode(e)).toList());
+    } else {
+      // Logged-in → remove from Firestore
+      await homecontroller.deleteItemFromCartById(productId);
+    }
+  }
 }
+
 class ProductCard extends StatelessWidget {
   final Map<String, dynamic> product;
   final double height;

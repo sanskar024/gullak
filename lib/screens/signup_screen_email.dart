@@ -1,3 +1,4 @@
+import 'package:cluckandegg/screens/home_menu.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -29,6 +30,7 @@ class _SignUpScreen3EmailState extends State<SignUpScreen3Email> {
 
   bool _obscurePassword = true;
 
+
   OutlineInputBorder _getBorder(Color color) {
     return OutlineInputBorder(
       borderSide: BorderSide(color: color, width: 1.5),
@@ -38,6 +40,8 @@ class _SignUpScreen3EmailState extends State<SignUpScreen3Email> {
 
   @override
   Widget build(BuildContext context) {
+    final args = Get.arguments as Map<String, dynamic>?;
+    final redirect = args?["redirect"];
     final height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;
 
@@ -60,6 +64,26 @@ class _SignUpScreen3EmailState extends State<SignUpScreen3Email> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(height: height * 0.08),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                    Spacer(),
+                    InkWell(
+                      onTap: ()
+                      {
+                        Get.offAll(()=>HomeMenu());
+
+                      },
+                      child: Row(
+                        children: [
+                          Text("Skip ",style: GoogleFonts.plusJakartaSans(color: Colors.black),),
+                          Icon(Icons.chevron_right)
+                        ],
+                      ),
+                    ),
+
+                    ],
+                  ),
                   WelcomeHeader(str: 'SignUp with your credentials',), // Use your custom header widget
                   SizedBox(height: height * 0.05),
 
@@ -212,6 +236,7 @@ class _SignUpScreen3EmailState extends State<SignUpScreen3Email> {
                              passwordController.text.trim(),
                              mobileController.text.trim(),
                            nameController.text.trim(),
+                           redirect?? ' '
                       );
                       }
                     },

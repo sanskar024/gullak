@@ -9,6 +9,7 @@ import 'package:get/get.dart';
 import 'package:cluckandegg/models/category_model.dart';
 import 'package:cluckandegg/models/product_model.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../utils/snackbar.dart';
 
@@ -316,22 +317,39 @@ class HomePageController extends GetxController {
 
   Future<void> getProductIdsFromCart() async {
     String? uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid == null) return;
 
-    DocumentSnapshot doc = await FirebaseFirestore.instance
-        .collection('cart')
-        .doc(uid)
-        .get();
+    if (uid == null) {
+      // 🔹 Guest user → fetch from SharedPreferences
+      final prefs = await SharedPreferences.getInstance();
+      final cartData = prefs.getStringList('guest_cart') ?? [];
 
-    if (!doc.exists) return;
+      List<Map<String, dynamic>> products = cartData.map((item) {
+        final decoded = jsonDecode(item);
+        return {
+          'id': decoded['id'].toString(),
+          'count': decoded['count'] ?? 1,
+        };
+      }).toList();
+
+      cartProductList.value = products;
+      return;
+    }
+
+    // 🔹 Logged-in user → fetch from Firestore
+    DocumentSnapshot doc =
+    await FirebaseFirestore.instance.collection('cart').doc(uid).get();
+
+    if (!doc.exists) {
+      cartProductList.value = [];
+      return;
+    }
 
     List<dynamic> cartItems = doc.get('cart_items');
 
-    // Map each item to a clean Map<String, dynamic>
     List<Map<String, dynamic>> products = cartItems.map((item) {
       return {
         'id': item['id'].toString(),
-        'count': item['count'] ?? 1
+        'count': item['count'] ?? 1,
       };
     }).toList();
 

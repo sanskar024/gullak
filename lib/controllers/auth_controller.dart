@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cluckandegg/controllers/cart_controller.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +15,9 @@ import 'package:cluckandegg/screens/verify_email_screen.dart';
 import 'package:cluckandegg/utils/snackbar.dart';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../screens/cart_screen.dart';
 
 
 
@@ -26,7 +32,8 @@ class AuthController extends GetxController
   var nameUser="";
   var mobileuser="";
   var emailUser="";
-
+  var appontroller=Get.find<AppScreenController>();
+  var cartcontroller=Get.find<CartController>();
  /* Future<void> askLocationPermission() async {
     var status = await Permission.location.request();
     if (status.isGranted) {
@@ -114,7 +121,7 @@ class AuthController extends GetxController
 
 
 
-  Future<void> login(String email, String password, BuildContext context) async {
+  Future<void> login(String email, String password, BuildContext context,String redirect) async {
     if (!isValidEmail(email)) {
       snackBarMsg("Invalid Email ,Please enter a valid email address");
       return;
@@ -125,13 +132,24 @@ class AuthController extends GetxController
       return;
     }
 
+
     try {
       isLoading.value = true;
       await _auth.signInWithEmailAndPassword(email: email, password: password);
+      await mergeGuestCartToFirestore();
+      await cartcontroller.fetchCartItems();
       saveUserFCMToken();
    //   await askLocationPermission();
-      saveUserFCMToken();
-      Get.offAll(()=>HomeMenu());
+
+      if (redirect == "cart") {
+        // Navigate to CartScreen after login
+        appontroller.selectedMenu.value=3;
+
+        Get.offAll(() => HomeMenu());
+      } else {
+
+        Get.offAll(() => HomeMenu());
+      }
     } catch (e) {
       snackBarMsg("User not Found");
     } finally {
@@ -296,6 +314,7 @@ class AuthController extends GetxController
   }
 
   Future<void> logout(var context) async {
+    appontroller.selectedMenu.value=0;
     await _auth.signOut();
     //ScaffoldMessenger.of(context).showSnackBar(
     //  SnackBar(content: Text("Logged out successfully")),
@@ -334,7 +353,7 @@ class AuthController extends GetxController
   }
 
   Future<void> signUpWithEmailAndPassword(
-      String email, String password, String phoneNumber, String name) async
+      String email, String password, String phoneNumber, String name,String redirect) async
   {
     try {
       isLoading.value = true;
@@ -347,7 +366,19 @@ class AuthController extends GetxController
 
       print("✅ Email account created: ${emailUser.user?.uid}");
      await  storeUserDetails(name: name, email: email, mobile: phoneNumber);
-      Get.offAll(()=>HomeMenu());
+     await mergeGuestCartToFirestore();
+      await cartcontroller.fetchCartItems();
+
+      if (redirect == "cart") {
+        // Navigate to CartScreen after login
+        appontroller.selectedMenu.value=3;
+
+        Get.offAll(() => HomeMenu());
+      } else {
+
+        Get.offAll(() => HomeMenu());
+      }
+
 
       // Step 2: Send OTP for phone verification
     //  await sendOTP(phoneNumber, isLogin: false, emailUser: emailUser);
@@ -357,6 +388,42 @@ class AuthController extends GetxController
       isLoading.value = false;
     }
   }
+
+  Future<void> mergeGuestCartToFirestore() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return; // safety check
+
+    final prefs = await SharedPreferences.getInstance();
+    final guestCartData = prefs.getStringList('guest_cart') ?? [];
+
+    if (guestCartData.isEmpty) return; // nothing to merge
+
+    final cartRef = FirebaseFirestore.instance.collection('cart').doc(uid);
+
+    try {
+      // Convert JSON strings to Map
+      final cartItems = guestCartData.map((e) => jsonDecode(e)).toList();
+
+      // Add all items to Firestore
+      await cartRef.set({
+        'cart_items': FieldValue.arrayUnion(cartItems),
+      }, SetOptions(merge: true));
+
+      // Clear guest cart from SharedPreferences
+      await prefs.remove('guest_cart');
+
+      // Optional: update reactive variable for badge
+      guestcartsize.value = 0;
+
+      // Optional: fetch updated cart for UI
+     // cartcontroller.fetchCartItems();
+
+      print("Guest cart merged successfully!");
+    } catch (e) {
+      print("Error merging guest cart: $e");
+    }
+  }
+
 
 // ==================== PHONE LOGIN ====================
   Future<void> loginWithPhone(String phoneNumber) async {

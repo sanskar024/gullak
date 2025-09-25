@@ -22,6 +22,7 @@ import 'category_product.dart';
 import 'my_orders_screen.dart';
 
 var cartsize=0.obs;
+var guestcartsize=0.obs;
 class HomeMenu extends StatelessWidget {
   const HomeMenu({super.key});
 
@@ -30,9 +31,9 @@ class HomeMenu extends StatelessWidget {
     var height=MediaQuery.of(context).size.height;
     var width=MediaQuery.of(context).size.width;
     print(FirebaseAuth.instance.currentUser?.uid);
-    final controller = Get.put(AppScreenController());
+    final controller = Get.find<AppScreenController>();
     final homecontroller = Get.put(HomePageController());
-    final cartcontroller=Get.put<CartController>(CartController());
+    final cartcontroller=Get.find<CartController>();
     return Scaffold(
       extendBody: true,
 
@@ -135,9 +136,11 @@ class HomeMenu extends StatelessWidget {
       String label,
       int index,
       AppScreenController controller,
-      ) {
+      )
+  {
     final isSelected = controller.selectedMenu.value == index;
    final cartController=Get.find<CartController>();
+   var user=FirebaseAuth.instance.currentUser;
 
 
 
@@ -177,12 +180,14 @@ class HomeMenu extends StatelessWidget {
                        height: 12,
                        decoration: BoxDecoration(
                          color : Color.fromRGBO(13, 118, 0, 1),
-                       
+
                          shape: BoxShape.circle,
                        ),
                        alignment: Alignment.center,
                        child: Obx(
                          ()=> Text(
+                           (user==null) ?
+                               "${guestcartsize}" :
                            "${cartController.cartItems.length}",
                            style: const TextStyle(
                              color: Colors.white,

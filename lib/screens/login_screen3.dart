@@ -14,6 +14,7 @@ import 'package:cluckandegg/utils/constants.dart';
 import '../controllers/auth_controller.dart';
 import '../utils/app_colors.dart';
 import 'forgot_password.dart';
+import 'home_menu.dart';
 
 class LoginScreen3 extends StatefulWidget
 {
@@ -80,6 +81,8 @@ class _LoginScreen3State extends State<LoginScreen3> {
   }
   @override
   Widget build(BuildContext context) {
+    final args = Get.arguments as Map<String, dynamic>?;
+    final redirect = args?["redirect"];
     final Color mobileColor = _getColor(_isMobileValid, _mobileTouched);
     final Color passwordColor = _getColor(_isPasswordValid, _passwordTouched);
     final double keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
@@ -107,6 +110,26 @@ class _LoginScreen3State extends State<LoginScreen3> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Spacer(),
+                          InkWell(
+                            onTap: ()
+                            {
+                              Get.offAll(()=>HomeMenu());
+
+                            },
+                            child: Row(
+                              children: [
+                                Text("Skip ",style: GoogleFonts.plusJakartaSans(color: Colors.black),),
+                                Icon(Icons.chevron_right)
+                              ],
+                            ),
+                          ),
+
+                        ],
+                      ),
                       const WelcomeHeader(str: 'Login with your credentials',),
                       SizedBox(height: height * 0.15),
 
@@ -237,6 +260,7 @@ class _LoginScreen3State extends State<LoginScreen3> {
                             _mobileController.text.trim(),
                             _passwordController.text.trim(),
                             context,
+                            redirect??''
                           );
                         }
                             : null,

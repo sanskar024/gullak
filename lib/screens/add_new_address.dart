@@ -28,6 +28,7 @@ class _AddAdressScreenState extends State<AddAdressScreen> {
 
   final addressController=Get.put<AddressController>(AddressController());
   List<Map<String, dynamic>> allAddresses = [];
+  Map<String, dynamic>? selectedAddress;
   List<Map<String, dynamic>> filteredAddresses = [];
 
   @override
@@ -225,76 +226,101 @@ class _AddAdressScreenState extends State<AddAdressScreen> {
               _buildHeadings(height,width,context,"Building name, Area, colony *"),
               SizedBox(height: height*0.01,),
               // Building Name Input + Suggestions
-              Stack(
-                children: [
-                  Container(
-                    height: height*0.08,
-                    width: width*0.9,
-                    child: TextField(
-                      controller: addressController.streetController,
-                      decoration: InputDecoration(
-
-                        hintText: 'Enter',
-                        hintStyle: TextStyle(
-                            color: Colors.grey
-                        ),
-                        labelStyle: TextStyle(
-                          color: Colors.grey,
-                        ),
-                        floatingLabelStyle: TextStyle(
-                          color: Colors.grey,
-
-                        ),
-                        isDense: true, // Makes it more compact
-                        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-
-
-                        enabledBorder: OutlineInputBorder(
-                          borderSide: BorderSide(color: Colors.grey, width: 0.8),
-                          borderRadius: BorderRadius.circular(3),
-
-                        ),
-
-
-                        focusedBorder: OutlineInputBorder(
-                          borderSide: BorderSide(color: Colors.grey, width: 1.2),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
+              DropdownButtonFormField<Map<String, dynamic>>(
+                value: selectedAddress,
+                isExpanded: true,
+                hint: const Text(
+                  "Select address",
+                  style: TextStyle(color: Colors.grey),
+                ),
+                items: allAddresses.map((addr) {
+                  return DropdownMenuItem<Map<String, dynamic>>(
+                    value: addr,
+                    child: Text( // 👈 only apartment name shown
+                      addr["deliveryLocation"],
+                      style: const TextStyle(fontSize: 14),
                     ),
+                  );
+                }).toList(),
+                onChanged: (addr) {
+                  if (addr != null) {
+                    // Print the full selected object
+                    print("Selected Address: $addr");
+                    print("City: ${addr["city"]}, State: ${addr["state"]}, Pincode: ${addr["pincode"]}");
+
+                    fillAddressFields(addr);
+                    setState(() {
+                      selectedAddress = addr;
+                    });
+                  }
+                },
+                decoration: InputDecoration(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(4),
+                    borderSide: const BorderSide(color: Colors.grey, width: 0.8),
                   ),
-
-                  // Suggestions dropdown
-                  if (filteredAddresses.isNotEmpty)
-                    Container(
-                      margin: EdgeInsets.only(top: height * 0.08),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        border: Border.all(color: Colors.grey.shade300),
-                        borderRadius: BorderRadius.circular(5),
-                      ),
-                      child: ListView.builder(
-                        shrinkWrap: true,
-                        itemCount: filteredAddresses.length,
-                        itemBuilder: (context, index) {
-                          final addr = filteredAddresses[index];
-                          return ListTile(
-                            title: Text(addr["deliveryLocation"]),
-                            subtitle: Text(
-                                "${addr["city"]}, ${addr["state"]}, ${addr["pincode"]}"),
-                            onTap: () => fillAddressFields(addr),
-                          );
-                        },
-                      ),
-                    ),
-                ],
+                ),
               ),
+
+
+              SizedBox(height: height*0.01,),
+
 
 
               Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildHeadings(height,width,context,"House no "),
+                      SizedBox(height: height*0.01,),
+                      Container(
+                        height: height*0.07,
+                        width: width*0.44,
+
+                        child: TextField(
+                          style: TextStyle(
+                            fontSize: height*0.02,
+
+                          ),
+                          controller: addressController.houseController,
+                          decoration: InputDecoration(
+
+                            hintText: 'Enter',
+                            hintStyle: TextStyle(
+                                color: Colors.grey
+                            ),
+                            labelStyle: TextStyle(
+                              color: Colors.grey,
+                            ),
+                            floatingLabelStyle: TextStyle(
+                              color: Colors.grey,
+
+                            ),
+                            isDense: true, // Makes it more compact
+                            contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+
+
+                            enabledBorder: OutlineInputBorder(
+                              borderSide: BorderSide(color: Colors.grey, width: 0.8),
+                              borderRadius: BorderRadius.circular(3),
+
+                            ),
+
+
+                            focusedBorder: OutlineInputBorder(
+                              borderSide: BorderSide(color: Colors.grey, width: 1.2),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(width: width*0.02,),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -343,7 +369,7 @@ class _AddAdressScreenState extends State<AddAdressScreen> {
                       ),
                     ],
                   ),
-                  SizedBox(width: width*0.02,),
+                  /*SizedBox(width: width*0.02,),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -385,7 +411,7 @@ class _AddAdressScreenState extends State<AddAdressScreen> {
                         ),
                       ),
                     ],
-                  ),
+                  ),*/
 
 
                 ],
@@ -499,7 +525,7 @@ class _AddAdressScreenState extends State<AddAdressScreen> {
               SizedBox(height: height*0.01,),
 
 
-              _buildHeadings(height,width,context,"Flat or House no"),
+             /* _buildHeadings(height,width,context,"Flat or House no"),
               SizedBox(height: height*0.01,),
               Container(
                 height: height*0.08,
@@ -585,7 +611,7 @@ class _AddAdressScreenState extends State<AddAdressScreen> {
                     ),
                   ),
                 ),
-              ),
+              ),*/
 
 
         Row(
@@ -626,7 +652,7 @@ class _AddAdressScreenState extends State<AddAdressScreen> {
           ],
         ),
 
-        SizedBox(height: height*0.025,),
+      /*  SizedBox(height: height*0.025,),
               Text('Address type', textAlign: TextAlign.left, style: TextStyle(
                   color: Color.fromRGBO(25, 25, 25, 1),
                   fontFamily: 'Inter',
@@ -666,7 +692,7 @@ class _AddAdressScreenState extends State<AddAdressScreen> {
                     },
                   ),
                 ],
-              ),
+              ),*/
 
               SizedBox(height: height*0.025,),
               InkWell(

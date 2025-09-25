@@ -1,13 +1,18 @@
+import 'package:cluckandegg/screens/signup_screen_email.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:cluckandegg/screens/my_orders_screen.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 
 import '../controllers/auth_controller.dart';
 import '../controllers/profile_controller.dart';
+import '../utils/app_colors.dart';
 import 'home_menu.dart';
+import 'login_screen3.dart';
 
 class ProfileScreen2 extends StatefulWidget
 {
@@ -26,6 +31,7 @@ class _ProfileScreenState2 extends State<ProfileScreen2> {
 
   @override
   Widget build(BuildContext context) {
+    var user=FirebaseAuth.instance.currentUser;
     profileController.getAppVersion();
 
    var height=MediaQuery.of(context).size.height;
@@ -44,7 +50,9 @@ class _ProfileScreenState2 extends State<ProfileScreen2> {
           appController.selectedMenu.value = 0;
         }
       },
-      child: Obx(
+      child:user == null
+          ? _buildProfileLoginPrompt(context) // 🔹 Guest → show login/register prompt
+          :  Obx(
           ()=> Scaffold(
           backgroundColor: (profileController.isLightMode==true)? Colors.white :
           Color(0xff0D0D0D),
@@ -388,4 +396,90 @@ class _ProfileScreenState2 extends State<ProfileScreen2> {
       ),
     );
   }
+  Widget _buildProfileLoginPrompt(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(
+              Icons.person_outline,
+              size: 100,
+              color: Colors.grey,
+            ),
+            const SizedBox(height: 24),
+            Text(
+              "You are not logged in!",
+              style: GoogleFonts.inter(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: Colors.black87,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              "Please login or register to access your profile and settings.",
+              style: GoogleFonts.inter(
+                fontSize: 16,
+                color: Colors.black54,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 32),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {
+                  Get.to(() => SignUpScreen3Email(),
+                      arguments: {"redirect": "profile"});
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primaryGreen,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text(
+                  "Register",
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: () {
+                  Get.to(() => LoginScreen3(),
+                      arguments: {"redirect": "profile"});
+                },
+                style: OutlinedButton.styleFrom(
+                  side: const BorderSide(color: AppColors.primaryGreen, width: 2),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text(
+                  "Login",
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primaryGreen,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
 }

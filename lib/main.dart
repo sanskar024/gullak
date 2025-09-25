@@ -64,7 +64,10 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Get.put(CartController());
+    Get.put(AppScreenController());
     Get.put(AuthController());
+
     Get.put(HomePageController());
     Get.put(MyOrdersController());
 

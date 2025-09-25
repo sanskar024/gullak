@@ -1,3 +1,5 @@
+import 'package:cluckandegg/screens/login_screen3.dart';
+import 'package:cluckandegg/screens/signup_screen_email.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -16,6 +18,8 @@ import '../utils/app_colors.dart';
 import 'address_screen.dart';
 import 'home_menu.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+
+import 'login_screen.dart';
 final CartController controller=Get.put<CartController>(CartController());
 class CartScreen extends StatefulWidget {
   @override
@@ -36,8 +40,10 @@ class _CartScreenState extends State<CartScreen> {
     // Handle move to cart logic
   }
 
+
   @override
   Widget build(BuildContext context) {
+    final user = FirebaseAuth.instance.currentUser;
 
 
     controller.fetchCartItems();
@@ -78,7 +84,9 @@ class _CartScreenState extends State<CartScreen> {
           ),
 
         ),
-        body: Obx(
+        body:user == null
+            ? _buildLoginPrompt(context) // 🔹 Guest → show login/register prompt
+            : Obx(
             ()=> SafeArea(
             child: (controller.cartItems.isEmpty) ?
             Center(
@@ -184,6 +192,87 @@ class _CartScreenState extends State<CartScreen> {
       ),
     );
   }
+  Widget _buildLoginPrompt(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(
+              Icons.shopping_cart_outlined,
+              size: 100,
+              color: Colors.grey,
+            ),
+            const SizedBox(height: 24),
+             Text(
+              "Your cart is empty!",
+              style: GoogleFonts.inter(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: Colors.black87,
+              ),
+            ),
+            const SizedBox(height: 12),
+             Text(
+              "Please login or register to view your cart and continue shopping.",
+              style: GoogleFonts.inter(
+                fontSize: 16,
+                color: Colors.black54,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 32),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {
+                  Get.to(() => SignUpScreen3Email(),
+                      arguments: {"redirect": "cart"});
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primaryGreen,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text(
+                  "Register",
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold,color: Colors.white),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: () {
+                  Get.to(() => LoginScreen3(), arguments: {"redirect": "cart"});
+                },
+                style: OutlinedButton.styleFrom(
+                  side: const BorderSide(color: AppColors.primaryGreen, width: 2),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text(
+                  "Login",
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primaryGreen,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildcartItemsText(height, width, context)
   {
     return Padding(
@@ -990,8 +1079,11 @@ class _CouponSection extends StatelessWidget {
 }
 
 class PriceSummary extends StatelessWidget {
+
   @override
   Widget build(BuildContext context) {
+
+
     return StreamBuilder<DocumentSnapshot>(
       stream: FirebaseFirestore.instance
           .collection("pricing_details")

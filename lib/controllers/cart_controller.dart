@@ -82,7 +82,7 @@ class CartController extends GetxController {
 
     // ✅ Step 2: Check if user is null
     if (user == null) {
-      print("User not logged in. Skipping fetchCartItems.");
+     // print("User not logged in. Skipping fetchCartItems.");
       return;
     }
 
