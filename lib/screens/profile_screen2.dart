@@ -1,3 +1,4 @@
+import 'package:cluckandegg/screens/settings_screen.dart';
 import 'package:cluckandegg/screens/signup_screen_email.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
@@ -282,6 +283,46 @@ class _ProfileScreenState2 extends State<ProfileScreen2> {
                           Icon(Icons.chevron_right,size: height*0.03,color: (profileController.isLightMode==true)?
                             Colors.black:Colors.white
                             ,)
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(height: height*0.013),
+                Container(
+                  width: width,
+                  height: height*0.09,
+                  decoration: BoxDecoration(
+                      border: Border.all(
+                          color:(profileController.isLightMode==false)?
+                          Colors.white:
+                          Colors.black
+                      )
+                  ),
+                  child:   InkWell(
+                    onTap: ()
+                    {
+                    //  authController.logout(context);
+                      Get.to(()=>SettingsScreen());
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 0,horizontal: 15),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          Text('Settings', textAlign: TextAlign.left, style: TextStyle(
+                              color: (profileController.isLightMode==true)?
+                              Color.fromRGBO(14, 10, 31, 1):
+                              Colors.white,
+                              fontFamily: 'SpaceGrotesk',
+                              fontSize: height*0.02,
+                              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                              fontWeight: FontWeight.normal,
+                              height: 1
+                          ),),
+                          Spacer(),
+                          Icon(Icons.chevron_right,size: height*0.03,color: (profileController.isLightMode==true)?
+                          Colors.black:Colors.white)
                         ],
                       ),
                     ),
