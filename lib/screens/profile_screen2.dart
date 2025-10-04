@@ -299,7 +299,8 @@ class _ProfileScreenState2 extends State<ProfileScreen2> {
                           Colors.black
                       )
                   ),
-                  child:   InkWell(
+                  child:
+                  InkWell(
                     onTap: ()
                     {
                     //  authController.logout(context);

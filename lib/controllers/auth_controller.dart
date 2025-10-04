@@ -382,8 +382,13 @@ class AuthController extends GetxController
 
       // Step 2: Send OTP for phone verification
     //  await sendOTP(phoneNumber, isLogin: false, emailUser: emailUser);
-    } catch (e) {
-      print("❌ Error in email sign up: $e");
+    }
+    //catch (e) {
+      //snackBarMsg("❌ Error in email sign up: ${e.}");
+      //print("❌ Error in email sign up: $e");
+    //}
+    on FirebaseAuthException catch (e) {
+      snackBarMsg("${e.message??''}");
     } finally {
       isLoading.value = false;
     }

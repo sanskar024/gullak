@@ -186,7 +186,7 @@ class PaymentController extends GetxController {
     final now = DateTime.now();
     final deliveryDate = now.add(Duration(days: 3));
     final formattedDate = DateFormat('yyyy-MM-dd').format(deliveryDate);
-    return formattedDate;
+    return '';
   }
 
   String getCurrentDateTime() {
@@ -207,6 +207,7 @@ class PaymentController extends GetxController {
 
       final name = data?['name'] ?? '';
       final email = data?['email'] ?? '';
+
 
       if (defaultAddress.value == null) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -244,41 +245,18 @@ class PaymentController extends GetxController {
           "street": address.street,
           "city": address.city,
           "state": address.state,
+          "email": email,
           "pincode": address.pincode,
           "phone": address.phone,
         },
         "delivery_type": "delivery",
-        "delivery_date": getDeliveryDate(),
-        "delivery_time": "17:11",
+        "delivery_date": "",
+        "delivery_time": "",
         "delivery_date_time": "",
         "created_at": currentdatetime,
         "updated_at": currentdatetime,
         "deliveryman": null,
-        "shop": {
-          "id": 501,
-          "tax": null,
-          "open": false,
-          "visibility": null,
-          "logo_img": "https://foodyman.s3.amazonaws.com/public/images/shops/logo/103-07638671-ccef-4822-806f-74a0a4985021.webp",
-          "avg_rate": 1,
-          "invite_link": "/shop/invitation//link",
-          "translation": {
-            "id": 52,
-            "locale": "en",
-            "title": "Noma Haus",
-          },
-          "locales": [],
-        },
-        "currency": {
-          "id": 2,
-          "symbol": "₹",
-          "title": "RUP",
-          "rate": 1,
-          "default": true,
-          "position": "before",
-          "active": true,
-          "updated_at": currentdatetime,
-        },
+
         "user": {
           "id": uid,
           "firstname": name,
@@ -321,6 +299,7 @@ class PaymentController extends GetxController {
             'product_id': product['id'],
             'status': 'active',
             'quantity': product['count'],
+            'name':product['title'],
             'subtotal': product['count'] * product['price'],
             'updated_at': currentdatetime,
           };

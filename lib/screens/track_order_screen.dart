@@ -1,3 +1,6 @@
+import 'dart:core';
+import 'dart:math';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
@@ -7,6 +10,12 @@ import 'package:intl/intl.dart';
 
 import '../utils/app_colors.dart';
 import 'expandable_item_card2.dart';
+import 'dart:typed_data';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:pdf/pdf.dart';
+import 'package:printing/printing.dart';
 
 class TrackOrderScreen extends StatefulWidget
 {
@@ -114,9 +123,10 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
 
         actions: [
           IconButton(
-            icon: Icon(Icons.search),
-            onPressed: () {
 
+            icon: Icon(Icons.download),
+            onPressed: () async {
+              await _downloadInvoice(context);
             },
           ),
         ],
@@ -153,6 +163,772 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
         ),
       ),
 
+    );
+  }
+
+  Future<void> _downloadInvoice(BuildContext context) async {
+    try {
+      // Show loading
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => const Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+
+      // Generate PDF
+      final pdfBytes = await _generatePdf();
+
+// Close loading
+      Navigator.of(context).pop();
+
+// Direct save/print instead of share
+      await Printing.layoutPdf(
+        onLayout: (PdfPageFormat format) async => pdfBytes,
+        //name: 'invoice_INV-2024-001234.pdf', // optional: gives filename
+      );
+    } catch (e) {
+      Navigator.of(context).pop();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Cannot Download Now')),
+      );
+    }
+  }
+
+  Future<Uint8List> _generatePdf() async {
+    final pdf = pw.Document();
+
+    // Define colors
+    final slateGray800 = PdfColor.fromHex('#1e293b');
+    final slateGray700 = PdfColor.fromHex('#334155');
+    final slateGray300 = PdfColor.fromHex('#cbd5e1');
+    final gray50 = PdfColor.fromHex('#f9fafb');
+    final gray100 = PdfColor.fromHex('#f3f4f6');
+    final gray200 = PdfColor.fromHex('#e5e7eb');
+    final gray600 = PdfColor.fromHex('#4b5563');
+    final gray700 = PdfColor.fromHex('#374151');
+    final gray900 = PdfColor.fromHex('#111827');
+    final green100 = PdfColor.fromHex('#dcfce7');
+    final green700 = PdfColor.fromHex('#15803d');
+    final now = DateTime.now();
+    var order = widget.order ?? {};
+    final random = Random().nextInt(9999); // 0–9999 random code
+
+// Invoice number
+    String datePart =
+        "${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}";
+    String milliPart = now.millisecondsSinceEpoch.toString();
+    String lastFive1 = milliPart.substring(milliPart.length - 5);
+
+    String invoice = "INV-$datePart-$lastFive1";
+// Current date
+    String date =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}";
+
+// Order ID (last 5 chars)
+    String rawId = (order['id'] ?? '').toString();
+    String lastFive2 =
+    rawId.length > 5 ? rawId.substring(rawId.length - 5) : rawId;
+    String orderId = "ORD-$lastFive2";
+
+// Delivery details
+    String deliverydate = (order['delivery_date'] ?? '').toString();
+    String deliverytime = (order['delivery_time'] ?? '').toString();
+
+// Payment details
+    String paymenetmethod =
+    (order['payment_type'] ?? '').toString() == "Pay Online"
+        ? "UPI"
+        : "Cash On Delivery";
+    String paymentstatus =
+    paymenetmethod == "UPI" ? "Paid" : "Not Paid";
+
+// Customer details
+    String customername =
+    (order['address']?['name'] ?? '').toString();
+    String email = (order['address']?['email'] ?? '').toString();
+    String phone = (order['address']?['phone'] ?? '').toString();
+
+// Address construction
+    var address = order['address'] ?? {};
+    List<String> parts = [];
+
+// House
+    if ((address['house'] ?? '').toString().trim().isNotEmpty) {
+      parts.add(address['house'].toString());
+    }
+// Landmark
+    if ((address['landmark'] ?? '').toString().trim().isNotEmpty) {
+      parts.add(address['landmark'].toString());
+    }
+// Street
+    if ((address['street'] ?? '').toString().trim().isNotEmpty) {
+      parts.add(address['street'].toString());
+    }
+
+// City + State
+    String cityState = '';
+    if ((address['city'] ?? '').toString().trim().isNotEmpty) {
+      cityState += address['city'].toString();
+    }
+    if ((address['state'] ?? '').toString().trim().isNotEmpty) {
+      if (cityState.isNotEmpty) cityState += ', ';
+      cityState += address['state'].toString();
+    }
+    if (cityState.isNotEmpty) {
+      parts.add(cityState);
+    }
+
+// Pincode
+    if ((address['pincode'] ?? '').toString().trim().isNotEmpty) {
+      parts.add(address['pincode'].toString());
+    }
+
+// Final joined address
+    String customerAddress = parts.join(', ');
+
+//
+    double subtotal = double.tryParse(order['products_price']?.toString() ?? '0') ?? 0.0;
+    double othercharges = double.tryParse(order['other_charges']?.toString() ?? '0') ?? 0.0;
+    double totalamount = double.tryParse(order['total_price']?.toString() ?? '0') ?? 0.0;
+
+// ---- Firestore Items ----
+    Future<List<Map<String, dynamic>>> fetchOrderItems(String orderId) async {
+      final itemsSnapshot = await FirebaseFirestore.instance
+          .collection('p_order_items')
+          .where('order_id', isEqualTo: orderId)
+          .get();
+
+      List<Map<String, dynamic>> items = itemsSnapshot.docs.map((doc) {
+        final data = doc.data();
+
+        int quantity = int.tryParse((data['quantity'] ?? 0).toString()) ?? 0;
+        double subtotal =
+            double.tryParse((data['subtotal'] ?? 0).toString()) ?? 0.0;
+
+        // Calculate unitPrice safely
+        double unitPrice = quantity > 0 ? subtotal / quantity : 0.0;
+
+        return {
+          'name': (data['name'] ?? '').toString(),
+          'quantity': quantity,
+          'unitPrice': unitPrice,
+          'total': subtotal,
+        };
+      }).toList();
+
+      return items;
+    }
+
+// Usage
+    List<Map<String, dynamic>> items = await fetchOrderItems(rawId);
+
+
+
+
+
+
+
+
+    final invoiceData = {
+      'invoiceNumber': invoice,
+      'date': date,
+      'orderId': orderId,
+      'deliveryDate': deliverydate,
+      'deliveryTime':  deliverytime,
+      'paymentMethod': paymenetmethod,
+      'paymentStatus': paymentstatus,
+      'customerName':  customername,
+      'customerPhone': phone,
+      'customerEmail': email,
+      'customerAddress':
+         customerAddress,
+      'items': items,
+      'subtotal': subtotal,
+      'otherCharges': othercharges,
+      'finalTotal': totalamount,
+    };
+
+    final imageData = await rootBundle.load('assets/icons/cluck.jpeg'); // your JPEG path
+    final image = pw.MemoryImage(Uint8List.view(imageData.buffer));
+    final phoneBytes = await rootBundle.load('assets/icons/phone.png');
+    final phoneImage = pw.MemoryImage(Uint8List.view(phoneBytes.buffer));
+    final emailBytes = await rootBundle.load('assets/icons/email.png');
+    final emailImage = pw.MemoryImage(Uint8List.view(emailBytes.buffer));
+    final clockBytes = await rootBundle.load('assets/icons/clock.png');
+    final clockImage = pw.MemoryImage(Uint8List.view(clockBytes.buffer));
+
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: pw.EdgeInsets.zero,
+        build: (context) => [
+          // Header Section
+          pw.Container(
+            color: slateGray800,
+            padding: const pw.EdgeInsets.all(32),
+            child: pw.Row(
+              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+              children: [
+                pw.Row(
+                  children: [
+                    pw.Container(
+                      width: 56,
+                      height: 56,
+                      decoration: pw.BoxDecoration(
+                        color: PdfColors.white,
+                        borderRadius: pw.BorderRadius.circular(28),
+                      ),
+                      child: pw.Center(
+                        child: pw.Image(
+                          image,
+                        ),
+                      ),
+                    ),
+                    pw.SizedBox(width: 16),
+                    pw.Column(
+                      crossAxisAlignment: pw.CrossAxisAlignment.start,
+                      children: [
+                        pw.Text(
+                          'Cluck & Egg',
+                          style: pw.TextStyle(
+                            fontSize: 24,
+                            fontWeight: pw.FontWeight.bold,
+                            color: PdfColors.white,
+                          ),
+                        ),
+                        pw.SizedBox(height: 4),
+                        pw.Text(
+                          'Fresh - Natural - Delivered',
+                          style: pw.TextStyle(fontSize: 12, color: slateGray300),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.end,
+                  children: [
+                    pw.Text(
+                      'INVOICE',
+                      style: pw.TextStyle(
+                        fontSize: 28,
+                        fontWeight: pw.FontWeight.bold,
+                        color: PdfColors.white,
+                      ),
+                    ),
+                    pw.SizedBox(height: 4),
+                    pw.Text(
+                      '#${invoiceData['invoiceNumber']}',
+                      style: pw.TextStyle(fontSize: 12, color: slateGray300),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+
+          // Company Info Bar
+          pw.Container(
+            color: slateGray700,
+            padding: const pw.EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+            child: pw.Row(
+              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+              children: [
+                pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Text(
+                      'Cluck & Egg Fresh Foods Pvt. Ltd.',
+                      style: pw.TextStyle(
+                        fontSize: 11,
+                        fontWeight: pw.FontWeight.bold,
+                        color: PdfColors.white,
+                      ),
+                    ),
+                    pw.SizedBox(height: 4),
+                    pw.Row(
+                      crossAxisAlignment: pw.CrossAxisAlignment.center,
+                      children: [
+                        pw.Image(phoneImage, width: 12, height: 12), // phone icon
+                        pw.SizedBox(width: 5),
+                        pw.Text(
+                          '+91 80 2345 6789',
+                          style: pw.TextStyle(fontSize: 10, color: PdfColors.grey600),
+                        ),
+                      ],
+                    ),
+                    pw.Row(
+                      crossAxisAlignment: pw.CrossAxisAlignment.center,
+                      children: [
+                        pw.Image(emailImage, width: 12, height: 12), // phone icon
+                        pw.SizedBox(width: 5),
+                        pw.Text(
+                          'orders@cluckandegg.com',
+                          style: pw.TextStyle(fontSize: 10, color: PdfColors.grey600),
+                        ),
+                      ],
+                    ),
+
+
+                  ],
+                ),
+                pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.end,
+                  children: [
+                    pw.Row(
+                      children: [
+                        pw.Text('Invoice Date: ',
+                            style: pw.TextStyle(
+                                fontSize: 10,
+                                fontWeight: pw.FontWeight.bold,
+                                color: PdfColors.white)),
+                        pw.Text(invoiceData['date'] as String,
+                            style: pw.TextStyle(fontSize: 10, color: slateGray300)),
+                      ],
+                    ),
+                    pw.SizedBox(height: 4),
+                    pw.Row(
+                      children: [
+                        pw.Text('Order ID: ',
+                            style: pw.TextStyle(
+                                fontSize: 10,
+                                fontWeight: pw.FontWeight.bold,
+                                color: PdfColors.white)),
+                        pw.Text(invoiceData['orderId'] as String,
+                            style: pw.TextStyle(fontSize: 10, color: slateGray300)),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+
+          // Customer & Delivery Details
+          pw.Container(
+            padding: const pw.EdgeInsets.all(32),
+            decoration: pw.BoxDecoration(
+              border: pw.Border(bottom: pw.BorderSide(color: gray200, width: 1)),
+            ),
+            child: pw.Row(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.Expanded(
+                  child: pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    children: [
+                      pw.Text('Customer Details',
+                          style: pw.TextStyle(
+                              fontSize: 12,
+                              fontWeight: pw.FontWeight.bold,
+                              color: gray900)),
+                      pw.SizedBox(height: 16),
+                      _buildDetailRow('Name:', invoiceData['customerName'] as String,
+                          gray600, gray900),
+                      pw.SizedBox(height: 8),
+                      _buildDetailRow('Phone:', invoiceData['customerPhone'] as String,
+                          gray600, gray900),
+                      pw.SizedBox(height: 8),
+                      _buildDetailRow('Email:', invoiceData['customerEmail'] as String,
+                          gray600, gray900),
+                      pw.SizedBox(height: 8),
+                      _buildDetailRow('Address:',
+                          invoiceData['customerAddress'] as String, gray600, gray900),
+                    ],
+                  ),
+                ),
+                pw.SizedBox(width: 32),
+                pw.Expanded(
+                  child: pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    children: [
+                      pw.Text('Delivery Information',
+                          style: pw.TextStyle(
+                              fontSize: 12,
+                              fontWeight: pw.FontWeight.bold,
+                              color: gray900)),
+                      pw.SizedBox(height: 16),
+                      _buildSimpleRow('Delivery Date:',
+                          invoiceData['deliveryDate'] as String, gray600, gray900),
+                      pw.SizedBox(height: 8),
+                      _buildSimpleRow('Time Slot:',
+                          invoiceData['deliveryTime'] as String, gray600, gray900),
+                      pw.SizedBox(height: 8),
+                      _buildSimpleRow('Payment Method:',
+                          invoiceData['paymentMethod'] as String, gray600, gray900),
+                      pw.SizedBox(height: 8),
+                      pw.Row(
+                        children: [
+                          pw.Text('Payment Status:',
+                              style: pw.TextStyle(fontSize: 10, color: gray600)),
+                          pw.SizedBox(width: 8),
+                          pw.Container(
+                            padding: const pw.EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 4),
+                            decoration: pw.BoxDecoration(
+                              color: green100,
+                              borderRadius: pw.BorderRadius.circular(4),
+                            ),
+                            child: pw.Text(
+                              invoiceData['paymentStatus'] as String,
+                              style: pw.TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: pw.FontWeight.bold,
+                                  color: green700),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Order Summary
+          pw.Container(
+            padding: const pw.EdgeInsets.all(32),
+            child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.Text('Order Summary',
+                    style: pw.TextStyle(
+                        fontSize: 12, fontWeight: pw.FontWeight.bold, color: gray900)),
+                pw.SizedBox(height: 24),
+
+                // Items Table
+                pw.Table(
+                  border: pw.TableBorder(
+                    bottom: pw.BorderSide(color: gray200, width: 2),
+                    horizontalInside: pw.BorderSide(color: gray100, width: 1),
+                  ),
+                  columnWidths: {
+                    0: const pw.FlexColumnWidth(3),
+                    1: const pw.FixedColumnWidth(60),
+                    2: const pw.FixedColumnWidth(80),
+                    3: const pw.FixedColumnWidth(80),
+                  },
+                  children: [
+                    pw.TableRow(
+                      decoration: pw.BoxDecoration(
+                        border: pw.Border(
+                            bottom: pw.BorderSide(color: gray200, width: 2)),
+                      ),
+                      children: [
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.symmetric(vertical: 12),
+                          child: pw.Text('Item Description',
+                              style: pw.TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: pw.FontWeight.bold,
+                                  color: gray700)),
+                        ),
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.symmetric(vertical: 12),
+                          child: pw.Text('Qty',
+                              textAlign: pw.TextAlign.center,
+                              style: pw.TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: pw.FontWeight.bold,
+                                  color: gray700)),
+                        ),
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.symmetric(vertical: 12),
+                          child: pw.Text('Unit Price',
+                              textAlign: pw.TextAlign.right,
+                              style: pw.TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: pw.FontWeight.bold,
+                                  color: gray700)),
+                        ),
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.symmetric(vertical: 12),
+                          child: pw.Text('Amount',
+                              textAlign: pw.TextAlign.right,
+                              style: pw.TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: pw.FontWeight.bold,
+                                  color: gray700)),
+                        ),
+                      ],
+                    ),
+                    ...(invoiceData['items'] as List).map((item) => pw.TableRow(
+                      children: [
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.symmetric(vertical: 16),
+                          child: pw.Text(item['name'],
+                              style: pw.TextStyle(fontSize: 10, color: gray900)),
+                        ),
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.symmetric(vertical: 16),
+                          child: pw.Text('${item['quantity']}',
+                              textAlign: pw.TextAlign.center,
+                              style: pw.TextStyle(fontSize: 10, color: gray700)),
+                        ),
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.symmetric(vertical: 16),
+                          child: pw.Text('${item['unitPrice'].toInt()}',
+                              textAlign: pw.TextAlign.right,
+                              style: pw.TextStyle(fontSize: 10, color: gray700)),
+                        ),
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.symmetric(vertical: 16),
+                          child: pw.Text('${item['total'].toInt()}',
+                              textAlign: pw.TextAlign.right,
+                              style: pw.TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: pw.FontWeight.bold,
+                                  color: gray900)),
+                        ),
+                      ],
+                    )),
+                  ],
+                ),
+
+                pw.SizedBox(height: 32),
+
+                // Totals Section
+                pw.Align(
+                  alignment: pw.Alignment.centerLeft,
+                  child: pw.Container(
+                    // width: 250,
+                    child: pw.Column(
+                      children: [
+                        _buildTotalRow('Subtotal:',
+                            '${(invoiceData['subtotal'] as double).toInt()}',
+                            gray600, gray900, false),
+                        pw.SizedBox(height: 8),
+                        _buildTotalRow('Other Charges:',
+                            '${(invoiceData['otherCharges'] as double).toInt()}',
+                            gray600, gray900, false),
+                        pw.SizedBox(height: 16),
+                        pw.Container(
+                          decoration: pw.BoxDecoration(
+                            border: pw.Border(
+                                top: pw.BorderSide(color: gray200, width: 1)),
+                          ),
+                          padding: const pw.EdgeInsets.only(top: 16),
+                          child: _buildTotalRow('Final Total:',
+                              '${(invoiceData['finalTotal'] as double).toInt()}',
+                              gray900, slateGray700, true),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Footer Information
+          pw.Container(
+            color: gray50,
+            padding: const pw.EdgeInsets.all(32),
+            child: pw.Column(
+              children: [
+                pw.Row(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Expanded(
+                      child: pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: [
+                          pw.Text('Customer Support',
+                              style: pw.TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: pw.FontWeight.bold,
+                                  color: gray900)),
+                          pw.SizedBox(height: 12),
+                          pw.Row(
+                            crossAxisAlignment: pw.CrossAxisAlignment.center,
+                            children: [
+                              pw.Image(phoneImage, width: 12, height: 12), // phone icon
+                              pw.SizedBox(width: 5),
+                              pw.Text(
+                                '+91 80 2345 6789',
+                                style: pw.TextStyle(fontSize: 10, color: PdfColors.grey600),
+                              ),
+                            ],
+                          ),
+                          pw.SizedBox(height: 4),
+                          pw.Row(
+                            crossAxisAlignment: pw.CrossAxisAlignment.center,
+                            children: [
+                              pw.Image(emailImage, width: 12, height: 12), // phone icon
+                              pw.SizedBox(width: 5),
+                              pw.Text(
+                                'orders@cluckandegg.com',
+                                style: pw.TextStyle(fontSize: 10, color: PdfColors.grey600),
+                              ),
+                            ],
+                          ),
+                          pw.SizedBox(height: 4),
+                          pw.Row(
+                            crossAxisAlignment: pw.CrossAxisAlignment.center,
+                            children: [
+                              pw.Image(clockImage, width: 12, height: 12), // phone icon
+                              pw.SizedBox(width: 5),
+                              pw.Text(
+                                'Mon-Sun: 6:00 AM - 10:00 PM',
+                                style: pw.TextStyle(fontSize: 10, color: PdfColors.grey600),
+                              ),
+                            ],
+                          ),
+
+                        ],
+                      ),
+                    ),
+                    pw.SizedBox(width: 32),
+                    pw.Expanded(
+                      child: pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: [
+                          pw.Text('Terms & Policies',
+                              style: pw.TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: pw.FontWeight.bold,
+                                  color: gray900)),
+                          pw.SizedBox(height: 12),
+                          pw.Text('- Quality guarantee on all fresh products',
+                              style: pw.TextStyle(fontSize: 10, color: gray600)),
+                          pw.SizedBox(height: 4),
+                          pw.Text('- Fresh delivery within specified time slots',
+                              style: pw.TextStyle(fontSize: 10, color: gray600)),
+                          pw.SizedBox(height: 4),
+                          pw.Text('-  Temperature controlled transportation',
+                              style: pw.TextStyle(fontSize: 10, color: gray600)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                pw.SizedBox(height: 32),
+
+                // Thank You Message
+                pw.Container(
+                  padding: const pw.EdgeInsets.all(24),
+                  decoration: pw.BoxDecoration(
+                    color: PdfColors.white,
+                    borderRadius: pw.BorderRadius.circular(4),
+                    border: pw.Border.all(color: gray200),
+                  ),
+                  child: pw.Column(
+                    children: [
+                      pw.Row(
+                          mainAxisAlignment: pw.MainAxisAlignment.center,
+                          children:
+                          [
+                            pw.Text('Thank you for ordering with Cluck & Egg! ',
+                                style: pw.TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: pw.FontWeight.bold,
+                                    color: slateGray700)),
+                            pw.Image(
+                                image,
+                                height: 30,
+                                width: 30
+                            ),
+                          ]
+                      ),
+
+
+                      pw.SizedBox(height: 4),
+
+                      pw.Text('Fresh quality delivered to your doorstep',
+                          style: pw.TextStyle(fontSize: 10, color: gray600)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Final Footer
+          pw.Container(
+            color: slateGray800,
+            padding: const pw.EdgeInsets.all(24),
+            child: pw.Column(
+              children: [
+                pw.Text('Farm Fresh - Naturally Raised - Ethically Sourced',
+                    style: pw.TextStyle(
+                        fontSize: 11,
+                        fontWeight: pw.FontWeight.bold,
+                        color: PdfColors.white)),
+                pw.SizedBox(height: 8),
+                pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.center,
+                  children: [
+                    pw.Text('www.cluckandegg.com',
+                        style: pw.TextStyle(fontSize: 10, color: slateGray300)),
+                    pw.SizedBox(width: 24),
+                    pw.Text('Download our app',
+                        style: pw.TextStyle(fontSize: 10, color: slateGray300)),
+                    pw.SizedBox(width: 24),
+                    pw.Text('@CluckAndEggFresh',
+                        style: pw.TextStyle(fontSize: 10, color: slateGray300)),
+                  ],
+                ),
+                pw.SizedBox(height: 8),
+                pw.Text('This is a digitally generated invoice.',
+                    style: pw.TextStyle(
+                        fontSize: 9, color: PdfColor.fromHex('#94a3b8'))),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return pdf.save();
+  }
+
+  pw.Widget _buildDetailRow(
+      String label, String value, PdfColor labelColor, PdfColor valueColor) {
+    return pw.Row(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.Container(
+          width: 70,
+          child: pw.Text(label, style: pw.TextStyle(fontSize: 10, color: labelColor)),
+        ),
+        pw.Expanded(
+          child: pw.Text(value, style: pw.TextStyle(fontSize: 10, color: valueColor)),
+        ),
+      ],
+    );
+  }
+
+  pw.Widget _buildSimpleRow(
+      String label, String value, PdfColor labelColor, PdfColor valueColor) {
+    return pw.Row(
+      children: [
+        pw.Text(label, style: pw.TextStyle(fontSize: 10, color: labelColor)),
+        pw.SizedBox(width: 8),
+        pw.Text(value, style: pw.TextStyle(fontSize: 10, color: valueColor)),
+      ],
+    );
+  }
+
+  pw.Widget _buildTotalRow(String label, String value, PdfColor labelColor,
+      PdfColor valueColor, bool isBold) {
+    return pw.Row(
+      mainAxisAlignment: pw.MainAxisAlignment.start,
+      children: [
+        pw.Text(label,
+            style: pw.TextStyle(
+                fontSize: isBold ? 11 : 10,
+                fontWeight: isBold ? pw.FontWeight.bold : pw.FontWeight.normal,
+                color: labelColor)),
+        pw.Spacer(),
+        pw.Text(value,
+            style: pw.TextStyle(
+                fontSize: isBold ? 11 : 10,
+                fontWeight: isBold ? pw.FontWeight.bold : pw.FontWeight.normal,
+                color: valueColor)),
+      ],
     );
   }
 

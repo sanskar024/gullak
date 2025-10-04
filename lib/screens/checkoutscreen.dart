@@ -54,32 +54,31 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             fontWeight: FontWeight.w500,
             height: 1
         ),),
+        centerTitle: false,
       ),
      body:  Stack(
         children: [
           Padding(
-            padding: EdgeInsets.only(bottom:height*0.14), // Leave space for fixed bottom
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Divider(color: Colors.black.withOpacity(0.2), thickness: 0.7),
-                  _buildChooseAddress(context, height, width),
-                  SizedBox(height: height * 0.01),
-                  _buildplus20(height, width, context),
-                  SizedBox(height: height * 0.02),
-                  PriceSummary2(),
-                  SizedBox(height: height * 0.02),
-                 _buildPaymentOptions(height, width, context),
-
-                 SizedBox(height: height * 0.08), // Optional extra space at end
-                ],
-              ),
+            padding: EdgeInsets.only(bottom: height * 0),
+            child: ListView(
+              padding: EdgeInsets.zero,
+              children: [
+                Divider(color: Colors.black.withOpacity(0.2), thickness: 0.7),
+                _buildChooseAddress(context, height, width),
+                SizedBox(height: height * 0.01),
+              _buildplus20(height, width, context),
+                SizedBox(height: height * 0.02),
+                PriceSummary2(),
+                SizedBox(height: height * 0.02),
+             _buildPaymentOptions(height, width, context),
+                SizedBox(height: height * 0.1),
+              ],
             ),
           ),
 
+
           // Fixed at bottom
-          Positioned(
+        Positioned(
             left: 0,
             right: 0,
             bottom: 0,
@@ -119,12 +118,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         border: Border(
-          top: BorderSide(color: Colors.grey.withOpacity(0.3), width: 2),
+         top: BorderSide(color: Colors.grey.withOpacity(0.3), width: 2),
           bottom: BorderSide(color: Colors.grey.withOpacity(0.3), width: 2),
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.only(left: 8,top: 8,bottom: 0),
+        padding: const EdgeInsets.only(left: 15,top: 8,bottom: 0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -151,7 +150,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     fontSize: 14
                   ),),
                   shape: RoundedRectangleBorder(
-                    side: BorderSide(color: AppColors.primaryGreen),
+              //      side: BorderSide(color: AppColors.primaryGreen),
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
@@ -172,7 +171,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     fontSize: 14
                   )),
                   shape: RoundedRectangleBorder(
-                    side: BorderSide(color: AppColors.primaryGreen),
+            //        side: BorderSide(color: AppColors.primaryGreen),
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
@@ -222,7 +221,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
            child: Column(
              crossAxisAlignment: CrossAxisAlignment.start,
              children: [
-               Text(
+              Text(
                  'Shipping Address',
                  textAlign: TextAlign.left,
                  style: TextStyle(
@@ -935,7 +934,7 @@ class PriceSummary2 extends StatelessWidget {
         var shippingStrikedFee = data["shipping_fee"]["striked_fee"] ?? 0;
 
         return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
           child: Container(
             decoration: BoxDecoration(
                 color: Colors.white,
