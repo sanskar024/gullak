@@ -885,12 +885,14 @@ class _ProceedToBuySection2State extends State<ProceedToBuySection2> {
     // Do something when external wallet is selected
     print('External Wallet: ${response.walletName}');
   }
+  //rzp_live_RQdbCRwwVpL1ZG	0x4KIDNXuzt6nNqKVIonlInJ
+
 
   void _openCheckout(int price) {
     var options = {
       'key':
       //'rzp_test_4TrNSHC7GEqBeY',
-      'rzp_test_RDQerAiQvjmnMM',
+      'rzp_live_RQdbCRwwVpL1ZG',
       // Replace with your Razorpay API Key
       'amount': price*100, // Amount in paise (₹500)
       'name': 'Cluck And Egg',
