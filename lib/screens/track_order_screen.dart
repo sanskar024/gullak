@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:intl/intl.dart';
 
+import '../utils/app_colors.dart';
 import 'expandable_item_card2.dart';
 
 class TrackOrderScreen extends StatefulWidget
@@ -132,7 +133,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
             //Divider(),
            // _buildNeedHelp(height,width,context,Colors.green),
           //  Divider(),
-           orderTrackingForSTream(height, width, widget.order['id'], currentstep),
+           orderTrackingForStream(height, width, widget.order['id'], currentstep),
           //  _buildOrderTracking(height,width,context),
             Divider(),
             _buildOrderDetails(height,width,context),
@@ -224,12 +225,12 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                       width: 24,
                       height: 24,
                       decoration: BoxDecoration(
-                        color: isCompleted ? Color.fromRGBO(13, 118, 0, 1) : Colors.white,
+                        color: isCompleted ? AppColors.primaryGreen : Colors.white,
                         shape: BoxShape.circle,
                         border: Border.all(
                           width: 2,
                           color: isCompleted
-                              ? Color.fromRGBO(13, 118, 0, 1)
+                              ? AppColors.primaryGreen
                               : Color.fromRGBO(109, 109, 109, 1),
                         ),
                       ),
@@ -391,7 +392,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                     height: 1
                 ),),
                 SizedBox(width: width*0.02,),
-                Icon(Icons.copy,color:Color.fromRGBO(51, 51, 51, 1),size: height*0.018,)
+
               ],
             ),
           ),
@@ -518,7 +519,9 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              Text('Price (${(widget.order['products'] as Map).length} items )', textAlign: TextAlign.left, style: TextStyle(
+              Text('Price '
+                  '(${(widget.order['order_details_count'])}'
+                  ' items )', textAlign: TextAlign.left, style: TextStyle(
                   color: Color.fromRGBO(25, 25, 25, 1),
                   fontFamily: 'Inter',
                   fontSize: height*0.016,
@@ -541,7 +544,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                       ),
                     ),*/
                     SizedBox(width: width*0.02,),
-                    Text('₹${widget.order['origin_price']-10}',
+                    Text('₹${widget.order['total_price']-10 ?? ' '}',
                       style: TextStyle(
                           fontSize: height*0.016,
                           fontWeight: FontWeight.bold
@@ -678,7 +681,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                     height: 1
                 ),),
                 Spacer(),
-                Text('₹${widget.order['origin_price']}',
+                Text('₹${widget.order['total_price']}',
                   style: TextStyle(
                       fontSize: height*0.023,
                       fontWeight: FontWeight.bold
@@ -1188,33 +1191,28 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
 
     return parts.join(', ');
   }
-  Widget orderTrackingForSTream(height,width,orderId,currentStep)
-  {
+  Widget orderTrackingForStream(double height, double width, String orderId, int currentStep) {
     return StreamBuilder<DocumentSnapshot>(
       stream: FirebaseFirestore.instance
           .collection('p_orders')
-          .doc(FirebaseAuth.instance.currentUser!.uid)
+          .doc(orderId) // listen to order by ID directly
           .snapshots(),
       builder: (context, snapshot) {
-        if (!snapshot.hasData) return CircularProgressIndicator();
+        if (!snapshot.hasData || !snapshot.data!.exists) {
+          return Center(child: CircularProgressIndicator());
+        }
 
-        final orders = snapshot.data!['orders'] as List<dynamic>;
-        final matchedOrder = orders.firstWhere(
-              (o) => o['id'] == orderId,
-          orElse: () => null,
-        );
+        final orderData = snapshot.data!.data() as Map<String, dynamic>;
 
-       // if (matchedOrder == null) return Text("Order not found");
-
-        final orderStatus = matchedOrder['order_status'];
-        final subStatus = matchedOrder['subStatus'];
+        final orderStatus = orderData['order_status'];
+        final subStatus = orderData['subStatus'];
 
         var currentStep = getStepFromStatus(orderStatus, subStatus);
-        currentStep+=1;
-
+        currentStep += 1;
 
         return _buildOrderTracking(height, width, context, currentStep);
       },
     );
   }
+
 }

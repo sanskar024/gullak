@@ -5,9 +5,11 @@ import 'package:get/get_core/src/get_main.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hello_store/controllers/cart_controller.dart';
 import 'package:hello_store/controllers/homepage_controller.dart';
+import 'package:hello_store/controllers/payment_controller.dart';
 import 'package:hello_store/screens/CheckOutScreen.dart';
 import 'package:hello_store/screens/coupon_screen.dart';
 import 'package:hello_store/screens/homepage.dart';
+import 'package:hello_store/utils/snackbar.dart';
 import '../models/cart_item.dart';
 import '../utils/app_colors.dart';
 import 'address_screen.dart';
@@ -22,7 +24,6 @@ class _CartScreenState extends State<CartScreen> {
 
   final CartController controller=Get.find<CartController>();
   final appcontroller = Get.find<AppScreenController>();
-
 
 
   void _handleRemove(CartItem item) {
@@ -68,7 +69,8 @@ class _CartScreenState extends State<CartScreen> {
       ),
       body: Obx(
           ()=> SafeArea(
-          child: (controller.cartItems.isEmpty) ? Center(
+          child: (controller.cartItems.isEmpty) ?
+          Center(
             child: Container(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -254,6 +256,7 @@ class _CartScreenState extends State<CartScreen> {
   }
   Widget _Coupon2(var height,var width)
   {
+
     return Center(
       child: Container(
         width: width*0.93,
@@ -266,13 +269,15 @@ class _CartScreenState extends State<CartScreen> {
          child: Column(
            children: [
              Row(
-               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+               mainAxisAlignment: MainAxisAlignment.start,
                children: [
                  SvgPicture.asset("assets/images/discount_star.svg"),
+                 //SizedBox(width: 12,),
+                SizedBox(width: width*0.029,),
                  Column(
                    crossAxisAlignment: CrossAxisAlignment.start,
                    children: [
-                     Text('Save ₹ 599 more on this order  ', textAlign: TextAlign.left, style: TextStyle(
+                     Text('Save ₹50 on  this order  ', textAlign: TextAlign.left, style: TextStyle(
                          color: Color.fromRGBO(13, 13, 13, 1),
                          fontFamily: 'Inter',
                          fontSize: height*0.016,
@@ -291,20 +296,50 @@ class _CartScreenState extends State<CartScreen> {
 
                    ],
                  ),
+                 Spacer(),
                  InkWell(
                    onTap: ()
                    {
 
+                     if(!controller.isfirstCoupnApplied.value)
+                       {
+                         if(controller.totalPrice.value<500)
+                         {
+                           snackBarMsg("Coupon Applicable for ₹500 or more orders");
+                         }
+                         else
+                         {
+                           controller.isfirstCoupnApplied.value=true;
+                           controller.firstcouponvalue.value=50;
+                           controller.totalcouponvalue.value+=50;
+                         //  controller.totalPrice.value=controller.totalPrice.value-50;
+                           controller.finaltotalPrice.value=controller.finaltotalPrice.value-50;
+                         }
+                       }
+                     else
+                       {
+                         controller.isfirstCoupnApplied.value=false;
+                         controller.firstcouponvalue.value=0;
+                         controller.totalcouponvalue.value-=50;
+                         //   controller.totalPrice.value=controller.totalPrice.value+50;
+                         controller.finaltotalPrice.value=controller.finaltotalPrice.value+50;
+                       }
+
+
                    },
-                   child: Container(
-                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                     decoration: BoxDecoration(
-                       border: Border.all(color: AppColors.primaryGreen),
-                       borderRadius: BorderRadius.circular(8),
-                     ),
-                     child: Text(
-                       'Apply',
-                       style: TextStyle(color: AppColors.primaryGreen,fontSize: height*0.016),
+                   child: Obx(
+                       ()=> Container(
+                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                       decoration: BoxDecoration(
+                         border: Border.all(color: AppColors.primaryGreen),
+                         borderRadius: BorderRadius.circular(8),
+                       ),
+                       child: Text(
+                         (controller.isfirstCoupnApplied.value)?
+                         'Remove':
+                             'Apply',
+                         style: TextStyle(color: AppColors.primaryGreen,fontSize: height*0.016),
+                       ),
                      ),
                    ),
                  ),
@@ -325,7 +360,7 @@ class _CartScreenState extends State<CartScreen> {
                  child: Row(
                    mainAxisAlignment: MainAxisAlignment.center,
                    children: [
-                     Text('View all coupons', textAlign: TextAlign.left, style: TextStyle(
+                     Text('View  other coupons', textAlign: TextAlign.left, style: TextStyle(
                          color: Color.fromRGBO(0, 0, 0, 1),
                          fontFamily: 'Poppins',
                          fontSize: height*0.015,
@@ -395,8 +430,8 @@ class ProductCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        item['title'],
-                        maxLines: 2,
+                       "${item['title']} (${item['variant']})",
+                        maxLines: 4,
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.body(context),
                       ),
@@ -408,10 +443,16 @@ class ProductCard extends StatelessWidget {
                         //ratingsCount:"1.2k"
                       //),
                       const SizedBox(height: 8),
-                      _PriceDisplay(
-                        price:'${item['price'] * item['count']}' ,
-                        originalPrice: '${item['strike_price']?? 0  *item['count']}',
+                      Row(
+                        children: [
+                          _PriceDisplay(
+                            price:'${item['price'] * item['count']}' ,
+                            originalPrice: '${item['strike_price']?? 0  *item['count']}',
+                          ),
+
+                        ],
                       ),
+
                       Row(
                         children: [
                           Spacer(),
@@ -518,7 +559,7 @@ class _PriceDisplay extends StatelessWidget {
     return Row(
       children: [
         Text(
-          price,
+          "₹${price}",
           style: AppTextStyles.price(context),
         ),
         const SizedBox(width: 8),
@@ -831,34 +872,51 @@ class PriceSummary extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Padding(
-                padding: const EdgeInsets.only(left: 16,right: 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Price Details',
-                      style: TextStyle(
-                       fontSize: 14,
-                       fontWeight: FontWeight.w700
+              Obx(
+              ()=> Padding(
+                  padding: const EdgeInsets.only(left: 16,right: 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Price Details',
+                        style: TextStyle(
+                         fontSize: 14,
+                         fontWeight: FontWeight.w700
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    DashedDivider(),
-                    const SizedBox(height: 12),
-                    _buildPriceRow('Price (${controller.cartItems.length} items)', '₹${controller.totalPrice}',null),
-                    //const SizedBox(height: 8),
-                   // _buildPriceRow('Discount', '-₹${controller.discount}', null),
-                    const SizedBox(height: 8),
-                    _buildPriceRow('Platform fee', '₹${controller.platformFee}', null, isUnderlined: true),
-                    const SizedBox(height: 8),
-                    _buildPriceRow('Shipping fee', 'Free ', '-40₹', isUnderlined: true),
-                    const SizedBox(height: 12),
-                    DashedDivider(),
-                    const SizedBox(height: 12),
-                    _buildPriceRow('TOTAL AMOUNT', '₹${controller.finaltotalPrice}', null, isTotal: true),
-                    const SizedBox(height: 12),
-                  ],
+                      const SizedBox(height: 12),
+                      DashedDivider(),
+                      const SizedBox(height: 12),
+                      _buildPriceRow('Price (${controller.cartItems.length} items)', '₹${controller.totalPrice}',null),
+
+                      (controller.isfirstCoupnApplied.value|| controller.issecondCouponApplied.value)?
+                      Column(
+                        children: [
+                          const SizedBox(height: 4),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            children: [
+                              Text('Promo Discount',style: TextStyle(color: Colors.green,fontSize: 11),),
+                              Spacer(),
+                              Text(controller.totalcouponvalue.value.toString(),style: TextStyle(color: Colors.green),)
+                            ],
+                          ),
+                        ],
+                      ):SizedBox.shrink(),
+                      //const SizedBox(height: 8),
+                     // _buildPriceRow('Discount', '-₹${controller.discount}', null),
+                      const SizedBox(height: 8),
+                      _buildPriceRow('Platform fee', '₹${controller.platformFee}', null, isUnderlined: true),
+                      const SizedBox(height: 8),
+                      _buildPriceRow('Shipping fee', 'Free ', '-40₹', isUnderlined: true),
+                      const SizedBox(height: 12),
+                      DashedDivider(),
+                      const SizedBox(height: 12),
+                      _buildPriceRow('TOTAL AMOUNT', '₹${controller.finaltotalPrice}', null, isTotal: true),
+                      const SizedBox(height: 12),
+                    ],
+                  ),
                 ),
               ),
 

@@ -380,7 +380,7 @@ class _AddAdressScreenState extends State<AddAdressScreen> {
               SizedBox(height: height*0.01,),
 
 
-              _buildHeadings(height,width,context,"Flat, House no, building name *"),
+              _buildHeadings(height,width,context,"Flat, House no, building name "),
               SizedBox(height: height*0.01,),
               Container(
                 height: height*0.08,
@@ -728,9 +728,7 @@ class _AddAdressScreenState extends State<AddAdressScreen> {
       return "City cannot be empty.";
     }
 
-    if (addressController.houseController.text.trim().isEmpty) {
-      return "House number cannot be empty.";
-    }
+
 
     if (addressController.streetController.text.trim().isEmpty) {
       return "Area cannot be empty.";
