@@ -230,8 +230,6 @@ class PaymentController extends GetxController {
         "other_charges":cartcontroller.platformFee.value+cartcontroller.ShippingFee.value,
         "total_price": cartcontroller.finaltotalPrice.value,
         "order_details_count": cartcontroller.cartItems.length,
-        "tax": 0,
-        "commission_fee": 10,
         "location": {
           "latitude": latitide,
           "longitude": longitude,
@@ -250,9 +248,9 @@ class PaymentController extends GetxController {
           "phone": address.phone,
         },
         "delivery_type": "delivery",
-        "delivery_date": "",
-        "delivery_time": "",
-        "delivery_date_time": "",
+        //"delivery_date": "",
+        //"delivery_time": "",
+        //"delivery_date_time": "",
         "created_at": currentdatetime,
         "updated_at": currentdatetime,
         "deliveryman": null,
@@ -291,6 +289,42 @@ class PaymentController extends GetxController {
       final uuid = Uuid();
       for (var product in cartcontroller.cartItems) {
         try {
+          // Fetch delivery info for this product
+          DateTime? deliveryDate;
+          String? deliveryTimeStr;
+
+          final deliverySnapshot = await FirebaseFirestore.instance
+              .collection('delivery_schedules')
+              .where('product_ids', arrayContains: product['id'])
+              .get();
+
+          if (deliverySnapshot.docs.isNotEmpty) {
+            final now = DateTime.now();
+
+            for (var doc in deliverySnapshot.docs) {
+              final data = doc.data();
+
+              final orderStart = data['order_start'] as String;
+              final orderEnd = data['order_end'] as String;
+              final deliveryTime = data['delivery_time'] as String;
+              final offset = data['delivery_day_offset'] as int;
+
+              final startParts = orderStart.split(':');
+              final endParts = orderEnd.split(':');
+
+              final startTime = DateTime(now.year, now.month, now.day,
+                  int.parse(startParts[0]), int.parse(startParts[1]));
+              final endTime = DateTime(now.year, now.month, now.day,
+                  int.parse(endParts[0]), int.parse(endParts[1]));
+
+              if (now.isAfter(startTime) && now.isBefore(endTime)) {
+                deliveryDate = now.add(Duration(days: offset));
+                deliveryTimeStr = deliveryTime;
+                break;
+              }
+            }
+          }
+
           // Create order item
           final itemId = uuid.v4();
           final itemData = {
@@ -299,12 +333,20 @@ class PaymentController extends GetxController {
             'product_id': product['id'],
             'status': 'active',
             'quantity': product['count'],
-            'name':product['title'],
+            'name': product['title'],
             'subtotal': product['count'] * product['price'],
             'updated_at': currentdatetime,
+            // ✅ New fields
+            'delivery_date': deliveryDate != null
+                ? Timestamp.fromDate(deliveryDate)
+                : null,
+            'delivery_time': deliveryTimeStr ?? null,
           };
 
-          await FirebaseFirestore.instance.collection('p_order_items').doc(itemId).set(itemData);
+          await FirebaseFirestore.instance
+              .collection('p_order_items')
+              .doc(itemId)
+              .set(itemData);
           print('Order item created for product: ${product['id']}');
 
           // Update product stock
@@ -319,6 +361,7 @@ class PaymentController extends GetxController {
           // Continue with other products
         }
       }
+
 
       // Step 4: Clear cart
       try {
