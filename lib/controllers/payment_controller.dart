@@ -336,9 +336,10 @@ class PaymentController extends GetxController {
             'name': product['title'],
             'subtotal': product['count'] * product['price'],
             'updated_at': currentdatetime,
-            // ✅ New fields
+            // ✅ Modified line
             'delivery_date': deliveryDate != null
-                ? Timestamp.fromDate(deliveryDate)
+                ? DateTime(deliveryDate.year, deliveryDate.month, deliveryDate.day)
+                .millisecondsSinceEpoch
                 : null,
             'delivery_time': deliveryTimeStr ?? null,
           };
@@ -361,6 +362,7 @@ class PaymentController extends GetxController {
           // Continue with other products
         }
       }
+
 
 
       // Step 4: Clear cart
