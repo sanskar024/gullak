@@ -29,34 +29,73 @@ class CartController extends GetxController {
 
 
   @override
-  void onInit() {
+  Future<void> onInit() async {
     // TODO: implement onInit
     super.onInit();
-   fetchCartItems();
-  fetchFees();
+    await fetchCartItems();
+   fetchFees();
   }
 
   Future<void> fetchFees() async {
     try {
-      // Get all documents in the collection (assuming only one)
-      final querySnapshot = await FirebaseFirestore.instance
+      // ---- PLATFORM FEE LOGIC (unchanged) ----
+     /* final querySnapshot = await FirebaseFirestore.instance
           .collection('pricing_details')
           .get();
 
       if (querySnapshot.docs.isNotEmpty) {
         final data = querySnapshot.docs.first.data();
-
-        // Extract platform_fee details
         platformFee.value = (data['platform_fee']?['fee'] ?? 0) as int;
+      }*/
+      platformFee.value=0;
 
-        // Extract shipping_fee details
-        ShippingFee.value = (data['shipping_fee']?['fee'] ?? 0) as int;
-        ShippingStrikedFee.value = (data['shipping_fee']?['striked_fee'] ?? 0) as int;
+      // ---- SHIPPING FEE LOGIC (updated) ----
+      final shippingSnapshot = await FirebaseFirestore.instance
+          .collection('shipping_rules')
+          .where('is_active', isEqualTo: true)
+          .get();
+
+      if (shippingSnapshot.docs.isNotEmpty) {
+        int? matchedShippingFee;
+
+        for (var doc in shippingSnapshot.docs) {
+          final rule = doc.data();
+
+          final double minPrice = (rule['min_price'] ?? 0).toDouble();
+          final double maxPrice = (rule['max_price'] ?? double.infinity).toDouble();
+          final bool isFree = rule['is_free_shipping'] ?? false;
+          final int shippingCharge = (rule['shipping_charge'] ?? 0).toInt();
+
+          // Check if finaltotalPrice falls in range
+          if (finaltotalPrice.value >= minPrice && finaltotalPrice.value <= maxPrice) {
+            matchedShippingFee = isFree ? 0 : shippingCharge;
+            break;
+          }
+        }
+
+        if (matchedShippingFee != null) {
+          ShippingFee.value = matchedShippingFee;
+          ShippingStrikedFee.value = matchedShippingFee; // or custom logic if you have one
+          print("Shipping fee : ${ShippingFee.value}");
+        } else {
+          // If no rule matched, make shipping free
+          ShippingFee.value = 0;
+          ShippingStrikedFee.value = 0;
+        }
+      } else {
+        // No rules found → make shipping free
+        ShippingFee.value = 0;
+        ShippingStrikedFee.value = 0;
       }
+
     } catch (e) {
-      print("Error fetching pricing details: $e");
+      print("Error fetching pricing details or shipping rules: $e");
+      // fallback to free shipping on error
+      ShippingFee.value = 0;
+      ShippingStrikedFee.value = 0;
     }
   }
+
 
 
   Future<void> deleteAllCartItems() async {
@@ -179,19 +218,73 @@ class CartController extends GetxController {
         List<dynamic> cartItems = snapshot.data()?['cart_items'] ?? [];
 
         if (index >= 0 && index < cartItems.length) {
+          final removedItem = cartItems[index];
           cartItems.removeAt(index);
 
           await cartRef.update({'cart_items': cartItems});
-          print("Item removed from cart at index $index");
+          print("🟡 Item removed from cart at index $index, productId: ${removedItem['id']}");
+
+          // 🔍 After removing the item, check for free offers
+          print('🔍 Checking for linked free offers after removal (Firestore index mode)...');
+          await _removeLinkedFreeOffersFirestoreByList(userId, cartItems, removedItem);
 
         } else {
-          print("Invalid index");
+          print("⚠️ Invalid index: $index");
         }
       }
     } catch (e) {
-      print('Error deleting item from cart: $e');
+      print('❌ Error deleting item from cart: $e');
     }
   }
+  /// 🧩 Removes free products linked to an offer if the main product is deleted
+  Future<void> _removeLinkedFreeOffersFirestoreByList(
+      String uid, List<dynamic> cartItems, Map<String, dynamic> removedItem) async
+  {
+    try {
+      final cartRef = FirebaseFirestore.instance.collection('cart').doc(uid);
+
+      // Step 1️⃣: Fetch all active free offers
+      final offerSnap = await FirebaseFirestore.instance
+          .collection('P_FreeOffers')
+          .where('active', isEqualTo: true)
+          .get();
+
+      print('📦 Checking ${offerSnap.docs.length} active free offers...');
+
+      for (var doc in offerSnap.docs) {
+        final offer = doc.data();
+        final offerId = offer['id'];
+        final targetType = offer['target_type'];
+        final targetProducts = (offer['target_product_ids'] ?? []).cast<String>();
+
+        bool shouldRemove = false;
+
+        // Step 2️⃣: Check if removed product was linked to this offer
+        if (targetType == 'all') {
+          shouldRemove = true;
+          print('🟣 Offer "$offerId" is global (target_type=all), will remove free item.');
+        } else if (targetProducts.contains(removedItem['id'])) {
+          print('🟢 Removed product ${removedItem['id']} is part of offer $offerId target list.');
+          // Step 3️⃣: Check if any eligible main product still in cart
+          final stillHasMain = cartItems.any((ci) =>
+          ci['is_free'] != true && targetProducts.contains(ci['id']));
+          shouldRemove = !stillHasMain;
+        }
+
+        if (shouldRemove) {
+          // Step 4️⃣: Identify and remove linked free product(s)
+          cartItems.removeWhere((ci) =>
+          ci['is_free'] == true && ci['free_offer_id'] == offerId);
+
+          await cartRef.update({'cart_items': cartItems});
+          print('🟥 Removed free product(s) linked to offer: $offerId');
+        }
+      }
+    } catch (e) {
+      print('⚠️ Error removing linked free products (index version): $e');
+    }
+  }
+
 
 
 

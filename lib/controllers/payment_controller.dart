@@ -198,16 +198,13 @@ class PaymentController extends GetxController {
   Future<Map<String, dynamic>?> placeOrder(BuildContext context) async {
     final user = FirebaseAuth.instance.currentUser;
     final uid = user?.uid;
-
     if (uid == null) return null;
 
     try {
       final doc = await FirebaseFirestore.instance.collection('users').doc(uid).get();
       final data = doc.data();
-
       final name = data?['name'] ?? '';
       final email = data?['email'] ?? '';
-
 
       if (defaultAddress.value == null) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -216,26 +213,25 @@ class PaymentController extends GetxController {
         return null;
       }
 
-      final address = defaultAddress.value!;
-      final orderid = DateTime.now().millisecondsSinceEpoch.toString();
-      orderId.value = orderid;
+      // 🔹 STEP 1: Generate incremental order ID
+      final orderId = await _generateNextOrderId();
 
       final currentdatetime = DateTime.now().toIso8601String();
+      final address = defaultAddress.value!;
 
       final order = {
-        'id': orderid,
+        'id': orderId,
         'user_id': uid,
-        "products_price":cartcontroller.finaltotalPrice.value-cartcontroller.ShippingFee.value-
-        cartcontroller.platformFee.value,
-        "other_charges":cartcontroller.platformFee.value+cartcontroller.ShippingFee.value,
+        "products_price": cartcontroller.finaltotalPrice.value
+            - cartcontroller.ShippingFee.value
+            - cartcontroller.platformFee.value,
+        "other_charges": cartcontroller.platformFee.value + cartcontroller.ShippingFee.value,
         "total_price": cartcontroller.finaltotalPrice.value,
         "order_details_count": cartcontroller.cartItems.length,
         "location": {
           "latitude": latitide,
           "longitude": longitude,
         },
-        'order_status': 'Order received',
-        'subStatus': 'Pending Confirmation',
         "address": {
           "house": address.houseNo,
           "name": address.name,
@@ -248,13 +244,9 @@ class PaymentController extends GetxController {
           "phone": address.phone,
         },
         "delivery_type": "delivery",
-        //"delivery_date": "",
-        //"delivery_time": "",
-        //"delivery_date_time": "",
         "created_at": currentdatetime,
         "updated_at": currentdatetime,
         "deliveryman": null,
-
         "user": {
           "id": uid,
           "firstname": name,
@@ -267,68 +259,100 @@ class PaymentController extends GetxController {
       };
 
       final transactionData = {
-        "id": orderid,
+        "id": orderId,
         "userid": uid,
         "payable_id": 1233,
         "price": cartcontroller.finaltotalPrice.value,
         "note": "1233",
         "perform_time": currentdatetime,
         "status": "progress",
-        "status_description": "Transaction for Order #$orderid",
+        "status_description": "Transaction for Order #$orderId",
       };
 
-      // Step 1: Create the main order
-      await FirebaseFirestore.instance.collection('p_orders').doc(orderid).set(order);
-      print('Order created successfully');
+      // 🔹 Step 2: Create main order
+      await FirebaseFirestore.instance.collection('p_orders').doc(orderId).set(order);
+      print('Order created successfully: $orderId');
 
-      // Step 2: Create transaction
-      await FirebaseFirestore.instance.collection('p_transactions').doc().set(transactionData);
-      print('Transaction created successfully');
+      // 🔹 Step 3: Create transaction
+      await FirebaseFirestore.instance.collection('p_transactions').add(transactionData);
 
-      // Step 3: Create order items and update product stocks
+      // 🔹 Step 4: Create order items & collect delivery info
       final uuid = Uuid();
+      List<Map<String, dynamic>> deliveryDatesArray = [];
+
       for (var product in cartcontroller.cartItems) {
         try {
-          // Fetch delivery info for this product
           DateTime? deliveryDate;
           String? deliveryTimeStr;
 
+          final now = DateTime.now();
+          final currentDay = now.weekday % 7; // Sunday=0, Monday=1, ...
+
+          // Fetch all schedules
           final deliverySnapshot = await FirebaseFirestore.instance
               .collection('delivery_schedules')
-              .where('product_ids', arrayContains: product['id'])
               .get();
 
-          if (deliverySnapshot.docs.isNotEmpty) {
-            final now = DateTime.now();
+          List<QueryDocumentSnapshot> todayDocs = deliverySnapshot.docs
+              .where((doc) => (doc['order_day'] ?? -99) == currentDay)
+              .where((doc) {
+            final List productIds = doc['product_ids'] ?? [];
+            return productIds.contains(product['id']);
+          }).toList();
 
-            for (var doc in deliverySnapshot.docs) {
-              final data = doc.data();
+          // fallback to Any Day (-1)
+          if (todayDocs.isEmpty) {
+            todayDocs = deliverySnapshot.docs
+                .where((doc) => (doc['order_day'] ?? -99) == -1)
+                .where((doc) {
+              final List productIds = doc['product_ids'] ?? [];
+              return productIds.contains(product['id']);
+            }).toList();
+          }
 
-              final orderStart = data['order_start'] as String;
-              final orderEnd = data['order_end'] as String;
-              final deliveryTime = data['delivery_time'] as String;
-              final offset = data['delivery_day_offset'] as int;
+          // helper to check if current time within range
+          bool isWithinTime(String start, String end) {
+            final startParts = start.split(':');
+            final endParts = end.split(':');
+            final startTime = DateTime(
+              now.year,
+              now.month,
+              now.day,
+              int.parse(startParts[0]),
+              int.parse(startParts[1]),
+            );
+            final endTime = DateTime(
+              now.year,
+              now.month,
+              now.day,
+              int.parse(endParts[0]),
+              int.parse(endParts[1]),
+            );
+            return now.isAfter(startTime) && now.isBefore(endTime);
+          }
 
-              final startParts = orderStart.split(':');
-              final endParts = orderEnd.split(':');
-
-              final startTime = DateTime(now.year, now.month, now.day,
-                  int.parse(startParts[0]), int.parse(startParts[1]));
-              final endTime = DateTime(now.year, now.month, now.day,
-                  int.parse(endParts[0]), int.parse(endParts[1]));
-
-              if (now.isAfter(startTime) && now.isBefore(endTime)) {
-                deliveryDate = now.add(Duration(days: offset));
-                deliveryTimeStr = deliveryTime;
-                break;
-              }
+          // Find active schedule for the product
+          QueryDocumentSnapshot? activeDoc;
+          for (var doc in todayDocs) {
+            final data = doc.data() as Map<String, dynamic>;
+            if (isWithinTime(data['order_start'], data['order_end'])) {
+              activeDoc = doc;
+              break;
             }
           }
 
-          // Create order item
+          if (activeDoc != null) {
+            final data = activeDoc.data() as Map<String, dynamic>;
+            final offset = data['delivery_day_offset'] ?? 0;
+            final deliveryTime = data['delivery_time'] ?? "00:00";
+
+            deliveryDate = now.add(Duration(days: offset));
+            deliveryTimeStr = deliveryTime;
+          }
+
           final itemId = uuid.v4();
           final itemData = {
-            'order_id': orderid,
+            'order_id': orderId,
             'order_item_id': itemId,
             'product_id': product['id'],
             'status': 'active',
@@ -336,68 +360,66 @@ class PaymentController extends GetxController {
             'name': product['title'],
             'subtotal': product['count'] * product['price'],
             'updated_at': currentdatetime,
-            // ✅ Modified line
             'delivery_date': deliveryDate != null
                 ? DateTime(deliveryDate.year, deliveryDate.month, deliveryDate.day)
                 .millisecondsSinceEpoch
                 : null,
             'delivery_time': deliveryTimeStr ?? null,
+            'order_item_status': 'Order received',
+            'order_item_substatus': 'Pending Confirmation',
           };
 
+          // ✅ Save in p_order_items
           await FirebaseFirestore.instance
               .collection('p_order_items')
               .doc(itemId)
               .set(itemData);
-          print('Order item created for product: ${product['id']}');
 
-          // Update product stock
+          // ✅ Collect delivery info for main order
+          deliveryDatesArray.add({
+            'order_item_id': itemId,
+            'delivery_date': deliveryDate != null
+                ? DateTime(deliveryDate.year, deliveryDate.month, deliveryDate.day)
+                .millisecondsSinceEpoch
+                : null,
+            'delivery_time': deliveryTimeStr ?? null,
+          });
+
+          // ✅ Update product stock
           await updateProductStock(
             product['id'].toString(),
             product['count'],
-            product['variant'], // Pass variant from cart
+            product['variant'],
           );
-
         } catch (e) {
           print('Error processing product ${product['id']}: $e');
-          // Continue with other products
         }
       }
 
-
-
-      // Step 4: Clear cart
-      try {
-        await FirebaseFirestore.instance.collection('cart').doc(uid).delete();
-        print('Cart cleared successfully');
-      } catch (e) {
-        print('Error clearing cart: $e');
+// ✅ Step 5: Update p_orders with all delivery dates
+      if (deliveryDatesArray.isNotEmpty) {
+        await FirebaseFirestore.instance
+            .collection('p_orders')
+            .doc(orderId)
+            .update({'delivery_dates': deliveryDatesArray});
+        print('✅ Added delivery_dates to p_orders');
       }
 
-      // Step 5: Update UI
+      // 🔹 Step 6: Clear cart
+      await FirebaseFirestore.instance.collection('cart').doc(uid).delete();
       cartcontroller.cartItems.clear();
       homecontroller.cartProductList.clear();
       cartcontroller.cartitemslength.value = 0;
 
-      // Step 6: Refresh orders
-      try {
-        myorderscontroller.fetchOrdersWithProductDetails();
-      } catch (e) {
-        print('Error fetching orders: $e');
-      }
+      // 🔹 Step 7: Refresh orders & update stats
+      myorderscontroller.fetchOrdersWithProductDetails();
+      await updateAllStats(
+        supabase: Supabase.instance.client,
+        orderValue: cartcontroller.finaltotalPrice.value,
+      );
 
-      // Step 7: Update stats
-      try {
-        await updateAllStats(
-          supabase: Supabase.instance.client,
-          orderValue: cartcontroller.finaltotalPrice.value,
-        );
-      } catch (e) {
-        print('Error updating stats: $e');
-      }
-
-      print('Order placed successfully with ID: $orderid');
+      print('✅ Order placed successfully with ID: $orderId');
       return order;
-
     } catch (e) {
       print('Error in placeOrder: $e');
       ScaffoldMessenger.of(context).showSnackBar(
@@ -406,6 +428,28 @@ class PaymentController extends GetxController {
       return null;
     }
   }
+
+
+  Future<String> _generateNextOrderId() async {
+    final ordersRef = FirebaseFirestore.instance.collection('p_orders');
+
+    // Get latest order sorted by ID desc
+    final querySnapshot = await ordersRef
+        .orderBy('id', descending: true)
+        .limit(1)
+        .get();
+
+    if (querySnapshot.docs.isEmpty) {
+      // First order
+      return 'ORD1000000001';
+    } else {
+      final lastId = querySnapshot.docs.first.id; // Example: ORD1000000001
+      final lastNum = int.tryParse(lastId.replaceAll('ORD', '')) ?? 1000000000;
+      final nextNum = lastNum + 1;
+      return 'ORD$nextNum';
+    }
+  }
+
 
   Future<void> updateProductStock(
       String productId,

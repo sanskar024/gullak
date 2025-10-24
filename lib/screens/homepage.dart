@@ -76,6 +76,7 @@ class _HomePageState extends State<HomePage> {
    // homecontroller.getCurrentLocation();
     //homecontroller.fetchCategories();
     //homecontroller.getDetailedAddress();
+    print(FirebaseAuth.instance.currentUser?.uid);
     homecontroller.fetchCategories();
     homecontroller.fetchProductsByCategory('57e5fe64-37f3-4308-b07e-0db129c161e6');
     homecontroller.fetchProductsByCategoryHomePage();
@@ -4154,6 +4155,8 @@ class QuantitySelectorState2 extends State<QuantitySelector2> {
                 await _removeItem(widget.item['id']);
               }
               await controller.fetchCartItems();
+              await controller.fetchFees();
+              await controller.fetchCartItems();
               await homecontroller.getProductIdsFromCart();
             },
             child: const Icon(Icons.remove, color: Colors.white, size: 20),
@@ -4168,6 +4171,8 @@ class QuantitySelectorState2 extends State<QuantitySelector2> {
             onTap: () async {
               _increment();
               await _updateQuantity(widget.item['id'], 1);
+              await controller.fetchCartItems();
+              await controller.fetchFees();
               await controller.fetchCartItems();
               await homecontroller.getProductIdsFromCart();
             },
@@ -4208,23 +4213,130 @@ class QuantitySelectorState2 extends State<QuantitySelector2> {
   /// 🔹 Helper: remove item completely
   Future<void> _removeItem(String productId) async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
+
     if (uid == null) {
-      // Guest → remove from SharedPreferences
+      // 🧭 Guest → remove from SharedPreferences
       final prefs = await SharedPreferences.getInstance();
       final cartData = prefs.getStringList('guest_cart') ?? [];
       List items = cartData.map((e) => jsonDecode(e)).toList();
 
+      print('🟡 Removing item (guest) => $productId');
       items.removeWhere((item) => item['id'] == productId);
-      guestcartsize.value-=1;
-      if(guestcartsize.value<0)
-        guestcartsize.value=0;
+      guestcartsize.value -= 1;
+      if (guestcartsize.value < 0) guestcartsize.value = 0;
 
-      await prefs.setStringList('guest_cart', items.map((e) => jsonEncode(e)).toList());
+      // ✅ Save updated cart
+      await prefs.setStringList(
+          'guest_cart', items.map((e) => jsonEncode(e)).toList());
+
+      // 🔍 Now check for linked free products
+      print('🔍 Checking for free offers after removing $productId (guest)...');
+      await _removeLinkedFreeOffersGuest(items, prefs);
+
     } else {
-      // Logged-in → remove from Firestore
+      // 🧭 Logged-in → remove from Firestore
+      print('🟡 Removing item (logged-in) => $productId');
       await homecontroller.deleteItemFromCartById(productId);
+
+      // 🔍 Now check for linked free products in Firestore cart
+      print('🔍 Checking for free offers after removing $productId (logged-in)...');
+      await _removeLinkedFreeOffersFirestore(uid);
     }
   }
+  /// 🧩 For guest carts (SharedPreferences)
+  Future<void> _removeLinkedFreeOffersGuest(List currentItems, SharedPreferences prefs) async {
+    try {
+      for (var item in currentItems) {
+        if (item['is_free'] == true && item['free_offer_id'] != null) {
+          final offerId = item['free_offer_id'];
+          print('🟠 Checking free item linked to offer $offerId (guest)...');
+
+          final offerSnap = await FirebaseFirestore.instance
+              .collection('P_FreeOffers')
+              .doc(offerId)
+              .get();
+
+          if (!offerSnap.exists) continue;
+
+          final offer = offerSnap.data()!;
+          final targetType = offer['target_type'];
+          final targetProducts = (offer['target_product_ids'] ?? []).cast<String>();
+
+          bool shouldRemove = false;
+
+          if (targetType == 'all') {
+            shouldRemove = true;
+          } else {
+            // Remove if no main eligible product remains
+            final stillHasMain = currentItems.any((ci) =>
+            ci['is_free'] != true && targetProducts.contains(ci['uuid']));
+            shouldRemove = !stillHasMain;
+          }
+
+          if (shouldRemove) {
+            print('🟥 Removing free product (guest) for offer $offerId');
+            currentItems.removeWhere((ci) => ci['is_free'] == true && ci['free_offer_id'] == offerId);
+            await prefs.setStringList(
+                'guest_cart', currentItems.map((e) => jsonEncode(e)).toList());
+          }
+        }
+      }
+    } catch (e) {
+      print('⚠️ Error while checking guest free offers: $e');
+    }
+  }
+
+  /// 🧩 For logged-in Firestore carts
+  /// 🧩 For logged-in Firestore carts (array version)
+  Future<void> _removeLinkedFreeOffersFirestore(String uid) async {
+    try {
+      final cartRef = FirebaseFirestore.instance.collection('cart').doc(uid);
+      final snapshot = await cartRef.get();
+
+      if (!snapshot.exists) return;
+      List<dynamic> cartItems = snapshot.data()?['cart_items'] ?? [];
+
+      // Step 1️⃣: Fetch all active free offers
+      final offerSnap = await FirebaseFirestore.instance
+          .collection('P_FreeOffers')
+          .where('active', isEqualTo: true)
+          .get();
+
+      print('📦 Checking ${offerSnap.docs.length} active free offers...');
+
+      for (var doc in offerSnap.docs) {
+        final offer = doc.data();
+        final offerId = offer['id'];
+        final targetType = offer['target_type'];
+        final targetProducts = (offer['target_product_ids'] ?? []).cast<String>();
+
+        bool shouldRemove = false;
+
+        if (targetType == 'all') {
+          shouldRemove = true;
+        } else {
+          // Check if any eligible main product still remains
+          final stillHasMain = cartItems.any((ci) =>
+          ci['is_free'] != true && targetProducts.contains(ci['id']));
+          shouldRemove = !stillHasMain;
+        }
+
+        if (shouldRemove) {
+          print('🟥 Removing free product(s) linked to offer: $offerId');
+          cartItems.removeWhere((ci) =>
+          ci['is_free'] == true && ci['free_offer_id'] == offerId);
+        }
+      }
+
+      // ✅ Update Firestore after all removals
+      await cartRef.update({'cart_items': cartItems});
+
+    } catch (e) {
+      print('⚠️ Error while checking Firestore free offers (array version): $e');
+    }
+  }
+
+
 }
 
 class ProductCard extends StatelessWidget {

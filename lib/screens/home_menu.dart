@@ -228,7 +228,7 @@ class AppScreenController extends GetxController {
 
     HomePage(),
     MyOrdersScreen(),
-    ProfileScreen2(),
+    ProfileScreen(),
     CartScreen(),
   ];
 

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cluckandegg/screens/cart_screen.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -87,8 +88,8 @@ class _ProductDetailsState extends State<ProductDetails> {
                 BuildPrices(height,width, context),
 
                 SizedBox(height: height*0.006,),
-               /* BuildSubscribe(height,width, context),
-                SizedBox(height: height*0.07,),*/
+                BuildSubscribe(height,width, context),
+                SizedBox(height: height*0.006,),
               BuildProductDescription(height,width, context),
               //  SizedBox(height: height*0.06,),
                 /*AddToCartButtonSection(
@@ -315,10 +316,12 @@ class _ProductDetailsState extends State<ProductDetails> {
             Text('₹${widget.product['price'] ?? ''}',
                 style: TextStyle(
                     fontSize: height * 0.022, fontWeight: FontWeight.bold)),
+           // DeliveryInfo(productId: widget.product['uuid'])
           ],
         ),
       );
     }
+   
 
     Future<List<String>> fetchVariantNames() async {
       final names = <String>[];
@@ -533,6 +536,8 @@ class _ProductDetailsState extends State<ProductDetails> {
                     ],
                   ),
 
+                  SizedBox(height: height * 0.01),
+                  DeliveryInfo(productId : widget.product['uuid'], callingfromcart: false,),
                   SizedBox(height: height * 0.01),
 
 

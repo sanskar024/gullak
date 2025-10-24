@@ -137,7 +137,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
           children: [
             Divider(),
            // _buildOrderIdCard(height,width,context),
-            _buildProducts(height,width,context),
+           // _buildProducts(height,width,context),
             //Divider(),
            // _buildInstructions(height,width,context),
             //Divider(),
@@ -886,7 +886,8 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
   }
 
   pw.Widget _buildDetailRow(
-      String label, String value, PdfColor labelColor, PdfColor valueColor) {
+      String label, String value, PdfColor labelColor, PdfColor valueColor)
+  {
     return pw.Row(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
@@ -902,7 +903,8 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
   }
 
   pw.Widget _buildSimpleRow(
-      String label, String value, PdfColor labelColor, PdfColor valueColor) {
+      String label, String value, PdfColor labelColor, PdfColor valueColor)
+  {
     return pw.Row(
       children: [
         pw.Text(label, style: pw.TextStyle(fontSize: 10, color: labelColor)),
@@ -913,7 +915,8 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
   }
 
   pw.Widget _buildTotalRow(String label, String value, PdfColor labelColor,
-      PdfColor valueColor, bool isBold) {
+      PdfColor valueColor, bool isBold)
+  {
     return pw.Row(
       mainAxisAlignment: pw.MainAxisAlignment.start,
       children: [
@@ -1129,146 +1132,243 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
     );
   }
 
-  Widget _buildOrderDetails(height,width,context)
-  {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12,16,8,8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Order Details', textAlign: TextAlign.left, style: TextStyle(
-              color: Color.fromRGBO(22, 22, 22, 1),
-              fontFamily: 'Inter',
-              fontSize: height*0.02,
-              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-              fontWeight: FontWeight.w800,
-              height: 1
-          ),),
-          SizedBox(height: height*0.03,),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Text('Order ID', textAlign: TextAlign.left, style: TextStyle(
-                    color: Color.fromRGBO(102, 102, 102, 1),
-                    fontFamily: 'Inter',
-                    fontSize: height*0.017,
-                    letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                    fontWeight: FontWeight.normal,
-                    height: 1
-                ),),
-                SizedBox(width: width*0.22,),
-                Text(widget.order['id']??"", textAlign: TextAlign.left, style: TextStyle(
-                    color: Color.fromRGBO(51, 51, 51, 1),
-                    fontFamily: 'Inter',
-                    fontSize: height*0.017,
-                    letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                    fontWeight: FontWeight.normal,
-                    height: 1
-                ),),
-              ],
-            ),
-          ),
-          Container(
-              width: width*0.8,
-              child: Divider(
-                thickness: 0.5,
-              )
-          ),
-          SizedBox(height: height*0.02,),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Text('Order Placed', textAlign: TextAlign.left, style: TextStyle(
-                    color: Color.fromRGBO(102, 102, 102, 1),
-                    fontFamily: 'Inter',
-                    fontSize: height*0.017,
-                    letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                    fontWeight: FontWeight.normal,
-                    height: 1
-                ),),
-                SizedBox(width: width*0.13,),
-                Text(formatted, textAlign: TextAlign.left, style: TextStyle(
-                    color: Color.fromRGBO(51, 51, 51, 1),
-                    fontFamily: 'Inter',
-                    fontSize: height*0.017,
-                    letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                    fontWeight: FontWeight.normal,
-                    height: 1
-                ),),
+  String getDayWithSuffix(int day) {
+    if (day >= 11 && day <= 13) return '${day}th';
+    switch (day % 10) {
+      case 1:
+        return '${day}st';
+      case 2:
+        return '${day}nd';
+      case 3:
+        return '${day}rd';
+      default:
+        return '${day}th';
+    }
+  }
 
-              ],
-            ),
-          ),
-          Container(
-              width: width*0.8,
-              child: Divider(thickness: 0.5,)
-          ),
-          SizedBox(height: height*0.02,),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Text('Arrived at', textAlign: TextAlign.left, style: TextStyle(
-                    color: Color.fromRGBO(102, 102, 102, 1),
-                    fontFamily: 'Inter',
-                    fontSize: height*0.017,
-                    letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                    fontWeight: FontWeight.normal,
-                    height: 1
-                ),),
-                SizedBox(width: width*0.18,),
-                Text('Order Confirmed', textAlign: TextAlign.left, style: TextStyle(
-                    color: Color.fromRGBO(51, 51, 51, 1),
-                    fontFamily: 'Inter',
-                    fontSize: height*0.017,
-                    letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                    fontWeight: FontWeight.normal,
-                    height: 1
-                ),),
 
-              ],
-            ),
-          ),
-          Container(
-              width: width*0.8,
-              child: Divider(thickness: 0.5,)
-          ),
-          SizedBox(height: height*0.02,),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Delivery address', textAlign: TextAlign.left, style: TextStyle(
-                    color: Color.fromRGBO(102, 102, 102, 1),
-                    fontFamily: 'Inter',
-                    fontSize: height*0.017,
-                    letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                    fontWeight: FontWeight.normal,
-                    height: 1
-                ),),
-                SizedBox(width: width*0.07,),
-                Text( formatAddress(widget.order['address']), textAlign: TextAlign.left, style: TextStyle(
-                    color: Color.fromRGBO(51, 51, 51, 1),
-                    fontFamily: 'Inter',
-                    fontSize: height*0.016,
-                    letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                    fontWeight: FontWeight.normal,
-                    height: 1.2
-                ),),
+  Widget _buildOrderDetails(height, width, context) {
+    return FutureBuilder<DocumentSnapshot>(
+      future: FirebaseFirestore.instance
+          .collection('p_orders')
+          .doc(widget.order['id'])
+          .get(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
 
-              ],
-            ),
-          ),
+        final orderData = snapshot.data!.data() as Map<String, dynamic>;
+        final deliveryDates = orderData['delivery_dates'] ?? [];
 
-        ],
-      ),
+        String deliveryText = 'No delivery info';
+        for (var d in deliveryDates) {
+          if (d['delivery_date'] != null && d['delivery_time'] != null) {
+            final deliveryDate =
+            DateTime.fromMillisecondsSinceEpoch(d['delivery_date']);
+            final dayWithSuffix = getDayWithSuffix(deliveryDate.day);
+            final month = DateFormat('MMM').format(deliveryDate);
+
+            final deliveryTimeRaw = d['delivery_time'];
+            final timeParts = deliveryTimeRaw.split(':');
+            final hour = int.parse(timeParts[0]);
+            final minute = int.parse(timeParts[1]);
+            final formattedTime =
+            DateFormat('h:mm a').format(DateTime(0, 0, 0, hour, minute));
+
+            deliveryText = '$dayWithSuffix $month, $formattedTime';
+            break;
+          }
+        }
+
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(12, 16, 8, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Order Details',
+                style: TextStyle(
+                  color: const Color.fromRGBO(22, 22, 22, 1),
+                  fontFamily: 'Inter',
+                  fontSize: height * 0.02,
+                  fontWeight: FontWeight.w800,
+                  height: 1,
+                ),
+              ),
+              SizedBox(height: height * 0.03),
+
+              // ✅ Order ID Row
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Order ID',
+                      style: TextStyle(
+                        color: const Color.fromRGBO(102, 102, 102, 1),
+                        fontFamily: 'Inter',
+                        fontSize: height * 0.017,
+                        fontWeight: FontWeight.normal,
+                        height: 1,
+                      ),
+                    ),
+                    SizedBox(width: width * 0.22),
+                    Text(
+                      widget.order['id'] ?? "",
+                      style: TextStyle(
+                        color: const Color.fromRGBO(51, 51, 51, 1),
+                        fontFamily: 'Inter',
+                        fontSize: height * 0.017,
+                        fontWeight: FontWeight.normal,
+                        height: 1,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(width: width * 0.8, child: const Divider(thickness: 0.5)),
+              SizedBox(height: height * 0.02),
+
+              // ✅ New “Delivery On” Row
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Delivery On',
+                      style: TextStyle(
+                        color: AppColors.primaryGreen,
+                        fontFamily: 'Inter',
+                        fontSize: height * 0.017,
+                        fontWeight: FontWeight.normal,
+                        height: 1,
+                      ),
+                    ),
+                    SizedBox(width: width * 0.18),
+                    Text(
+                      deliveryText,
+                      style: TextStyle(
+                        color: AppColors.primaryGreen,
+                        fontFamily: 'Inter',
+                        fontSize: height * 0.017,
+                        fontWeight: FontWeight.w500,
+                        height: 1,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              Container(width: width * 0.8, child: const Divider(thickness: 0.5)),
+              SizedBox(height: height * 0.02),
+
+              // ✅ Order Placed Row
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Order Placed',
+                      style: TextStyle(
+                        color: const Color.fromRGBO(102, 102, 102, 1),
+                        fontFamily: 'Inter',
+                        fontSize: height * 0.017,
+                        fontWeight: FontWeight.normal,
+                        height: 1,
+                      ),
+                    ),
+                    SizedBox(width: width * 0.13),
+                    Text(
+                      formatted,
+                      style: TextStyle(
+                        color: const Color.fromRGBO(51, 51, 51, 1),
+                        fontFamily: 'Inter',
+                        fontSize: height * 0.017,
+                        fontWeight: FontWeight.normal,
+                        height: 1,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              Container(width: width * 0.8, child: const Divider(thickness: 0.5)),
+              SizedBox(height: height * 0.02),
+
+              // ✅ Arrived At Row
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Arrived at',
+                      style: TextStyle(
+                        color: const Color.fromRGBO(102, 102, 102, 1),
+                        fontFamily: 'Inter',
+                        fontSize: height * 0.017,
+                        fontWeight: FontWeight.normal,
+                        height: 1,
+                      ),
+                    ),
+                    SizedBox(width: width * 0.18),
+                    Text(
+                      'Order Confirmed',
+                      style: TextStyle(
+                        color: const Color.fromRGBO(51, 51, 51, 1),
+                        fontFamily: 'Inter',
+                        fontSize: height * 0.017,
+                        fontWeight: FontWeight.normal,
+                        height: 1,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              Container(width: width * 0.8, child: const Divider(thickness: 0.5)),
+              SizedBox(height: height * 0.02),
+
+              // ✅ Delivery Address
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Delivery address',
+                      style: TextStyle(
+                        color: const Color.fromRGBO(102, 102, 102, 1),
+                        fontFamily: 'Inter',
+                        fontSize: height * 0.017,
+                        fontWeight: FontWeight.normal,
+                        height: 1,
+                      ),
+                    ),
+                    SizedBox(width: width * 0.07),
+                    Expanded(
+                      child: Text(
+                        formatAddress(widget.order['address']),
+                        style: TextStyle(
+                          color: const Color.fromRGBO(51, 51, 51, 1),
+                          fontFamily: 'Inter',
+                          fontSize: height * 0.016,
+                          fontWeight: FontWeight.normal,
+                          height: 1.2,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
   Widget _buildBillSummary(height,width,context)
@@ -1965,28 +2065,254 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
 
     return parts.join(', ');
   }
-  Widget orderTrackingForStream(double height, double width, String orderId, int currentStep) {
-    return StreamBuilder<DocumentSnapshot>(
+
+
+
+  Widget orderTrackingForStream(
+      double height, double width, String orderId, int currentStep) {
+    return StreamBuilder<QuerySnapshot>(
       stream: FirebaseFirestore.instance
-          .collection('p_orders')
-          .doc(orderId) // listen to order by ID directly
+          .collection('p_order_items')
+          .where('order_id', isEqualTo: orderId)
           .snapshots(),
       builder: (context, snapshot) {
-        if (!snapshot.hasData || !snapshot.data!.exists) {
-          return Center(child: CircularProgressIndicator());
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
         }
 
-        final orderData = snapshot.data!.data() as Map<String, dynamic>;
+        final items = snapshot.data!.docs;
+        if (items.isEmpty) {
+          return const Padding(
+            padding: EdgeInsets.all(16.0),
+            child: Text("No items found for this order."),
+          );
+        }
 
-        final orderStatus = orderData['order_status'];
-        final subStatus = orderData['subStatus'];
+        // Fetch order document to get delivery_dates
+        return FutureBuilder<DocumentSnapshot>(
+          future: FirebaseFirestore.instance
+              .collection('p_orders')
+              .doc(orderId)
+              .get(),
+          builder: (context, orderSnapshot) {
+            List<Map<String, dynamic>> deliveryDates = [];
 
-        var currentStep = getStepFromStatus(orderStatus, subStatus);
-        currentStep += 1;
+            if (orderSnapshot.hasData && orderSnapshot.data!.exists) {
+              final orderData = orderSnapshot.data!.data() as Map<String, dynamic>?;
+              if (orderData != null && orderData['delivery_dates'] != null) {
+                deliveryDates = List<Map<String, dynamic>>.from(
+                    orderData['delivery_dates'].map((item) => Map<String, dynamic>.from(item))
+                );
+              }
+            }
 
-        return _buildOrderTracking(height, width, context, currentStep);
+            return ListView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: items.length,
+              itemBuilder: (context, index) {
+                final item = items[index].data() as Map<String, dynamic>;
+                final docId = items[index].id; // Get document ID
+
+                final productId = item['product_id'] ?? '';
+                final productName = item['name'] ?? 'Unnamed Product';
+                final orderStatus = item['order_item_status'];
+                final subStatus = item['order_item_substatus'];
+                final price = item['subtotal']?.toString() ?? '--';
+
+                // Try both document ID and 'id' field
+                final orderItemId = item['id'] ?? docId;
+                final int step = getStepFromStatus(orderStatus, subStatus) + 1;
+
+                // Debug print
+                print('Order Item ID: $orderItemId');
+                print('Available delivery dates: ${deliveryDates.map((d) => d['order_item_id']).toList()}');
+
+                // Find matching delivery date for this order item
+                String arrivingText = 'Arriving soon';
+                final matchingDelivery = deliveryDates.firstWhere(
+                      (delivery) => delivery['order_item_id'] == orderItemId,
+                  orElse: () => {},
+                );
+
+                if (matchingDelivery.isNotEmpty &&
+                    matchingDelivery['delivery_date'] != null &&
+                    matchingDelivery['delivery_time'] != null) {
+                  arrivingText = formatDeliveryDate(
+                    matchingDelivery['delivery_date'],
+                    matchingDelivery['delivery_time'],
+                  );
+                }
+
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+                  child: Theme(
+                    data: Theme.of(context)
+                        .copyWith(dividerColor: Colors.transparent),
+                    child: Container(
+                      decoration: ShapeDecoration(
+                        color: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          side: const BorderSide(
+                            width: 1,
+                            color: Color(0xFFE8E8E8),
+                          ),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      child: ExpansionTile(
+                        tilePadding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+                        childrenPadding:
+                        const EdgeInsets.only(bottom: 12, left: 8, right: 8),
+                        trailing: Transform.rotate(
+                          angle: 1.57,
+                          child: const Icon(Icons.chevron_right_rounded,
+                              color: Color(0xFF666666)),
+                        ),
+                        title: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            // Product image
+                            FutureBuilder<DocumentSnapshot>(
+                              future: FirebaseFirestore.instance
+                                  .collection('T_products')
+                                  .doc(productId)
+                                  .get(),
+                              builder: (context, productSnapshot) {
+                                String imageUrl = "https://placehold.co/70x70";
+                                if (productSnapshot.hasData &&
+                                    productSnapshot.data!.exists) {
+                                  final productData = productSnapshot.data!.data()
+                                  as Map<String, dynamic>?;
+                                  if (productData != null &&
+                                      productData['img'] != null &&
+                                      productData['img'].toString().isNotEmpty) {
+                                    imageUrl = productData['img'];
+                                  }
+                                }
+
+                                return Container(
+                                  width: 70,
+                                  height: 70,
+                                  clipBehavior: Clip.antiAlias,
+                                  decoration: ShapeDecoration(
+                                    image: DecorationImage(
+                                      image: NetworkImage(imageUrl),
+                                      fit: BoxFit.cover,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(35),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                            const SizedBox(width: 12),
+
+                            // Product details
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    productName,
+                                    style: const TextStyle(
+                                      color: Color(0xFF666666),
+                                      fontSize: 12,
+                                      fontFamily: 'Inter',
+                                      fontWeight: FontWeight.w400,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    (arrivingText=='Arriving soon')?
+                                    arrivingText:
+                                        'Delivery on ${arrivingText}',
+                                    style: const TextStyle(
+                                      color: Color(0xFF0B9061),
+                                      fontSize: 12,
+                                      fontFamily: 'Inter',
+                                      fontWeight: FontWeight.w400,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    (price == '0') ? 'Free' : '₹$price',
+                                    style: const TextStyle(
+                                      color: Color(0xFF191919),
+                                      fontSize: 14,
+                                      fontFamily: 'Inter',
+                                      fontWeight: FontWeight.w400,
+                                      height: 1.3,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        // Expanded timeline
+                        children: [
+                          _buildOrderTracking(height, width, context, step),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            );
+          },
+        );
       },
     );
   }
 
+// Helper function to format delivery date
+  String formatDeliveryDate(dynamic deliveryDate, String deliveryTime) {
+    try {
+      // Convert milliseconds to DateTime
+      DateTime date = DateTime.fromMillisecondsSinceEpoch(deliveryDate as int);
+
+      // Format date as "18th Oct"
+      String day = date.day.toString();
+      String suffix = getDaySuffix(date.day);
+      String month = DateFormat('MMM').format(date);
+
+      // Format time as "8:00AM"
+      String formattedTime = deliveryTime;
+      if (deliveryTime.contains(':')) {
+        final timeParts = deliveryTime.split(':');
+        int hour = int.parse(timeParts[0]);
+        String minute = timeParts[1];
+        String period = hour >= 12 ? 'PM' : 'AM';
+        if (hour > 12) hour -= 12;
+        if (hour == 0) hour = 12;
+        formattedTime = '$hour:$minute$period';
+      }
+
+      return '$day$suffix $month $formattedTime';
+    } catch (e) {
+      return 'Arriving soon';
+    }
+  }
+
+// Helper function to get day suffix (st, nd, rd, th)
+  String getDaySuffix(int day) {
+    if (day >= 11 && day <= 13) {
+      return 'th';
+    }
+    switch (day % 10) {
+      case 1:
+        return 'st';
+      case 2:
+        return 'nd';
+      case 3:
+        return 'rd';
+      default:
+        return 'th';
+    }
+  }
 }

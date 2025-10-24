@@ -1,4 +1,6 @@
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cluckandegg/utils/app_colors.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:cluckandegg/screens/track_order_screen.dart';
@@ -102,60 +104,109 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                   ),
                 ),
 
-                // Text content
+
                 Padding(
                   padding: const EdgeInsets.all(8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${widget.products.length} items in list',
-                        style: TextStyle(
-                          color: Color.fromRGBO(102, 102, 102, 1),
-                          fontFamily: 'Inter',
-                          fontSize: height * 0.016,
-                          fontWeight: FontWeight.normal,
-                          height: 1,
-                        ),
-                      ),
-                      SizedBox(height: height * 0.005),
-                      Text(
-                        //'Multiple Delivery Expected',
-                          ' Order Id : ${widget.order['id']}',
-                        style: TextStyle(
-                          color: Color.fromRGBO(102, 102, 102, 1),
-                          fontFamily: 'Inter',
-                          fontSize: height * 0.015,
-                          fontWeight: FontWeight.normal,
-                          height: 1,
-                          overflow: TextOverflow.ellipsis
-                        ),
-                      ),
-                      SizedBox(height: height * 0.005),
-                      Text(
-                        '₹${widget.order['total_price']}',
-                        style: TextStyle(
-                          color: Color.fromRGBO(25, 25, 25, 1),
-                          fontFamily: 'Inter',
-                          fontSize: height * 0.018,
-                          fontWeight: FontWeight.normal,
-                          height: 1,
-                        ),
-                      ),
-                      SizedBox(height: height * 0.005),
-                      Text(
-                        ' Ordered At : ${formatted}',
-                        style: TextStyle(
-                          color: Color.fromRGBO(102, 102, 102, 1),
-                          fontFamily: 'Inter',
-                          fontSize: height * 0.016,
-                          fontWeight: FontWeight.normal,
-                          height: 1,
-                        ),
-                      ),
-                    ],
+                  child: FutureBuilder<DocumentSnapshot>(
+                    future: FirebaseFirestore.instance
+                        .collection('p_orders')
+                        .doc(widget.order['id'])
+                        .get(),
+                    builder: (context, snapshot) {
+                      if (!snapshot.hasData) {
+                        return const CircularProgressIndicator();
+                      }
+
+                      final orderData = snapshot.data!.data() as Map<String, dynamic>;
+                      final deliveryDates = orderData['delivery_dates'] ?? [];
+
+                      String deliveryText = 'No delivery info';
+
+                      for (var d in deliveryDates) {
+                        if (d['delivery_date'] != null && d['delivery_time'] != null) {
+                          final deliveryDate =
+                          DateTime.fromMillisecondsSinceEpoch(d['delivery_date']);
+
+                          final dayWithSuffix = getDayWithSuffix(deliveryDate.day);
+                          final month = DateFormat('MMM').format(deliveryDate);
+
+                          // Combine date and time
+                          final deliveryTimeRaw = d['delivery_time'];
+                          final timeParts = deliveryTimeRaw.split(':');
+                          final hour = int.parse(timeParts[0]);
+                          final minute = int.parse(timeParts[1]);
+                          final formattedTime = DateFormat('h:mm a').format(
+                            DateTime(0, 0, 0, hour, minute),
+                          );
+
+                          deliveryText = '$dayWithSuffix $month, $formattedTime';
+                          break; // only first valid one
+                        }
+                      }
+
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${widget.products.length} items in list',
+                            style: TextStyle(
+                              color: const Color.fromRGBO(102, 102, 102, 1),
+                              fontFamily: 'Inter',
+                              fontSize: height * 0.016,
+                              fontWeight: FontWeight.normal,
+                              height: 1,
+                            ),
+                          ),
+                          SizedBox(height: height * 0.005),
+                          Row(
+                            children: [
+                              Text(
+                                "Delivery on: ",
+                                style: TextStyle(
+                                  fontFamily: 'Inter',
+                                  fontSize: height * 0.016,
+                                  color: AppColors.primaryGreen,
+                                ),
+                              ),
+                              Text(
+                                deliveryText,
+                                style: TextStyle(
+                                  fontFamily: 'Inter',
+                                  fontSize: height * 0.016,
+                                  color: AppColors.primaryGreen,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: height * 0.005),
+                          Text(
+                            '₹${widget.order['total_price']}',
+                            style: TextStyle(
+                              color: const Color.fromRGBO(25, 25, 25, 1),
+                              fontFamily: 'Inter',
+                              fontSize: height * 0.018,
+                              fontWeight: FontWeight.normal,
+                              height: 1,
+                            ),
+                          ),
+                          SizedBox(height: height * 0.005),
+                          Text(
+                            'Ordered At : ${formatted}',
+                            style: TextStyle(
+                              color: const Color.fromRGBO(102, 102, 102, 1),
+                              fontFamily: 'Inter',
+                              fontSize: height * 0.016,
+                              fontWeight: FontWeight.normal,
+                              height: 1,
+                            ),
+                          ),
+                        ],
+                      );
+                    },
                   ),
                 ),
+
 
 
                 // Right arrow
@@ -278,5 +329,18 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
         ),
       ),
     );
+  }
+  String getDayWithSuffix(int day) {
+    if (day >= 11 && day <= 13) return '${day}th';
+    switch (day % 10) {
+      case 1:
+        return '${day}st';
+      case 2:
+        return '${day}nd';
+      case 3:
+        return '${day}rd';
+      default:
+        return '${day}th';
+    }
   }
 }

@@ -18,6 +18,8 @@ import 'cart_controller.dart';
 class ProductDetailsCotroller {
   final cartcontroller=Get.find<CartController>();
 
+
+
   Future<void> addToCart(
       Map<String, dynamic> item,
       BuildContext context, {
@@ -43,7 +45,7 @@ class ProductDetailsCotroller {
 
       cartData.add(jsonEncode(cartItem)); // store as JSON string
       await prefs.setStringList('guest_cart', cartData);
-      guestcartsize.value+=1;
+      guestcartsize.value += 1;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -62,8 +64,7 @@ class ProductDetailsCotroller {
       );
     } else {
       // 🔹 Logged in user → save in Firestore
-      final cartRef =
-      FirebaseFirestore.instance.collection('cart').doc(uid);
+      final cartRef = FirebaseFirestore.instance.collection('cart').doc(uid);
 
       try {
         await cartRef.set({
@@ -86,7 +87,8 @@ class ProductDetailsCotroller {
           ),
         );
 
-        cartcontroller.fetchCartItems();
+       await cartcontroller.fetchCartItems();
+        await cartcontroller.fetchFees();
       } catch (e) {
         Get.snackbar(
           'Error',
@@ -97,7 +99,167 @@ class ProductDetailsCotroller {
         );
       }
     }
+
+    // ------------------ 🎁 Free Offer Logic ------------------
+    try {
+      print('🎁 [FREE OFFER] → Checking for free offers...');
+      final now = DateTime.now().millisecondsSinceEpoch;
+
+      final offerSnap = await FirebaseFirestore.instance
+          .collection('P_FreeOffers')
+          .where('active', isEqualTo: true)
+          .get();
+
+      print('📊 [FREE OFFER] Active offers found: ${offerSnap.docs.length}');
+
+      for (final offer in offerSnap.docs) {
+        final data = offer.data();
+        final start = (data['start_date'] ?? 0) as num;
+        final end = (data['end_date'] ?? 0) as num;
+        final usedOrders = (data['used_orders'] ?? []) as List;
+        final maxOrders = (data['max_orders'] ?? 0) as num;
+        final targetType = (data['target_type'] ?? 'multiple') as String;
+
+        print('🔍 [FREE OFFER] Checking offer ID: ${offer.id}');
+
+        if (now < start || now > end) {
+          print('⏰ [FREE OFFER] Offer not in valid date range');
+          continue;
+        }
+        if (usedOrders.length >= maxOrders) {
+          print('🚫 [FREE OFFER] Offer usage limit reached');
+          continue;
+        }
+
+        bool isApplicable = false;
+
+        if (targetType == 'all') {
+          print('🌍 [FREE OFFER] Offer applies to ALL products.');
+          isApplicable = true;
+        } else if (targetType == 'multiple') {
+          final targetProducts = (data['target_product_ids'] ?? []).cast<String>();
+          if (targetProducts.contains(item['uuid'])) {
+            print('🎯 [FREE OFFER] Product is in target list → offer applies.');
+            isApplicable = true;
+          } else {
+            print('❌ [FREE OFFER] Product not eligible for this offer.');
+          }
+        }
+
+        if (!isApplicable) continue;
+
+        print('🎉 [FREE OFFER] Offer applicable! Fetching free product...');
+
+        final freeProductId = data['free_product_id'];
+        final freeVariantId = data['free_variant_id'];
+        final freeQuantity = data['free_quantity'] ?? 1;
+
+        final freeProductSnap = await FirebaseFirestore.instance
+            .collection('T_products')
+            .doc(freeProductId)
+            .get();
+
+        if (!freeProductSnap.exists) {
+          print('⚠️ [FREE OFFER] Free product not found: $freeProductId');
+          continue;
+        }
+
+        final freeProduct = freeProductSnap.data()!;
+        String freeTitle = freeProduct['title']?['en'] ?? 'Free Item';
+        String freeImage = freeProduct['img'] ?? '';
+        String freeVariantName = freeProduct['default'] ?? '';
+
+        print('📦 [FREE OFFER] Free product fetched: $freeTitle');
+
+        if (freeVariantId != null) {
+          print('🧩 [FREE OFFER] Checking free variant: $freeVariantId');
+          final variantSnap = await FirebaseFirestore.instance
+              .collection('T_stocks')
+              .doc(freeVariantId)
+              .get();
+          if (variantSnap.exists) {
+            final vdata = variantSnap.data()!;
+            freeVariantName = vdata['sku'] ?? freeVariantName;
+            print('✅ [FREE OFFER] Free variant resolved: $freeVariantName');
+          } else {
+            print('⚠️ [FREE OFFER] Variant document missing for $freeVariantId');
+          }
+        }
+
+        final freeItem = {
+          'id': freeProductId,
+          'title': freeTitle,
+          'price': 0,
+          'image': freeImage,
+          'count': freeQuantity,
+          'variant': freeVariantName,
+          'free_offer_id': offer.id,
+          'is_free': true,
+        };
+
+        print('🎁 [FREE OFFER] Prepared free item object: $freeItem');
+
+        // ---------------- Add Free Item ----------------
+        if (uid == null) {
+          print('👤 [FREE OFFER] Guest user → Adding free item to SharedPreferences cart');
+          final prefs = await SharedPreferences.getInstance();
+          final cartData = prefs.getStringList('guest_cart') ?? [];
+          List<Map<String, dynamic>> decodedCart =
+          cartData.map((e) => jsonDecode(e) as Map<String, dynamic>).toList();
+
+          final index = decodedCart.indexWhere(
+                  (p) => p['id'] == freeItem['id'] && p['is_free'] == true);
+
+          if (index >= 0) {
+            decodedCart[index]['count'] += freeQuantity;
+            print('🟡 [FREE OFFER] Free item already exists → increased count to ${decodedCart[index]['count']}');
+          } else {
+            decodedCart.add(freeItem);
+            guestcartsize.value += 1;
+            print('🟢 [FREE OFFER] Added new free item to guest cart.');
+          }
+
+          await prefs.setStringList(
+              'guest_cart', decodedCart.map((e) => jsonEncode(e)).toList());
+          print('✅ [FREE OFFER] Guest cart updated successfully.');
+        } else {
+          print('👤 [FREE OFFER] Logged-in user → Adding free item to Firestore cart');
+          final cartRef =
+          FirebaseFirestore.instance.collection('cart').doc(uid);
+          final cartSnap = await cartRef.get();
+          List existing =
+          (cartSnap.data()?['cart_items'] ?? []) as List<dynamic>;
+
+          final index = existing.indexWhere(
+                  (p) => p['id'] == freeItem['id'] && p['is_free'] == true);
+
+          if (index >= 0) {
+            existing[index]['count'] += freeQuantity;
+            print('🟡 [FREE OFFER] Free item already exists → increased count to ${existing[index]['count']}');
+          } else {
+            existing.add(freeItem);
+            print('🟢 [FREE OFFER] Added new free item to Firestore cart.');
+          }
+
+          await cartRef.set({'cart_items': existing}, SetOptions(merge: true));
+          print('✅ [FREE OFFER] Firestore cart updated successfully.');
+          cartcontroller.fetchCartItems();
+          print('📲 [FREE OFFER] cartcontroller.fetchCartItems() called');
+        }
+      }
+
+      print('🏁 [FREE OFFER] Offer loop finished.');
+    } catch (e) {
+      print('❌ [FREE OFFER] Exception: $e');
+    }
+
+
+
   }
+
+
+
+
 
 
 

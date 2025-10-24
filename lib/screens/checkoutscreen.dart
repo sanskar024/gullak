@@ -33,7 +33,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   final cartController=Get.find<CartController>();
   bool firsttime=true;
-  final paymentController=Get.put<PaymentController>(PaymentController());
+  final paymentController=Get.find<PaymentController>();
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -113,75 +113,104 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
 
   Widget _buildPaymentOptions(height, width, context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 0),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border(
-         top: BorderSide(color: Colors.grey.withOpacity(0.3), width: 2),
-          bottom: BorderSide(color: Colors.grey.withOpacity(0.3), width: 2),
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.only(left: 15,top: 8,bottom: 0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Payment Method',style: GoogleFonts.inter(
-              fontSize: 16,
-              fontWeight: FontWeight.w500
-            ),),
-            Column(
+    return StreamBuilder<DocumentSnapshot>(
+      stream: FirebaseFirestore.instance
+          .collection('p_cod_settings')
+          .doc('cod')
+          .snapshots(),
+      builder: (context, snapshot) {
+        bool showCOD = true;
+
+        if (snapshot.hasData && snapshot.data!.exists) {
+          final data = snapshot.data!.data() as Map<String, dynamic>?;
+          if (data != null && data.containsKey('enabled')) {
+            showCOD = data['enabled'] == true;
+          } else {
+            showCOD = true; // show COD if key missing
+          }
+        }
+
+        return Container(
+          padding: EdgeInsets.symmetric(horizontal: 0),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border(
+              top: BorderSide(color: Colors.grey.withOpacity(0.3), width: 2),
+              bottom: BorderSide(color: Colors.grey.withOpacity(0.3), width: 2),
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.only(left: 15, top: 8, bottom: 0),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                RadioListTile<String>(
-                  value: 'Pay Online',
-                  groupValue: selectedOption,
-                  onChanged: (value) {
-                    setState(() {
-                      selectedOption = value!;
-                      print('Selected Payment Option: $selectedOption');
-                      paymentController.paymentType=selectedOption;
-                    });
-                  },
-                  activeColor: AppColors.primaryGreen,
-                  title: Text('Pay Online',style: GoogleFonts.inter(
-                    fontWeight: FontWeight.w400,
-                    fontSize: 14
-                  ),),
-                  shape: RoundedRectangleBorder(
-              //      side: BorderSide(color: AppColors.primaryGreen),
-                    borderRadius: BorderRadius.circular(8),
+                Text(
+                  'Payment Method',
+                  style: GoogleFonts.inter(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
-                RadioListTile<String>(
-                  value: 'Cash On Delivery',
-                  groupValue: selectedOption,
-                  onChanged: (value) {
-                    setState(() {
-                      selectedOption = value!;
-                      print('Selected Payment Option: $selectedOption');
-                      paymentController.paymentType=selectedOption;
-                    });
-                  },
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    RadioListTile<String>(
+                      value: 'Pay Online',
+                      groupValue: selectedOption,
+                      onChanged: (value) {
+                        setState(() {
+                          selectedOption = value!;
+                          print('Selected Payment Option: $selectedOption');
+                          paymentController.paymentType = selectedOption;
+                        });
+                      },
+                      activeColor: AppColors.primaryGreen,
+                      title: Text(
+                        'Pay Online',
+                        style: GoogleFonts.inter(
+                          fontWeight: FontWeight.w400,
+                          fontSize: 14,
+                        ),
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
 
-                  activeColor: AppColors.primaryGreen,
-                  title: Text('Cash On Delivery',style: GoogleFonts.inter(
-                      fontWeight: FontWeight.w400,
-                    fontSize: 14
-                  )),
-                  shape: RoundedRectangleBorder(
-            //        side: BorderSide(color: AppColors.primaryGreen),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
+                    // ✅ Show COD only if enabled or missing
+                    if (showCOD)
+                      RadioListTile<String>(
+                        value: 'Cash On Delivery',
+                        groupValue: selectedOption,
+                        onChanged: (value) {
+                          setState(() {
+                            selectedOption = value!;
+                            print('Selected Payment Option: $selectedOption');
+                            paymentController.paymentType = selectedOption;
+                          });
+                        },
+                        activeColor: AppColors.primaryGreen,
+                        title: Text(
+                          'Cash On Delivery',
+                          style: GoogleFonts.inter(
+                            fontWeight: FontWeight.w400,
+                            fontSize: 14,
+                          ),
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                  ],
                 ),
               ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
+
 
 
 
@@ -916,147 +945,153 @@ class PriceSummary2 extends StatelessWidget {
       stream: FirebaseFirestore.instance
           .collection("pricing_details")
           .doc("pricing")
-          .snapshots(), // stream for live updates
+          .snapshots(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return Center(child: CircularProgressIndicator()); // loader
+          return const Center(child: CircularProgressIndicator());
         }
         if (!snapshot.hasData || !snapshot.data!.exists) {
-          return Center(child: Text("⚠️ No pricing details found"));
+          return const Center(child: Text("⚠️ No pricing details found"));
         }
 
         var data = snapshot.data!.data() as Map<String, dynamic>;
 
-        // Platform fee
+        // Platform fee (commented intentionally — don’t remove)
         var platformFee = data["platform_fee"]["fee"] ?? 0;
         var platformStatus = data["platform_fee"]["status"] ?? false;
+        platformFee = 0;
 
-        // Shipping fee
-        var shippingFee = data["shipping_fee"]["fee"] ?? 0;
-        var shippingStrikedFee = data["shipping_fee"]["striked_fee"] ?? 0;
+        return StreamBuilder<QuerySnapshot>(
+          stream: FirebaseFirestore.instance
+              .collection('shipping_rules')
+              .where('is_active', isEqualTo: true)
+              .snapshots(),
+          builder: (context, shippingSnapshot) {
+            if (shippingSnapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
 
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-          child: Container(
-            decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border.all(
-                  color: Colors.black.withOpacity(0.2),
-                  width: 1,
-                ),
-                borderRadius: BorderRadius.circular(10)),
-            padding: const EdgeInsets.fromLTRB(1, 16, 1, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Obx(
-                      () => Padding(
-                    padding: const EdgeInsets.only(left: 16, right: 16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Price Details',
-                          style: TextStyle(
-                              fontSize: 14, fontWeight: FontWeight.w700),
-                        ),
-                        const SizedBox(height: 12),
-                        DashedDivider(),
-                        const SizedBox(height: 12),
-                        _buildPriceRow(
-                          'Price (${controller.cartItems.length} items)',
-                          '₹${controller.totalPrice}',
-                          null,
-                        ),
+            if (!shippingSnapshot.hasData ||
+                shippingSnapshot.data!.docs.isEmpty) {
+              return const Center(child: Text("⚠️ No shipping rules found"));
+            }
 
-                        // Promo discount
-                        (controller.isfirstCoupnApplied.value ||
-                            controller.issecondCouponApplied.value)
-                            ? Column(
-                          children: [
-                            const SizedBox(height: 4),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Promo Discount',
-                                  style: TextStyle(
-                                      color: Colors.green, fontSize: 11),
-                                ),
-                                Spacer(),
-                                Text(
-                                  controller.totalcouponvalue.value
-                                      .toString(),
-                                  style:
-                                  TextStyle(color: Colors.green),
-                                )
-                              ],
-                            ),
-                          ],
-                        )
-                            : SizedBox.shrink(),
+            // Determine applicable rule
+            final totalPrice = controller.totalPrice;
+            num shippingFee = 0;
+            num? strikedFee;
 
-                        const SizedBox(height: 8),
+            for (var doc in shippingSnapshot.data!.docs) {
+              final rule = doc.data() as Map<String, dynamic>;
+              final min = rule['min_price'] ?? 0;
+              final max = rule['max_price'] ?? 0;
+              final charge = rule['shipping_charge'] ?? 0;
 
-                        // ✅ Dynamic Platform Fee
-                        _buildPriceRow(
-                          'Platform fee',
-                          platformStatus ? "₹$platformFee" : "Free",
-                          null,
-                          isUnderlined: true,
-                        ),
+              if (totalPrice >= min && totalPrice <= max) {
+                shippingFee = charge;
+                break;
+              }
+            }
 
-                        const SizedBox(height: 8),
+            // If no rule matched → Free
+            final isFree = shippingFee == 0;
 
-                        // ✅ Dynamic Shipping Fee
-                        _buildPriceRow(
-                          'Shipping fee',
-                          shippingStrikedFee > 0
-                              ? "₹$shippingStrikedFee"
-                              : '',
-                          shippingFee == 0 ? "Free" : "₹$shippingFee",
-                          //     shippingStrikedFee > 0
-                          //       ? "₹$shippingStrikedFee"
-                          //     : null,
-                          isUnderlined: true,
-                        ),
-
-                        const SizedBox(height: 12),
-                        DashedDivider(),
-                        const SizedBox(height: 12),
-                        _buildPriceRow(
-                          'TOTAL AMOUNT',
-                          '₹${controller.finaltotalPrice}',
-                          null,
-                          isTotal: true,
-                        ),
-                        const SizedBox(height: 12),
-                      ],
-                    ),
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border.all(
+                    color: Colors.black.withOpacity(0.2),
+                    width: 1,
                   ),
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                /*  Container(
-                  width: 620,
-                  padding: const EdgeInsets.all(8),
-                  color: const Color(0xFFE4EDE2),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      SvgPicture.asset("assets/images/discount_star.svg"),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Saved ₹${controller.discount} on this order',
-                        style: TextStyle(
-                          color: AppColors.primaryGreen,
-                          fontSize: 14,
+                padding: const EdgeInsets.fromLTRB(1, 16, 1, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Obx(
+                          () => Padding(
+                        padding: const EdgeInsets.only(left: 16, right: 16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Price Details',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            DashedDivider(),
+                            const SizedBox(height: 12),
+
+                            _buildPriceRow(
+                              'Price (${controller.cartItems.length} items)',
+                              '₹${controller.totalPrice}',
+                              null,
+                            ),
+
+                            // ✅ Promo Discount
+                            (controller.isfirstCoupnApplied.value ||
+                                controller.issecondCouponApplied.value)
+                                ? Column(
+                              children: [
+                                const SizedBox(height: 4),
+                                Row(
+                                  children: [
+                                    const Text(
+                                      'Promo Discount',
+                                      style: TextStyle(
+                                        color: Colors.green,
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                    const Spacer(),
+                                    Text(
+                                      controller.totalcouponvalue.value
+                                          .toString(),
+                                      style: const TextStyle(
+                                        color: Colors.green,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            )
+                                : const SizedBox.shrink(),
+
+                            const SizedBox(height: 8),
+
+                            // ✅ Dynamic Shipping Fee from shipping_rules
+                            _buildPriceRow(
+                              'Shipping fee',
+                              isFree ? '' : '₹$shippingFee',
+                              isFree ? 'Free' : null,
+                              isUnderlined: false,
+                            ),
+
+                            const SizedBox(height: 12),
+                            DashedDivider(),
+                            const SizedBox(height: 12),
+                            _buildPriceRow(
+                              'TOTAL AMOUNT',
+                              '₹${controller.finaltotalPrice}',
+                              null,
+                              isTotal: true,
+                            ),
+                            const SizedBox(height: 12),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
-                ),*/
-              ],
-            ),
-          ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
         );
       },
     );
@@ -1081,15 +1116,16 @@ class PriceSummary2 extends StatelessWidget {
         ),
         Row(
           children: [
-            if (value1 != null)
+            if (value1.isNotEmpty)
               Text(
                 value1,
                 style: TextStyle(
-                  decoration: (label=="Shipping fee")? TextDecoration.lineThrough : null,
+                  decoration:
+                  (label == "Shipping fee") ? null : null,
                   fontWeight: isTotal ? FontWeight.bold : null,
                   fontSize: isTotal ? 16 : 14,
                   color: (label == "Discount" || label == "TOTAL AMOUNT")
-                      ? Color.fromRGBO(11, 144, 97, 1)
+                      ? const Color.fromRGBO(11, 144, 97, 1)
                       : Colors.black,
                 ),
               ),
@@ -1097,9 +1133,8 @@ class PriceSummary2 extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 value2,
-                style: TextStyle(
+                style: const TextStyle(
                   color: Colors.green,
-                  //  decoration: TextDecoration.lineThrough,
                   fontSize: 14,
                 ),
               ),
@@ -1109,9 +1144,7 @@ class PriceSummary2 extends StatelessWidget {
       ],
     );
   }
-
 }
-
 void showBottomPopup(BuildContext context,var height,var width) {
   final paymentController=Get.find<PaymentController>();
   showModalBottomSheet(

@@ -1,0 +1,559 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cluckandegg/screens/delete_subscription.dart';
+import 'package:cluckandegg/utils/app_colors.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:get/get.dart';
+import 'package:get/state_manager.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+class MySubscriptions extends StatefulWidget
+{
+  @override
+  State<MySubscriptions> createState() => _MySubscriptionsState();
+}
+
+class _MySubscriptionsState extends State<MySubscriptions> {
+  bool empty=false;
+
+  Future<List<Map<String, dynamic>>> fetchSubscriptions() async {
+    final currentUser = FirebaseAuth.instance.currentUser;
+    if (currentUser == null) return [];
+
+    final snapshot = await FirebaseFirestore.instance
+        .collection('p_subscriptions')
+        .where('user_id', isEqualTo: currentUser.uid)
+        .get();
+
+    if (snapshot.docs.isEmpty) return [];
+
+    List<Map<String, dynamic>> subscriptions = [];
+
+    for (var doc in snapshot.docs) {
+      final data = doc.data();
+      final productId = data['product_id'];
+
+      // Fetch product details from T_products
+      final productSnap = await FirebaseFirestore.instance
+          .collection('T_products')
+          .doc(productId)
+          .get();
+
+      if (productSnap.exists) {
+        final productData = productSnap.data()!;
+        subscriptions.add({
+          ...data,
+          'product_title': productData['title']['en'] ?? '',
+          'product_img': productData['img'] ?? '',
+          'product_price': productData['price'] ?? data['price'],
+        });
+      }
+    }
+
+    return subscriptions;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    print(FirebaseAuth.instance.currentUser);
+    final size = MediaQuery.of(context).size;
+    final width = size.width;
+    final height = size.height;
+
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () {
+            Navigator.of(context).pop();
+          },
+        ),
+        title: Text(
+          'My Subscriptions',
+          style: GoogleFonts.inter(
+            fontSize: 18,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        titleSpacing: 3,
+      ),
+      backgroundColor: Colors.white,
+      body: FutureBuilder<List<Map<String, dynamic>>>(
+        future: fetchSubscriptions(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (!snapshot.hasData || snapshot.data!.isEmpty) {
+            return emptystate(height, width);
+          }
+
+          final subs = snapshot.data!;
+
+          return ListView.builder(
+            itemCount: subs.length,
+            itemBuilder: (context, index) {
+              final sub = subs[index];
+              return SubscriptionCard(
+                type: sub['type'] ?? '',
+                productTitle: sub['product_title'] ?? '',
+                productImage: sub['product_img'] ?? '',
+                price: sub['product_price'].toString() ?? '',
+                subscriptionId: sub['subscription_id'] ?? '',
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  Widget emptystate(var height, var width) {
+    return Center(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          SizedBox(height: height * 0.2),
+          SvgPicture.asset("assets/icons/empty.svg"),
+          const SizedBox(height: 10),
+          Text(
+            'You don’t have any active subscription',
+            textAlign: TextAlign.center,
+            style: GoogleFonts.inter(
+              color: const Color(0xFF090A0A),
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'Add items to get started',
+            textAlign: TextAlign.center,
+            style: GoogleFonts.inter(
+              color: const Color(0xFF090A0A),
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
+              height: 1.43,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+              decoration: ShapeDecoration(
+                color: const Color(0xFF0B9061),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              child: Center(
+                child: Text(
+                  'Discover products',
+                  style: GoogleFonts.inter(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+          )
+        ],
+      ),
+    );
+  }
+}
+
+
+
+
+
+class PauseSubscriptionPopup extends StatelessWidget {
+  final String subscriptionId;
+
+  const PauseSubscriptionPopup({super.key, required this.subscriptionId});
+
+  Future<void> _updateStatus(BuildContext context) async {
+    try {
+      await FirebaseFirestore.instance
+          .collection('p_subscriptions')
+          .doc(subscriptionId)
+          .update({'status': 'inactive'});
+      Navigator.pop(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Subscription paused successfully')),
+      );
+    } catch (e) {
+      Navigator.pop(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: ${e.toString()}')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final height = MediaQuery.of(context).size.height;
+    final width = MediaQuery.of(context).size.width;
+
+    return Container(
+      width: width,
+      padding: EdgeInsets.only(
+        top: height * 0.01,
+        left: width * 0.04,
+        right: width * 0.04,
+        bottom: height * 0.02,
+      ),
+      decoration: const ShapeDecoration(
+        color: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(16),
+            topRight: Radius.circular(16),
+          ),
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Top grey handle
+          Container(
+            width: width * 0.12,
+            height: 4,
+            decoration: BoxDecoration(
+              color: const Color(0xFFE2E2E2),
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+          SizedBox(height: height * 0.02),
+
+          // Title
+          Text(
+            'Are you sure to pause subscription',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: const Color(0xFF111111),
+              fontSize: width * 0.05,
+              fontFamily: 'Nunito Sans',
+              fontWeight: FontWeight.w700,
+              height: 1.2,
+            ),
+          ),
+          SizedBox(height: height * 0.01),
+
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: width * 0.06),
+            child: Text(
+              'You will not be charged further and all upcoming deliveries will be cancelled.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: const Color(0xFF626262),
+                fontSize: width * 0.035,
+                fontFamily: 'Nunito Sans',
+                fontWeight: FontWeight.w400,
+                height: 1.3,
+              ),
+            ),
+          ),
+
+          SizedBox(height: height * 0.03),
+
+          // Buttons
+          Column(
+            children: [
+              // Pause Until I Change
+              SizedBox(
+                width: double.infinity,
+                height: height * 0.065,
+                child: ElevatedButton(
+                  onPressed: () => _updateStatus(context),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF0B9061),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: Text(
+                    'Pause until I change',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: width * 0.045,
+                      fontFamily: 'Nunito',
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(height: height * 0.015),
+
+              // Pause Today Only
+              SizedBox(
+                width: double.infinity,
+                height: height * 0.065,
+                child: OutlinedButton(
+                  onPressed: () => _updateStatus(context),
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: Color(0xFFB3B3B3), width: 1),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: Text(
+                    'Pause today only',
+                    style: TextStyle(
+                      color: const Color(0xFF343434),
+                      fontSize: width * 0.045,
+                      fontFamily: 'Nunito',
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+
+class SubscriptionCard extends StatelessWidget {
+  final String type;
+  final String productTitle;
+  final String productImage;
+  final String price;
+  final String subscriptionId;
+  const SubscriptionCard({
+    super.key,
+    required this.type,
+    required this.productTitle,
+    required this.productImage,
+    required this.price,
+    required this.subscriptionId
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final height = MediaQuery.of(context).size.height;
+    final width = MediaQuery.of(context).size.width;
+
+    return Container(
+      width: width,
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(
+              horizontal: width * 0.04,
+              vertical: height * 0.015,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border.all(color: const Color(0xFFE8E8E8), width: 1),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      'Subscription ',
+                      style: GoogleFonts.inter(
+                        color: const Color(0xFF666666),
+                        fontSize: width * 0.032,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    SizedBox(width: width * 0.02),
+                    Text(
+                      type.isNotEmpty ? type.capitalizeFirst! : '—',
+                      style: GoogleFonts.inter(
+                        color: Colors.black,
+                        fontSize: width * 0.032,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+                Text(
+                  'Wallet',
+                  style: GoogleFonts.nunitoSans(
+                    color: const Color(0xFF0B9061),
+                    fontSize: width * 0.045,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Product Row
+          Container(
+            color: Colors.white,
+            padding: EdgeInsets.symmetric(
+              horizontal: width * 0.04,
+              vertical: height * 0.015,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Product Image
+                Container(
+                  width: width * 0.25,
+                  height: width * 0.25,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    color: const Color(0xFFE9EBEE),
+                    image: DecorationImage(
+                      image: productImage.isNotEmpty
+                          ? NetworkImage(productImage)
+                          : const NetworkImage("https://via.placeholder.com/150"),
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+                SizedBox(width: width * 0.04),
+
+                // Product Details
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        productTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.inter(
+                          color: const Color(0xFF191919),
+                          fontSize: width * 0.035,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      SizedBox(height: height * 0.004),
+                      Text(
+                        'Net Qty: 230-250 g',
+                        style: GoogleFonts.inter(
+                          color: const Color(0xFF7F7F7F),
+                          fontSize: width * 0.030,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      SizedBox(height: height * 0.008),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '₹${price}',
+                            style: GoogleFonts.inter(
+                              color: const Color(0xFF191919),
+                              fontSize: width * 0.040,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                         /* Row(
+                            children: [
+                              Text(
+                                'MRP',
+                                style: GoogleFonts.inter(
+                                  color: const Color(0xFF666666),
+                                  fontSize: width * 0.030,
+                                ),
+                              ),
+                              SizedBox(width: width * 0.02),
+                              Text(
+                                '₹${int.tryParse(price) != null ? int.parse(price) + 10 : price}',
+                                style: GoogleFonts.inter(
+                                  color: const Color(0xFF666666),
+                                  fontSize: width * 0.030,
+                                  decoration: TextDecoration.lineThrough,
+                                ),
+                              ),
+                            ],
+                          ),*/
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Actions
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(
+              horizontal: width * 0.04,
+              vertical: height * 0.015,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border.all(color: const Color(0xFFE8E8E8), width: 1),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _actionItem("modify", "Modify", context),
+                _divider(),
+                _actionItem("delete", "Delete", context),
+                _divider(),
+                _actionItem("pause", "Pause", context),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _actionItem(String path, String label, var context) {
+    return InkWell(
+      onTap: () {
+        if (label == "Pause") {
+          showModalBottomSheet(
+            context: context,
+            isScrollControlled: true,
+            backgroundColor: Colors.transparent,
+            builder: (context) => PauseSubscriptionPopup(subscriptionId: subscriptionId),
+          );
+        }
+
+        if (label == "Delete") {
+          Get.to(() =>  DeleteSubscription());
+        }
+      },
+      child: Row(
+        children: [
+          SvgPicture.asset("assets/icons/${path}.svg"),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: GoogleFonts.inter(
+              color: AppColors.primaryGreen,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _divider() {
+    return Container(
+      width: 1,
+      height: 16,
+      color: const Color(0xFFE8E8E8),
+    );
+  }
+}

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:cluckandegg/utils/app_colors.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -336,35 +337,75 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
       ),
     );
   }
-  Widget _buildItem(height,width,context,string,color,product,order)
-  {
+
+  String formatDeliveryInfo(int? timestamp, String? timeStr) {
+    if (timestamp == null) return 'Delivery info unavailable';
+
+    final date = DateTime.fromMillisecondsSinceEpoch(timestamp);
+    final day = date.day;
+    final suffix = (day == 1 || day == 21 || day == 31)
+        ? 'st'
+        : (day == 2 || day == 22)
+        ? 'nd'
+        : (day == 3 || day == 23)
+        ? 'rd'
+        : 'th';
+
+    final formattedDate = DateFormat('MMM').format(date); // e.g. Oct
+    String formattedTime = '';
+
+    // If delivery_time string exists (like "8:00"), format to 8:00 AM/PM
+    if (timeStr != null && timeStr.isNotEmpty) {
+      try {
+        final parsedTime = DateFormat('HH:mm').parse(timeStr);
+        formattedTime = DateFormat('h:mm a').format(parsedTime);
+      } catch (e) {
+        formattedTime = timeStr; // fallback
+      }
+    }
+
+    return '$day$suffix $formattedDate ${formattedTime.isNotEmpty ? formattedTime : ''}'.trim();
+  }
+
+  Widget _buildItem(height, width, context, string, color, product, order) {
+    // Assume order['delivery_dates'] is a List and we take the first delivery entry
+    final deliveryInfo = (order['delivery_dates'] != null &&
+        order['delivery_dates'].isNotEmpty)
+        ? order['delivery_dates'][0]
+        : null;
+
+    final deliveryDate = deliveryInfo?['delivery_date'];
+    final deliveryTime = deliveryInfo?['delivery_time'];
+
+    final formattedDelivery = formatDeliveryInfo(deliveryDate, deliveryTime);
+
     return InkWell(
-      onTap: ()
-      {
+      onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => TrackOrderScreen(order: order,)),
+          MaterialPageRoute(
+              builder: (context) => TrackOrderScreen(order: order)),
         );
       },
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 1,10,10),
+        padding: const EdgeInsets.fromLTRB(8, 1, 10, 10),
         child: Column(
           children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
                 Container(
-                  height: height*0.1,
-                   width: width*0.2,
-                   color: Color(0xFFF5F5F5),
-                  child: //Image.network(item['img'],height: height*0.09
-                  Image.network(product[0]['img'],height: height*0.09
+                  height: height * 0.1,
+                  width: width * 0.2,
+                  color: const Color(0xFFF5F5F5),
+                  child: Image.network(
+                    product[0]['img'],
+                    height: height * 0.09,
                   ),
                 ),
-                SizedBox(width: width*0.05,),
+                SizedBox(width: width * 0.05),
                 Container(
-                  //height: height*0.1,
-                  width: width*0.6,
+                  width: width * 0.6,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -373,64 +414,64 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                         '${product[0]['name']}',
                         textAlign: TextAlign.left,
                         style: TextStyle(
-                          color: Color.fromRGBO(102, 102, 102, 1),
+                          color: const Color.fromRGBO(102, 102, 102, 1),
                           fontFamily: 'Inter',
                           fontSize: height * 0.015,
-                          letterSpacing: 0,
                           fontWeight: FontWeight.normal,
-                          height: 1,
                         ),
-                        maxLines: 2, // allow up to 2 lines
-                        softWrap: true, // enable wrapping
+                        maxLines: 2,
+                        softWrap: true,
                       ),
                       SizedBox(height: height * 0.005),
-                      Text('Order Id : ${order['id']}',
-                        textAlign: TextAlign.left, style: TextStyle(
-                            color: Color.fromRGBO(102, 102, 102, 1),
-                            fontFamily: 'Inter',
-                            fontSize: height*0.016,
-                            letterSpacing: 0,
-                            fontWeight: FontWeight.normal,
-                            height: 1.5 /*PERCENT not supported*/
-                        ),),
-                      SizedBox(height: height * 0.005),
-                  //    Text('₹${item['price']*item['quantity']}',
-                      Text('₹${order['total_price']}',
-                        textAlign: TextAlign.left, style: TextStyle(
-                          color: Color.fromRGBO(25, 25, 25, 1),
+                      Text(
+                        'Delivery: $formattedDelivery',
+                        textAlign: TextAlign.left,
+                        style: TextStyle(
+                          color: AppColors.primaryGreen,
                           fontFamily: 'Inter',
-                          fontSize: height*0.016,
-                          letterSpacing: 0,
+                          fontSize: height * 0.016,
                           fontWeight: FontWeight.normal,
-                          height: 1.5 /*PERCENT not supported*/
-                      ),),
-
-                      Text(getdate(order['updated_at']) ?? " ",
-
-                        textAlign: TextAlign.left, style: TextStyle(
-                            color: Color.fromRGBO(102, 102, 102, 1),
-                            fontFamily: 'Inter',
-                            fontSize: height*0.016,
-                            letterSpacing: 0,
-                            fontWeight: FontWeight.normal,
-                            height: 1.5 /*PERCENT not supported*/
-                        ),)
+                        ),
+                      ),
+                      SizedBox(height: height * 0.005),
+                      Text(
+                        '₹${order['total_price']}',
+                        textAlign: TextAlign.left,
+                        style: TextStyle(
+                          color: const Color.fromRGBO(25, 25, 25, 1),
+                          fontFamily: 'Inter',
+                          fontSize: height * 0.016,
+                          fontWeight: FontWeight.normal,
+                        ),
+                      ),
+                      Text(
+                        getdate(order['updated_at']) ?? " ",
+                        textAlign: TextAlign.left,
+                        style: TextStyle(
+                          color: const Color.fromRGBO(102, 102, 102, 1),
+                          fontFamily: 'Inter',
+                          fontSize: height * 0.016,
+                          fontWeight: FontWeight.normal,
+                        ),
+                      ),
                     ],
                   ),
                 ),
-
-                Spacer(),
-                Icon(Icons.chevron_right,color: Colors.grey,   size: height * 0.035,)
+                const Spacer(),
+                Icon(Icons.chevron_right,
+                    color: Colors.grey, size: height * 0.035)
               ],
             ),
-            Container(
-                width:width*0.9,
-                child: Divider(thickness: 0.5,))
+            SizedBox(
+              width: width * 0.9,
+              child: const Divider(thickness: 0.5),
+            )
           ],
         ),
       ),
     );
   }
+
   Widget _buildDeliveryItem(height,width,context)
   {
     return Padding(

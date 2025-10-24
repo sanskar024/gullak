@@ -32,6 +32,23 @@ class HorizontalProductList extends StatefulWidget {
 }
 
 class _HorizontalProductListState extends State<HorizontalProductList> {
+  late List<Map<String, dynamic>> displayProducts;
+
+  @override
+  void initState() {
+    super.initState();
+    displayProducts = [];
+
+    for (var p in widget.products) {
+      displayProducts.add(p);
+      if (p['subscription_enabled'] == true) {
+        // duplicate entry with a marker
+        final copy = Map<String, dynamic>.from(p);
+        copy['__isSubscription'] = true;
+        displayProducts.add(copy);
+      }
+    }
+  }
 
 
   @override
@@ -40,7 +57,7 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(), // ✅ no scroll
       padding: const EdgeInsets.all(8),
-      itemCount: widget.products.length,
+      itemCount: displayProducts.length,
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2, // ✅ 2 products per row
         mainAxisSpacing: 12,
@@ -49,7 +66,8 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
       ),
       itemBuilder: (context, index) {
         bool isoutofstock=false;
-        final product = widget.products[index];
+        final product = displayProducts[index];
+        final isSubscription = product['__isSubscription'] == true;
 
         return InkWell(
           onTap: () => Get.to(() => ProductDetails(product: product)),
@@ -120,16 +138,23 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
                           onTap: () {
                             (isoutofstock)?
                                 snackBarMsg("Cannot Add Now"):
+                            (isSubscription)?
+                                Get.to(()=>ProductDetails(product: product)):
                             widget.controller.addToCart(product, context);
                             widget.homecontroller.getProductIdsFromCart();
                           },
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                             decoration: BoxDecoration(
-                              color: AppColors.primaryGreen,
+                              color:
+                              (isSubscription)?
+                                  Colors.red :
+                              AppColors.primaryGreen,
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
+                              (isSubscription)?
+                                  "Subscribe" :
                               "ADD",
                               style: TextStyle(
                                 color: Colors.white,
@@ -207,7 +232,6 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
                     return StreamBuilder<QuerySnapshot>(
                       stream: FirebaseFirestore.instance
                           .collection('delivery_schedules')
-                          .where('product_ids', arrayContains: product['id'])
                           .snapshots(),
                       builder: (context, snapshot) {
                         if (snapshot.connectionState == ConnectionState.waiting) {
@@ -218,83 +242,108 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
                         }
 
                         final now = DateTime.now();
+                        final currentDay = now.weekday % 7; // Sunday=0, Monday=1, ...
                         String? deliveryMessage;
 
-                        for (var doc in snapshot.data!.docs) {
-                          final data = doc.data() as Map<String, dynamic>;
+                        // helper to format time like 08:00 AM
+                        String formatTime(String time) {
+                          final parts = time.split(':');
+                          int hour = int.parse(parts[0]);
+                          int minute = int.parse(parts[1]);
+                          final isPM = hour >= 12;
+                          final displayHour = (hour % 12 == 0) ? 12 : hour % 12;
+                          final displayMinute = minute.toString().padLeft(2, '0');
+                          final suffix = isPM ? "PM" : "AM";
+                          return "$displayHour:$displayMinute $suffix";
+                        }
 
-                          final orderStart = data['order_start'] as String;
-                          final orderEnd = data['order_end'] as String;
-                          final deliveryTime = data['delivery_time'] as String;
-                          final offset = data['delivery_day_offset'] as int;
-
-                          final startParts = orderStart.split(':');
-                          final endParts = orderEnd.split(':');
+                        // helper to check if current time within range
+                        bool isWithinTime(String start, String end) {
+                          final startParts = start.split(':');
+                          final endParts = end.split(':');
                           final startTime = DateTime(
-                              now.year, now.month, now.day,
-                              int.parse(startParts[0]), int.parse(startParts[1]));
+                              now.year, now.month, now.day, int.parse(startParts[0]), int.parse(startParts[1]));
                           final endTime = DateTime(
-                              now.year, now.month, now.day,
-                              int.parse(endParts[0]), int.parse(endParts[1]));
+                              now.year, now.month, now.day, int.parse(endParts[0]), int.parse(endParts[1]));
+                          return now.isAfter(startTime) && now.isBefore(endTime);
+                        }
 
-                          if (now.isAfter(startTime) && now.isBefore(endTime)) {
-                            final deliveryDate = now.add(Duration(days: offset));
+                        // filter by today’s day
+                        List<DocumentSnapshot> todayDocs = snapshot.data!.docs
+                            .where((doc) => (doc['order_day'] ?? -99) == currentDay)
+                            .where((doc) {
+                          final List productIds = doc['product_ids'] ?? [];
+                          return productIds.contains(product['id']);
+                        }).toList();
 
-                            const monthNames = [
-                              "Jan","Feb","Mar","Apr","May","Jun",
-                              "Jul","Aug","Sep","Oct","Nov","Dec"
-                            ];
+                        // fallback to Any Day (-1)
+                        if (todayDocs.isEmpty) {
+                          todayDocs = snapshot.data!.docs
+                              .where((doc) => (doc['order_day'] ?? -99) == -1)
+                              .where((doc) {
+                            final List productIds = doc['product_ids'] ?? [];
+                            return productIds.contains(product['id']);
+                          }).toList();
+                        }
 
-                            String formatTime(String time) {
-                              final parts = time.split(':');
-                              int hour = int.parse(parts[0]);
-                              int minute = int.parse(parts[1]);
-                              final isPM = hour >= 12;
-                              final displayHour = (hour % 12 == 0) ? 12 : hour % 12;
-                              final displayMinute = minute.toString().padLeft(2, '0');
-                              final suffix = isPM ? "PM" : "AM";
-                              return "$displayHour:$displayMinute $suffix";
-                            }
+                        if (todayDocs.isEmpty) {
+                          return const SizedBox.shrink(); // no schedule
+                        }
 
-                            final formattedTime = formatTime(deliveryTime);
-
-                            if (offset == 0) {
-                              final deliveryParts = deliveryTime.split(':');
-                              final deliveryDateTime = DateTime(
-                                now.year,
-                                now.month,
-                                now.day,
-                                int.parse(deliveryParts[0]),
-                                int.parse(deliveryParts[1]),
-                              );
-
-                              final diff = deliveryDateTime.difference(now);
-                              if (diff.isNegative) {
-                                deliveryMessage = "Delivering soon";
-                              } else {
-                                final hours = diff.inHours;
-                                final minutes = diff.inMinutes % 60;
-                                deliveryMessage = "${hours}h ${minutes}m";
-                              }
-                            } else if (offset == 1) {
-                              deliveryMessage = "Tomorrow $formattedTime";
-                            } else {
-                              const weekdayNames = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
-                              final weekday = weekdayNames[deliveryDate.weekday - 1];
-                              final month = monthNames[deliveryDate.month - 1];
-                              deliveryMessage =
-                              "${deliveryDate.day} $month, $weekday  $formattedTime";
-                            }
+                        // pick active document based on current time range
+                        DocumentSnapshot? activeDoc;
+                        for (var doc in todayDocs) {
+                          final data = doc.data() as Map<String, dynamic>;
+                          if (isWithinTime(data['order_start'], data['order_end'])) {
+                            activeDoc = doc;
                             break;
                           }
                         }
 
-                        if (deliveryMessage == null) {
-                          return const SizedBox.shrink();
+                        if (activeDoc == null) {
+                          return const SizedBox.shrink(); // no active schedule
+                        }
+
+                        final data = activeDoc.data() as Map<String, dynamic>;
+                        final offset = data['delivery_day_offset'] ?? 0;
+                        final deliveryTime = data['delivery_time'] ?? "00:00";
+                        final formattedTime = formatTime(deliveryTime);
+
+                        final deliveryDate = now.add(Duration(days: offset));
+                        const monthNames = [
+                          "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                          "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+                        ];
+                        const weekdayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+                        final weekday = weekdayNames[deliveryDate.weekday - 1];
+                        final month = monthNames[deliveryDate.month - 1];
+
+                        if (offset == 0) {
+                          final deliveryParts = deliveryTime.split(':');
+                          final deliveryDateTime = DateTime(
+                            now.year,
+                            now.month,
+                            now.day,
+                            int.parse(deliveryParts[0]),
+                            int.parse(deliveryParts[1]),
+                          );
+
+                          final diff = deliveryDateTime.difference(now);
+                          if (diff.isNegative) {
+                            deliveryMessage = "Delivering soon";
+                          } else {
+                            final hours = diff.inHours;
+                            final minutes = diff.inMinutes % 60;
+                            deliveryMessage = "${hours}h ${minutes}m";
+                          }
+                        } else if (offset == 1) {
+                          deliveryMessage = "Tomorrow $formattedTime";
+                        } else {
+                          deliveryMessage = "${deliveryDate.day} $month, $weekday  $formattedTime";
                         }
 
                         return Text(
-                          deliveryMessage,
+                          deliveryMessage ?? "",
                           style: const TextStyle(
                             color: Color(0xFF0B9061),
                             fontSize: 10,
@@ -304,6 +353,7 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
                         );
                       },
                     );
+
                   },
                 ),
 

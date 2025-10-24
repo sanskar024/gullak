@@ -549,7 +549,7 @@ class ProductCard extends StatelessWidget {
                       Row(
                         children: [
                           _PriceDisplay(
-                            price:'${item['price'] * item['count']}' ,
+                            price:  '${item['price'] * item['count']}' ,
                             originalPrice: '${item['strike_price']?? 0  *item['count']}',
                           ),
 
@@ -580,8 +580,10 @@ class ProductCard extends StatelessWidget {
                     originalPrice: '',
                     productId: item['id'],
                   ),*/
-                  DeliveryInfo(productId: item['id']),
+                  DeliveryInfo(productId: item['id'], callingfromcart: true,),
                   Spacer(),
+                  (item['price']==0 || item['price']=='Free')?
+                      SizedBox.shrink():
                   _QuantitySelector(index,item),
                 ],
               ),
@@ -665,6 +667,8 @@ class _PriceDisplay extends StatelessWidget {
     return Row(
       children: [
         Text(
+          (price=="0") ?
+              "Free":
           "₹${price}",
           style: AppTextStyles.price(context),
         ),
@@ -696,6 +700,7 @@ class __QuantitySelectorState extends State<_QuantitySelector> {
   int _quantity = 1;
 
   final homecontroller=Get.find<HomePageController>();
+  final cartcontroller=Get.find<CartController>();
 
   void _increment() => setState(() => _quantity++);
   void _decrement() => setState(() => _quantity = _quantity > 1 ? _quantity - 1 : 1);
@@ -717,12 +722,17 @@ class __QuantitySelectorState extends State<_QuantitySelector> {
                   _decrement();
                   await controller.decrementCount(widget.index);
                   await controller.fetchCartItems();
+                  await controller.fetchFees();
+                  await controller.fetchCartItems();
                   await homecontroller.getProductIdsFromCart();
+
                 }
                 else
                   {
                     _decrement();
                     await controller.deleteItemFromCartByIndex(widget.index);
+                    await controller.fetchCartItems();
+                    await controller.fetchFees();
                     await controller.fetchCartItems();
                     await homecontroller.getProductIdsFromCart();
                   }
@@ -745,7 +755,9 @@ class __QuantitySelectorState extends State<_QuantitySelector> {
               async {
                 _increment();
               await  controller.incrementCount(widget.index);
-               await controller.fetchCartItems();
+                await controller.fetchCartItems();
+                await controller.fetchFees();
+                await controller.fetchCartItems();
                await homecontroller.getProductIdsFromCart();
               },
               child: Icon(
@@ -759,128 +771,133 @@ class __QuantitySelectorState extends State<_QuantitySelector> {
     );
   }
 }
+
+
 class DeliveryInfo extends StatelessWidget {
   final String productId;
+  final bool callingfromcart;
 
-  const DeliveryInfo({super.key, required this.productId});
+  const DeliveryInfo({super.key, required this.productId,required this.callingfromcart});
 
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
 
+
     return StreamBuilder<QuerySnapshot>(
       stream: FirebaseFirestore.instance
           .collection('delivery_schedules')
-          .where('product_ids', arrayContains: productId)
           .snapshots(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const SizedBox.shrink(); // loading
+          return const SizedBox.shrink();
         }
+
         if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-          return const SizedBox.shrink(); // no delivery info
+          return const SizedBox.shrink();
         }
 
         final now = DateTime.now();
+        final currentDay = now.weekday % 7; // Sunday = 0, Monday = 1, ...
         String? deliveryMessage;
 
-        for (var doc in snapshot.data!.docs) {
-          final data = doc.data() as Map<String, dynamic>;
-
-          final orderStart = data['order_start'] as String;
-          final orderEnd = data['order_end'] as String;
-          final deliveryTime = data['delivery_time'] as String;
-          final offset = data['delivery_day_offset'] as int;
-
-          // parse times
-          final startParts = orderStart.split(':');
-          final endParts = orderEnd.split(':');
-          final startTime = DateTime(now.year, now.month, now.day,
-              int.parse(startParts[0]), int.parse(startParts[1]));
-          final endTime = DateTime(now.year, now.month, now.day,
-              int.parse(endParts[0]), int.parse(endParts[1]));
-
-          if (now.isAfter(startTime) && now.isBefore(endTime)) {
-            final deliveryDate = now.add(Duration(days: offset));
-
-            // format deliveryTime to AM/PM
-            String formatTime(String time) {
-              final parts = time.split(':');
-              int hour = int.parse(parts[0]);
-              int minute = int.parse(parts[1]);
-
-              final isPM = hour >= 12;
-              final displayHour = (hour % 12 == 0) ? 12 : hour % 12;
-              final displayMinute = minute.toString().padLeft(2, '0');
-              final suffix = isPM ? "PM" : "AM";
-
-              return "$displayHour:$displayMinute $suffix";
-            }
-
-            final formattedTime = formatTime(deliveryTime);
-
-            if (offset == 0) {
-              // today → countdown
-              final deliveryParts = deliveryTime.split(':');
-              final deliveryDateTime = DateTime(
-                now.year,
-                now.month,
-                now.day,
-                int.parse(deliveryParts[0]),
-                int.parse(deliveryParts[1]),
-              );
-
-              final diff = deliveryDateTime.difference(now);
-              if (diff.isNegative) {
-                deliveryMessage = "Delivering soon";
-              } else {
-                final hours = diff.inHours;
-                final minutes = diff.inMinutes % 60;
-                deliveryMessage = "In ${hours}h ${minutes}m";
-              }
-            } else if (offset == 1) {
-              // tomorrow
-              deliveryMessage = "Tomorrow at $formattedTime";
-            } else {
-              // later date
-              final weekdayNames = [
-                "Mon",
-                "Tue",
-                "Wed",
-                "Thu",
-                "Fri",
-                "Sat",
-                "Sun"
-              ];
-              final weekday = weekdayNames[deliveryDate.weekday - 1];
-
-              deliveryMessage =
-              "Delivery on ${deliveryDate.day}, $weekday  $formattedTime";
-            }
-            break;
-          }
-
-
+        // Helper: format time into "08:00 AM"
+        String formatTime(String time) {
+          final parts = time.split(':');
+          int hour = int.parse(parts[0]);
+          int minute = int.parse(parts[1]);
+          final isPM = hour >= 12;
+          final displayHour = (hour % 12 == 0) ? 12 : hour % 12;
+          final displayMinute = minute.toString().padLeft(2, '0');
+          final suffix = isPM ? "PM" : "AM";
+          return "$displayHour:$displayMinute $suffix";
         }
 
-        if (deliveryMessage == null) {
-          return const SizedBox.shrink(); // no active slot
+        // Helper: check if current time between order_start and order_end
+        bool isWithinTime(String start, String end) {
+          final startParts = start.split(':');
+          final endParts = end.split(':');
+          final startTime = DateTime(
+              now.year, now.month, now.day, int.parse(startParts[0]), int.parse(startParts[1]));
+          final endTime = DateTime(
+              now.year, now.month, now.day, int.parse(endParts[0]), int.parse(endParts[1]));
+          return now.isAfter(startTime) && now.isBefore(endTime);
+        }
+
+        List<DocumentSnapshot> todayDocs = snapshot.data!.docs
+            .where((doc) => (doc['order_day'] ?? -99) == currentDay)
+            .where((doc) {
+          final List productIds = doc['product_ids'] ?? [];
+          return productIds.contains(productId);
+        }).toList();
+
+        // if no docs for today, check Any Day (-1)
+        if (todayDocs.isEmpty) {
+          todayDocs = snapshot.data!.docs
+              .where((doc) => (doc['order_day'] ?? -99) == -1)
+              .where((doc) {
+            final List productIds = doc['product_ids'] ?? [];
+            return productIds.contains(productId);
+          }).toList();
+        }
+
+        if (todayDocs.isEmpty) {
+          return const SizedBox.shrink(); // no relevant doc
+        }
+
+        // pick the one matching current time window
+        DocumentSnapshot? activeDoc;
+        for (var doc in todayDocs) {
+          final data = doc.data() as Map<String, dynamic>;
+          if (isWithinTime(data['order_start'], data['order_end'])) {
+            activeDoc = doc;
+            break;
+          }
+        }
+
+        if (activeDoc == null) {
+          return const SizedBox.shrink(); // no active schedule
+        }
+
+        final data = activeDoc.data() as Map<String, dynamic>;
+        final offset = data['delivery_day_offset'] ?? 0;
+        final deliveryTime = data['delivery_time'] ?? "00:00";
+        final formattedTime = formatTime(deliveryTime);
+
+        final deliveryDate = now.add(Duration(days: offset));
+        final weekdayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        final weekday = weekdayNames[deliveryDate.weekday % 7];
+
+        if (offset == 0) {
+          // same-day delivery countdown
+          final parts = deliveryTime.split(':');
+          final deliveryDateTime = DateTime(
+              now.year, now.month, now.day, int.parse(parts[0]), int.parse(parts[1]));
+          final diff = deliveryDateTime.difference(now);
+          if (diff.isNegative) {
+            deliveryMessage = "Delivering soon";
+          } else {
+            final h = diff.inHours;
+            final m = diff.inMinutes % 60;
+            deliveryMessage = "In ${h}h ${m}m";
+          }
+        } else if (offset == 1) {
+          deliveryMessage = "Tomorrow at $formattedTime";
+        } else {
+          deliveryMessage = "Delivery on ${deliveryDate.day}, $weekday at $formattedTime";
         }
 
         return SizedBox(
-          width: screenWidth*0.53,
+          width: screenWidth * 0.53,
           child: Row(
             children: [
-              Padding(
-                padding: const EdgeInsets.only(left: 0),
-                child: SizedBox(
-                  height: 12,
-                    child: SvgPicture.asset("assets/images/vehicle.svg")),
-              ),
+              SizedBox(height: 12, child: SvgPicture.asset("assets/images/vehicle.svg",color: (
+              callingfromcart ?  null : AppColors.primaryGreen
+              ),)),
               Text(
                 '  $deliveryMessage',
-                style: const TextStyle(
-                  color: Color(0xFF666666),
+                style:  TextStyle(
+                  color: (callingfromcart)?  Color(0xFF666666) : AppColors.primaryGreen,
                   fontSize: 11,
                 ),
                 overflow: TextOverflow.ellipsis,
@@ -892,6 +909,7 @@ class DeliveryInfo extends StatelessWidget {
     );
   }
 }
+
 
 
 class _DeliveryInfo extends StatelessWidget {
@@ -1079,156 +1097,159 @@ class _CouponSection extends StatelessWidget {
 }
 
 class PriceSummary extends StatelessWidget {
-
   @override
   Widget build(BuildContext context) {
-
-
     return StreamBuilder<DocumentSnapshot>(
       stream: FirebaseFirestore.instance
           .collection("pricing_details")
           .doc("pricing")
-          .snapshots(), // stream for live updates
+          .snapshots(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return Center(child: CircularProgressIndicator()); // loader
+          return const Center(child: CircularProgressIndicator());
         }
         if (!snapshot.hasData || !snapshot.data!.exists) {
-          return Center(child: Text("⚠️ No pricing details found"));
+          return const Center(child: Text("⚠️ No pricing details found"));
         }
 
         var data = snapshot.data!.data() as Map<String, dynamic>;
 
-        // Platform fee
+        // Platform fee (commented intentionally — don’t remove)
         var platformFee = data["platform_fee"]["fee"] ?? 0;
         var platformStatus = data["platform_fee"]["status"] ?? false;
+        platformFee = 0;
 
-        // Shipping fee
-        var shippingFee = data["shipping_fee"]["fee"] ?? 0;
-        var shippingStrikedFee = data["shipping_fee"]["striked_fee"] ?? 0;
+        return StreamBuilder<QuerySnapshot>(
+          stream: FirebaseFirestore.instance
+              .collection('shipping_rules')
+              .where('is_active', isEqualTo: true)
+              .snapshots(),
+          builder: (context, shippingSnapshot) {
+            if (shippingSnapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
 
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-          child: Container(
-            decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border.all(
-                  color: Colors.black.withOpacity(0.2),
-                  width: 1,
-                ),
-                borderRadius: BorderRadius.circular(10)),
-            padding: const EdgeInsets.fromLTRB(1, 16, 1, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Obx(
-                      () => Padding(
-                    padding: const EdgeInsets.only(left: 16, right: 16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Price Details',
-                          style: TextStyle(
-                              fontSize: 14, fontWeight: FontWeight.w700),
-                        ),
-                        const SizedBox(height: 12),
-                        DashedDivider(),
-                        const SizedBox(height: 12),
-                        _buildPriceRow(
-                          'Price (${controller.cartItems.length} items)',
-                          '₹${controller.totalPrice}',
-                          null,
-                        ),
+            if (!shippingSnapshot.hasData ||
+                shippingSnapshot.data!.docs.isEmpty) {
+              return const Center(child: Text("⚠️ No shipping rules found"));
+            }
 
-                        // Promo discount
-                        (controller.isfirstCoupnApplied.value ||
-                            controller.issecondCouponApplied.value)
-                            ? Column(
-                          children: [
-                            const SizedBox(height: 4),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Promo Discount',
-                                  style: TextStyle(
-                                      color: Colors.green, fontSize: 11),
-                                ),
-                                Spacer(),
-                                Text(
-                                  controller.totalcouponvalue.value
-                                      .toString(),
-                                  style:
-                                  TextStyle(color: Colors.green),
-                                )
-                              ],
-                            ),
-                          ],
-                        )
-                            : SizedBox.shrink(),
+            // Determine applicable rule
+            final totalPrice = controller.totalPrice;
+            num shippingFee = 0;
+            num? strikedFee;
 
-                        const SizedBox(height: 8),
+            for (var doc in shippingSnapshot.data!.docs) {
+              final rule = doc.data() as Map<String, dynamic>;
+              final min = rule['min_price'] ?? 0;
+              final max = rule['max_price'] ?? 0;
+              final charge = rule['shipping_charge'] ?? 0;
 
-                        // ✅ Dynamic Platform Fee
-                        _buildPriceRow(
-                          'Platform fee',
-                          platformStatus ? "₹$platformFee" : "Free",
-                          null,
-                          isUnderlined: true,
-                        ),
+              if (totalPrice >= min && totalPrice <= max) {
+                shippingFee = charge;
+                break;
+              }
+            }
 
-                        const SizedBox(height: 8),
+            // If no rule matched → Free
+            final isFree = shippingFee == 0;
 
-                        // ✅ Dynamic Shipping Fee
-                        _buildPriceRow(
-                          'Shipping fee',
-                          shippingStrikedFee > 0
-                              ? "₹$shippingStrikedFee"
-                              : '',
-                          shippingFee == 0 ? "Free" : "₹$shippingFee",
-                     //     shippingStrikedFee > 0
-                       //       ? "₹$shippingStrikedFee"
-                         //     : null,
-                          isUnderlined: true,
-                        ),
-
-                        const SizedBox(height: 12),
-                        DashedDivider(),
-                        const SizedBox(height: 12),
-                        _buildPriceRow(
-                          'TOTAL AMOUNT',
-                          '₹${controller.finaltotalPrice}',
-                          null,
-                          isTotal: true,
-                        ),
-                        const SizedBox(height: 12),
-                      ],
-                    ),
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border.all(
+                    color: Colors.black.withOpacity(0.2),
+                    width: 1,
                   ),
+                  borderRadius: BorderRadius.circular(10),
                 ),
-              /*  Container(
-                  width: 620,
-                  padding: const EdgeInsets.all(8),
-                  color: const Color(0xFFE4EDE2),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      SvgPicture.asset("assets/images/discount_star.svg"),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Saved ₹${controller.discount} on this order',
-                        style: TextStyle(
-                          color: AppColors.primaryGreen,
-                          fontSize: 14,
+                padding: const EdgeInsets.fromLTRB(1, 16, 1, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Obx(
+                          () => Padding(
+                        padding: const EdgeInsets.only(left: 16, right: 16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Price Details',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            DashedDivider(),
+                            const SizedBox(height: 12),
+
+                            _buildPriceRow(
+                              'Price (${controller.cartItems.length} items)',
+                              '₹${controller.totalPrice}',
+                              null,
+                            ),
+
+                            // ✅ Promo Discount
+                            (controller.isfirstCoupnApplied.value ||
+                                controller.issecondCouponApplied.value)
+                                ? Column(
+                              children: [
+                                const SizedBox(height: 4),
+                                Row(
+                                  children: [
+                                    const Text(
+                                      'Promo Discount',
+                                      style: TextStyle(
+                                        color: Colors.green,
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                    const Spacer(),
+                                    Text(
+                                      controller.totalcouponvalue.value
+                                          .toString(),
+                                      style: const TextStyle(
+                                        color: Colors.green,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            )
+                                : const SizedBox.shrink(),
+
+                            const SizedBox(height: 8),
+
+                            // ✅ Dynamic Shipping Fee from shipping_rules
+                            _buildPriceRow(
+                              'Shipping fee',
+                              isFree ? '' : '₹$shippingFee',
+                              isFree ? 'Free' : null,
+                              isUnderlined: false,
+                            ),
+
+                            const SizedBox(height: 12),
+                            DashedDivider(),
+                            const SizedBox(height: 12),
+                            _buildPriceRow(
+                              'TOTAL AMOUNT',
+                              '₹${controller.finaltotalPrice}',
+                              null,
+                              isTotal: true,
+                            ),
+                            const SizedBox(height: 12),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
-                ),*/
-              ],
-            ),
-          ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
         );
       },
     );
@@ -1253,15 +1274,16 @@ class PriceSummary extends StatelessWidget {
         ),
         Row(
           children: [
-            if (value1 != null)
+            if (value1.isNotEmpty)
               Text(
                 value1,
                 style: TextStyle(
-                  decoration: (label=="Shipping fee")? TextDecoration.lineThrough : null,
+                  decoration:
+                  (label == "Shipping fee") ? null : null,
                   fontWeight: isTotal ? FontWeight.bold : null,
                   fontSize: isTotal ? 16 : 14,
                   color: (label == "Discount" || label == "TOTAL AMOUNT")
-                      ? Color.fromRGBO(11, 144, 97, 1)
+                      ? const Color.fromRGBO(11, 144, 97, 1)
                       : Colors.black,
                 ),
               ),
@@ -1269,9 +1291,8 @@ class PriceSummary extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 value2,
-                style: TextStyle(
+                style: const TextStyle(
                   color: Colors.green,
-                //  decoration: TextDecoration.lineThrough,
                   fontSize: 14,
                 ),
               ),
@@ -1282,6 +1303,7 @@ class PriceSummary extends StatelessWidget {
     );
   }
 }
+
 
 class DashedDivider extends StatelessWidget {
   @override

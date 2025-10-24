@@ -42,7 +42,7 @@ class HorizontalOptionSelector extends StatelessWidget {
                 vertical: height * 0.008,
               ),
               decoration: BoxDecoration(
-                border: Border.all(color:  Color.fromRGBO(232, 232, 232, 1),),
+                border: Border.all(color: const Color(0xFFACE2CF),),
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
