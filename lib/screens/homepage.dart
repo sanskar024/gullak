@@ -1,8 +1,10 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cluckandegg/screens/product_details.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -24,7 +26,10 @@ import 'package:cluckandegg/screens/product_details_screen.dart';
 import 'package:cluckandegg/screens/profile_screen.dart';
 import 'package:cluckandegg/screens/profile_screen2.dart';
 import 'package:cluckandegg/widgets/projectDisplay.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../controllers/cart_controller.dart';
 import '../models/category_model.dart';
@@ -62,10 +67,20 @@ class _HomePageState extends State<HomePage> {
         statusBarBrightness: Brightness.dark, // For iOS
       ),
     );
+   /* AppUpdateChecker.checkForUpdate(
+      context,
+      androidUrl: 'https://play.google.com/store/apps/details?id=com.customer.cluckandegg',
+      iosUrl: 'https://apps.apple.com/in/app/cluck-and-egg/id6752256821', // replace with your App Store link
+    );*/
   }
 
   @override
   Widget build(BuildContext context) {
+    AppUpdateChecker.checkForUpdate(
+      context,
+      androidUrl: 'https://play.google.com/store/apps/details?id=com.customer.cluckandegg',
+      iosUrl: 'https://apps.apple.com/in/app/cluck-and-egg/id6752256821', // replace with your App Store link
+    );
     SystemChrome.setSystemUIOverlayStyle(
       SystemUiOverlayStyle(
         statusBarColor: Color(0xFFFFFF), // Your dark blue color
@@ -78,7 +93,7 @@ class _HomePageState extends State<HomePage> {
     //homecontroller.getDetailedAddress();
     print(FirebaseAuth.instance.currentUser?.uid);
     homecontroller.fetchCategories();
-    homecontroller.fetchProductsByCategory('57e5fe64-37f3-4308-b07e-0db129c161e6');
+    homecontroller.fetchProductsByCategory('all');
     homecontroller.fetchProductsByCategoryHomePage();
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -225,7 +240,7 @@ class _HomePageState extends State<HomePage> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(color: Colors.black,height: height*0.035,),
+          //Container(color: Colors.black,height: height*0.035,),
           // Header Section
           Container(
             width: double.infinity,
@@ -255,7 +270,7 @@ class _HomePageState extends State<HomePage> {
                               ),
                             ),
                             TextSpan(
-                              text: 'Egg',
+                              text: 'EGG',
                               style: GoogleFonts.lexendDeca(
                                 color: const Color(0xFFFD8319),
                                 fontSize: height * 0.024,
@@ -289,7 +304,7 @@ class _HomePageState extends State<HomePage> {
                 GestureDetector(
                   key: _buttonKey,
                   onTap: () {
-                    appcontroller.selectedMenu.value = 2;
+                    appcontroller.selectedMenu.value = 3;
                   },
                   child: Container(
                     width: height * 0.055,
@@ -1400,52 +1415,71 @@ class _HomePageState extends State<HomePage> {
 
   Widget _buildTodaysOffers(BuildContext context, var height, var width) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 0,12,16),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 16),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.start,
-         children: [
-           Padding(
-             padding: const EdgeInsets.only(left: 5,bottom: 9),
-             child: Row(
-               mainAxisAlignment: MainAxisAlignment.start,
-               children: [
-                 Text(
-                   'Lowest deal',
-                   textAlign: TextAlign.center,
-                   style: GoogleFonts.lexendDeca(
-                     color: Colors.black,
-                     fontSize: 18,
-                     fontWeight: FontWeight.w500,
-                   ),
-                 ),
-               ],
-             ),
-           ),
-           Obx(() {
-             final productList = homecontroller.firstProductList;
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 5, bottom: 9),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Text(
+                  'All Products',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.lexendDeca(
+                    color: Colors.black,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
 
-             if (productList.isEmpty) {
-               return Center(child: Text('No products found'));
-             }
+          // observe both product list and selected category
+          Obx(() {
+            final productList = homecontroller.firstProductList;
+            final selectedCategory = appcontroller.selCategoryKey.value;
 
-             return HorizontalProductList(
-               products: productList,
-               height: MediaQuery.of(context).size.height,
-               width: MediaQuery.of(context).size.width,
-               homecontroller: homecontroller,
-               cartController: cartcontroller,
-               controller: controller,
-               onProductTap: (product) {
-                 Get.to(() => ProductDetailsScreen(), arguments: product);
-               },
-             );
-           })
+            // filter by category if not "all"
+            final filteredList = selectedCategory == "all"
+                ? productList
+                : productList
+                .where((product) =>
+            product['category_id'] == selectedCategory)
+                .toList();
+            print(filteredList.length);
 
+            if (filteredList.isEmpty) {
+              return Center(
+                child: Text(
+                  'No products found',
+                  style: GoogleFonts.lexendDeca(
+                    fontSize: 14,
+                    color: Colors.grey,
+                  ),
+                ),
+              );
+            }
 
-         ],
+            return HorizontalProductList(
+              products: filteredList,
+              height: MediaQuery.of(context).size.height,
+              width: MediaQuery.of(context).size.width,
+              homecontroller: homecontroller,
+              cartController: cartcontroller,
+              controller: controller,
+              onProductTap: (product) {
+                Get.to(() => ProductDetailsScreen(), arguments: product);
+              },
+            );
+          }),
+        ],
       ),
     );
   }
+
   Widget _buildSearchResults(BuildContext context, double height, double width) {
     return Padding(
       padding: const EdgeInsets.all(12),
@@ -1882,126 +1916,130 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _buildmainthings(BuildContext context, var height, var width) {
-    return Obx(
-          () {
-            final totalCategories = homecontroller.categoryList.length;
-            final rows = (totalCategories / 4).ceil();
+    return Obx(() {
+      // +1 for "All"
+      final totalCategories = homecontroller.categoryList.length + 1;
 
-            final rowHeight = height * 0.1  + height * 0.036;
-            final totalHeight = (rows * rowHeight + 16).toDouble();
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(3, 8, 8, 0),
-                    child: Text(
-                      "Category ",
-                      style: GoogleFonts.lexendDeca(
-                        color: Colors.black,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                      ),
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(3, 8, 8, 0),
+                  child: Text(
+                    "Category",
+                    style: GoogleFonts.lexendDeca(
+                      color: Colors.black,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                ],
-              ),
-            ),
-
-            Container(
-              height: totalHeight,
-              padding: const EdgeInsets.fromLTRB(8, 3, 8, 8),
-              child: GridView.builder(
-                padding: const EdgeInsets.only(top: 9, bottom: 0),
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: totalCategories,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 4,
-                  mainAxisSpacing: 5,
-                  crossAxisSpacing: 5,
-                  childAspectRatio: 0.8,
                 ),
-                itemBuilder: (context, index) {
-                  String? title = homecontroller.categoryList[index].title;
-                  String? category_id = homecontroller.categoryList[index].category_id;
-                  return InkWell(
-                    onTap: () {
-                     // appcontroller.selectedMenu.value = 3;
-                      appcontroller.passedIndex.value = index;
-                      appcontroller.selCategoryKey.value=category_id;
-                      print("Selected index : ${appcontroller.selectedMenu.value}");
-                    },
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 6),
+
+          // Horizontal scroll section
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(
+              children: List.generate(totalCategories, (index) {
+                bool isAll = index == 0;
+                String? title =
+                isAll ? "All" : homecontroller.categoryList[index - 1].title;
+                String? categoryId = isAll
+                    ? "all"
+                    : homecontroller.categoryList[index - 1].category_id;
+                String imgUrl = isAll
+                    ?
+                "https://hello-stores.s3.eu-north-1.amazonaws.com/products/f6d5e83c-8915-4d4f-909c-ccf23ae227c5-image.jpg"
+                    : homecontroller.categoryList[index - 1].img;
+
+                bool isSelected =
+                    appcontroller.selCategoryKey.value == categoryId ||
+                        (isAll && appcontroller.selCategoryKey.value == "all");
+
+                return GestureDetector(
+                  onTap: () {
+                    appcontroller.selCategoryKey.value = categoryId ?? "all";
+                    print( appcontroller.selCategoryKey.value);
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
                     child: Column(
                       children: [
                         Container(
-                          width: height * 0.09, // Figma size mapped to screen height
+                          width: height * 0.09,
                           height: height * 0.09,
-                          child: Stack(
-                            children: [
-                              // Circular background with shadow
-                              Positioned.fill(
-                                child: Container(
-                                  decoration: ShapeDecoration(
-                                    color: Colors.white,
-                                    shape: OvalBorder(),
-                                    shadows: [
-                                      BoxShadow(
-                                        color: Colors.black.withOpacity(0.12),
-                                        blurRadius: 12.6,
-                                        offset: Offset(0, 0),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              // Image inside the circle
-                              Positioned(
-                                left: height * 0.008, // adjust positioning relative to container size
-                                top: height * 0.01,
-                                right: height * 0.008,
-                                bottom: height * 0.01,
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(4), // small rounding if needed
-                                  child: Image.network(
-                                    homecontroller.categoryList[index].img,
-                                    fit: BoxFit.fill,
-                                    errorBuilder: (context, error, stackTrace) {
-                                      return Image.asset(
-                                        'assets/refrigerator.png',
-                                        fit: BoxFit.fill,
-                                      );
-                                    },
-                                  ),
-                                ),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: isSelected
+                                ? AppColors.primaryGreen.withOpacity(0.15)
+                                : Colors.white,
+                            border: Border.all(
+                              color: isSelected
+                                  ? AppColors.primaryGreen
+                                  : Colors.transparent,
+                              width: 2,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.1),
+                                blurRadius: 6,
                               ),
                             ],
                           ),
+                          child: ClipOval(
+                            child: Image.network(
+                              imgUrl,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) {
+                                return Image.asset(
+                                  'assets/refrigerator.png',
+                                  fit: BoxFit.cover,
+                                );
+                              },
+                            ),
+                          ),
                         ),
-
                         SizedBox(height: height * 0.007),
                         Text(
                           title != null
-                              ? (title.length > 10 ? '${title.substring(0, 10)}...' : title)
+                              ? (title.length > 10
+                              ? '${title.substring(0, 10)}...'
+                              : title)
                               : 'No title',
-                          style: GoogleFonts.lexendDeca(fontSize: height * 0.015),
+                          style: GoogleFonts.lexendDeca(
+                            fontSize: height * 0.015,
+                            color: isSelected
+                                ? AppColors.primaryGreen
+                                : Colors.black,
+                            fontWeight: isSelected
+                                ? FontWeight.w600
+                                : FontWeight.normal,
+                          ),
                           textAlign: TextAlign.center,
                         ),
                       ],
                     ),
-                  );
-                },
-              ),
+                  ),
+                );
+              }),
             ),
-          ],
-        );
-      },
-    );
+          ),
+        ],
+      );
+    });
   }
+
+
 
 
   // PREVIOUSLY BOUGHT SECTION
@@ -2412,7 +2450,7 @@ class _HomePageState extends State<HomePage> {
 
         child: Image.network(
           imgUrl,
-          fit: BoxFit.cover, // fills the container, keeps dimensions consistent
+          fit: BoxFit.contain, // fills the container, keeps dimensions consistent
           loadingBuilder: (context, child, loadingProgress) {
             if (loadingProgress == null) return child;
             return Container(
@@ -4088,6 +4126,128 @@ class _HomePageState extends State<HomePage> {
     Overlay.of(context).insert(overlayEntry);
   }
 }
+
+
+
+
+
+
+
+class AppUpdateChecker {
+  static Future<void> checkForUpdate(
+      BuildContext context, {
+        required String androidUrl,
+        required String iosUrl,
+      }) async {
+    try {
+      final remoteConfig = FirebaseRemoteConfig.instance;
+      await remoteConfig.setConfigSettings(RemoteConfigSettings(
+        fetchTimeout: const Duration(seconds: 10),
+        minimumFetchInterval: Duration.zero, // always fetch latest for testing
+      ));
+      await remoteConfig.fetchAndActivate();
+
+      final latestVersion = remoteConfig.getString('latest_version');
+      final forceUpdate = remoteConfig.getBool('force_update');
+      print(forceUpdate);
+
+      final info = await PackageInfo.fromPlatform();
+      final currentVersion = info.version;
+
+      if (_isNewVersionAvailable(currentVersion, latestVersion)) {
+        final storeUrl = Platform.isIOS ? iosUrl : androidUrl;
+        if (forceUpdate) {
+          print("sss");
+          _showForceUpdateDialog(context, storeUrl, latestVersion);
+        } else {
+          print("noo");
+          _showOptionalUpdateDialog(context, storeUrl, latestVersion);
+        }
+      }
+    } catch (e) {
+      debugPrint('Error checking update: $e');
+    }
+  }
+
+  static bool _isNewVersionAvailable(String current, String latest) {
+    final currentParts = current.split('.').map(int.parse).toList();
+    final latestParts = latest.split('.').map(int.parse).toList();
+    for (int i = 0; i < latestParts.length; i++) {
+      if (i >= currentParts.length || latestParts[i] > currentParts[i]) return true;
+      if (latestParts[i] < currentParts[i]) return false;
+    }
+    return false;
+  }
+
+  // 🔹 Force update dialog — cannot be dismissed
+  static void _showForceUpdateDialog(
+      BuildContext context, String storeUrl, String latestVersion) {
+    showDialog(
+      context: context,
+      barrierDismissible: false, // cannot tap outside
+      barrierColor: Colors.black.withOpacity(0.6),
+      builder: (context) {
+        return PopScope(
+          canPop: false, // disable back button
+          child: AlertDialog(
+            title: const Text('Update Required'),
+            content: Text(
+              'A new version ($latestVersion) is available. Please update to continue using the app.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () async {
+                  final uri = Uri.parse(storeUrl);
+                  if (await canLaunchUrl(uri)) {
+                    await launchUrl(uri, mode: LaunchMode.externalApplication);
+                  }
+                },
+                child: const Text('Update Now'),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  // 🔹 Optional update dialog — can be dismissed
+  static void _showOptionalUpdateDialog(
+      BuildContext context, String storeUrl, String latestVersion) {
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      barrierColor: Colors.black.withOpacity(0.6),
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Update Available'),
+          content: Text(
+            'A new version ($latestVersion) of the app is available. Would you like to update now?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Later'),
+            ),
+            TextButton(
+              onPressed: () async {
+                final uri = Uri.parse(storeUrl);
+                if (await canLaunchUrl(uri)) {
+                  await launchUrl(uri, mode: LaunchMode.externalApplication);
+                }
+                Navigator.of(context).pop();
+              },
+              child: const Text('Update'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+
+
 
 class _StickyHeaderDelegate extends SliverPersistentHeaderDelegate {
   final Widget child;

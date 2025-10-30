@@ -1,4 +1,5 @@
 
+import 'package:cluckandegg/screens/mysubscriptions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -105,17 +106,24 @@ class HomeMenu extends StatelessWidget {
                     controller,
                   ),
                   buildCustomDestination(
+                    'assets/icons/bottombar/subscription.svg',
+                    'assets/icons/bottombar/subscription_selected.svg',
+                    'Subscription',
+                    2,
+                    controller,
+                  ),
+                  buildCustomDestination(
                     'assets/icons/bottombar/category.svg',
                     'assets/icons/bottombar/category_selected.svg',
                     'Profile',
-                    2,
+                    3,
                     controller,
                   ),
                   buildCustomDestination(
                     'assets/icons/bottombar/cart.svg',
                     'assets/icons/bottombar/cart_selected.svg',
                     'Cart',
-                    3,
+                    4,
                     controller,
                   ),
                 ],
@@ -223,11 +231,12 @@ class AppScreenController extends GetxController {
   final Rx<int> selectedMenu = 0.obs;
    RxInt passedIndex = 0.obs;
 
-   RxString selCategoryKey = '57e5fe64-37f3-4308-b07e-0db129c161e6'.obs;
+   RxString selCategoryKey = 'all'.obs;
   final screens = [
 
     HomePage(),
-    MyOrdersScreen(),
+    MyOrdersScreen(isComingFromSubscribe: false,),
+    MySubscriptions(),
     ProfileScreen(),
     CartScreen(),
   ];

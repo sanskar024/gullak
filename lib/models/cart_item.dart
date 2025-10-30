@@ -7,6 +7,8 @@ class CartItem {
   final String price;
   final String originalPrice;
   final String deliveryInfo;
+  final bool isfree;
+
 
   CartItem({
     required this.image,
@@ -17,5 +19,6 @@ class CartItem {
     required this.price,
     required this.originalPrice,
     required this.deliveryInfo,
+    required this.isfree
   });
 }

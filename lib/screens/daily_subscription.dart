@@ -1,4 +1,6 @@
 import 'package:cluckandegg/screens/cart_wallet.dart';
+import 'package:cluckandegg/utils/snackbar.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -9,14 +11,21 @@ import 'package:cluckandegg/screens/product_details.dart';
 import 'package:cluckandegg/screens/weekly_twice_subsrciption.dart';
 import 'package:intl/intl.dart';
 
+import '../controllers/payment_controller.dart';
 import '../utils/app_colors.dart';
 import 'CheckOutScreen.dart';
 
 class DailySubscription extends StatefulWidget
 {
   final Map<String, dynamic> product;
+  final RxString type;
+  final RxString productvariant;
+  final RxInt productprice;
+  final RxInt productstrikedprice;
 
-  DailySubscription({required this.product});
+  DailySubscription({required this.product,required this.type,
+    required this.productvariant,required this.productprice
+    ,required this.productstrikedprice});
   @override
   State<DailySubscription> createState() => _DailySubscriptionState();
 }
@@ -25,6 +34,8 @@ class _DailySubscriptionState extends State<DailySubscription> {
 
   var startDate="".obs;
   var endDate="".obs;
+  var time="".obs;
+
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -58,26 +69,35 @@ class _DailySubscriptionState extends State<DailySubscription> {
       ),
 
       // 🔹 Keep scrollable content
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Divider(thickness: 0.3, height: 1),
-            SubscriptionProduct(product: widget.product),
-            SizedBox(height: height * 0.01),
-            SubscriptionType(height: height, width: width, product: widget.product),
-            SizedBox(height: height * 0.01),
-            BuildDates(height: height, width: width, startDate: startDate, endDate: endDate,
-              product: widget.product,),
-          //  SizedBox(height: height * 0.01),
-          //  BuildQuantity(context, height, width),
-            SizedBox(height: height * 0.1), // extra space so bottom widget not overlapped
-          ],
-        ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Divider(thickness: 0.3, height: 1),
+          SubscriptionProduct(product: widget.product, productvariant: widget.productvariant,
+            productprice: widget.productprice,
+            productstrikedprice: widget.productstrikedprice,),
+          SizedBox(height: height * 0.01),
+          SubscriptionType(height: height, width: width, product: widget.product, type: widget.type,
+            productvariant: widget.productvariant,
+            productprice: widget.productprice,
+            productstrikedprice: widget.productstrikedprice,
+          ),
+          SizedBox(height: height * 0.01),
+          BuildDates(height: height, width: width, startDate: startDate, endDate: endDate,
+            product: widget.product, time: time,),
+        //  SizedBox(height: height * 0.01),
+        //  BuildQuantity(context, height, width),
+
+          Spacer(),
+          DeliverySummaryWidget(product: widget.product, productprice: widget.productprice,
+            startdate: startDate, time: time,productvariant: widget.productvariant,type: widget.type,),
+
+          SizedBox(height: height * 0.05), // extra space so bottom widget not overlapped
+        ],
       ),
 
       // 🔹 Sticky bottom Delivery Summary
-      bottomNavigationBar: Container(
+   /*   bottomNavigationBar: Container(
         decoration: BoxDecoration(
           boxShadow: [
             BoxShadow(
@@ -87,8 +107,9 @@ class _DailySubscriptionState extends State<DailySubscription> {
             ),
           ],
         ),
-        child: DeliverySummaryWidget(product: widget.product,),
-      ),
+        child: DeliverySummaryWidget(product: widget.product, productprice: widget.productprice,
+          startdate: startDate, time: time,productvariant: widget.productvariant,type: widget.type,),
+      ),*/
     );
 
   }
@@ -306,11 +327,12 @@ class BuildDates extends StatefulWidget {
   final double height;
   final double width;
   final RxString startDate;
+  final RxString time;
   final RxString endDate;
   final Map<String, dynamic> product;
 
   const BuildDates({super.key, required this.height, required this.width
-    ,required this.startDate,required this.endDate,required this.product});
+    ,required this.startDate,required this.time, required this.endDate,required this.product});
 
   @override
   State<BuildDates> createState() => _BuildDatesState();
@@ -324,32 +346,102 @@ class _BuildDatesState extends State<BuildDates> {
   Future<void> _pickDate(TextEditingController controller) async {
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: DateTime.now(),
+      initialDate: DateTime.now().add(Duration(days: 1)), // Start from tomorrow
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
+      selectableDayPredicate: (DateTime date) {
+        // Only allow future dates (tomorrow onwards)
+        final today = DateTime.now();
+        final todayDate = DateTime(today.year, today.month, today.day);
+        final checkDate = DateTime(date.year, date.month, date.day);
+
+        return checkDate.isAfter(todayDate);
+      },
+      builder: (BuildContext context, Widget? child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: ColorScheme.light(
+              primary: AppColors.primaryGreen, // header background & selected day
+              onPrimary: Colors.white,          // text on selected day
+              onSurface: Colors.black87,        // text color
+            ),
+            textButtonTheme: TextButtonThemeData(
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.primaryGreen, // button text color
+              ),
+            ),
+            dialogBackgroundColor: Colors.white,
+          ),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: child!,
+          ),
+        );
+      },
     );
 
     if (picked != null) {
-      if(controller==_dateController)
-        widget.startDate.value= "${picked.day}/${picked.month}/${picked.year}";
-      else
-        widget.endDate.value= "${picked.day}/${picked.month}/${picked.year}";
+      if (controller == _dateController) {
+        widget.startDate.value = "${picked.day}/${picked.month}/${picked.year}";
+      } else {
+        widget.endDate.value = "${picked.day}/${picked.month}/${picked.year}";
+      }
 
       controller.text = DateFormat('EEE, MMM d').format(picked);
     }
   }
+
+
   Future<void> _pickTime() async {
-    final TimeOfDay? picked =
-    await showTimePicker(context: context, initialTime: TimeOfDay.now());
+    final TimeOfDay? picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+      builder: (BuildContext context, Widget? child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: ColorScheme.light(
+              primary: AppColors.primaryGreen, // selected hour/minute color
+              onPrimary: Colors.white,          // text on selected segment
+              onSurface: Colors.black87,        // normal text color
+            ),
+            timePickerTheme: TimePickerThemeData(
+              backgroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              hourMinuteTextStyle: const TextStyle(
+                fontSize: 32,
+                fontWeight: FontWeight.w600,
+                color: Colors.black,
+              ),
+              helpTextStyle: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: Colors.grey,
+              ),
+              dialBackgroundColor: Colors.white,
+              dialHandColor: AppColors.primaryGreen,
+              dialTextColor: Colors.black87,
+              entryModeIconColor: AppColors.primaryGreen,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
 
     if (picked != null) {
       setState(() {
         final now = DateTime.now();
         final dt = DateTime(now.year, now.month, now.day, picked.hour, picked.minute);
         _timeController.text = DateFormat('hh:mm a').format(dt);
+        widget.time.value= DateFormat('hh:mm a').format(dt);
       });
     }
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -527,34 +619,34 @@ class _BuildDatesState extends State<BuildDates> {
 
               // Time text
               Text(
-                'Time',
+                'End Date',
                 style: TextStyle(
                   color: const Color(0xFF343434),
                   fontSize: height * 0.016,
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              SizedBox(width: width * 0.11), // <-- make aligned with date field
+              SizedBox(width: width * 0.04), // <-- make aligned with date field
 
-              // Time field
               Expanded(
                 child: TextField(
-                  controller: _timeController,
+                  controller: _enddateController,
                   readOnly: false, // allow manual entry
                   decoration: InputDecoration(
-                    hintText: "00:00 AM",
+                    isDense: true,
+                    hintText: "DD/MM/YYYY",
                     hintStyle: TextStyle(
-                      fontSize: height * 0.016,
+                      fontSize: height * 0.015,
                       color: Colors.grey,
                     ),
                     contentPadding: EdgeInsets.symmetric(
-                      vertical: height * 0.012,
+                      vertical: height * 0.001,
                       horizontal: width * 0.03,
                     ),
                     suffixIcon: IconButton(
-                      icon: const Icon(Icons.access_time_filled_rounded,
-                          size: 18, color: Colors.grey),
-                      onPressed: _pickTime,
+                      padding: EdgeInsets.zero,
+                      icon: const Icon(Icons.calendar_today, size: 16, color: Colors.grey),
+                      onPressed: () => _pickDate(_enddateController),
                     ),
                     // Normal border
                     border: OutlineInputBorder(
@@ -584,8 +676,16 @@ class _BuildDatesState extends State<BuildDates> {
 }
 
 class DeliverySummaryWidget extends StatelessWidget {
+
+  final RxString startdate;
+  final RxString time;
   final Map<String, dynamic> product;
-  const DeliverySummaryWidget({super.key,required this.product});
+  final RxString type;
+  final RxString productvariant;
+  final RxInt productprice;
+
+  const DeliverySummaryWidget({super.key,required this.product,required this.productprice,
+  required this.startdate,required this.time,required this.type,required this.productvariant});
 
   @override
   Widget build(BuildContext context) {
@@ -593,6 +693,7 @@ class DeliverySummaryWidget extends StatelessWidget {
     final height = MediaQuery.of(context).size.height;
 
     return Container(
+      padding: EdgeInsets.symmetric(horizontal: 0),
       width: double.infinity,
       decoration: BoxDecoration(
         boxShadow: [
@@ -645,49 +746,60 @@ class DeliverySummaryWidget extends StatelessWidget {
                 SizedBox(width: width * 0.04),
                 // Delivery Info Column
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Delivery to',
-                        style: GoogleFonts.outfit(
-                          color: const Color(0xFF666666),
-                          fontSize: width * 0.035,
-                          fontWeight: FontWeight.w400,
+                  child: Obx(() {
+                    final paymentController = Get.find<PaymentController>();
+                    final address = paymentController.defaultAddress.value;
+
+                    String addressText = "Select a delivery address";
+                    if (address != null) {
+                      addressText =
+                      '${address.addresstype ?? "Home"}, ${address.houseNo ?? ""}, ${address.street ?? ""}, ${address.landmark ?? ""}, ${address.city ?? ""}, ${address.state ?? ""} ${address.pincode ?? ""}, India';
+                    }
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Delivery to',
+                          style: GoogleFonts.outfit(
+                            color: const Color(0xFF666666),
+                            fontSize: width * 0.035,
+                            fontWeight: FontWeight.w400,
+                          ),
                         ),
-                      ),
-                      SizedBox(height: height * 0.003),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              'Home, GR homes, 23/12, Bengaluru, KARNATAKA 560068, India',
-                              style: GoogleFonts.outfit(
-                                color: const Color(0xFF191919),
-                                fontSize: width * 0.035,
-                                fontWeight: FontWeight.w500,
+                        SizedBox(height: height * 0.003),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                addressText,
+                                style: GoogleFonts.outfit(
+                                  color: const Color(0xFF191919),
+                                  fontSize: width * 0.035,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                             ),
-                          ),
-                          InkWell(
-                            onTap: ()
-                            {
-                              showBottomPopup(context,height,width);
-                            },
-                            child: Icon(
-                              Icons.keyboard_arrow_down_rounded,
-                              size: width * 0.05,
-                              color: const Color(0xFF191919),
+                            InkWell(
+                              onTap: () {
+                                showBottomPopup(context, height, width);
+                              },
+                              child: Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                                size: width * 0.05,
+                                color: const Color(0xFF191919),
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                          ],
+                        ),
+                      ],
+                    );
+                  }),
                 ),
+
               ],
             ),
           ),
@@ -705,39 +817,16 @@ class DeliverySummaryWidget extends StatelessWidget {
               children: [
                 // Price Info
                 Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Text(
-                      '₹${product['price']}',
+                      '₹${productprice}',
                     //  product['price'].toString(),
                       style: GoogleFonts.inter(
                         color: Colors.white,
                         fontSize: width * 0.045,
                         fontWeight: FontWeight.w600,
                       ),
-                    ),
-                    Row(
-                      children: [
-                        Text(
-                          'MRP',
-                          style: GoogleFonts.inter(
-                            color: Colors.white,
-                            fontSize: width * 0.03,
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
-                        SizedBox(width: width * 0.02),
-                        Text(
-                          '₹15,099',
-                          style: GoogleFonts.inter(
-                            color: Colors.white,
-                            fontSize: width * 0.03,
-                            fontWeight: FontWeight.w400,
-                            decoration: TextDecoration.lineThrough,
-                            decorationColor: Colors.white
-                          ),
-                        ),
-                      ],
                     ),
                   ],
                 ),
@@ -746,7 +835,17 @@ class DeliverySummaryWidget extends StatelessWidget {
                 InkWell(
                   onTap: ()
                   {
-                    Get.to(()=>CartWallet());
+                    if(FirebaseAuth.instance.currentUser==null)
+                      {
+                        snackBarMsg("Please Signup or Login to Continue");
+                      }
+                    else
+                      {
+                        Get.to(()=>CartWallet(startdate: startdate, time: time,
+                          type: type,productvariant: productvariant,product: product,productprice: productprice,
+                        ));
+                      }
+
                   },
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
@@ -759,12 +858,15 @@ class DeliverySummaryWidget extends StatelessWidget {
                           fontWeight: FontWeight.w500,
                         ),
                       ),
-                      Text(
-                        'From Wed, Sep 03 2025',
-                        style: GoogleFonts.inter(
-                          color: Colors.white,
-                          fontSize: width * 0.03,
-                          fontWeight: FontWeight.w400,
+
+                      Obx(
+                          ()=> Text(
+                          'From ${formatStartDate(startdate.value)}',
+                          style: GoogleFonts.inter(
+                            color: Colors.white,
+                            fontSize: width * 0.03,
+                            fontWeight: FontWeight.w400,
+                          ),
                         ),
                       ),
                     ],
@@ -777,6 +879,194 @@ class DeliverySummaryWidget extends StatelessWidget {
       ),
     );
   }
+  String formatStartDate(String startDate) {
+    DateTime date;
+
+    if (startDate.isEmpty) {
+      // Use current date
+      date = DateTime.now();
+    } else {
+      // Parse from "dd/MM/yyyy" format
+      date = DateFormat('dd/MM/yyyy').parse(startDate);
+    }
+
+    // Format to "EEE, MMM dd yyyy"
+    String formatted = DateFormat('EEE, MMM dd yyyy').format(date);
+    return formatted;
+  }
+}
+class SubscriptionProduct extends StatefulWidget {
+  final Map<String, dynamic> product;
+  final RxString productvariant;
+  final RxInt productprice;
+  final RxInt productstrikedprice;
+
+  SubscriptionProduct({required this.product,required this.productvariant,
+    required this.productprice,
+    required this.productstrikedprice});
+
+  @override
+  State<SubscriptionProduct> createState() => _SubscriptionProductState();
 }
 
+class _SubscriptionProductState extends State<SubscriptionProduct> {
+  //const SubscriptionProduct({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final height = MediaQuery.of(context).size.height;
+    final width = MediaQuery.of(context).size.width;
+
+    return Container(
+      color: Colors.white,
+      child: Padding(
+        padding: const EdgeInsets.all(14.0),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Image with discount badge
+            Stack(
+              children: [
+                // Background container
+                Container(
+                  width: width * 0.2,
+                  height: height * 0.11,
+                  decoration: BoxDecoration(
+                    color: const Color.fromRGBO(233, 235, 238, 1),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+
+                // Product image
+                Positioned(
+                  bottom: 0,
+                  right: 0,
+                  left: 0,
+                  top: 0,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.network(
+                      '${widget.product['img']}',
+                      width: width * 0.18,
+                      height: height * 0.09,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                ),
+
+                // Discount badge
+                (widget.product['discount_percent']!=null && widget.product['discount_percent']>=1 ) ?
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  child: Container(
+                    padding:
+                    const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                    decoration: const BoxDecoration(
+                      color: Colors.green,
+                      borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(12),
+                      ),
+                    ),
+                    child: Text(
+                      '${widget.product['discount_percent']}%\nOFF',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: height * 0.01,
+                        fontWeight: FontWeight.bold,
+                        height: 1.2,
+                      ),
+                    ),
+                  ),
+                ): SizedBox.shrink()
+              ],
+            ),
+
+            SizedBox(width: width * 0.04),
+
+            // Product details
+            Container(
+              padding: const EdgeInsets.all(8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Title & Qty
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${widget.product['title']['en'] ?? ' '}',
+                        style: TextStyle(
+                          color: const Color.fromRGBO(25, 25, 25, 1),
+                          fontFamily: 'Inter',
+                          fontSize: width * 0.035,
+                          fontWeight: FontWeight.w700,
+                          height: 1,
+                        ),
+                      ),
+                      /*  const SizedBox(height: 6),
+                      Text(
+                        'Net  Qty: 230-250 g',
+                        style: TextStyle(
+                          color: const Color.fromRGBO(127, 127, 127, 1),
+                          fontFamily: 'Inter',
+                          fontSize: width * 0.03,
+                          fontWeight: FontWeight.normal,
+                          height: 1,
+                        ),
+                      ),*/
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Price
+                  Text(
+                    '₹${widget.productprice ??' '}/pack',
+                    style: TextStyle(
+                      color: const Color.fromRGBO(25, 25, 25, 1),
+                      fontFamily: 'Inter',
+                      fontSize: width * 0.04,
+                      fontWeight: FontWeight.bold,
+                      height: 1,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+
+                  (widget.product['strike_price']!=null && widget.product['strike_price']>=1 ) ?
+                  Row(
+                    children: [
+                      Text(
+                        'Mrp',
+                        style: TextStyle(
+                          color: const Color.fromRGBO(102, 102, 102, 1),
+                          fontFamily: 'Inter',
+                          fontSize: width * 0.03,
+                          fontWeight: FontWeight.normal,
+                          height: 1,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        '₹${widget.productstrikedprice}',
+                        style: TextStyle(
+                          color: const Color.fromRGBO(102, 102, 102, 1),
+                          fontFamily: 'Inter',
+                          fontSize: width * 0.03,
+                          decoration: TextDecoration.lineThrough,
+                          fontWeight: FontWeight.normal,
+                          height: 1.5,
+                        ),
+                      ),
+                    ],
+                  ):
+                  SizedBox.shrink()
+                ],
+              ),
+            )
+          ],
+        ),
+      ),
+    );
+  }
+}
 

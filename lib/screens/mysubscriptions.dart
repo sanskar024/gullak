@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cluckandegg/screens/delete_subscription.dart';
 import 'package:cluckandegg/utils/app_colors.dart';
+import 'package:cluckandegg/utils/snackbar.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -9,6 +10,8 @@ import 'package:get/get.dart';
 import 'package:get/state_manager.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'home_menu.dart';
+
 class MySubscriptions extends StatefulWidget
 {
   @override
@@ -16,48 +19,56 @@ class MySubscriptions extends StatefulWidget
 }
 
 class _MySubscriptionsState extends State<MySubscriptions> {
-  bool empty=false;
+  bool empty = false;
 
-  Future<List<Map<String, dynamic>>> fetchSubscriptions() async {
+  final appController=Get.find<AppScreenController>();
+
+  Stream<List<Map<String, dynamic>>> subscriptionStream() async* {
     final currentUser = FirebaseAuth.instance.currentUser;
-    if (currentUser == null) return [];
-
-    final snapshot = await FirebaseFirestore.instance
-        .collection('p_subscriptions')
-        .where('user_id', isEqualTo: currentUser.uid)
-        .get();
-
-    if (snapshot.docs.isEmpty) return [];
-
-    List<Map<String, dynamic>> subscriptions = [];
-
-    for (var doc in snapshot.docs) {
-      final data = doc.data();
-      final productId = data['product_id'];
-
-      // Fetch product details from T_products
-      final productSnap = await FirebaseFirestore.instance
-          .collection('T_products')
-          .doc(productId)
-          .get();
-
-      if (productSnap.exists) {
-        final productData = productSnap.data()!;
-        subscriptions.add({
-          ...data,
-          'product_title': productData['title']['en'] ?? '',
-          'product_img': productData['img'] ?? '',
-          'product_price': productData['price'] ?? data['price'],
-        });
-      }
+    if (currentUser == null) {
+      yield [];
+      return;
     }
 
-    return subscriptions;
+    // Listen to real-time updates from p_subscriptions
+    await for (final snapshot in FirebaseFirestore.instance
+        .collection('p_subscriptions')
+        .where('user_id', isEqualTo: currentUser.uid)
+        .snapshots()) {
+      if (snapshot.docs.isEmpty) {
+        yield [];
+        continue;
+      }
+
+      List<Map<String, dynamic>> subscriptions = [];
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+        final productId = data['product_id'];
+
+        // Fetch product details once (this part can't be streamed directly)
+        final productSnap = await FirebaseFirestore.instance
+            .collection('T_products')
+            .doc(productId)
+            .get();
+
+        if (productSnap.exists) {
+          final productData = productSnap.data()!;
+          subscriptions.add({
+            ...data,
+            'product_title': productData['title']['en'] ?? '',
+            'product_img': productData['img'] ?? '',
+            'product_price': data['price'] ?? productData['price'],
+          });
+        }
+      }
+
+      yield subscriptions;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    print(FirebaseAuth.instance.currentUser);
     final size = MediaQuery.of(context).size;
     final width = size.width;
     final height = size.height;
@@ -65,24 +76,27 @@ class _MySubscriptionsState extends State<MySubscriptions> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.white,
-        leading: IconButton(
+        /*leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () {
             Navigator.of(context).pop();
           },
-        ),
-        title: Text(
-          'My Subscriptions',
-          style: GoogleFonts.inter(
-            fontSize: 18,
-            fontWeight: FontWeight.w500,
+        ),*/
+        title: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Text(
+            'My Subscriptions',
+            style: GoogleFonts.inter(
+              fontSize: 18,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
         titleSpacing: 3,
       ),
       backgroundColor: Colors.white,
-      body: FutureBuilder<List<Map<String, dynamic>>>(
-        future: fetchSubscriptions(),
+      body: StreamBuilder<List<Map<String, dynamic>>>(
+        stream: subscriptionStream(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
@@ -101,8 +115,10 @@ class _MySubscriptionsState extends State<MySubscriptions> {
               return SubscriptionCard(
                 type: sub['type'] ?? '',
                 productTitle: sub['product_title'] ?? '',
+                productVariant: sub['product_variant'] ?? '',
                 productImage: sub['product_img'] ?? '',
-                price: sub['product_price'].toString() ?? '',
+                status: sub['status'] ?? '',
+                price: sub['product_price'].toString(),
                 subscriptionId: sub['subscription_id'] ?? '',
               );
             },
@@ -141,24 +157,30 @@ class _MySubscriptionsState extends State<MySubscriptions> {
             ),
           ),
           const SizedBox(height: 10),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-              decoration: ShapeDecoration(
-                color: const Color(0xFF0B9061),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+          InkWell(
+            onTap: ()
+            {
+              appController.selectedMenu.value=0;
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                decoration: ShapeDecoration(
+                  color: const Color(0xFF0B9061),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
-              ),
-              child: Center(
-                child: Text(
-                  'Discover products',
-                  style: GoogleFonts.inter(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
+                child: Center(
+                  child: Text(
+                    'Discover products',
+                    style: GoogleFonts.inter(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ),
@@ -179,21 +201,77 @@ class PauseSubscriptionPopup extends StatelessWidget {
 
   const PauseSubscriptionPopup({super.key, required this.subscriptionId});
 
-  Future<void> _updateStatus(BuildContext context) async {
+  Future<void> _updateStatus(
+      BuildContext context, String status, Map<String, dynamic>? data) async {
     try {
-      await FirebaseFirestore.instance
+      final docRef = FirebaseFirestore.instance
           .collection('p_subscriptions')
-          .doc(subscriptionId)
-          .update({'status': 'inactive'});
+          .doc(subscriptionId);
+
+      await docRef.update({
+        'status': status,
+        if (data != null) ...data,
+      });
+
       Navigator.pop(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Subscription paused successfully')),
-      );
+      snackBarMsg(status == 'inactive'
+          ? "Subscription Paused"
+          : "Vacation set successfully");
     } catch (e) {
       Navigator.pop(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: ${e.toString()}')),
-      );
+      debugPrint('❌ Error updating subscription: $e');
+    }
+  }
+
+  Future<void> _selectVacationDates(BuildContext context) async {
+    final DateTime now = DateTime.now();
+    final DateTime nextYear = DateTime(now.year + 1);
+
+    // 🌴 Show Date Range Picker (single month view only)
+    final DateTimeRange? picked = await showDateRangePicker(
+      context: context,
+      firstDate: now,
+      lastDate: nextYear,
+      saveText: 'Confirm',
+      helpText: 'Select Vacation Period',
+      builder: (context, child) {
+        return Theme(
+          data: ThemeData.light().copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: Color(0xFF0B9061),
+              onPrimary: Colors.white,
+              onSurface: Colors.black,
+            ),
+          ),
+          child: MediaQuery(
+            // 👇 Forces single month display
+            data: MediaQuery.of(context).copyWith(
+              size: const Size(400, 600),
+            ),
+            child: child!,
+          ),
+        );
+      },
+    );
+
+    // ✅ Directly update after selection (no confirmation popup)
+    if (picked != null) {
+      final startMs = DateTime(
+        picked.start.year,
+        picked.start.month,
+        picked.start.day,
+      ).millisecondsSinceEpoch.toString();
+
+      final endMs = DateTime(
+        picked.end.year,
+        picked.end.month,
+        picked.end.day,
+      ).millisecondsSinceEpoch.toString();
+
+      _updateStatus(context, 'vacation', {
+        'vacation_start': startMs,
+        'vacation_end': endMs,
+      });
     }
   }
 
@@ -222,7 +300,6 @@ class PauseSubscriptionPopup extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Top grey handle
           Container(
             width: width * 0.12,
             height: 4,
@@ -232,10 +309,8 @@ class PauseSubscriptionPopup extends StatelessWidget {
             ),
           ),
           SizedBox(height: height * 0.02),
-
-          // Title
           Text(
-            'Are you sure to pause subscription',
+            'Are you sure to pause subscription?',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: const Color(0xFF111111),
@@ -246,7 +321,6 @@ class PauseSubscriptionPopup extends StatelessWidget {
             ),
           ),
           SizedBox(height: height * 0.01),
-
           Padding(
             padding: EdgeInsets.symmetric(horizontal: width * 0.06),
             child: Text(
@@ -261,18 +335,15 @@ class PauseSubscriptionPopup extends StatelessWidget {
               ),
             ),
           ),
-
           SizedBox(height: height * 0.03),
-
-          // Buttons
           Column(
             children: [
-              // Pause Until I Change
+              // 🌴 Vacation Mode
               SizedBox(
                 width: double.infinity,
                 height: height * 0.065,
                 child: ElevatedButton(
-                  onPressed: () => _updateStatus(context),
+                  onPressed: () => _selectVacationDates(context),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF0B9061),
                     shape: RoundedRectangleBorder(
@@ -280,7 +351,7 @@ class PauseSubscriptionPopup extends StatelessWidget {
                     ),
                   ),
                   child: Text(
-                    'Pause until I change',
+                    'Vacation',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: width * 0.045,
@@ -297,7 +368,8 @@ class PauseSubscriptionPopup extends StatelessWidget {
                 width: double.infinity,
                 height: height * 0.065,
                 child: OutlinedButton(
-                  onPressed: () => _updateStatus(context),
+                  onPressed: () =>
+                      _updateStatus(context, 'inactive', null),
                   style: OutlinedButton.styleFrom(
                     side: const BorderSide(color: Color(0xFFB3B3B3), width: 1),
                     shape: RoundedRectangleBorder(
@@ -324,18 +396,26 @@ class PauseSubscriptionPopup extends StatelessWidget {
 }
 
 
+
+
+
+
 class SubscriptionCard extends StatelessWidget {
   final String type;
   final String productTitle;
   final String productImage;
+  final String productVariant;
   final String price;
+  final String status;
   final String subscriptionId;
   const SubscriptionCard({
     super.key,
     required this.type,
     required this.productTitle,
     required this.productImage,
+    required this.productVariant,
     required this.price,
+    required this.status,
     required this.subscriptionId
   });
 
@@ -441,7 +521,7 @@ class SubscriptionCard extends StatelessWidget {
                       ),
                       SizedBox(height: height * 0.004),
                       Text(
-                        'Net Qty: 230-250 g',
+                        productVariant,
                         style: GoogleFonts.inter(
                           color: const Color(0xFF7F7F7F),
                           fontSize: width * 0.030,
@@ -503,11 +583,12 @@ class SubscriptionCard extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                _actionItem("modify", "Modify", context),
-                _divider(),
+              //  _actionItem("modify", "Modify", context),
+                //_divider(),
                 _actionItem("delete", "Delete", context),
                 _divider(),
-                _actionItem("pause", "Pause", context),
+
+                _actionItem("pause",(status=="active")?  "Pause" : "Resume", context),
               ],
             ),
           ),
@@ -527,9 +608,24 @@ class SubscriptionCard extends StatelessWidget {
             builder: (context) => PauseSubscriptionPopup(subscriptionId: subscriptionId),
           );
         }
+        if(label=="Resume")
+          {
+            try {
+               FirebaseFirestore.instance
+                  .collection('p_subscriptions')
+                  .doc(subscriptionId)
+                  .update({'status': 'active'});
+            //  Navigator.pop(context);
+              snackBarMsg("Subscription Resumed");
+            } catch (e) {
+            //  Navigator.pop(context);
+              // snackBarMsg("Subscription Paused");
+            }
+          }
 
         if (label == "Delete") {
-          Get.to(() =>  DeleteSubscription());
+          Get.to(() =>  DeleteSubscription(productImage: productImage, productTitle: productTitle
+            , productVariant: productVariant, productPrice: price, subscriptionid: subscriptionId, type: type,));
         }
       },
       child: Row(

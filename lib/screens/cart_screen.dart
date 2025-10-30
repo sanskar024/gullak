@@ -501,7 +501,7 @@ class ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    //print(item['id']);
+    print(item['free_offer_id']);
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 12),
       decoration: BoxDecoration(

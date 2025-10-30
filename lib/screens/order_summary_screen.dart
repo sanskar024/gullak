@@ -159,7 +159,7 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
               height: 1
           ),),
           SizedBox(height: height*0.03,),
-          Padding(
+          /*Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.start,
@@ -190,7 +190,7 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
                 thickness: 0.5,
               )
           ),
-          SizedBox(height: height*0.02,),
+          SizedBox(height: height*0.02,),*/
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: Row(

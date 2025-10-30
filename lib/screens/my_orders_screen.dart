@@ -15,8 +15,14 @@ import 'package:intl/intl.dart';
 import 'home_menu.dart';
 
 
-class MyOrdersScreen extends StatefulWidget
-{
+class MyOrdersScreen extends StatefulWidget {
+  final bool isComingFromSubscribe;
+
+  const MyOrdersScreen({
+    super.key,
+    required this.isComingFromSubscribe,
+  });
+
   @override
   State<MyOrdersScreen> createState() => _MyOrdersScreenState();
 }
@@ -31,7 +37,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-     //myorderscontroller.fetchOrderedProducts();
+
      myorderscontroller.fetchOrdersWithProductDetails();
 
 
@@ -41,6 +47,9 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
       canPop: false, // blocks the back button
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop) {
+          if(widget.isComingFromSubscribe)
+            Get.back();
+          else
           appcontroller.selectedMenu.value = 0;
         }
       },
@@ -400,9 +409,15 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                   color: const Color(0xFFF5F5F5),
                   child: Image.network(
                     product[0]['img'],
+                    fit: BoxFit.contain, // ✅ Show full image without trimming
                     height: height * 0.09,
+                    errorBuilder: (context, error, stackTrace) => const Icon(
+                      Icons.broken_image,
+                      color: Colors.grey,
+                    ),
                   ),
                 ),
+
                 SizedBox(width: width * 0.05),
                 Container(
                   width: width * 0.6,

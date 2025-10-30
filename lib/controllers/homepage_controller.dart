@@ -389,7 +389,7 @@ class HomePageController extends GetxController {
       final items = querySnapshot.docs
           .map((doc) => CategoryModel.fromJson(doc.data()))
           .toList();
- print(' Categoty Error fetching items: ${items[0]}');
+ //print(' Categoty Error fetching items: ${items[0]}');
       categoryList.value = items;
     } catch (e) {
       print(' Categoty Error fetching items: $e');

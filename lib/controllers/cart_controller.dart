@@ -140,6 +140,8 @@ class CartController extends GetxController {
           int price = item['price'];
           int count = item['count'];
           String variant=item['variant']?? ' ';
+         bool is_free=item['is_free']??false;
+         String free_offer_id=item['free_offer_id']??'';
 
           totalPrice.value += price * count;
 
@@ -149,7 +151,9 @@ class CartController extends GetxController {
             "id": item['id'],
             "price": price,
             "count": count,
-            "variant":variant
+            "variant":variant,
+            "is_free":is_free,
+            "free_offer_id":free_offer_id,
           };
         }).toList();
 

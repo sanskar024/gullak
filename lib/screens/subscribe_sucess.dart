@@ -1,3 +1,4 @@
+import 'package:cluckandegg/screens/home_menu.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -5,61 +6,89 @@ import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-class SubScribeSucess extends StatelessWidget
+class SubScribeSucess extends StatefulWidget
 {
+  final RxString startdate;
+  final RxString type;
+  const SubScribeSucess({Key? key, required this.startdate, required this.type,
+  }) : super(key: key);
+  @override
+  State<SubScribeSucess> createState() => _SubScribeSucessState();
+}
+
+class _SubScribeSucessState extends State<SubScribeSucess> {
+
+
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Scaffold(
-      backgroundColor: const Color(0xFFF0F0F0),
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Colors.black, size: height * 0.03),
-          onPressed: () {
-            Get.back();
-          },
-        ),
+    return PopScope(
+      canPop: false, // blocks the back button
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) {
+          Get.offAll(HomeMenu());
+        }
+      },
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF0F0F0),
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          elevation: 0,
+          leading: IconButton(
+            icon: Icon(Icons.arrow_back, color: Colors.black, size: height * 0.03),
+            onPressed: () {
+              Get.offAll(HomeMenu());
+            },
+          ),
 
-        title: Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            Text(
-              'Your Subscription Sucessful',
-              textAlign: TextAlign.left,
-              style: GoogleFonts.inter(
-                color: const Color.fromRGBO(25, 25, 25, 1),
-                fontSize: height * 0.018,
-                fontWeight: FontWeight.w500,
-                height: 1,
+          title: Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Text(
+                'Your Subscription Sucessful',
+                textAlign: TextAlign.left,
+                style: GoogleFonts.inter(
+                  color: const Color.fromRGBO(25, 25, 25, 1),
+                  fontSize: height * 0.018,
+                  fontWeight: FontWeight.w500,
+                  height: 1,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
 
-      // 🔹 Keep scrollable content
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-                SubscriptionSuccessScreen()
-          ],
+        // 🔹 Keep scrollable content
+        body: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+                  SubscriptionSuccessScreen(startdate: widget.startdate, type:widget.type,)
+            ],
+          ),
         ),
-      ),
 
+      ),
     );
 
   }
-
 }
 
 
-class SubscriptionSuccessScreen extends StatelessWidget {
-  const SubscriptionSuccessScreen({super.key});
+class SubscriptionSuccessScreen extends StatefulWidget {
 
+  final RxString startdate;
+  final RxString type;
+  const SubscriptionSuccessScreen({Key? key, required this.startdate, required this.type,
+  }) : super(key: key);
+
+
+  @override
+  State<SubscriptionSuccessScreen> createState() => _SubscriptionSuccessScreenState();
+}
+
+class _SubscriptionSuccessScreenState extends State<SubscriptionSuccessScreen> {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
@@ -94,7 +123,7 @@ class SubscriptionSuccessScreen extends StatelessWidget {
                   ),
                   SizedBox(height: height * 0.01),
                   Text(
-                    'Your wallet has been credited with ₹200 and ₹100 has been deducted for your subscription.',
+                    'Please maintain sufficient balance in your wallet to ensure smooth order processing',
                     textAlign: TextAlign.center,
                     style: GoogleFonts.inter(
                       color: const Color(0xFF666666),
@@ -127,7 +156,7 @@ class SubscriptionSuccessScreen extends StatelessWidget {
                       ),
                       SizedBox(width: width * 0.02),
                       Text(
-                        'Weekly twice',
+                        '${widget.type??''}',
                         style: GoogleFonts.inter(
                           color: const Color(0xFF0B9061),
                           fontSize: width * 0.035,
@@ -139,16 +168,6 @@ class SubscriptionSuccessScreen extends StatelessWidget {
                   SizedBox(height: height * 0.01),
                   Text(
                     'Recharge Store Wallet for uninterrupted services',
-                    style: GoogleFonts.inter(
-                      color: const Color(0xFF666666),
-                      fontSize: width * 0.035,
-                      fontWeight: FontWeight.w400,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  SizedBox(height: height * 0.01),
-                  Text(
-                    'Your Subscription Starts from Sep 03 2025',
                     style: GoogleFonts.inter(
                       color: const Color(0xFF666666),
                       fontSize: width * 0.035,

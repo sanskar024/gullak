@@ -57,7 +57,9 @@ class _WeeklyTwiceSubscriptionState extends State<WeeklyTwiceSubscription> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Divider(thickness: 0.3,height: 1,),
-             SubscriptionProduct(product: widget.product,),
+           /*  SubscriptionProduct(product: widget.product,
+               productvariant: widget.productvariant,
+               productprice: productprice, productstrikedprice: productstrikedprice,),*/
              SizedBox(height: height*0.01,),
           //  SubscriptionType(
             //  height: height,
@@ -203,9 +205,9 @@ class _WeeklyTwiceSubscriptionState extends State<WeeklyTwiceSubscription> {
           children: [
             SectionHeader2("Select days"),
             SizedBox(height: height*0.02,),
-            HorizontalOptionSelector(
-              options: ['Su','M','Tu','W','Th','F','SA'], product: widget.product,
-            ),
+          //  HorizontalOptionSelector(
+            //  options: ['Su','M','Tu','W','Th','F','SA'], product: widget.product,
+            //),
 
           ],
         ),
@@ -242,22 +244,35 @@ class SectionHeader2 extends StatelessWidget {
 
 
 
-class SubscriptionType extends StatelessWidget {
+class SubscriptionType extends StatefulWidget {
   final Map<String, dynamic> product;
   final double height;
   final double width;
+  final RxString type;
+  final RxString productvariant;
+  final RxInt productprice;
+  final RxInt productstrikedprice;
 
   const SubscriptionType({
     Key? key,
     required this.height,
     required this.width,
-    required this.product
+    required this.product,
+    required this.type,
+    required this.productvariant,
+    required this.productprice,
+    required this.productstrikedprice,
   }) : super(key: key);
 
   @override
+  State<SubscriptionType> createState() => _SubscriptionTypeState();
+}
+
+class _SubscriptionTypeState extends State<SubscriptionType> {
+  @override
   Widget build(BuildContext context) {
     return Container(
-      width: width,
+      width: widget.width,
       color: Colors.white,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 24, 14, 24),
@@ -265,9 +280,15 @@ class SubscriptionType extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SectionHeader2("Select your Subscription type"),
-            SizedBox(height: height * 0.02),
+            SizedBox(height: widget.height * 0.02),
             HorizontalOptionSelector(
-              options: ['Daily', 'One Time', 'Weekly', 'Monthly'], product: product,
+              options: ['Daily', 'Alternate', 'Every 3 Days', 'Week end'], product: widget.product,
+              type: widget.type,
+              productvariant: widget.productvariant,
+              productprice: widget.productprice,
+              productstrikedprice: widget.productstrikedprice, isInSubscriptionScreen: true,
+
+
             ),
           ],
         ),
@@ -277,167 +298,3 @@ class SubscriptionType extends StatelessWidget {
 }
 
 
-class SubscriptionProduct extends StatelessWidget {
-  final Map<String, dynamic> product;
-
-  SubscriptionProduct({required this.product});
-  //const SubscriptionProduct({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final height = MediaQuery.of(context).size.height;
-    final width = MediaQuery.of(context).size.width;
-
-    return Container(
-      color: Colors.white,
-      child: Padding(
-        padding: const EdgeInsets.all(14.0),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Image with discount badge
-            Stack(
-              children: [
-                // Background container
-                Container(
-                  width: width * 0.2,
-                  height: height * 0.11,
-                  decoration: BoxDecoration(
-                    color: const Color.fromRGBO(233, 235, 238, 1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-
-                // Product image
-                Positioned(
-                  bottom: 0,
-                  right: 0,
-                  left: 0,
-                  top: 0,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.network(
-                      '${product['img']}',
-                      width: width * 0.18,
-                      height: height * 0.09,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                ),
-
-                // Discount badge
-                (product['discount_percent']!=null)?
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  child: Container(
-                    padding:
-                    const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                    decoration: const BoxDecoration(
-                      color: Colors.green,
-                      borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(12),
-                      ),
-                    ),
-                    child: Text(
-                      '${product['discount_percent']}%\nOFF',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: height * 0.01,
-                        fontWeight: FontWeight.bold,
-                        height: 1.2,
-                      ),
-                    ),
-                  ),
-                ): SizedBox.shrink()
-              ],
-            ),
-
-            SizedBox(width: width * 0.04),
-
-            // Product details
-            Container(
-              padding: const EdgeInsets.all(8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Title & Qty
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${product['title']['en'] ?? ' '}',
-                        style: TextStyle(
-                          color: const Color.fromRGBO(25, 25, 25, 1),
-                          fontFamily: 'Inter',
-                          fontSize: width * 0.035,
-                          fontWeight: FontWeight.w700,
-                          height: 1,
-                        ),
-                      ),
-                    /*  const SizedBox(height: 6),
-                      Text(
-                        'Net  Qty: 230-250 g',
-                        style: TextStyle(
-                          color: const Color.fromRGBO(127, 127, 127, 1),
-                          fontFamily: 'Inter',
-                          fontSize: width * 0.03,
-                          fontWeight: FontWeight.normal,
-                          height: 1,
-                        ),
-                      ),*/
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-
-                  // Price
-                  Text(
-                    '₹${product['price'] ??' '}/pack',
-                    style: TextStyle(
-                      color: const Color.fromRGBO(25, 25, 25, 1),
-                      fontFamily: 'Inter',
-                      fontSize: width * 0.04,
-                      fontWeight: FontWeight.bold,
-                      height: 1,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-
-                  (product['strike_price']!=null) ?
-                  Row(
-                    children: [
-                      Text(
-                        'Mrp',
-                        style: TextStyle(
-                          color: const Color.fromRGBO(102, 102, 102, 1),
-                          fontFamily: 'Inter',
-                          fontSize: width * 0.03,
-                          fontWeight: FontWeight.normal,
-                          height: 1,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        '₹${product['strike_price']}',
-                        style: TextStyle(
-                          color: const Color.fromRGBO(102, 102, 102, 1),
-                          fontFamily: 'Inter',
-                          fontSize: width * 0.03,
-                          decoration: TextDecoration.lineThrough,
-                          fontWeight: FontWeight.normal,
-                          height: 1.5,
-                        ),
-                      ),
-                    ],
-                  ):
-                      SizedBox.shrink()
-                ],
-              ),
-            )
-          ],
-        ),
-      ),
-    );
-  }
-}

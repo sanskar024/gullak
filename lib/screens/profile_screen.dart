@@ -1,12 +1,18 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cluckandegg/main.dart';
+import 'package:cluckandegg/screens/login_screen3.dart';
 import 'package:cluckandegg/screens/my_orders_screen.dart';
+import 'package:cluckandegg/screens/wallet_screen.dart';
 import 'package:cluckandegg/utils/app_colors.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
+import 'home_menu.dart';
 import 'mysubscriptions.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -15,6 +21,7 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  final appController=Get.find<AppScreenController>();
   int _currentIndex = 3; // Assuming Profile is 4th item
 
   @override
@@ -22,16 +29,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.white,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back),
-          onPressed: () {
-            Navigator.of(context).pop(); // Or Get.back() if using GetX
-          },
-        ),
         titleSpacing: 2,
-        title: Text(
-          'Profile',
-          style: GoogleFonts.inter(fontSize: 18,fontWeight: FontWeight.w500),
+        title: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Text(
+            'Profile',
+            style: GoogleFonts.inter(fontSize: 18,fontWeight: FontWeight.w500),
+          ),
         ),
 
       ),
@@ -45,7 +49,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             _buildProfileHeader(),
             const DividerLine(),
             _buildOrdersSection(),
-            const DividerLine(),
+         /*   const DividerLine(),
             _buildSectionTitle('Account Settings'),
             _buildAccountSettings(),
             const DividerLine(),
@@ -56,9 +60,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
             _buildMyActivity(),
             const DividerLine(),
             _buildSectionTitle('Feedback and Information'),
-            _buildFeedbackSection(),
+            _buildFeedbackSection(),*/
             const DividerLine(),
             _buildLogoutButton(),
+            SizedBox(height: 10,),
+            Center(child: AppVersionWidget()),
+            SizedBox(height: 100,)
           ],
         ),
       ),
@@ -67,37 +74,113 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
 
 
-  Widget _buildProfileHeader() {
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: 20, horizontal: 20),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 25,
-            // backgroundImage: AssetImage('assets/profile_placeholder.png'),
-            backgroundColor: Colors.grey,
-            child: SvgPicture.asset("assets/icons/avator.svg",height: 45,width: 45,),
 
-          ),
-          SizedBox(width: 16),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+
+  Widget _buildProfileHeader() {
+    final user = FirebaseAuth.instance.currentUser;
+
+    // If not logged in, show fallback UI
+    if (user == null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 25,
+              backgroundColor: Colors.grey,
+              child: SvgPicture.asset("assets/icons/avator.svg", height: 45, width: 45),
+            ),
+            const SizedBox(width: 16),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Guest',
+                    style: GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 4),
+                Text('Not signed in', style: GoogleFonts.inter(color: Colors.grey)),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
+
+    // Real-time listener for the user's document
+    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+      stream: FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .snapshots(),
+      builder: (context, snapshot) {
+        // while loading
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 25,
+                  backgroundColor: Colors.grey,
+                  child: SvgPicture.asset("assets/icons/avator.svg", height: 45, width: 45),
+                ),
+                const SizedBox(width: 16),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Loading...',
+                        style: GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 4),
+                    Text('', style: GoogleFonts.inter(color: Colors.grey)),
+                  ],
+                ),
+              ],
+            ),
+          );
+        }
+
+        // If doc doesn't exist or no data, show defaults
+        final data = snapshot.data?.data() ?? <String, dynamic>{};
+
+        final name = (data['name'] ?? data['fullName'] ?? '').toString().trim();
+        final email = (data['email'] ?? user.email ?? '').toString().trim();
+        final mobile = (data['mobile'] ?? data['phone'] ?? '').toString().trim();
+
+        // friendly fallbacks when keys are missing or empty
+        final displayName = name.isNotEmpty ? name : 'Your name';
+        final displayEmail = email.isNotEmpty ? email : 'Email not added';
+        final displayMobile = mobile.isNotEmpty ? mobile : 'Mobile not added';
+
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
+          child: Row(
             children: [
-              Text('Rubika v',
-                  style:GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.bold)),
-              SizedBox(height: 4),
-              Text('rubika@gmail.com', style: GoogleFonts.inter(color: Colors.grey)),
-              Text('2345168206', style: GoogleFonts.inter(color: Colors.grey)),
+              CircleAvatar(
+                radius: 25,
+                backgroundColor: Colors.grey,
+                // ignoring profile pic as requested
+                child: SvgPicture.asset("assets/icons/avator.svg", height: 45, width: 45),
+              ),
+              const SizedBox(width: 16),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(displayName,
+                      style: GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 4),
+                  Text(displayEmail, style: GoogleFonts.inter(color: Colors.grey)),
+                  Text(displayMobile, style: GoogleFonts.inter(color: Colors.grey)),
+                ],
+              ),
             ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
   Widget _buildOrdersSection() {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 20),
+      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       child: SizedBox(
         height: 110,
         child: GridView.count(
@@ -108,8 +191,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           children: [
             _buildGridItem("orders", 'Orders'),
             _buildGridItem("subscription", 'Subscription'),
-            _buildGridItem("discount", 'Order Again'),
-            _buildGridItem("help", 'Help center'),
+            _buildGridItem("wallet", 'Wallet'),
+           // _buildGridItem("discount", 'Order Again'),
+           // _buildGridItem("help", 'Help center'),
           ],
         ),
       ),
@@ -231,6 +315,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: OutlinedButton.icon(
         onPressed: () {
           // Logout action
+          FirebaseAuth.instance.signOut();
+          Get.offAll(()=>LoginScreen3());
         },
         icon: Icon(Icons.logout, color:AppColors.primaryGreen, size: 25,),
         label: Text(
@@ -284,9 +370,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),),
           onTap: () {
             if(text=="Subscription")
-              Get.to(()=>MySubscriptions());
+              appController.selectedMenu.value=2;
             if(text=="Orders")
-              Get.to(()=>MyOrdersScreen());
+             appController.selectedMenu.value=1;
+            if(text=="Wallet")
+              Get.to(()=>WalletScreen());
           },
         ),
       ),
@@ -366,6 +454,40 @@ class SettingsItem extends StatelessWidget {
           onTap: onTap,
         ),
       ],
+    );
+  }
+}
+
+
+class AppVersionWidget extends StatefulWidget {
+  const AppVersionWidget({super.key});
+
+  @override
+  State<AppVersionWidget> createState() => _AppVersionWidgetState();
+}
+
+class _AppVersionWidgetState extends State<AppVersionWidget> {
+  String _version = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadAppVersion();
+  }
+
+  Future<void> _loadAppVersion() async {
+    final info = await PackageInfo.fromPlatform();
+    setState(() {
+      _version = '${info.version} (${info.buildNumber})';
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    _loadAppVersion();
+    return Text(
+      _version.isEmpty ? 'Loading version...' : 'v$_version',
+      style: const TextStyle(fontSize: 14, color: Colors.grey),
     );
   }
 }

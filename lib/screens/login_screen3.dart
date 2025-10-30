@@ -319,7 +319,7 @@ class _LoginScreen3State extends State<LoginScreen3> {
                           ],
                         ),
                       ),
-                      SizedBox(height: 15),
+                   /*   SizedBox(height: 15),
                       Center(
                         child: InkWell(
                           onTap: ()
@@ -334,7 +334,7 @@ class _LoginScreen3State extends State<LoginScreen3> {
                             ),
                           ),
                         ),
-                      ),
+                      ),*/
                       SizedBox(height: 40), // Optional bottom spacing
                     ],
                   ),

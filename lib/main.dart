@@ -5,6 +5,7 @@ import 'package:cluckandegg/screens/wallet_screen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:cluckandegg/controllers/auth_controller.dart';
 import 'package:cluckandegg/controllers/cart_controller.dart';
@@ -20,6 +21,13 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Hide status & navigation bars (immersive mode)
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    statusBarColor: Colors.white, // white background
+    statusBarIconBrightness: Brightness.dark, // dark icons for visibility
+    statusBarBrightness: Brightness.light, // for iOS compatibility
+  ));
   //await NotificationService.initialize();
   await Firebase.initializeApp();
   await Supabase.initialize(

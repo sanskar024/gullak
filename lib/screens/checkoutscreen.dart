@@ -34,8 +34,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   final cartController=Get.find<CartController>();
   bool firsttime=true;
   final paymentController=Get.find<PaymentController>();
+
   @override
   Widget build(BuildContext context) {
+    paymentController.printDefaultStatusData();
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -1160,181 +1162,183 @@ void showBottomPopup(BuildContext context,var height,var width) {
         widthFactor: 1,
         child: Padding(
           padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Choose a Delivery Address', textAlign: TextAlign.center, style: TextStyle(
-                  color: Color.fromRGBO(25, 25, 25, 1),
-                  fontFamily: 'Inter',
-                  fontSize: 14,
-                  letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                  fontWeight: FontWeight.w700,
-                  height: 1
-              ),),
-              SizedBox(height:height*0.02),
-              InkWell(
-                onTap: ()
-                {
-                  Get.to(()=>AddAdressScreen());
-                },
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                     SvgPicture.asset("assets/images/addressplus.svg"),
-                    SizedBox(width: 15,),
-                    Text('Add address', textAlign: TextAlign.center, style: TextStyle(
-                        color: Color.fromRGBO(11, 144, 97, 1),
-                        fontFamily: 'Inter',
-                        fontSize: 14,
-                        letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                        fontWeight: FontWeight.w600,
-                        height: 1
-                    ),)
-                  ],
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Choose a Delivery Address', textAlign: TextAlign.center, style: TextStyle(
+                    color: Color.fromRGBO(25, 25, 25, 1),
+                    fontFamily: 'Inter',
+                    fontSize: 14,
+                    letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                    fontWeight: FontWeight.w700,
+                    height: 1
+                ),),
+                SizedBox(height:height*0.02),
+                InkWell(
+                  onTap: ()
+                  {
+                    Get.to(()=>AddAdressScreen());
+                  },
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                       SvgPicture.asset("assets/images/addressplus.svg"),
+                      SizedBox(width: 15,),
+                      Text('Add address', textAlign: TextAlign.center, style: TextStyle(
+                          color: Color.fromRGBO(11, 144, 97, 1),
+                          fontFamily: 'Inter',
+                          fontSize: 14,
+                          letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                          fontWeight: FontWeight.w600,
+                          height: 1
+                      ),)
+                    ],
+                  ),
                 ),
-              ),
-              SizedBox(height: 25,),
-              Text('Select Delivery Address', textAlign: TextAlign.left, style: TextStyle(
-                  color: Color.fromRGBO(25, 25, 25, 1),
-                  fontFamily: 'Inter',
-                  fontSize: 14,
-                  letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                  fontWeight: FontWeight.w700,
-                  height: 1
-              ),),
-
-
-              Obx(
-                ()=> ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: paymentController.addressList.length,
-                  itemBuilder: (context, index) {
-                    final address = paymentController.addressList[index];
-                    return    InkWell(
-                      onTap: ()
-                      async {
-                       await paymentController.setDefaultAddress(index);
-                        paymentController.getDefaultAddress();
-                        Navigator.of(context).pop();
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(0,10,0,10),
-                        child: Column(
-                            children: [
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    children: [
-                                      Text(address?.name?? " ", textAlign: TextAlign.center, style: TextStyle(
-                                          color: Color.fromRGBO(25, 25, 25, 1),
-                                          fontFamily: 'regular',
-                                          fontSize: height*0.02,
-                                          letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                                          fontWeight: FontWeight.w600,
-                                          height: 1
-                                      ),),
-                                      Container(
-                                        decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(7),
-                                            color: Colors.black.withOpacity(0.06)
+                SizedBox(height: 25,),
+                Text('Select Delivery Address', textAlign: TextAlign.left, style: TextStyle(
+                    color: Color.fromRGBO(25, 25, 25, 1),
+                    fontFamily: 'Inter',
+                    fontSize: 14,
+                    letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                    fontWeight: FontWeight.w700,
+                    height: 1
+                ),),
+            
+            
+                Obx(
+                  ()=> ListView.builder(
+                    shrinkWrap: true,
+                    itemCount: paymentController.addressList.length,
+                    itemBuilder: (context, index) {
+                      final address = paymentController.addressList[index];
+                      return    InkWell(
+                        onTap: ()
+                        async {
+                         await paymentController.setDefaultAddress(index);
+                          paymentController.getDefaultAddress();
+                          Navigator.of(context).pop();
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(0,10,0,10),
+                          child: Column(
+                              children: [
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.start,
+                                  children: [
+            
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      children: [
+                                        Text(address?.name?? " ", textAlign: TextAlign.center, style: TextStyle(
+                                            color: Color.fromRGBO(25, 25, 25, 1),
+                                            fontFamily: 'regular',
+                                            fontSize: height*0.02,
+                                            letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                                            fontWeight: FontWeight.w600,
+                                            height: 1
+                                        ),),
+                                        Container(
+                                          decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(7),
+                                              color: Colors.black.withOpacity(0.06)
+                                          ),
+                                          child:Padding(
+                                            padding: const EdgeInsets.all(8.0),
+                                            child: Text(address?.addresstype?? "Home", textAlign: TextAlign.center, style: TextStyle(
+                                                color: Color.fromRGBO(25, 25, 25, 1),
+                                                fontFamily: 'regular',
+                                                fontSize: height*0.015,
+                                                letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                                                fontWeight: FontWeight.normal,
+                                                height: 1
+                                            ),),
+                                          ),
                                         ),
-                                        child:Padding(
-                                          padding: const EdgeInsets.all(8.0),
-                                          child: Text(address?.addresstype?? "Home", textAlign: TextAlign.center, style: TextStyle(
+            
+                                      ],
+                                    ),
+                                  /*  Spacer(),
+                                    InkWell(
+                                      onTap: ()
+                                      {
+                                        /*Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) => AddAdressScreen(
+                                              addressModel: address,
+                                              index: index,
+                                            ),
+                                          ),
+                                        );*/
+                                      },
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.start,
+                                        children: [
+                                          SvgPicture.asset("assets/images/edit.svg",height: 15,),
+                                          SizedBox(width: 8,),
+                                          Text('Edit', textAlign: TextAlign.center, style: TextStyle(
                                               color: Color.fromRGBO(25, 25, 25, 1),
                                               fontFamily: 'regular',
-                                              fontSize: height*0.015,
+                                              fontSize:12,
                                               letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
                                               fontWeight: FontWeight.normal,
                                               height: 1
                                           ),),
-                                        ),
+                                        ],
                                       ),
-
-                                    ],
-                                  ),
-                                /*  Spacer(),
-                                  InkWell(
-                                    onTap: ()
-                                    {
-                                      /*Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) => AddAdressScreen(
-                                            addressModel: address,
-                                            index: index,
-                                          ),
-                                        ),
-                                      );*/
-                                    },
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.start,
-                                      children: [
-                                        SvgPicture.asset("assets/images/edit.svg",height: 15,),
-                                        SizedBox(width: 8,),
-                                        Text('Edit', textAlign: TextAlign.center, style: TextStyle(
-                                            color: Color.fromRGBO(25, 25, 25, 1),
-                                            fontFamily: 'regular',
-                                            fontSize:12,
-                                            letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                                            fontWeight: FontWeight.normal,
-                                            height: 1
-                                        ),),
-                                      ],
-                                    ),
-                                  )*/
-
-
-
-                                ],
-                              ),
-                              SizedBox(height: height*0.014,),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-
-                                  Text('${address?.houseNo?? " "} ,${address?.street?? " "}, ${address?.landmark?? ' '} ,${address?.city?? " "},\n${address?.state?? " "} ,${address?.pincode?? " "} ,India, ', textAlign: TextAlign.left, style: TextStyle(
-                                      color: Color.fromRGBO(76, 76, 76, 1),
-                                      fontFamily: 'regular',
-                                      fontSize: height*0.015,
-                                      letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                                      fontWeight: FontWeight.normal,
-                                      height: 1
-                                  ),)
-                                ],
-                              ),
-                              SizedBox(height: height*0.008,),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-
-                                  Text('Phone number  : ${address?.phone ?? " "} ', textAlign: TextAlign.left, style: TextStyle(
-                                      color: Color.fromRGBO(76, 76, 76, 1),
-                                      fontFamily: 'regular',
-                                      fontSize: height*0.015,
-                                      letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                                      fontWeight: FontWeight.normal,
-                                      height: 1
-                                  ),)
-                                ],
-                              ),
-
-
-                            ]
+                                    )*/
+            
+            
+            
+                                  ],
+                                ),
+                                SizedBox(height: height*0.014,),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.start,
+                                  children: [
+            
+                                    Text('${address?.houseNo?? " "} ,${address?.street?? " "}, ${address?.landmark?? ' '} ,${address?.city?? " "},\n${address?.state?? " "} ,${address?.pincode?? " "} ,India, ', textAlign: TextAlign.left, style: TextStyle(
+                                        color: Color.fromRGBO(76, 76, 76, 1),
+                                        fontFamily: 'regular',
+                                        fontSize: height*0.015,
+                                        letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                                        fontWeight: FontWeight.normal,
+                                        height: 1
+                                    ),)
+                                  ],
+                                ),
+                                SizedBox(height: height*0.008,),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.start,
+                                  children: [
+            
+                                    Text('Phone number  : ${address?.phone ?? " "} ', textAlign: TextAlign.left, style: TextStyle(
+                                        color: Color.fromRGBO(76, 76, 76, 1),
+                                        fontFamily: 'regular',
+                                        fontSize: height*0.015,
+                                        letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                                        fontWeight: FontWeight.normal,
+                                        height: 1
+                                    ),)
+                                  ],
+                                ),
+            
+            
+                              ]
+                          ),
                         ),
-                      ),
-                    );
-
-                  },
-                ),
-              )
-
-
-
-            ],
+                      );
+            
+                    },
+                  ),
+                )
+            
+            
+            
+              ],
+            ),
           ),
         ),
       );

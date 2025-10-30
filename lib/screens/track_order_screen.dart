@@ -32,9 +32,9 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
 
   int getStepFromStatus(String? orderStatus, String? subStatus) {
     if (orderStatus == null) return 0;
-    if (orderStatus == 'Delivery' && subStatus == 'Delivery Assigned') return 1;
-    if (orderStatus == 'Delivery' && subStatus == 'Out for Delivery') return 2;
-    if (orderStatus == 'Delivery' && subStatus == 'Delivered') return 3;
+    if (orderStatus == 'delivery' && subStatus == 'Delivery Assigned') return 1;
+    if (orderStatus == 'delivery' && subStatus == 'Out for Delivery') return 2;
+    if (orderStatus == 'delivery' && subStatus == 'Delivered') return 3;
     return 0;
   }
 
@@ -62,15 +62,15 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
 
     if (orderStatus == null) {
       statusStage = 0;
-    } else if (orderStatus == 'Delivery' &&
+    } else if (orderStatus == 'delivery' &&
         (subStatus == 'Delivery Assigned')) {
       statusStage = 1;
     }
-    else if (orderStatus == 'Delivery' &&
+    else if (orderStatus == 'delivery' &&
         (subStatus == 'Out for Delivery')) {
       statusStage = 2;
     }
-    else if (orderStatus == 'Delivery' &&
+    else if (orderStatus == 'delivery' &&
         (subStatus == 'Delivered')) {
       statusStage = 2;
     }
@@ -121,7 +121,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
         ),),
         actionsPadding: EdgeInsets.only(right: 8),
 
-      /*  actions: [
+        actions: [
           IconButton(
 
             icon: Icon(Icons.download),
@@ -129,7 +129,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
               await _downloadInvoice(context);
             },
           ),
-        ],*/
+        ],
       ),
       body: SingleChildScrollView(
         child: Column(
@@ -1229,7 +1229,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                 ),
               ),
               Container(width: width * 0.8, child: const Divider(thickness: 0.5)),
-              SizedBox(height: height * 0.02),
+            /*  SizedBox(height: height * 0.02),
 
               // ✅ New “Delivery On” Row
               Padding(
@@ -1260,9 +1260,9 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                     ),
                   ],
                 ),
-              ),
+              ),*/
 
-              Container(width: width * 0.8, child: const Divider(thickness: 0.5)),
+          //    Container(width: width * 0.8, child: const Divider(thickness: 0.5)),
               SizedBox(height: height * 0.02),
 
               // ✅ Order Placed Row
@@ -2199,7 +2199,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                                   decoration: ShapeDecoration(
                                     image: DecorationImage(
                                       image: NetworkImage(imageUrl),
-                                      fit: BoxFit.cover,
+                                      fit: BoxFit.contain,
                                     ),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(35),

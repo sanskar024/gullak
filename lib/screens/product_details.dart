@@ -35,6 +35,21 @@ class _ProductDetailsState extends State<ProductDetails> {
   final homecontroller=Get.find<HomePageController>();
   final productcontroller=Get.find<ProductDetailsCotroller>();
 
+  var selectedVariant=''.obs;
+  var selectedPrice=0.obs;
+  var selectedStrikedPrice=0.obs;
+
+
+  @override
+  void initState() {
+    super.initState();
+
+    // Initialize variables from product map
+    selectedVariant.value = widget.product['default']??''; // pick first variant by default
+    selectedPrice.value = widget.product['price'] ?? 0;
+    selectedStrikedPrice.value = widget.product['strike_price'] ?? 0;
+  }
+
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -88,7 +103,9 @@ class _ProductDetailsState extends State<ProductDetails> {
                 BuildPrices(height,width, context),
 
                 SizedBox(height: height*0.006,),
-                BuildSubscribe(height,width, context),
+                ((widget.product['subscription_enabled'] ?? false) == true)
+                    ? BuildSubscribe(height, width, context)
+                    : const SizedBox.shrink(),
                 SizedBox(height: height*0.006,),
               BuildProductDescription(height,width, context),
               //  SizedBox(height: height*0.06,),
@@ -103,7 +120,7 @@ class _ProductDetailsState extends State<ProductDetails> {
                     // Add to cart logic here
                   },
                 ),*/
-                SizedBox(height: height*0.05,)
+                SizedBox(height: height*0.1,)
               ]
           ),
         )
@@ -287,7 +304,9 @@ class _ProductDetailsState extends State<ProductDetails> {
            ),),
            SizedBox(height: 16,),
            HorizontalOptionSelector(
-             options: ['Daily', 'One Time', 'Weekly', 'Monthly'], product: widget.product,
+             options: ['Daily', 'Alternate', 'Every 3 Days', 'Week end'], product: widget.product, type: ''.obs,
+             productvariant: selectedVariant, productprice: selectedPrice,
+             productstrikedprice: selectedStrikedPrice, isInSubscriptionScreen: false,
 
            ),
 
@@ -316,12 +335,10 @@ class _ProductDetailsState extends State<ProductDetails> {
             Text('₹${widget.product['price'] ?? ''}',
                 style: TextStyle(
                     fontSize: height * 0.022, fontWeight: FontWeight.bold)),
-           // DeliveryInfo(productId: widget.product['uuid'])
           ],
         ),
       );
     }
-   
 
     Future<List<String>> fetchVariantNames() async {
       final names = <String>[];
@@ -409,6 +426,10 @@ class _ProductDetailsState extends State<ProductDetails> {
           final price = selectedStock['price'] ?? widget.product['price'];
           final strikePrice = selectedStock['strike_price'];
           final discountPercent = selectedStock['discount_percent'];
+          selectedVariant.value=sortedVariantNames[selectedIdx];
+          selectedPrice.value=sortedStocks[selectedIdx]['price'];
+          selectedStrikedPrice.value= sortedStocks[selectedIdx]['strike_price'];
+          print("In product detail ${selectedPrice}");
 
           return Container(
             color: Colors.white,
@@ -537,8 +558,6 @@ class _ProductDetailsState extends State<ProductDetails> {
                   ),
 
                   SizedBox(height: height * 0.01),
-                  DeliveryInfo(productId : widget.product['uuid'], callingfromcart: false,),
-                  SizedBox(height: height * 0.01),
 
 
                   // ← REPLACED DROPDOWN: Horizontal chips for variants
@@ -549,6 +568,7 @@ class _ProductDetailsState extends State<ProductDetails> {
                       child: Row(
                         children: List.generate(sortedVariantNames.length, (index) {
                           final isSelected = index == selectedIdx;
+
                           return Padding(
                             padding: const EdgeInsets.only(right: 6),
                             child: ChoiceChip(
@@ -730,22 +750,34 @@ class _ImageCarouselWithIndicatorState extends State<ImageCarouselWithIndicator>
                     padding: const EdgeInsets.symmetric(horizontal: 20),
 
                     child: Container(
-                      height: height * 0.31,
                       width: width,
                       decoration: BoxDecoration(
-                        color: Colors.white, // base background if image has transparency
-                        borderRadius: BorderRadius.circular(12), // set rounded corners
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(12), // same as parent
+                        borderRadius: BorderRadius.circular(12),
                         child: Image.network(
                           widget.imageUrls[index],
                           width: width,
-                          height: height * 0.31,
-                          fit: BoxFit.cover, // fills entire container
+                          fit: BoxFit.contain, // shows full image without cropping
+                          loadingBuilder: (context, child, loadingProgress) {
+                            if (loadingProgress == null) return child;
+                            return SizedBox(
+                              height: height * 0.31,
+                              child: const Center(child: CircularProgressIndicator()),
+                            );
+                          },
+                          errorBuilder: (context, error, stackTrace) {
+                            return SizedBox(
+                              height: height * 0.31,
+                              child: const Center(child: Icon(Icons.broken_image, size: 40)),
+                            );
+                          },
                         ),
                       ),
                     ),
+
                   ),
                 );
               },

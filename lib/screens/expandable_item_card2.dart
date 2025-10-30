@@ -60,20 +60,43 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                     children: [
                       Positioned(
                         left: 0,
-                        child: CircleAvatar(
-                            radius: size / 2,
-                            backgroundImage:
-                            NetworkImage(widget.products[0]['img'])
+                        child:ClipOval(
+                          child: Container(
+                            width: size,
+                            height: size,
+                            color: const Color(0xFFF5F5F5),
+                            child: Image.network(
+                              widget.products[0]['img'],
+                              fit: BoxFit.contain, // ✅ Show full image inside the circle
+                              errorBuilder: (context, error, stackTrace) => const Icon(
+                                Icons.broken_image,
+                                color: Colors.grey,
+                              ),
+                            ),
+                          ),
                         ),
+
+
                       ),
                       widget.products.length>1?
                       Positioned(
                         left: size * 0.3,
-                        child: CircleAvatar(
-                            radius: size / 2,
-                            backgroundImage:
-                            NetworkImage(widget.products[1]['img'])
+                        child: ClipOval(
+                          child: Container(
+                            width: size,
+                            height: size,
+                            color: const Color(0xFFF5F5F5),
+                            child: Image.network(
+                              widget.products[1]['img'],
+                              fit: BoxFit.contain, // ✅ Show full image inside the circle
+                              errorBuilder: (context, error, stackTrace) => const Icon(
+                                Icons.broken_image,
+                                color: Colors.grey,
+                              ),
+                            ),
+                          ),
                         ),
+
                       ) : SizedBox.shrink(),
                       Positioned(
                         left: size * 0.6,
@@ -267,11 +290,22 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
-                            CircleAvatar(
-                                radius: size / 2,
-                                backgroundImage:
-                                NetworkImage(item['img'])
+                            ClipOval(
+                              child: Container(
+                                width: size,
+                                height: size,
+                                color: const Color(0xFFF5F5F5),
+                                child: Image.network(
+                                  item['img'],
+                                  fit: BoxFit.contain, // ✅ Show full image inside the circle
+                                  errorBuilder: (context, error, stackTrace) => const Icon(
+                                    Icons.broken_image,
+                                    color: Colors.grey,
+                                  ),
+                                ),
+                              ),
                             ),
+
                             SizedBox(width: 12,),
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,

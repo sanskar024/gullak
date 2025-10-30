@@ -38,6 +38,8 @@ class PaymentController extends GetxController {
   String currentdatetime = "";
   var orderId = "".obs;
   Map<String, int> productsMap = {};
+  String status="";
+  String substatus="";
 
 
   @override
@@ -45,6 +47,7 @@ class PaymentController extends GetxController {
     // TODO: implement onInit
     super.onInit();
     //getCurrentLatitudeLongitude();
+    printDefaultStatusData();
     initializeproducts();
     deliverydate = getDeliveryDate();
     deliverydatetime = getDeliveryDate() + "17:11:00Z";
@@ -53,6 +56,35 @@ class PaymentController extends GetxController {
     getDefaultAddress();
   }
 
+  Future<void> printDefaultStatusData() async {
+    try {
+      final querySnapshot = await FirebaseFirestore.instance
+          .collection('T_Status')
+          .where('default_key', isEqualTo: true)
+          .limit(1)
+          .get();
+
+      if (querySnapshot.docs.isEmpty) {
+        print('❌ No document found with default_key == true');
+        return;
+      }
+
+      final doc = querySnapshot.docs.first;
+      final data = doc.data();
+
+      // 3️⃣ Extract values
+      final label = data['value'];
+      final orderReceived = data['groups']?['Order received'];
+      final defaultValue = orderReceived?['default_value'];
+      status=label;
+      substatus=defaultValue;
+
+     // print('✅ Label: $label');
+      //print('📦 Order Received default_value: $defaultValue');
+    } catch (e) {
+      print('⚠️ Error fetching T_status document: $e');
+    }
+  }
 
   Future<void> setDefaultAddress(int selectedIndex) async {
     final uid = FirebaseAuth.instance.currentUser!.uid;
@@ -194,7 +226,6 @@ class PaymentController extends GetxController {
     return DateFormat('yyyy-MM-dd HH:mm:ss').format(now);
   }
 
-
   Future<Map<String, dynamic>?> placeOrder(BuildContext context) async {
     final user = FirebaseAuth.instance.currentUser;
     final uid = user?.uid;
@@ -221,6 +252,7 @@ class PaymentController extends GetxController {
 
       final order = {
         'id': orderId,
+        'is_subscription':false,
         'user_id': uid,
         "products_price": cartcontroller.finaltotalPrice.value
             - cartcontroller.ShippingFee.value
@@ -233,10 +265,10 @@ class PaymentController extends GetxController {
           "longitude": longitude,
         },
         "address": {
-          "house": address.houseNo,
+          "flat_no": address.houseNo,
           "name": address.name,
           "landmark": address.landmark,
-          "street": address.street,
+          "appartment": address.street,
           "city": address.city,
           "state": address.state,
           "email": email,
@@ -246,6 +278,8 @@ class PaymentController extends GetxController {
         "delivery_type": "delivery",
         "created_at": currentdatetime,
         "updated_at": currentdatetime,
+        "order_status":status,
+        "subStatus":substatus,
         "deliveryman": null,
         "user": {
           "id": uid,
@@ -261,11 +295,8 @@ class PaymentController extends GetxController {
       final transactionData = {
         "id": orderId,
         "userid": uid,
-        "payable_id": 1233,
         "price": cartcontroller.finaltotalPrice.value,
-        "note": "1233",
         "perform_time": currentdatetime,
-        "status": "progress",
         "status_description": "Transaction for Order #$orderId",
       };
 
@@ -276,8 +307,8 @@ class PaymentController extends GetxController {
       // 🔹 Step 3: Create transaction
       await FirebaseFirestore.instance.collection('p_transactions').add(transactionData);
 
-      // 🔹 Step 4: Create order items & collect delivery info
-      final uuid = Uuid();
+      // 🔹 Step 4: Get starting item number and reserve IDs
+      int currentItemNum = await _getAndReserveOrderItemNumbers(cartcontroller.cartItems.length);
       List<Map<String, dynamic>> deliveryDatesArray = [];
 
       for (var product in cartcontroller.cartItems) {
@@ -286,9 +317,8 @@ class PaymentController extends GetxController {
           String? deliveryTimeStr;
 
           final now = DateTime.now();
-          final currentDay = now.weekday % 7; // Sunday=0, Monday=1, ...
+          final currentDay = now.weekday % 7;
 
-          // Fetch all schedules
           final deliverySnapshot = await FirebaseFirestore.instance
               .collection('delivery_schedules')
               .get();
@@ -300,7 +330,6 @@ class PaymentController extends GetxController {
             return productIds.contains(product['id']);
           }).toList();
 
-          // fallback to Any Day (-1)
           if (todayDocs.isEmpty) {
             todayDocs = deliverySnapshot.docs
                 .where((doc) => (doc['order_day'] ?? -99) == -1)
@@ -310,7 +339,6 @@ class PaymentController extends GetxController {
             }).toList();
           }
 
-          // helper to check if current time within range
           bool isWithinTime(String start, String end) {
             final startParts = start.split(':');
             final endParts = end.split(':');
@@ -331,7 +359,6 @@ class PaymentController extends GetxController {
             return now.isAfter(startTime) && now.isBefore(endTime);
           }
 
-          // Find active schedule for the product
           QueryDocumentSnapshot? activeDoc;
           for (var doc in todayDocs) {
             final data = doc.data() as Map<String, dynamic>;
@@ -345,12 +372,14 @@ class PaymentController extends GetxController {
             final data = activeDoc.data() as Map<String, dynamic>;
             final offset = data['delivery_day_offset'] ?? 0;
             final deliveryTime = data['delivery_time'] ?? "00:00";
-
             deliveryDate = now.add(Duration(days: offset));
             deliveryTimeStr = deliveryTime;
           }
 
-          final itemId = uuid.v4();
+          // ✅ Generate next item ID locally
+          final itemId = 'ITM$currentItemNum';
+          currentItemNum++; // Increment for next iteration
+
           final itemData = {
             'order_id': orderId,
             'order_item_id': itemId,
@@ -358,6 +387,8 @@ class PaymentController extends GetxController {
             'status': 'active',
             'quantity': product['count'],
             'name': product['title'],
+            'is_free': product['is_free'] ?? false,
+            'free_offer_id': product['free_offer_id'] ?? '',
             'subtotal': product['count'] * product['price'],
             'updated_at': currentdatetime,
             'delivery_date': deliveryDate != null
@@ -365,17 +396,15 @@ class PaymentController extends GetxController {
                 .millisecondsSinceEpoch
                 : null,
             'delivery_time': deliveryTimeStr ?? null,
-            'order_item_status': 'Order received',
-            'order_item_substatus': 'Pending Confirmation',
+            'order_item_status': status,
+            'order_item_substatus': substatus,
           };
 
-          // ✅ Save in p_order_items
           await FirebaseFirestore.instance
               .collection('p_order_items')
               .doc(itemId)
               .set(itemData);
 
-          // ✅ Collect delivery info for main order
           deliveryDatesArray.add({
             'order_item_id': itemId,
             'delivery_date': deliveryDate != null
@@ -385,7 +414,6 @@ class PaymentController extends GetxController {
             'delivery_time': deliveryTimeStr ?? null,
           });
 
-          // ✅ Update product stock
           await updateProductStock(
             product['id'].toString(),
             product['count'],
@@ -396,7 +424,7 @@ class PaymentController extends GetxController {
         }
       }
 
-// ✅ Step 5: Update p_orders with all delivery dates
+      // ✅ Step 5: Update p_orders with all delivery dates
       if (deliveryDatesArray.isNotEmpty) {
         await FirebaseFirestore.instance
             .collection('p_orders')
@@ -426,6 +454,40 @@ class PaymentController extends GetxController {
         SnackBar(content: Text("Failed to place order. Please try again.")),
       );
       return null;
+    }
+  }
+
+  /// ✅ Get last item number from actual collection and reserve batch
+  Future<int> _getAndReserveOrderItemNumbers(int count) async {
+    final itemsRef = FirebaseFirestore.instance.collection('p_order_items');
+
+    try {
+      // Get all document IDs starting with 'ITM'
+      final snapshot = await itemsRef.get();
+
+      int maxNumber = 1000000000; // Default starting number
+
+      if (snapshot.docs.isNotEmpty) {
+        // Find the highest ITM number from all documents
+        for (var doc in snapshot.docs) {
+          final docId = doc.id;
+          if (docId.startsWith('ITM')) {
+            final numStr = docId.replaceAll('ITM', '');
+            final num = int.tryParse(numStr);
+            if (num != null && num > maxNumber) {
+              maxNumber = num;
+            }
+          }
+        }
+      }
+
+      // Return the next number after the max found
+      return maxNumber + 1;
+
+    } catch (e) {
+      print('Error getting order item numbers: $e');
+      // Fallback: use timestamp-based ID
+      return DateTime.now().millisecondsSinceEpoch % 1000000000 + 1000000000;
     }
   }
 

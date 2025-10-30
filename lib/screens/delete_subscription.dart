@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -12,9 +13,29 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'mysubscriptions.dart';
 
-class DeleteSubscription extends StatelessWidget
-{
+class DeleteSubscription extends StatefulWidget {
+  final String productImage;
+  final String productTitle;
+  final String productVariant;
+  final String productPrice;
+  final String subscriptionid;
+  final String type;
 
+  const DeleteSubscription({
+    super.key,
+    required this.productImage,
+    required this.productTitle,
+    required this.productVariant,
+    required this.productPrice,
+    required this.subscriptionid,
+    required this.type
+  });
+
+  @override
+  State<DeleteSubscription> createState() => _DeleteSubscriptionState();
+}
+
+class _DeleteSubscriptionState extends State<DeleteSubscription> {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
@@ -42,10 +63,12 @@ class DeleteSubscription extends StatelessWidget
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
 
-            SubscriptionCard2(),
+            SubscriptionCard2(productImage: widget.productImage,
+              productTitle: widget.productTitle,productVariant: widget.productVariant,
+              productPrice: widget.productPrice, type: widget.type,),
             CancelReasonWidget(),
             Spacer(),
-            CancelSubscriptionButton()
+            CancelSubscriptionButton(subscriptionid: widget.subscriptionid,)
 
 
           ],
@@ -55,14 +78,18 @@ class DeleteSubscription extends StatelessWidget
 
     );
   }
-
 }
 
 
 
 
 class CancelSubscriptionButton extends StatelessWidget {
-  const CancelSubscriptionButton({super.key});
+  final String subscriptionid;
+
+  const CancelSubscriptionButton({
+    required this.subscriptionid,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -101,18 +128,41 @@ class CancelSubscriptionButton extends StatelessWidget {
             child: Column(
               children: [
                 GestureDetector(
-                  onTap: () {
-                    // Close the current (bottom) screen
-                    Get.back();
+                  onTap: () async {
+                    try {
 
-                    // Wait a little so the previous screen is visible, then show overlay snackbar
-                    Future.delayed(const Duration(milliseconds: 250), () {
-                      showOverlaySnackbar(
-                        context: Get.overlayContext!, // ✅ always safe
-                        message: 'Subscription has been deleted',
-                        svgAssetPath: 'assets/icons/delete.svg',
+
+                      // Delete document from Firestore
+                      await FirebaseFirestore.instance
+                          .collection('p_subscriptions')
+                          .doc(subscriptionid)
+                          .delete();
+
+                      // Close loader
+                  //    Navigator.of(context).pop();
+
+                      // Close bottom sheet
+                      Get.back();
+
+                      // Show success snackbar
+                      Future.delayed(const Duration(milliseconds: 250), () {
+                        showOverlaySnackbar(
+                          context: Get.overlayContext!,
+                          message: 'Subscription has been deleted successfully',
+                          svgAssetPath: 'assets/icons/delete.svg',
+                        );
+                      });
+                    } catch (e) {
+                      // Close loader if open
+                      Navigator.of(context).pop();
+
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Error deleting subscription: $e'),
+                          backgroundColor: Colors.red,
+                        ),
                       );
-                    });
+                    }
                   },
 
                   child: Container(
@@ -164,6 +214,7 @@ class CancelSubscriptionButton extends StatelessWidget {
     );
   }
 }
+
 
 void showOverlaySnackbar({
   required BuildContext context,
@@ -375,7 +426,20 @@ class _CancelReasonWidgetState extends State<CancelReasonWidget> {
 
 
 class SubscriptionCard2 extends StatelessWidget {
-  const SubscriptionCard2({super.key});
+  final String productImage;
+  final String productTitle;
+  final String productVariant;
+  final String productPrice;
+  final String type;
+
+  const SubscriptionCard2({
+    super.key,
+    required this.productImage,
+    required this.productTitle,
+    required this.productVariant,
+    required this.productPrice,
+    required this.type
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -414,7 +478,7 @@ class SubscriptionCard2 extends StatelessWidget {
                     ),
                     SizedBox(width: width * 0.02),
                     Text(
-                      'Weekly twice',
+                      '${type}',
                       style: GoogleFonts.inter(
                         color: Colors.black,
                         fontSize: width * 0.032,
@@ -452,12 +516,18 @@ class SubscriptionCard2 extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(8),
                     color: const Color(0xFFE9EBEE),
-                    image: const DecorationImage(
-                      image: NetworkImage("https://via.placeholder.com/150"),
+                    image: (productImage.isNotEmpty)
+                        ? DecorationImage(
+                      image: NetworkImage(productImage),
                       fit: BoxFit.cover,
-                    ),
+                    )
+                        : null,
                   ),
+                  child: productImage.isEmpty
+                      ? const Icon(Icons.image_not_supported, color: Colors.grey)
+                      : null,
                 ),
+
                 SizedBox(width: width * 0.04),
 
                 // Product Details
@@ -466,7 +536,7 @@ class SubscriptionCard2 extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Relish Chicken boneless',
+                        '${productTitle}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.inter(
@@ -477,7 +547,7 @@ class SubscriptionCard2 extends StatelessWidget {
                       ),
                       SizedBox(height: height * 0.004),
                       Text(
-                        'Net Qty: 230-250 g',
+                        '${productVariant}',
                         style: GoogleFonts.inter(
                           color: const Color(0xFF7F7F7F),
                           fontSize: width * 0.030,
@@ -489,14 +559,14 @@ class SubscriptionCard2 extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '₹140/pack',
+                            '₹${productPrice}/pack',
                             style: GoogleFonts.inter(
                               color: const Color(0xFF191919),
                               fontSize: width * 0.040,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          Row(
+                        /*  Row(
                             children: [
                               Text(
                                 'MRP',
@@ -515,7 +585,7 @@ class SubscriptionCard2 extends StatelessWidget {
                                 ),
                               ),
                             ],
-                          ),
+                          ),*/
                         ],
                       ),
                     ],
@@ -529,6 +599,4 @@ class SubscriptionCard2 extends StatelessWidget {
       ),
     );
   }
-
-
 }

@@ -1,9 +1,15 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
+import 'package:razorpay_flutter/razorpay_flutter.dart';
+
+import '../utils/snackbar.dart';
 
 class WalletScreen extends StatelessWidget
 {
@@ -84,14 +90,59 @@ class WalletCard extends StatelessWidget {
             child: Center(
               child: Column(
                 children: [
-                  Text(
-                    '₹500',
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.inter(
-                      color: const Color(0xFF111111),
-                      fontSize: width * 0.07,
-                      fontWeight: FontWeight.w800,
-                    ),
+                  StreamBuilder<DocumentSnapshot>(
+                    stream: FirebaseFirestore.instance
+                        .collection('wallets')
+                        .doc(FirebaseAuth.instance.currentUser!.uid)
+                        .snapshots(),
+                    builder: (context, snapshot) {
+                      // Loading state
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return Text(
+                          '₹0',
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.inter(
+                            color: const Color(0xFF111111),
+                            fontSize: width * 0.07,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        );
+                      }
+
+                      // Error state
+                      if (snapshot.hasError) {
+                        return Text(
+                          '₹0',
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.inter(
+                            color: const Color(0xFF111111),
+                            fontSize: width * 0.07,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        );
+                      }
+
+                      // Get balance
+                      double balance = 0.0;
+                      if (snapshot.hasData && snapshot.data != null && snapshot.data!.exists) {
+                        final data = snapshot.data!.data() as Map<String, dynamic>?;
+                        if (data != null && data['balance'] != null) {
+                          balance = (data['balance'] is int)
+                              ? (data['balance'] as int).toDouble()
+                              : (data['balance'] as double);
+                        }
+                      }
+
+                      return Text(
+                        '₹${balance.toStringAsFixed(0)}', // Shows as ₹500
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.inter(
+                          color: const Color(0xFF111111),
+                          fontSize: width * 0.07,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      );
+                    },
                   ),
                   SizedBox(height: height * 0.008),
                   Text(
@@ -118,7 +169,7 @@ class WalletCard extends StatelessWidget {
                 context: context,
                 isScrollControlled: true,
                 backgroundColor: Colors.transparent,
-                builder: (context) => const AddMoneyPopup(),
+                builder: (context) => const AddMoneyPopup1(),
               );
             },
             child: Align(
@@ -166,33 +217,116 @@ class WalletCard extends StatelessWidget {
           SizedBox(height: height * 0.015),
 
           // 🧾 Transaction List
-          Column(
-            children: [
-              _buildTransactionItem(
-                context,
-                title: 'Payment for Order #1231',
-                time: 'Today at 09:20 am',
-                amount: '₹500',
-                outgoing: true, // 🔻 outgoing payment
-              ),
-              SizedBox(height: height * 0.015),
-              _buildTransactionItem(
-                context,
-                title: 'Deducted for your Monthly Grocery Subscription',
-                time: 'Today at 09:20 am',
-                amount: '₹500',
-                outgoing: true,
-              ),
-              SizedBox(height: height * 0.015),
-              _buildTransactionItem(
-                context,
-                title: 'Added Money via UPI',
-                time: 'Today at 10:15 am',
-                amount: '₹750',
-                outgoing: false, // 🔺 incoming money
-              ),
-            ],
-          ),
+          StreamBuilder<DocumentSnapshot>(
+            stream: FirebaseFirestore.instance
+                .collection('wallets')
+                .doc(FirebaseAuth.instance.currentUser!.uid)
+                .snapshots(),
+            builder: (context, snapshot) {
+              // Loading state
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return Center(
+                  child: CircularProgressIndicator(),
+                );
+              }
+
+              // Error state
+              if (snapshot.hasError) {
+                return Center(
+                  child: Text('Error loading transactions'),
+                );
+              }
+
+              // Get transactions
+              List<dynamic> transactions = [];
+              if (snapshot.hasData && snapshot.data != null && snapshot.data!.exists) {
+                final data = snapshot.data!.data() as Map<String, dynamic>?;
+                if (data != null && data['transactions'] != null) {
+                  transactions = List.from(data['transactions']);
+                  // Sort by ID descending (newest first)
+                  transactions.sort((a, b) => (b['id'] ?? 0).compareTo(a['id'] ?? 0));
+                }
+              }
+
+              // Empty state
+              if (transactions.isEmpty) {
+                return Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(20),
+                    child: Text(
+                      'No transactions yet',
+                      style: GoogleFonts.inter(
+                        color: Colors.grey,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+                );
+              }
+
+              // Show transactions
+              return Column(
+                children: [
+                  ...transactions.map((transaction) {
+                    final amount = transaction['amount'] ?? 0;
+                    final type = transaction['type'] ?? 'add'; // 'add' or 'deduct'
+                    final method = transaction['method'] ?? 'Unknown';
+                    final paymentId = transaction['paymentId'] ?? '';
+                    final createdAt = transaction['createdAt'];
+
+                    // Determine if outgoing or incoming
+                    bool isOutgoing = type == 'deduct';
+
+                    // Format title based on type
+                    String title;
+                    if (type == 'add') {
+                      title = 'Added Money via $method';
+                    } else {
+                      title = 'Payment for Order #$paymentId';
+                    }
+
+                    // Format time
+                    String timeString = 'Unknown time';
+                    if (createdAt != null) {
+                      DateTime dateTime;
+                      if (createdAt is Timestamp) {
+                        dateTime = createdAt.toDate();
+                      } else if (createdAt is String) {
+                        dateTime = DateTime.parse(createdAt);
+                      } else {
+                        dateTime = DateTime.now();
+                      }
+
+                      final now = DateTime.now();
+                      final difference = now.difference(dateTime);
+
+                      if (difference.inDays == 0) {
+                        timeString = 'Today at ${DateFormat('hh:mm a').format(dateTime)}';
+                      } else if (difference.inDays == 1) {
+                        timeString = 'Yesterday at ${DateFormat('hh:mm a').format(dateTime)}';
+                      } else {
+                        timeString = DateFormat('dd MMM yyyy, hh:mm a').format(dateTime);
+                      }
+                    }
+
+                    return Column(
+                      children: [
+                        _buildTransactionItem(
+                          context,
+                          title: title,
+                          time: timeString,
+                          amount: '₹${amount.toStringAsFixed(0)}',
+                          outgoing: isOutgoing,
+                        ),
+                        if (transaction != transactions.last)
+                          SizedBox(height: height * 0.015),
+                      ],
+                    );
+                  }).toList(),
+                ],
+              );
+            },
+          )
         ],
       ),
     );
@@ -291,7 +425,286 @@ class WalletCard extends StatelessWidget {
   }
 
 }
+class AddMoneyPopup1 extends StatefulWidget {
+  const AddMoneyPopup1({super.key});
 
+  @override
+  State<AddMoneyPopup1> createState() => _AddMoneyPopup1State();
+}
+
+class _AddMoneyPopup1State extends State<AddMoneyPopup1> {
+  bool showExpanded = false;
+  final TextEditingController _amountController = TextEditingController(text: "1500");
+
+  late Razorpay razorpay;
+
+  double? topUpAmount;
+
+  @override
+  void initState() {
+    super.initState();
+    razorpay = Razorpay();
+    razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, _handlePaymentSuccess);
+    razorpay.on(Razorpay.EVENT_PAYMENT_ERROR, _handlePaymentError);
+    razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, _handleExternalWallet);
+  }
+
+  void openCheckout(double amount) {
+    var options = {
+      'key':
+     // 'rzp_test_4TrNSHC7GEqBeY',
+       'rzp_live_RQdbCRwwVpL1ZG',
+      'amount': (amount * 100).toInt(), // amount in paise
+      'name': 'Cluck And Egg Wallet',
+      'description': 'Add Money to Wallet',
+    };
+    razorpay.open(options);
+  }
+
+  @override
+  void dispose() {
+    razorpay.clear(); // removes all listeners
+    super.dispose();
+  }
+
+  void _handlePaymentSuccess(PaymentSuccessResponse response) async {
+    try {
+      final uid = FirebaseAuth.instance.currentUser!.uid;
+      final walletRef = FirebaseFirestore.instance.collection('wallets').doc(uid);
+
+      // Get current data
+      final snapshot = await walletRef.get();
+
+      double currentBalance = 0.0;
+      int nextTransactionId = 1;
+      List<dynamic> currentTransactions = [];
+
+      if (snapshot.exists && snapshot.data() != null) {
+        final data = snapshot.data()!;
+        currentBalance = (data['balance'] ?? 0).toDouble();
+        nextTransactionId = (data['lastTransactionId'] ?? 0) + 1;
+
+        if (data['transactions'] != null) {
+          currentTransactions = List.from(data['transactions']);
+        }
+      }
+
+      // Create new transaction - USE DateTime.now() NOT FieldValue.serverTimestamp()
+      final newTransaction = {
+        'id': nextTransactionId,
+        'amount': topUpAmount,
+        'type': 'add',
+        'method': 'Razorpay',
+        'paymentId': response.paymentId ?? '',
+        'createdAt': Timestamp.now(), // ✅ USE THIS INSTEAD
+      };
+
+      currentTransactions.add(newTransaction);
+
+      // Update wallet
+      await walletRef.set({
+        'balance': currentBalance + topUpAmount!,
+        'lastTransactionId': nextTransactionId,
+        'updatedAt': FieldValue.serverTimestamp(), // ✅ This is fine at root level
+        'transactions': currentTransactions,
+      }, SetOptions(merge: true));
+
+      if (!mounted) return;
+
+      Navigator.of(context).pop();
+      snackBarMsg("Wallet Updated Sucessfully");
+    } catch (e, st) {
+      debugPrint('🔥 Wallet update failed: $e');
+      debugPrintStack(stackTrace: st);
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to update wallet: ${e.toString()}')),
+      );
+    }
+  }
+
+
+
+  void _handlePaymentError()
+  {
+    print("Error");
+  }
+
+  void _handleExternalWallet()
+  {
+
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final height = MediaQuery.of(context).size.height;
+    final width = MediaQuery.of(context).size.width;
+
+    return Container(
+      width: width,
+      padding: EdgeInsets.only(
+        top: height * 0.01,
+        left: width * 0.04,
+        right: width * 0.04,
+      ),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      child: SingleChildScrollView(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom + 20, // moves content above keyboard
+        ),
+        physics: const BouncingScrollPhysics(),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: width * 0.12,
+              height: height * 0.005,
+              decoration: BoxDecoration(
+                color: const Color(0xFFE2E2E2),
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            SizedBox(height: height * 0.02),
+            Text(
+              'Add Money to Wallet',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.inter(
+                color: const Color(0xFF111111),
+                fontSize: width * 0.045,
+                fontWeight: FontWeight.w700,
+                height: 1.3,
+              ),
+            ),
+            SizedBox(height: height * 0.025),
+
+            // ✅ Editable Amount Box
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: width * 0.04, vertical: height * 0.01),
+              decoration: BoxDecoration(
+                border: Border.all(color: const Color(0xFF0B9061), width: 1),
+                borderRadius: BorderRadius.circular(16),
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 3,
+                    offset: const Offset(0, 1),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  Text(
+                    '₹',
+                    style: GoogleFonts.inter(
+                      color: const Color(0xFF111111),
+                      fontSize: width * 0.06,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  SizedBox(width: width * 0.02),
+                  Expanded(
+                    child: TextField(
+                      controller: _amountController,
+                      keyboardType: TextInputType.number,
+                      cursorColor: const Color(0xFF0B9061),
+                      decoration: InputDecoration(
+                        border: InputBorder.none,
+                        hintText: "Enter amount",
+                        hintStyle: GoogleFonts.inter(
+                          color: Colors.grey,
+                          fontSize: width * 0.045,
+                        ),
+                        isDense: true,
+                      ),
+                      style: GoogleFonts.inter(
+                        color: const Color(0xFF111111),
+                        fontSize: width * 0.05,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      onChanged: (value) {
+                        // Allow only digits
+                        if (value.isNotEmpty && !RegExp(r'^\d+$').hasMatch(value)) {
+                          final numeric = value.replaceAll(RegExp(r'[^0-9]'), '');
+                          _amountController.text = numeric;
+                          _amountController.selection = TextSelection.fromPosition(
+                            TextPosition(offset: numeric.length),
+                          );
+                        }
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            SizedBox(height: height * 0.04),
+
+            // ✅ Continue button
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.only(
+                top: height * 0.015,
+                bottom: height * 0.015,
+              ),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border.all(color: const Color(0xFFE7E7E7), width: 1),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.08),
+                    blurRadius: 12,
+                    offset: const Offset(0, -3),
+                  ),
+                ],
+              ),
+              child: InkWell(
+                onTap: () {
+                  final enteredText = _amountController.text.trim();
+                  final enteredAmount = double.tryParse(enteredText) ?? 0;
+
+                  if (enteredAmount >= 500) {
+                    print("✅ Entered Amount: ₹$enteredAmount");
+                    topUpAmount=enteredAmount;
+                    openCheckout(enteredAmount);
+
+                  } else {
+                    snackBarMsg('Minimum amount is ₹500');
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Minimum amount is ₹500')),
+                    );
+                  }
+                },
+                child: Container(
+                  height: height * 0.065,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0B9061),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    'Continue',
+                    style: GoogleFonts.inter(
+                      color: Colors.white,
+                      fontSize: width * 0.045,
+                      fontWeight: FontWeight.w600,
+                      height: 1.3,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 class AddMoneyPopup extends StatefulWidget {
   const AddMoneyPopup({super.key});
