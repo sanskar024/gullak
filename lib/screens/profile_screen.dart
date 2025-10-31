@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cluckandegg/main.dart';
 import 'package:cluckandegg/screens/login_screen3.dart';
 import 'package:cluckandegg/screens/my_orders_screen.dart';
+import 'package:cluckandegg/screens/signup_screen_email.dart';
 import 'package:cluckandegg/screens/wallet_screen.dart';
 import 'package:cluckandegg/utils/app_colors.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -23,6 +24,7 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   final appController=Get.find<AppScreenController>();
   int _currentIndex = 3; // Assuming Profile is 4th item
+  var user=FirebaseAuth.instance.currentUser;
 
   @override
   Widget build(BuildContext context) {
@@ -41,8 +43,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
       backgroundColor: Colors.white,
 
-      body: SingleChildScrollView(
-        child: Column(
+      body: (user==null)
+        ? _buildProfileLoginPrompt(context):
+      SingleChildScrollView(
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const DividerLine(),
@@ -62,6 +66,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
             _buildSectionTitle('Feedback and Information'),
             _buildFeedbackSection(),*/
             const DividerLine(),
+            ListTile(
+              leading: Icon(Icons.support_agent, color: Colors.green),
+              title: Text("Customer Support", style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600)),
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text("Phone: +91 8431043893"),
+                  Text("Email: cluckandegg@gmail.com"),
+                ],
+              ),
+              onTap: () async {
+                // optional: show dialog or call/email directly
+              },
+            ),
+            const DividerLine(),
+            SizedBox(height: 10,),
             _buildLogoutButton(),
             SizedBox(height: 10,),
             Center(child: AppVersionWidget()),
@@ -74,7 +94,91 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
 
 
-
+  Widget _buildProfileLoginPrompt(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(
+              Icons.person_outline,
+              size: 100,
+              color: Colors.grey,
+            ),
+            const SizedBox(height: 24),
+            Text(
+              "You are not logged in!",
+              style: GoogleFonts.inter(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: Colors.black87,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              "Please login or register to access your profile and settings.",
+              style: GoogleFonts.inter(
+                fontSize: 16,
+                color: Colors.black54,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 32),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {
+                  Get.to(() => SignUpScreen3Email(),
+                      arguments: {"redirect": "profile"});
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primaryGreen,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text(
+                  "Register",
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: () {
+                  Get.to(() => LoginScreen3(),
+                      arguments: {"redirect": "profile"});
+                },
+                style: OutlinedButton.styleFrom(
+                  side: const BorderSide(color: AppColors.primaryGreen, width: 2),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text(
+                  "Login",
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primaryGreen,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _buildProfileHeader() {
     final user = FirebaseAuth.instance.currentUser;

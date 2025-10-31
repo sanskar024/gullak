@@ -144,7 +144,16 @@ class ProductDetailsCotroller {
           } else {
             print('❌ [FREE OFFER] Product not eligible for this offer.');
           }
+        } else if (targetType == 'single') {
+          final targetProductId = data['target_product_id'];
+          if (targetProductId == item['uuid']) {
+            print('🎯 [FREE OFFER] Single target matched → odffer applies.');
+            isApplicable = true;
+          } else {
+            print('❌ [FREE OFFER] Single target did not match → skipping.');
+          }
         }
+
 
         if (!isApplicable) continue;
 

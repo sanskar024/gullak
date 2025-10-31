@@ -20,11 +20,14 @@ class CartWallet extends StatefulWidget {
   final RxString type;
   final RxString productvariant;
   final RxInt productprice;
+  final RxString startTime;
+  final RxString endTime;
+
 
 
   const CartWallet({Key? key, required this.startdate,required this.time,
     required this.product,required this.type,
-    required this.productvariant,required this.productprice
+    required this.productvariant,required this.productprice, required this.startTime,required this.endTime
 }) : super(key: key);
 
   @override
@@ -92,6 +95,8 @@ class _CartWalletState extends State<CartWallet> {
             type: widget.type,
             startdate: widget.startdate,
             time: widget.time,
+            startTime: widget.startTime,
+            endTime: widget.endTime,
           ),
           SizedBox(height: height*0.1,),
         ],
@@ -409,9 +414,11 @@ class SubscribeButtonWidget extends StatelessWidget {
   final RxString type;
   final RxString productvariant;
   final RxInt productprice;
+  final RxString startTime;
+  final RxString endTime;
   const SubscribeButtonWidget({Key? key, required this.startdate,required this.time,
     required this.product,required this.type,
-    required this.productvariant,required this.productprice
+    required this.productvariant,required this.productprice, required this.startTime,required this.endTime
   }) : super(key: key);
   Future<String> _generateNextSubId() async {
     final subsRef = FirebaseFirestore.instance.collection('p_subscriptions');
@@ -514,6 +521,8 @@ class SubscribeButtonWidget extends StatelessWidget {
       'subscription_id': subscriptionid,
       'start_timestamp': startTimestamp,
       'next_delivery_date':startTimestamp,
+      "delivery_start_time":startTime.value,
+      'delivery_end_time':endTime.value,
       'subscription_days': subscriptionDays,
       'createdAt': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));

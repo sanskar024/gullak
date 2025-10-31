@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cluckandegg/utils/app_colors.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -376,24 +377,114 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
     return '$day$suffix $formattedDate ${formattedTime.isNotEmpty ? formattedTime : ''}'.trim();
   }
 
+  int? _toEpochMillis(dynamic maybeTimestamp) {
+    if (maybeTimestamp == null) return null;
+    if (maybeTimestamp is int) return maybeTimestamp;
+    // Firestore Timestamp support
+    try {
+      final ts = maybeTimestamp as Timestamp;
+      return ts.millisecondsSinceEpoch;
+    } catch (_) {
+      return null;
+    }
+  }
+  String getDayWithSuffix(int day) {
+    if (day >= 11 && day <= 13) {
+      return 'th';
+    }
+    switch (day % 10) {
+      case 1:
+        return 'st';
+      case 2:
+        return 'nd';
+      case 3:
+        return 'rd';
+      default:
+        return 'th';
+    }
+  }
+
+  String formatDeliveryDateRange(
+      int deliveryDate, String? start, String? end)
+  {
+    final date = DateTime.fromMillisecondsSinceEpoch(deliveryDate);
+    final dayWithSuffix = getDayWithSuffix(date.day);
+    final month = DateFormat('MMM').format(date);
+
+    String formatTime(String? t) {
+      if (t == null || t.isEmpty) return '';
+      final parts = t.split(':');
+      final hour = int.parse(parts[0]);
+      final minute = int.parse(parts[1]);
+      return DateFormat('h:mm a').format(DateTime(0, 0, 0, hour, minute));
+    }
+
+    final startFormatted = formatTime(start);
+    final endFormatted = formatTime(end);
+
+    String timeRange = '';
+    if (startFormatted.isNotEmpty && endFormatted.isNotEmpty) {
+      timeRange = '$startFormatted - $endFormatted';
+    } else if (startFormatted.isNotEmpty) {
+      timeRange = startFormatted;
+    }
+
+    return '$dayWithSuffix $month, $timeRange';
+  }
+
   Widget _buildItem(height, width, context, string, color, product, order) {
-    // Assume order['delivery_dates'] is a List and we take the first delivery entry
-    final deliveryInfo = (order['delivery_dates'] != null &&
-        order['delivery_dates'].isNotEmpty)
-        ? order['delivery_dates'][0]
-        : null;
+    // Normalize delivery_dates list
+    final deliveryDates = (order['delivery_dates'] != null)
+        ? List<Map<String, dynamic>>.from(
+        order['delivery_dates'].map((d) => Map<String, dynamic>.from(d)))
+        : <Map<String, dynamic>>[];
 
-    final deliveryDate = deliveryInfo?['delivery_date'];
-    final deliveryTime = deliveryInfo?['delivery_time'];
+    Map<String, dynamic>? deliveryInfo;
 
-    final formattedDelivery = formatDeliveryInfo(deliveryDate, deliveryTime);
+    // ✅ If exactly one element exists, take that directly (as you intended)
+    if (deliveryDates.length == 1) {
+      deliveryInfo = deliveryDates[0];
+    } else if (deliveryDates.isNotEmpty) {
+      // Defensive fallback (if future updates allow multiple items)
+      final orderItemId = order['id'] ?? order['order_item_id'];
+      deliveryInfo = deliveryDates.firstWhere(
+            (d) => d['order_item_id'] == orderItemId,
+        orElse: () => <String, dynamic>{},
+      );
+      if (deliveryInfo.isEmpty) deliveryInfo = null;
+    } else {
+      deliveryInfo = null;
+    }
+
+    // Safely convert timestamp-like value
+    final rawDeliveryDate = deliveryInfo?['delivery_date'];
+    final deliveryDate = _toEpochMillis(rawDeliveryDate);
+
+    // Handle different time field structures
+    final deliveryTime = deliveryInfo?['delivery_time'] ?? deliveryInfo?['delivery_time_start'];
+    final deliveryTimeStart = deliveryInfo?['delivery_time_start'];
+    final deliveryTimeEnd = deliveryInfo?['delivery_time_end'];
+
+    // ✅ Proper formatting logic
+    String formattedDelivery = 'Arriving soon';
+    if (deliveryDate != null &&
+        (deliveryTimeStart != null || deliveryTimeEnd != null)) {
+      formattedDelivery = formatDeliveryDateRange(
+        deliveryDate,
+        deliveryTimeStart,
+        deliveryTimeEnd,
+      );
+    } else if (deliveryDate != null) {
+      formattedDelivery = formatDeliveryInfo(deliveryDate, deliveryTime);
+    }
 
     return InkWell(
       onTap: () {
         Navigator.push(
           context,
           MaterialPageRoute(
-              builder: (context) => TrackOrderScreen(order: order)),
+            builder: (context) => TrackOrderScreen(order: order),
+          ),
         );
       },
       child: Padding(
@@ -409,7 +500,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                   color: const Color(0xFFF5F5F5),
                   child: Image.network(
                     product[0]['img'],
-                    fit: BoxFit.contain, // ✅ Show full image without trimming
+                    fit: BoxFit.contain,
                     height: height * 0.09,
                     errorBuilder: (context, error, stackTrace) => const Icon(
                       Icons.broken_image,
@@ -417,7 +508,6 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                     ),
                   ),
                 ),
-
                 SizedBox(width: width * 0.05),
                 Container(
                   width: width * 0.6,
@@ -473,19 +563,23 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                   ),
                 ),
                 const Spacer(),
-                Icon(Icons.chevron_right,
-                    color: Colors.grey, size: height * 0.035)
+                Icon(
+                  Icons.chevron_right,
+                  color: Colors.grey,
+                  size: height * 0.035,
+                ),
               ],
             ),
             SizedBox(
               width: width * 0.9,
               child: const Divider(thickness: 0.5),
-            )
+            ),
           ],
         ),
       ),
     );
   }
+
 
   Widget _buildDeliveryItem(height,width,context)
   {

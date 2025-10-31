@@ -252,7 +252,7 @@ class PaymentController extends GetxController {
 
       final order = {
         'id': orderId,
-        'is_subscription':false,
+        'is_subscription': false,
         'user_id': uid,
         "products_price": cartcontroller.finaltotalPrice.value
             - cartcontroller.ShippingFee.value
@@ -273,13 +273,15 @@ class PaymentController extends GetxController {
           "state": address.state,
           "email": email,
           "pincode": address.pincode,
+          "street": address.street,
+          "house": address.houseNo,
           "phone": address.phone,
         },
         "delivery_type": "delivery",
         "created_at": currentdatetime,
         "updated_at": currentdatetime,
-        "order_status":status,
-        "subStatus":substatus,
+        "order_status": status,
+        "subStatus": substatus,
         "deliveryman": null,
         "user": {
           "id": uid,
@@ -314,7 +316,8 @@ class PaymentController extends GetxController {
       for (var product in cartcontroller.cartItems) {
         try {
           DateTime? deliveryDate;
-          String? deliveryTimeStr;
+          String? deliveryTimeStart;
+          String? deliveryTimeEnd;
 
           final now = DateTime.now();
           final currentDay = now.weekday % 7;
@@ -371,9 +374,23 @@ class PaymentController extends GetxController {
           if (activeDoc != null) {
             final data = activeDoc.data() as Map<String, dynamic>;
             final offset = data['delivery_day_offset'] ?? 0;
-            final deliveryTime = data['delivery_time'] ?? "00:00";
             deliveryDate = now.add(Duration(days: offset));
-            deliveryTimeStr = deliveryTime;
+
+            // 🟩 NEW: Check for time range first, fallback to single time
+            if (data.containsKey('delivery_time_start') &&
+                data.containsKey('delivery_time_end') &&
+                data['delivery_time_start'] != null &&
+                data['delivery_time_end'] != null &&
+                (data['delivery_time_start'] as String).isNotEmpty &&
+                (data['delivery_time_end'] as String).isNotEmpty) {
+              deliveryTimeStart = data['delivery_time_start'];
+              deliveryTimeEnd = data['delivery_time_end'];
+            } else {
+              // Fallback to single delivery_time field
+              final deliveryTime = data['delivery_time'] ?? "00:00";
+              deliveryTimeStart = deliveryTime;
+              deliveryTimeEnd = null; // No end time available
+            }
           }
 
           // ✅ Generate next item ID locally
@@ -395,7 +412,8 @@ class PaymentController extends GetxController {
                 ? DateTime(deliveryDate.year, deliveryDate.month, deliveryDate.day)
                 .millisecondsSinceEpoch
                 : null,
-            'delivery_time': deliveryTimeStr ?? null,
+            'delivery_time_start': deliveryTimeStart,
+            'delivery_time_end': deliveryTimeEnd,
             'order_item_status': status,
             'order_item_substatus': substatus,
           };
@@ -411,7 +429,8 @@ class PaymentController extends GetxController {
                 ? DateTime(deliveryDate.year, deliveryDate.month, deliveryDate.day)
                 .millisecondsSinceEpoch
                 : null,
-            'delivery_time': deliveryTimeStr ?? null,
+            'delivery_time_start': deliveryTimeStart,
+            'delivery_time_end': deliveryTimeEnd,
           });
 
           await updateProductStock(

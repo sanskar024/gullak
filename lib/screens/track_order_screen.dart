@@ -2067,7 +2067,6 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
   }
 
 
-
   Widget orderTrackingForStream(
       double height, double width, String orderId, int currentStep) {
     return StreamBuilder<QuerySnapshot>(
@@ -2098,10 +2097,12 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
             List<Map<String, dynamic>> deliveryDates = [];
 
             if (orderSnapshot.hasData && orderSnapshot.data!.exists) {
-              final orderData = orderSnapshot.data!.data() as Map<String, dynamic>?;
+              final orderData =
+              orderSnapshot.data!.data() as Map<String, dynamic>?;
               if (orderData != null && orderData['delivery_dates'] != null) {
                 deliveryDates = List<Map<String, dynamic>>.from(
-                    orderData['delivery_dates'].map((item) => Map<String, dynamic>.from(item))
+                  orderData['delivery_dates']
+                      .map((item) => Map<String, dynamic>.from(item)),
                 );
               }
             }
@@ -2112,7 +2113,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
               itemCount: items.length,
               itemBuilder: (context, index) {
                 final item = items[index].data() as Map<String, dynamic>;
-                final docId = items[index].id; // Get document ID
+                final docId = items[index].id;
 
                 final productId = item['product_id'] ?? '';
                 final productName = item['name'] ?? 'Unnamed Product';
@@ -2126,7 +2127,8 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
 
                 // Debug print
                 print('Order Item ID: $orderItemId');
-                print('Available delivery dates: ${deliveryDates.map((d) => d['order_item_id']).toList()}');
+                print(
+                    'Available delivery dates: ${deliveryDates.map((d) => d['order_item_id']).toList()}');
 
                 // Find matching delivery date for this order item
                 String arrivingText = 'Arriving soon';
@@ -2135,17 +2137,21 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                   orElse: () => {},
                 );
 
+                // ✅ UPDATED LOGIC
                 if (matchingDelivery.isNotEmpty &&
                     matchingDelivery['delivery_date'] != null &&
-                    matchingDelivery['delivery_time'] != null) {
-                  arrivingText = formatDeliveryDate(
+                    (matchingDelivery['delivery_time_start'] != null ||
+                        matchingDelivery['delivery_time_end'] != null)) {
+                  arrivingText = formatDeliveryDateRange(
                     matchingDelivery['delivery_date'],
-                    matchingDelivery['delivery_time'],
+                    matchingDelivery['delivery_time_start'],
+                    matchingDelivery['delivery_time_end'],
                   );
                 }
 
                 return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+                  padding:
+                  const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
                   child: Theme(
                     data: Theme.of(context)
                         .copyWith(dividerColor: Colors.transparent),
@@ -2161,8 +2167,8 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                         ),
                       ),
                       child: ExpansionTile(
-                        tilePadding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+                        tilePadding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 0),
                         childrenPadding:
                         const EdgeInsets.only(bottom: 12, left: 8, right: 8),
                         trailing: Transform.rotate(
@@ -2183,11 +2189,13 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                                 String imageUrl = "https://placehold.co/70x70";
                                 if (productSnapshot.hasData &&
                                     productSnapshot.data!.exists) {
-                                  final productData = productSnapshot.data!.data()
-                                  as Map<String, dynamic>?;
+                                  final productData = productSnapshot.data!
+                                      .data() as Map<String, dynamic>?;
                                   if (productData != null &&
                                       productData['img'] != null &&
-                                      productData['img'].toString().isNotEmpty) {
+                                      productData['img']
+                                          .toString()
+                                          .isNotEmpty) {
                                     imageUrl = productData['img'];
                                   }
                                 }
@@ -2227,9 +2235,9 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    (arrivingText=='Arriving soon')?
-                                    arrivingText:
-                                        'Delivery on ${arrivingText}',
+                                    (arrivingText == 'Arriving soon')
+                                        ? arrivingText
+                                        : 'Delivery on $arrivingText',
                                     style: const TextStyle(
                                       color: Color(0xFF0B9061),
                                       fontSize: 12,
@@ -2269,6 +2277,36 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
       },
     );
   }
+
+  /// ✅ Helper: formats date + start-end time
+  String formatDeliveryDateRange(
+      int deliveryDate, String? start, String? end)
+  {
+    final date = DateTime.fromMillisecondsSinceEpoch(deliveryDate);
+    final dayWithSuffix = getDayWithSuffix(date.day);
+    final month = DateFormat('MMM').format(date);
+
+    String formatTime(String? t) {
+      if (t == null || t.isEmpty) return '';
+      final parts = t.split(':');
+      final hour = int.parse(parts[0]);
+      final minute = int.parse(parts[1]);
+      return DateFormat('h:mm a').format(DateTime(0, 0, 0, hour, minute));
+    }
+
+    final startFormatted = formatTime(start);
+    final endFormatted = formatTime(end);
+
+    String timeRange = '';
+    if (startFormatted.isNotEmpty && endFormatted.isNotEmpty) {
+      timeRange = '$startFormatted - $endFormatted';
+    } else if (startFormatted.isNotEmpty) {
+      timeRange = startFormatted;
+    }
+
+    return '$dayWithSuffix $month, $timeRange';
+  }
+
 
 // Helper function to format delivery date
   String formatDeliveryDate(dynamic deliveryDate, String deliveryTime) {

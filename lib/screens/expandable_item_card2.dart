@@ -146,23 +146,38 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                       String deliveryText = 'No delivery info';
 
                       for (var d in deliveryDates) {
-                        if (d['delivery_date'] != null && d['delivery_time'] != null) {
+                        if (d['delivery_date'] != null &&
+                            (d['delivery_time_start'] != null || d['delivery_time_end'] != null)) {
                           final deliveryDate =
                           DateTime.fromMillisecondsSinceEpoch(d['delivery_date']);
 
                           final dayWithSuffix = getDayWithSuffix(deliveryDate.day);
                           final month = DateFormat('MMM').format(deliveryDate);
 
-                          // Combine date and time
-                          final deliveryTimeRaw = d['delivery_time'];
-                          final timeParts = deliveryTimeRaw.split(':');
-                          final hour = int.parse(timeParts[0]);
-                          final minute = int.parse(timeParts[1]);
-                          final formattedTime = DateFormat('h:mm a').format(
-                            DateTime(0, 0, 0, hour, minute),
-                          );
+                          // ✅ Handle start and end time
+                          String startTimeRaw = d['delivery_time_start'] ?? "";
+                          String endTimeRaw = d['delivery_time_end'] ?? "";
 
-                          deliveryText = '$dayWithSuffix $month, $formattedTime';
+                          String formatTime(String time) {
+                            if (time.isEmpty) return "";
+                            final parts = time.split(':');
+                            final hour = int.parse(parts[0]);
+                            final minute = int.parse(parts[1]);
+                            return DateFormat('h:mm a').format(DateTime(0, 0, 0, hour, minute));
+                          }
+
+                          final startFormatted = formatTime(startTimeRaw);
+                          final endFormatted = formatTime(endTimeRaw);
+
+                          // ✅ Construct range properly
+                          String timeRange = "";
+                          if (startFormatted.isNotEmpty && endFormatted.isNotEmpty) {
+                            timeRange = "$startFormatted - $endFormatted";
+                          } else if (startFormatted.isNotEmpty) {
+                            timeRange = startFormatted;
+                          }
+
+                          deliveryText = '$dayWithSuffix $month, $timeRange';
                           break; // only first valid one
                         }
                       }
@@ -187,7 +202,7 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                                 "Delivery on: ",
                                 style: TextStyle(
                                   fontFamily: 'Inter',
-                                  fontSize: height * 0.016,
+                                  fontSize: height * 0.014,
                                   color: AppColors.primaryGreen,
                                 ),
                               ),
@@ -195,7 +210,7 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                                 deliveryText,
                                 style: TextStyle(
                                   fontFamily: 'Inter',
-                                  fontSize: height * 0.016,
+                                  fontSize: height * 0.014,
                                   color: AppColors.primaryGreen,
                                   fontWeight: FontWeight.w500,
                                 ),
@@ -229,6 +244,7 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                     },
                   ),
                 ),
+
 
 
 

@@ -777,12 +777,11 @@ class DeliveryInfo extends StatelessWidget {
   final String productId;
   final bool callingfromcart;
 
-  const DeliveryInfo({super.key, required this.productId,required this.callingfromcart});
+  const DeliveryInfo({super.key, required this.productId, required this.callingfromcart});
 
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
-
 
     return StreamBuilder<QuerySnapshot>(
       stream: FirebaseFirestore.instance
@@ -861,8 +860,21 @@ class DeliveryInfo extends StatelessWidget {
 
         final data = activeDoc.data() as Map<String, dynamic>;
         final offset = data['delivery_day_offset'] ?? 0;
-        final deliveryTime = data['delivery_time'] ?? "00:00";
-        final formattedTime = formatTime(deliveryTime);
+
+        // 🟩 NEW: handle delivery_time_start & delivery_time_end if present
+        String formattedTime;
+        if (data.containsKey('delivery_time_start') &&
+            data.containsKey('delivery_time_end') &&
+            data['delivery_time_start'] != null &&
+            data['delivery_time_end'] != null &&
+            (data['delivery_time_start'] as String).isNotEmpty &&
+            (data['delivery_time_end'] as String).isNotEmpty) {
+          formattedTime =
+          "${formatTime(data['delivery_time_start'])} - ${formatTime(data['delivery_time_end'])}";
+        } else {
+          final deliveryTime = data['delivery_time'] ?? "00:00";
+          formattedTime = formatTime(deliveryTime);
+        }
 
         final deliveryDate = now.add(Duration(days: offset));
         final weekdayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -870,7 +882,7 @@ class DeliveryInfo extends StatelessWidget {
 
         if (offset == 0) {
           // same-day delivery countdown
-          final parts = deliveryTime.split(':');
+          final parts = (data['delivery_time'] ?? "00:00").split(':');
           final deliveryDateTime = DateTime(
               now.year, now.month, now.day, int.parse(parts[0]), int.parse(parts[1]));
           final diff = deliveryDateTime.difference(now);
@@ -891,14 +903,18 @@ class DeliveryInfo extends StatelessWidget {
           width: screenWidth * 0.53,
           child: Row(
             children: [
-              SizedBox(height: 12, child: SvgPicture.asset("assets/images/vehicle.svg",color: (
-              callingfromcart ?  null : AppColors.primaryGreen
-              ),)),
+              SizedBox(
+                height: 12,
+                child: SvgPicture.asset(
+                  "assets/images/vehicle.svg",
+                  color: (callingfromcart ? null : AppColors.primaryGreen),
+                ),
+              ),
               Text(
                 '  $deliveryMessage',
-                style:  TextStyle(
-                  color: (callingfromcart)?  Color(0xFF666666) : AppColors.primaryGreen,
-                  fontSize: 11,
+                style: TextStyle(
+                  color: (callingfromcart) ? const Color(0xFF666666) : AppColors.primaryGreen,
+                  fontSize: 10,
                 ),
                 overflow: TextOverflow.ellipsis,
               ),
@@ -909,6 +925,7 @@ class DeliveryInfo extends StatelessWidget {
     );
   }
 }
+
 
 
 

@@ -90,6 +90,452 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
   }
 }
 
+
+
+class ProductCard2 extends StatefulWidget {
+  final dynamic product;
+  final int index;
+  final bool issubscription;
+
+  const ProductCard2({super.key,required this.product,required this.index,required this.issubscription});
+
+  @override
+  State<ProductCard2> createState() => _ProductCard2State();
+}
+
+class _ProductCard2State extends State<ProductCard2> {
+  final homecontroller = Get.find<HomePageController>();
+
+  final CartController cartcontroller=Get.find<CartController>();
+  final ProductDetailsCotroller controller=Get.find<ProductDetailsCotroller>();
+
+  bool isoutofstock=false;
+
+
+  @override
+  Widget build(BuildContext context) {
+    final double width = MediaQuery.of(context).size.width;
+    final double height = MediaQuery.of(context).size.height;
+    RxString productvariant = (widget.product['default'] ?? '').toString().obs;
+
+    return InkWell(
+      onTap: () {
+        Get.to(() => ProductDetails(product: widget.product));
+      },
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.08),
+              blurRadius: 4,
+              offset: const Offset(0, 0),
+            ),
+          ],
+          border: Border.all(
+            color: const Color(0xFFF2F2F2),
+            width: 1,
+          ),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Product Image
+            Container(
+              width: width * 0.24,
+              height: height * 0.12,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+              ),
+              clipBehavior: Clip.hardEdge,
+              child: Image.network(
+                widget.product['img'] ?? '',
+                fit: BoxFit.contain, // ✅ shows full image without cropping
+                errorBuilder: (context, error, stackTrace) => Container(
+                  color: Colors.grey[300],
+                  alignment: Alignment.center,
+                  child: const Icon(Icons.broken_image, color: Colors.grey),
+                ),
+              ),
+            ),
+
+
+            const SizedBox(width: 12),
+
+            // Product Info
+            Expanded(
+              child: SizedBox(
+                height: height * 0.12,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    // Left Section
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Tag
+
+
+                          // Product Name + Reviews
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                widget.product['title']?['en'] ?? 'No name',
+                                style: GoogleFonts.nunitoSans(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                  color: const Color(0xFF1A1A1A),
+                                ),
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 7),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 4, vertical: 0),
+                                decoration: BoxDecoration(
+                                  color: Colors.black,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.38),
+                                      offset: const Offset(2, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: Text(
+                                  '${widget.product['default'] ?? ''}',
+                                  style: GoogleFonts.outfit(
+                                    fontSize: 8,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                    letterSpacing: -0.2,
+                                  ),
+                                ),
+                              ),
+                             // const SizedBox(height: 10),
+
+
+                              const SizedBox(height: 6),
+                              Row(
+                                children: [
+                                  if (widget.product['strike_price'] != null &&
+                                      widget.product['strike_price'] > widget.product['price'])
+                                    Text(
+                                      '₹${widget.product['strike_price']}',
+                                      style: GoogleFonts.lexendDeca(
+                                        fontSize: 12,
+                                        color: Color(0xFF999999),
+                                        decoration: TextDecoration.lineThrough,
+                                      ),
+                                    ),
+                                  if (widget.product['strike_price'] != null &&
+                                      widget.product['strike_price'] > widget.product['price'])
+                                    const SizedBox(width: 4),
+                                  Text(
+                                    '₹${widget.product['price'] ?? ''}',
+                                    style:  GoogleFonts.lexendDeca(
+                                      fontSize: 14,
+                                      color: Color(0xFF1A1A1A),
+                                      height: 1.1,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+
+                              Builder(
+                                builder: (context) {
+                                  final productPrice = widget.product['price'];
+                                  final stocks = (widget.product['stocks'] as List?) ?? [];
+
+                                  // 🔍 Find the stock entry matching product['price']
+                                  final matchingStock = stocks.firstWhere(
+                                        (s) => (s as Map<String, dynamic>)['price'] == productPrice,
+                                    orElse: () => {},
+                                  );
+
+                                  final isOutOfStock = matchingStock.isNotEmpty &&
+                                      (matchingStock['quantity'] ?? 0) == 0;
+                                  isoutofstock=isOutOfStock;
+
+                                  if (isOutOfStock)
+                                  {
+                                    return Text(
+                                      "Out Of Stock",
+                                      style: GoogleFonts.inter(
+                                          fontSize: 11,
+                                          color: Colors.red
+
+                                      ),
+                                    );
+                                  }
+
+
+
+                                  // ✅ Stock available → show delivery info
+                                  return StreamBuilder<QuerySnapshot>(
+                                    stream: FirebaseFirestore.instance
+                                        .collection('delivery_schedules')
+                                        .snapshots(),
+                                    builder: (context, snapshot) {
+                                      if (snapshot.connectionState == ConnectionState.waiting) {
+                                        return const SizedBox.shrink();
+                                      }
+                                      if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                                        return const SizedBox.shrink();
+                                      }
+
+                                      final now = DateTime.now();
+                                      final currentDay = now.weekday % 7; // Sunday=0, Monday=1, ...
+                                      String? deliveryMessage;
+
+                                      // helper to format time like 08:00 AM
+                                      String formatTime(String time) {
+                                        final parts = time.split(':');
+                                        int hour = int.parse(parts[0]);
+                                        int minute = int.parse(parts[1]);
+                                        final isPM = hour >= 12;
+                                        final displayHour = (hour % 12 == 0) ? 12 : hour % 12;
+                                        final displayMinute = minute.toString().padLeft(2, '0');
+                                        final suffix = isPM ? "PM" : "AM";
+                                        return "$displayHour:$displayMinute $suffix";
+                                      }
+
+                                      // helper to check if current time within range
+                                      bool isWithinTime(String start, String end) {
+                                        final startParts = start.split(':');
+                                        final endParts = end.split(':');
+                                        final startTime = DateTime(
+                                            now.year, now.month, now.day, int.parse(startParts[0]), int.parse(startParts[1]));
+                                        final endTime = DateTime(
+                                            now.year, now.month, now.day, int.parse(endParts[0]), int.parse(endParts[1]));
+                                        return now.isAfter(startTime) && now.isBefore(endTime);
+                                      }
+
+                                      // filter by today’s day
+                                      List<DocumentSnapshot> todayDocs = snapshot.data!.docs
+                                          .where((doc) => (doc['order_day'] ?? -99) == currentDay)
+                                          .where((doc) {
+                                        final List productIds = doc['product_ids'] ?? [];
+                                        return productIds.contains(widget.product['id']);
+                                      }).toList();
+
+                                      // fallback to Any Day (-1)
+                                      if (todayDocs.isEmpty) {
+                                        todayDocs = snapshot.data!.docs
+                                            .where((doc) => (doc['order_day'] ?? -99) == -1)
+                                            .where((doc) {
+                                          final List productIds = doc['product_ids'] ?? [];
+                                          return productIds.contains(widget.product['id']);
+                                        }).toList();
+                                      }
+
+                                      if (todayDocs.isEmpty) {
+                                        return const SizedBox.shrink(); // no schedule
+                                      }
+
+                                      // pick active document based on current time range
+                                      DocumentSnapshot? activeDoc;
+                                      for (var doc in todayDocs) {
+                                        final data = doc.data() as Map<String, dynamic>;
+                                        if (isWithinTime(data['order_start'], data['order_end'])) {
+                                          activeDoc = doc;
+                                          break;
+                                        }
+                                      }
+
+                                      if (activeDoc == null) {
+                                        return const SizedBox.shrink(); // no active schedule
+                                      }
+
+                                      final data = activeDoc.data() as Map<String, dynamic>;
+                                      final offset = data['delivery_day_offset'] ?? 0;
+
+                                      // 🟩 NEW: handle delivery_time_start & delivery_time_end if present
+                                      String formattedTime;
+                                      if (data.containsKey('delivery_time_start') &&
+                                          data.containsKey('delivery_time_end') &&
+                                          data['delivery_time_start'] != null &&
+                                          data['delivery_time_end'] != null &&
+                                          (data['delivery_time_start'] as String).isNotEmpty &&
+                                          (data['delivery_time_end'] as String).isNotEmpty) {
+                                        formattedTime =
+                                        "${formatTime(data['delivery_time_start'])} - ${formatTime(data['delivery_time_end'])}";
+                                      } else {
+                                        formattedTime = formatTime(data['delivery_time'] ?? "00:00");
+                                      }
+
+                                      final deliveryDate = now.add(Duration(days: offset));
+                                      const monthNames = [
+                                        "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                                        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+                                      ];
+                                      const weekdayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+                                      final weekday = weekdayNames[deliveryDate.weekday - 1];
+                                      final month = monthNames[deliveryDate.month - 1];
+
+                                      if (offset == 0) {
+                                        final deliveryParts = (data['delivery_time'] ?? "00:00").split(':');
+                                        final deliveryDateTime = DateTime(
+                                          now.year,
+                                          now.month,
+                                          now.day,
+                                          int.parse(deliveryParts[0]),
+                                          int.parse(deliveryParts[1]),
+                                        );
+
+                                        final diff = deliveryDateTime.difference(now);
+                                        if (diff.isNegative) {
+                                          deliveryMessage = "Delivering soon";
+                                        } else {
+                                          final hours = diff.inHours;
+                                          final minutes = diff.inMinutes % 60;
+                                          deliveryMessage = "${hours}h ${minutes}m";
+                                        }
+                                      } else if (offset == 1) {
+                                        deliveryMessage = "Tomorrow $formattedTime";
+                                      } else {
+                                        deliveryMessage = "${deliveryDate.day} $month, $weekday  $formattedTime";
+                                      }
+
+                                      return Text(
+                                        deliveryMessage ?? "",
+                                        style: const TextStyle(
+                                          color: Color(0xFF0B9061),
+                                          fontSize: 9,
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                      );
+                                    },
+                                  );
+
+
+                                },
+                              ),
+
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // Right Section
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        // Price + Strike Price
+
+
+                        // Add button (with cart check)
+                        Obx(() => homecontroller.isInCart(widget.product['id'])
+                            ? QuantitySelector2(
+                          widget.index,
+                          widget.product,
+                          homecontroller
+                              .getQuantity(widget.product['id']),
+                        )
+                            : InkWell(
+                          onTap: () {
+                            controller.addToCart(widget.product, context);
+                            homecontroller.getProductIdsFromCart();
+                          },
+                          child: Container(
+                            width: 68,
+                            height: 30,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              gradient:  LinearGradient(
+                                colors: [
+                                  AppColors.primaryGreen,
+                                  AppColors.primaryGreen,
+                                ],
+                                begin: Alignment.centerRight,
+                                end: Alignment.centerLeft,
+                              ),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: const Text(
+                              'ADD',
+                              style: TextStyle(
+                                fontFamily: 'Inter',
+                                fontSize: 10,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.white,
+                                letterSpacing: 0.3,
+                              ),
+                            ),
+                          ),
+                        )),
+        SizedBox(height: 3,),
+        if(widget.issubscription)
+        InkWell(
+          onTap: () {
+            Get.to(() => DailySubscription(
+              product: widget.product,
+              type: "Daily".obs,
+              productvariant: (widget.product['default'] ?? '').toString().obs,
+              productprice: RxInt(
+                widget.product['price'] is int
+                    ? widget.product['price']
+                    : int.tryParse(widget.product['price'].toString()) ?? 0,
+              ),
+              productstrikedprice: RxInt(
+                widget.product['strike_price'] is int
+                    ? widget.product['strike_price']
+                    : int.tryParse(widget.product['strike_price'].toString()) ?? 0,
+              ),
+            ));
+
+          },
+          child: Container(
+            width: 68,
+            height: 30,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              gradient:  LinearGradient(
+                colors: [
+                  AppColors.primaryGreen,
+                  AppColors.primaryGreen
+                ],
+                begin: Alignment.centerRight,
+                end: Alignment.centerLeft,
+              ),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: const Text(
+              'Subscribe',
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 10,
+                fontWeight: FontWeight.w500,
+                color: Colors.white,
+                letterSpacing: 0.3,
+              ),
+            ),
+          ),
+        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+  }
+}
+
+
 /*return InkWell(
             onTap: () => Get.to(() => ProductDetails(product: product)),
             child: Container(
@@ -417,432 +863,3 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
               ),
             ),
           );*/
-
-class ProductCard2 extends StatefulWidget {
-  final dynamic product;
-  final int index;
-  final bool issubscription;
-
-  const ProductCard2({super.key,required this.product,required this.index,required this.issubscription});
-
-  @override
-  State<ProductCard2> createState() => _ProductCard2State();
-}
-
-class _ProductCard2State extends State<ProductCard2> {
-  final homecontroller = Get.find<HomePageController>();
-
-  final CartController cartcontroller=Get.find<CartController>();
-  final ProductDetailsCotroller controller=Get.find<ProductDetailsCotroller>();
-
-  bool isoutofstock=false;
-
-
-  @override
-  Widget build(BuildContext context) {
-    final double width = MediaQuery.of(context).size.width;
-    final double height = MediaQuery.of(context).size.height;
-    RxString productvariant = (widget.product['default'] ?? '').toString().obs;
-
-    return InkWell(
-      onTap: () {
-        Get.to(() => ProductDetails(product: widget.product));
-      },
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.08),
-              blurRadius: 4,
-              offset: const Offset(0, 0),
-            ),
-          ],
-          border: Border.all(
-            color: const Color(0xFFF2F2F2),
-            width: 1,
-          ),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Product Image
-            Container(
-              width: width * 0.24,
-              height: height * 0.12,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-              ),
-              clipBehavior: Clip.hardEdge,
-              child: Image.network(
-                widget.product['img'] ?? '',
-                fit: BoxFit.contain, // ✅ shows full image without cropping
-                errorBuilder: (context, error, stackTrace) => Container(
-                  color: Colors.grey[300],
-                  alignment: Alignment.center,
-                  child: const Icon(Icons.broken_image, color: Colors.grey),
-                ),
-              ),
-            ),
-
-
-            const SizedBox(width: 12),
-
-            // Product Info
-            Expanded(
-              child: SizedBox(
-                height: height * 0.12,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    // Left Section
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Tag
-
-
-                          // Product Name + Reviews
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                widget.product['title']?['en'] ?? 'No name',
-                                style: GoogleFonts.nunitoSans(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: const Color(0xFF1A1A1A),
-                                ),
-                                maxLines: 3,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: 6),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 4, vertical: 0),
-                                decoration: BoxDecoration(
-                                  color: Colors.black,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withOpacity(0.38),
-                                      offset: const Offset(2, 2),
-                                    ),
-                                  ],
-                                ),
-                                child: Text(
-                                  '${widget.product['default'] ?? ''}',
-                                  style: GoogleFonts.outfit(
-                                    fontSize: 8,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white,
-                                    letterSpacing: -0.2,
-                                  ),
-                                ),
-                              ),
-                             // const SizedBox(height: 10),
-                              const SizedBox(height: 2),
-
-                              Builder(
-                                builder: (context) {
-                                  final productPrice = widget.product['price'];
-                                  final stocks = (widget.product['stocks'] as List?) ?? [];
-
-                                  // 🔍 Find the stock entry matching product['price']
-                                  final matchingStock = stocks.firstWhere(
-                                        (s) => (s as Map<String, dynamic>)['price'] == productPrice,
-                                    orElse: () => {},
-                                  );
-
-                                  final isOutOfStock = matchingStock.isNotEmpty &&
-                                      (matchingStock['quantity'] ?? 0) == 0;
-                                  isoutofstock=isOutOfStock;
-
-                                  if (isOutOfStock)
-                                  {
-                                    return Text(
-                                      "Out Of Stock",
-                                      style: GoogleFonts.inter(
-                                          fontSize: 11,
-                                          color: Colors.red
-
-                                      ),
-                                    );
-                                  }
-
-
-
-                                  // ✅ Stock available → show delivery info
-                                  return StreamBuilder<QuerySnapshot>(
-                                    stream: FirebaseFirestore.instance
-                                        .collection('delivery_schedules')
-                                        .snapshots(),
-                                    builder: (context, snapshot) {
-                                      if (snapshot.connectionState == ConnectionState.waiting) {
-                                        return const SizedBox.shrink();
-                                      }
-                                      if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                                        return const SizedBox.shrink();
-                                      }
-
-                                      final now = DateTime.now();
-                                      final currentDay = now.weekday % 7; // Sunday=0, Monday=1, ...
-                                      String? deliveryMessage;
-
-                                      // helper to format time like 08:00 AM
-                                      String formatTime(String time) {
-                                        final parts = time.split(':');
-                                        int hour = int.parse(parts[0]);
-                                        int minute = int.parse(parts[1]);
-                                        final isPM = hour >= 12;
-                                        final displayHour = (hour % 12 == 0) ? 12 : hour % 12;
-                                        final displayMinute = minute.toString().padLeft(2, '0');
-                                        final suffix = isPM ? "PM" : "AM";
-                                        return "$displayHour:$displayMinute $suffix";
-                                      }
-
-                                      // helper to check if current time within range
-                                      bool isWithinTime(String start, String end) {
-                                        final startParts = start.split(':');
-                                        final endParts = end.split(':');
-                                        final startTime = DateTime(
-                                            now.year, now.month, now.day, int.parse(startParts[0]), int.parse(startParts[1]));
-                                        final endTime = DateTime(
-                                            now.year, now.month, now.day, int.parse(endParts[0]), int.parse(endParts[1]));
-                                        return now.isAfter(startTime) && now.isBefore(endTime);
-                                      }
-
-                                      // filter by today’s day
-                                      List<DocumentSnapshot> todayDocs = snapshot.data!.docs
-                                          .where((doc) => (doc['order_day'] ?? -99) == currentDay)
-                                          .where((doc) {
-                                        final List productIds = doc['product_ids'] ?? [];
-                                        return productIds.contains(widget.product['id']);
-                                      }).toList();
-
-                                      // fallback to Any Day (-1)
-                                      if (todayDocs.isEmpty) {
-                                        todayDocs = snapshot.data!.docs
-                                            .where((doc) => (doc['order_day'] ?? -99) == -1)
-                                            .where((doc) {
-                                          final List productIds = doc['product_ids'] ?? [];
-                                          return productIds.contains(widget.product['id']);
-                                        }).toList();
-                                      }
-
-                                      if (todayDocs.isEmpty) {
-                                        return const SizedBox.shrink(); // no schedule
-                                      }
-
-                                      // pick active document based on current time range
-                                      DocumentSnapshot? activeDoc;
-                                      for (var doc in todayDocs) {
-                                        final data = doc.data() as Map<String, dynamic>;
-                                        if (isWithinTime(data['order_start'], data['order_end'])) {
-                                          activeDoc = doc;
-                                          break;
-                                        }
-                                      }
-
-                                      if (activeDoc == null) {
-                                        return const SizedBox.shrink(); // no active schedule
-                                      }
-
-                                      final data = activeDoc.data() as Map<String, dynamic>;
-                                      final offset = data['delivery_day_offset'] ?? 0;
-                                      final deliveryTime = data['delivery_time'] ?? "00:00";
-                                      final formattedTime = formatTime(deliveryTime);
-
-                                      final deliveryDate = now.add(Duration(days: offset));
-                                      const monthNames = [
-                                        "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-                                        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
-                                      ];
-                                      const weekdayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-                                      final weekday = weekdayNames[deliveryDate.weekday - 1];
-                                      final month = monthNames[deliveryDate.month - 1];
-
-                                      if (offset == 0) {
-                                        final deliveryParts = deliveryTime.split(':');
-                                        final deliveryDateTime = DateTime(
-                                          now.year,
-                                          now.month,
-                                          now.day,
-                                          int.parse(deliveryParts[0]),
-                                          int.parse(deliveryParts[1]),
-                                        );
-
-                                        final diff = deliveryDateTime.difference(now);
-                                        if (diff.isNegative) {
-                                          deliveryMessage = "Delivering soon";
-                                        } else {
-                                          final hours = diff.inHours;
-                                          final minutes = diff.inMinutes % 60;
-                                          deliveryMessage = "${hours}h ${minutes}m";
-                                        }
-                                      } else if (offset == 1) {
-                                        deliveryMessage = "Tomorrow $formattedTime";
-                                      } else {
-                                        deliveryMessage = "${deliveryDate.day} $month, $weekday  $formattedTime";
-                                      }
-
-                                      return Text(
-                                        deliveryMessage ?? "",
-                                        style: const TextStyle(
-                                          color: Color(0xFF0B9061),
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.w400,
-                                        ),
-                                        overflow: TextOverflow.ellipsis,
-                                      );
-                                    },
-                                  );
-
-                                },
-                              ),
-
-                              const SizedBox(height: 4),
-                              Row(
-                                children: [
-                                  if (widget.product['strike_price'] != null &&
-                                      widget.product['strike_price'] > widget.product['price'])
-                                    Text(
-                                      '₹${widget.product['strike_price']}',
-                                      style: GoogleFonts.lexendDeca(
-                                        fontSize: 12,
-                                        color: Color(0xFF999999),
-                                        decoration: TextDecoration.lineThrough,
-                                      ),
-                                    ),
-                                  if (widget.product['strike_price'] != null &&
-                                      widget.product['strike_price'] > widget.product['price'])
-                                    const SizedBox(width: 4),
-                                  Text(
-                                    '₹${widget.product['price'] ?? ''}',
-                                    style:  GoogleFonts.lexendDeca(
-                                      fontSize: 14,
-                                      color: Color(0xFF1A1A1A),
-                                      height: 1.1,
-                                    ),
-                                  ),
-                                ],
-                              ),
-
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    // Right Section
-                    Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        // Price + Strike Price
-
-
-                        // Add button (with cart check)
-                        Obx(() => homecontroller.isInCart(widget.product['id'])
-                            ? QuantitySelector2(
-                          widget.index,
-                          widget.product,
-                          homecontroller
-                              .getQuantity(widget.product['id']),
-                        )
-                            : InkWell(
-                          onTap: () {
-                            controller.addToCart(widget.product, context);
-                            homecontroller.getProductIdsFromCart();
-                          },
-                          child: Container(
-                            width: 68,
-                            height: 30,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              gradient:  LinearGradient(
-                                colors: [
-                                  AppColors.primaryGreen,
-                                  AppColors.primaryGreen,
-                                ],
-                                begin: Alignment.centerRight,
-                                end: Alignment.centerLeft,
-                              ),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: const Text(
-                              'ADD',
-                              style: TextStyle(
-                                fontFamily: 'Inter',
-                                fontSize: 10,
-                                fontWeight: FontWeight.w500,
-                                color: Colors.white,
-                                letterSpacing: 0.3,
-                              ),
-                            ),
-                          ),
-                        )),
-        SizedBox(height: 3,),
-        if(widget.issubscription)
-        InkWell(
-          onTap: () {
-            Get.to(() => DailySubscription(
-              product: widget.product,
-              type: "Daily".obs,
-              productvariant: (widget.product['default'] ?? '').toString().obs,
-              productprice: RxInt(
-                widget.product['price'] is int
-                    ? widget.product['price']
-                    : int.tryParse(widget.product['price'].toString()) ?? 0,
-              ),
-              productstrikedprice: RxInt(
-                widget.product['strike_price'] is int
-                    ? widget.product['strike_price']
-                    : int.tryParse(widget.product['strike_price'].toString()) ?? 0,
-              ),
-            ));
-
-          },
-          child: Container(
-            width: 68,
-            height: 30,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              gradient:  LinearGradient(
-                colors: [
-                  Colors.grey,
-                  Colors.grey
-                ],
-                begin: Alignment.centerRight,
-                end: Alignment.centerLeft,
-              ),
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: const Text(
-              'Subscribe',
-              style: TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 10,
-                fontWeight: FontWeight.w500,
-                color: Colors.white,
-                letterSpacing: 0.3,
-              ),
-            ),
-          ),
-        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-
-  }
-}

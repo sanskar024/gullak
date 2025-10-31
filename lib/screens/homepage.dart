@@ -67,20 +67,19 @@ class _HomePageState extends State<HomePage> {
         statusBarBrightness: Brightness.dark, // For iOS
       ),
     );
-   /* AppUpdateChecker.checkForUpdate(
-      context,
-      androidUrl: 'https://play.google.com/store/apps/details?id=com.customer.cluckandegg',
-      iosUrl: 'https://apps.apple.com/in/app/cluck-and-egg/id6752256821', // replace with your App Store link
-    );*/
-  }
-
-  @override
-  Widget build(BuildContext context) {
     AppUpdateChecker.checkForUpdate(
       context,
       androidUrl: 'https://play.google.com/store/apps/details?id=com.customer.cluckandegg',
       iosUrl: 'https://apps.apple.com/in/app/cluck-and-egg/id6752256821', // replace with your App Store link
-    );
+    ); }
+
+  @override
+  Widget build(BuildContext context) {
+  /*  AppUpdateChecker.checkForUpdate(
+      context,
+      androidUrl: 'https://play.google.com/store/apps/details?id=com.customer.cluckandegg',
+      iosUrl: 'https://apps.apple.com/in/app/cluck-and-egg/id6752256821', // replace with your App Store link
+    );*/
     SystemChrome.setSystemUIOverlayStyle(
       SystemUiOverlayStyle(
         statusBarColor: Color(0xFFFFFF), // Your dark blue color
@@ -1958,8 +1957,7 @@ class _HomePageState extends State<HomePage> {
                     ? "all"
                     : homecontroller.categoryList[index - 1].category_id;
                 String imgUrl = isAll
-                    ?
-                "https://hello-stores.s3.eu-north-1.amazonaws.com/products/f6d5e83c-8915-4d4f-909c-ccf23ae227c5-image.jpg"
+                    ? "assets/icons/all_items.png" // ✅ Local asset for "All"
                     : homecontroller.categoryList[index - 1].img;
 
                 bool isSelected =
@@ -1969,7 +1967,7 @@ class _HomePageState extends State<HomePage> {
                 return GestureDetector(
                   onTap: () {
                     appcontroller.selCategoryKey.value = categoryId ?? "all";
-                    print( appcontroller.selCategoryKey.value);
+                    print(appcontroller.selCategoryKey.value);
                   },
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -1997,7 +1995,12 @@ class _HomePageState extends State<HomePage> {
                             ],
                           ),
                           child: ClipOval(
-                            child: Image.network(
+                            child: isAll
+                                ? Image.asset( // ✅ Local image for first category
+                              imgUrl,
+                              fit: BoxFit.cover,
+                            )
+                                : Image.network(
                               imgUrl,
                               fit: BoxFit.cover,
                               errorBuilder: (context, error, stackTrace) {
@@ -2010,29 +2013,28 @@ class _HomePageState extends State<HomePage> {
                           ),
                         ),
                         SizedBox(height: height * 0.007),
-                        Text(
-                          title != null
-                              ? (title.length > 10
-                              ? '${title.substring(0, 10)}...'
-                              : title)
-                              : 'No title',
+                        title != null && title != 'All'
+                            ? Text(
+                          title.length > 10 ? '${title.substring(0, 10)}...' : title,
                           style: GoogleFonts.lexendDeca(
                             fontSize: height * 0.015,
                             color: isSelected
                                 ? AppColors.primaryGreen
                                 : Colors.black,
-                            fontWeight: isSelected
-                                ? FontWeight.w600
-                                : FontWeight.normal,
+                            fontWeight:
+                            isSelected ? FontWeight.w600 : FontWeight.normal,
                           ),
                           textAlign: TextAlign.center,
-                        ),
+                        )
+                            : const SizedBox.shrink(),
+
                       ],
                     ),
                   ),
                 );
               }),
-            ),
+            )
+
           ),
         ],
       );

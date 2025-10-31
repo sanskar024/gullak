@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cluckandegg/screens/cart_wallet.dart';
 import 'package:cluckandegg/utils/snackbar.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -34,7 +35,9 @@ class _DailySubscriptionState extends State<DailySubscription> {
 
   var startDate="".obs;
   var endDate="".obs;
+  var startTime="".obs;
   var time="".obs;
+  var endTime="".obs;
 
   @override
   Widget build(BuildContext context) {
@@ -85,12 +88,13 @@ class _DailySubscriptionState extends State<DailySubscription> {
           SizedBox(height: height * 0.01),
           BuildDates(height: height, width: width, startDate: startDate, endDate: endDate,
             product: widget.product, time: time,),
+         DeliveryScheduleText( productId: widget.product['uuid'], startTime: startTime, endTime: endTime,),
         //  SizedBox(height: height * 0.01),
         //  BuildQuantity(context, height, width),
 
           Spacer(),
           DeliverySummaryWidget(product: widget.product, productprice: widget.productprice,
-            startdate: startDate, time: time,productvariant: widget.productvariant,type: widget.type,),
+            startdate: startDate, time: time,productvariant: widget.productvariant,type: widget.type, startTime: startTime, endTime: endTime,),
 
           SizedBox(height: height * 0.05), // extra space so bottom widget not overlapped
         ],
@@ -166,6 +170,138 @@ class _DailySubscriptionState extends State<DailySubscription> {
     );
   }
 }
+
+
+class DeliveryScheduleText extends StatelessWidget {
+  final String productId;
+  final RxString startTime;
+  final RxString endTime;
+
+  final ValueSetter<String>? onStartTimeFetched;
+  final ValueSetter<String>? onEndTimeFetched;
+
+  const DeliveryScheduleText({
+    super.key,
+    required this.productId,
+    this.onStartTimeFetched,
+    this.onEndTimeFetched,
+    required this.startTime,
+    required this.endTime,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<QuerySnapshot>(
+      stream: FirebaseFirestore.instance.collection('delivery_schedules').snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting ||
+            !snapshot.hasData ||
+            snapshot.data!.docs.isEmpty) {
+          return const SizedBox.shrink();
+        }
+
+        final now = DateTime.now();
+        final currentDay = now.weekday % 7;
+
+        String formatTime(String time) {
+          final parts = time.split(':');
+          int hour = int.parse(parts[0]);
+          int minute = int.parse(parts[1]);
+          final isPM = hour >= 12;
+          final displayHour = (hour % 12 == 0) ? 12 : hour % 12;
+          final displayMinute = minute.toString().padLeft(2, '0');
+          final suffix = isPM ? "PM" : "AM";
+          return "$displayHour:$displayMinute $suffix";
+        }
+
+        bool isWithinTime(String start, String end) {
+          final startParts = start.split(':');
+          final endParts = end.split(':');
+          final startTimeObj = DateTime(now.year, now.month, now.day,
+              int.parse(startParts[0]), int.parse(startParts[1]));
+          final endTimeObj = DateTime(now.year, now.month, now.day,
+              int.parse(endParts[0]), int.parse(endParts[1]));
+          return now.isAfter(startTimeObj) && now.isBefore(endTimeObj);
+        }
+
+        List<DocumentSnapshot> todayDocs = snapshot.data!.docs
+            .where((doc) => (doc['order_day'] ?? -99) == currentDay)
+            .where((doc) {
+          final List productIds = doc['product_ids'] ?? [];
+          return productIds.contains(productId);
+        }).toList();
+
+        if (todayDocs.isEmpty) {
+          todayDocs = snapshot.data!.docs
+              .where((doc) => (doc['order_day'] ?? -99) == -1)
+              .where((doc) {
+            final List productIds = doc['product_ids'] ?? [];
+            return productIds.contains(productId);
+          }).toList();
+        }
+
+        if (todayDocs.isEmpty) return const SizedBox.shrink();
+
+        DocumentSnapshot? activeDoc;
+        for (var doc in todayDocs) {
+          final data = doc.data() as Map<String, dynamic>;
+          if (isWithinTime(data['order_start'], data['order_end'])) {
+            activeDoc = doc;
+            break;
+          }
+        }
+
+        if (activeDoc == null) return const SizedBox.shrink();
+
+        final data = activeDoc.data() as Map<String, dynamic>;
+
+        final hasStart = data['delivery_time_start'] != null &&
+            (data['delivery_time_start'] as String).isNotEmpty;
+        final hasEnd = data['delivery_time_end'] != null &&
+            (data['delivery_time_end'] as String).isNotEmpty;
+
+        if (!hasStart || !hasEnd) return const SizedBox.shrink();
+
+        // 🟩 Raw times (08:00, 13:00)
+        final rawStart = data['delivery_time_start'];
+        final rawEnd = data['delivery_time_end'];
+
+        // 🟩 Send raw times back to parent & RxStrings
+        startTime.value = rawStart;
+        endTime.value = rawEnd;
+
+        print(startTime);
+        print(endTime);
+
+        if (onStartTimeFetched != null) onStartTimeFetched!(rawStart);
+        if (onEndTimeFetched != null) onEndTimeFetched!(rawEnd);
+
+        // 🕐 Display formatted text
+        final formattedStart = formatTime(rawStart);
+        final formattedEnd = formatTime(rawEnd);
+        final message = "Delivery available from $formattedStart to $formattedEnd";
+
+        return Padding(
+          padding: const EdgeInsets.all(12),
+          child: Text(
+            message,
+            style: TextStyle(
+              color: AppColors.primaryGreen,
+              fontSize: 11,
+              fontWeight: FontWeight.w400,
+            ),
+            overflow: TextOverflow.ellipsis,
+          ),
+        );
+      },
+    );
+  }
+}
+
+
+
+
+
 class CustomCalendar extends StatelessWidget {
   final int selectedDate;
   final int totalDays;
@@ -683,9 +819,12 @@ class DeliverySummaryWidget extends StatelessWidget {
   final RxString type;
   final RxString productvariant;
   final RxInt productprice;
+  final RxString startTime;
+  final RxString endTime;
 
   const DeliverySummaryWidget({super.key,required this.product,required this.productprice,
-  required this.startdate,required this.time,required this.type,required this.productvariant});
+  required this.startdate,required this.time,required this.type,required this.productvariant,
+  required this.startTime,required this.endTime});
 
   @override
   Widget build(BuildContext context) {
@@ -843,6 +982,7 @@ class DeliverySummaryWidget extends StatelessWidget {
                       {
                         Get.to(()=>CartWallet(startdate: startdate, time: time,
                           type: type,productvariant: productvariant,product: product,productprice: productprice,
+                          startTime: startTime,endTime: endTime,
                         ));
                       }
 

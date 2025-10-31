@@ -47,11 +47,13 @@ class WalletScreen extends StatelessWidget
       ),
 
       // 🔹 Keep scrollable content
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-           WalletCard(),
-        ],
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+             WalletCard(),
+          ],
+        ),
       ),
 
     );
