@@ -139,6 +139,7 @@ class CartController extends GetxController {
         cartItems.value = cartData.map((item) {
           int price = item['price'];
           int count = item['count'];
+          
           String variant=item['variant']?? ' ';
          bool is_free=item['is_free']??false;
          String free_offer_id=item['free_offer_id']??'';
@@ -149,6 +150,7 @@ class CartController extends GetxController {
             "image": item['image'],
             "title": item['title'],
             "id": item['id'],
+            "sku": item['sku'],
             "price": price,
             "count": count,
             "variant":variant,

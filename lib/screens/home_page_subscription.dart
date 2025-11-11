@@ -401,7 +401,7 @@ class _HomePageSubscriptionState extends State<HomePageSubscription> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
                   child: Text(
-                    "Category ",
+                    "Category",
                     style: GoogleFonts.inter(
                       fontSize: height * 0.02,
                       fontWeight: FontWeight.w900,

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cluckandegg/components/offers_carousel.dart';
 import 'package:cluckandegg/screens/product_details.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
@@ -390,6 +391,163 @@ class _HomePageState extends State<HomePage> {
       ),
     );
   }
+
+ 
+ Widget _buildAppBarNew(BuildContext context, double height, double width) {
+  GlobalKey _buttonKey = GlobalKey();
+  return AnnotatedRegion<SystemUiOverlayStyle>(
+    value: SystemUiOverlayStyle(
+      statusBarColor: const Color(0xFF020F1D),
+      statusBarIconBrightness: Brightness.light,
+      statusBarBrightness: Brightness.dark,
+    ),
+    child: Container(
+      width: width,
+      decoration: ShapeDecoration(
+        color: const Color(0xFF020F1D),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.only(
+            bottomLeft: Radius.circular(height * 0.03),
+            bottomRight: Radius.circular(height * 0.03),
+          ),
+        ),
+      ),
+      child: SafeArea(
+        bottom: false,
+        // 👇 Use this trick to slightly pull content upward
+        minimum: EdgeInsets.only(top: height * 0.005),
+        child: Padding(
+          padding: EdgeInsets.only(
+            bottom: height * 0.012, // slightly reduced
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header Section
+              Container(
+                width: double.infinity,
+                height: height * 0.08, // was 0.09, reduced to pull content up
+                padding: EdgeInsets.symmetric(
+                  horizontal: width * 0.04,
+                  vertical: height * 0.008, // reduced from 0.012
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    // App name
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: 'CLUCK & ',
+                            style: GoogleFonts.lexendDeca(
+                              color: const Color(0xFF1EBDE7),
+                              fontSize: height * 0.024,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          TextSpan(
+                            text: 'EGG',
+                            style: GoogleFonts.lexendDeca(
+                              color: const Color(0xFFFD8319),
+                              fontSize: height * 0.024,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // Profile button
+                    GestureDetector(
+                      key: _buttonKey,
+                      onTap: () {
+                        appcontroller.selectedMenu.value = 3;
+                      },
+                      child: Container(
+                        width: height * 0.052,
+                        height: height * 0.052,
+                        padding: EdgeInsets.all(height * 0.007),
+                        decoration: ShapeDecoration(
+                          color: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(height * 0.027),
+                          ),
+                        ),
+                        child: Icon(
+                          Icons.person_outline,
+                          color: Colors.black,
+                          size: height * 0.024,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Search Bar Section
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: width * 0.04,
+                  vertical: height * 0.010, // reduced gap below
+                ),
+                child: Container(
+                  width: width,
+                  height: height * 0.055,
+                  padding: EdgeInsets.symmetric(horizontal: width * 0.02),
+                  decoration: ShapeDecoration(
+                    color: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(height * 0.015),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.only(right: width * 0.02),
+                        child: SvgPicture.asset(
+                          'assets/images/home/search.svg',
+                          width: height * 0.022,
+                          height: height * 0.022,
+                        ),
+                      ),
+                      Expanded(
+                        child: TextField(
+                          onChanged: (value) {
+                            homecontroller.searchText.value =
+                                value.toLowerCase().trim();
+                          },
+                          style: TextStyle(
+                            fontSize: height * 0.017,
+                            fontFamily: 'Inter',
+                            fontWeight: FontWeight.w400,
+                          ),
+                          decoration: InputDecoration(
+                            hintText: 'Search "meat"',
+                            hintStyle: TextStyle(
+                              color: const Color(0xFF6D6D6D),
+                              fontSize: height * 0.017,
+                              fontFamily: 'Inter',
+                              fontWeight: FontWeight.w400,
+                            ),
+                            border: InputBorder.none,
+                            isCollapsed: true,
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
 
   Widget _buildElectronics(BuildContext context, var height, var width) {
     return Padding(
@@ -2423,14 +2581,15 @@ class _HomePageState extends State<HomePage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 12),
+            // OffersCarousel(banners: banners),
             SizedBox(
               height: height * 0.18,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
                 physics: const BouncingScrollPhysics(),
                 itemCount: banners.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 12),
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
                 itemBuilder: (context, index) {
                   final imgUrl = banners[index]['img'] ?? '';
                   return buildStealDealCard2(imgUrl);
@@ -2445,32 +2604,83 @@ class _HomePageState extends State<HomePage> {
 
 
   Widget buildStealDealCard2(String imgUrl) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
-      child: SizedBox(
-        width: 280,
+return Padding(
+  padding: const EdgeInsets.only(right: 0.0),
+  child: ClipRRect(
+    borderRadius: BorderRadius.circular(16.0),
+    child: CachedNetworkImage(
+      imageUrl: imgUrl,
+      width: 280,
+      height: 150,
+      fit: BoxFit.cover,
+      errorWidget: (context, url, error) => const Icon(Icons.error),
+    ),
+  ),
+);
+  // return  Padding(
+  //               padding: const EdgeInsets.only(right: 16.0),
+  //               child: ClipRRect(
+  //                 borderRadius: const BorderRadius.all(
+  //                   Radius.circular(12.0 * 2),
+  //                 ),
+  //                 child: 
+  //    Padding(
+  //               padding: const EdgeInsets.only(right: 16.0),
+  //               child: ClipRRect(
+  //                 borderRadius: const BorderRadius.all(
+  //                   Radius.circular(12.0 * 2),
+  //                 ),
+  //                 // child: NetworkImageWithLoader(widget.images[index]),
+  //                 child: ClipRRect(
+  //     borderRadius: BorderRadius.all(Radius.circular(16.0)),
+  //     child: CachedNetworkImage(
+  //       fit: BoxFit.cover,
+  //       imageUrl: imgUrl,
+  //       imageBuilder: (context, imageProvider) => Container(
+  //         decoration: BoxDecoration(
+  //           image: DecorationImage(
+  //             image: imageProvider,
+  //             fit: BoxFit.cover,
+  //           ),
+  //         ),
+  //       ),
+  //       errorWidget: (context, url, error) => const Icon(Icons.error),
+  //     ),
+  //   )
+  
+  //               ),
+  //             )
+  //               ),
+  //             );
 
-        child: Image.network(
-          imgUrl,
-          fit: BoxFit.contain, // fills the container, keeps dimensions consistent
-          loadingBuilder: (context, child, loadingProgress) {
-            if (loadingProgress == null) return child;
-            return Container(
-              color: Colors.grey[200],
-              child: const Center(child: CircularProgressIndicator()),
-            );
-          },
-          errorBuilder: (context, error, stackTrace) {
-            return Container(
-              color: Colors.grey[300],
-              child: const Center(
-                child: Icon(Icons.broken_image, size: 40, color: Colors.black45),
-              ),
-            );
-          },
-        ),
-      ),
-    );
+  // version 0
+
+    // return ClipRRect(
+    //   borderRadius: BorderRadius.circular(12),
+    //   child: SizedBox(
+    //     width: 280,
+
+    //     child: Image.network(
+    //       imgUrl,
+    //       fit: BoxFit.contain, // fills the container, keeps dimensions consistent
+    //       loadingBuilder: (context, child, loadingProgress) {
+    //         if (loadingProgress == null) return child;
+    //         return Container(
+    //           color: Colors.grey[200],
+    //           child: const Center(child: CircularProgressIndicator()),
+    //         );
+    //       },
+    //       errorBuilder: (context, error, stackTrace) {
+    //         return Container(
+    //           color: Colors.grey[300],
+    //           child: const Center(
+    //             child: Icon(Icons.broken_image, size: 40, color: Colors.black45),
+    //           ),
+    //         );
+    //       },
+    //     ),
+    //   ),
+    // );
   }
 
 

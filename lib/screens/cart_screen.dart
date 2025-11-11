@@ -505,27 +505,35 @@ class ProductCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 12),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.borderColor),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(8),
         child: Column(
           mainAxisSize: MainAxisSize.min, // Add this line
           children: [
             Row( // Changed from Flexible to direct Row
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  color: Color(0xFFF5F5F5),
-                  child: Image.network(
-                    item['image'] != null && item['image'].isNotEmpty
-                        ? item['image']
-                        : 'assets/iron_table', // Provide a default or placeholder image if the URL is null or empty
-                    height: 100,
-                    width: 100,
+               Container(
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF5F5F5),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.network(
+                      item['image'] != null && item['image'].isNotEmpty
+                          ? item['image']
+                          : 'https://via.placeholder.com/100', // fallback image
+                      height: 100,
+                      width: 100,
+                      fit: BoxFit.cover,
+                    ),
                   ),
                 ),
+
 
                 const SizedBox(width: 12),
                 Expanded(

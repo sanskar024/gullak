@@ -47,7 +47,8 @@ class HomePageController extends GetxController {
   }
 
   bool isInCart(String productId) {
-    return cartProductList.any((item) => item['id'] == productId);
+    print('product test is ${productId} ${cartProductList}');
+    return cartProductList.any((item) => item['sku'] == productId);
   }
 
   // Future<void> getDetailedAddress() async {
@@ -327,6 +328,7 @@ class HomePageController extends GetxController {
         final decoded = jsonDecode(item);
         return {
           'id': decoded['id'].toString(),
+          'sku': decoded['sku'].toString(),
           'count': decoded['count'] ?? 1,
         };
       }).toList();
@@ -349,6 +351,7 @@ class HomePageController extends GetxController {
     List<Map<String, dynamic>> products = cartItems.map((item) {
       return {
         'id': item['id'].toString(),
+        'sku': item['sku'].toString(),
         'count': item['count'] ?? 1,
       };
     }).toList();
@@ -431,7 +434,9 @@ class HomePageController extends GetxController {
       print("Total products fetched: ${allProducts.length}");
 
       // Take only first 15 if more
-      final limitedProducts = allProducts.length > 15 ? allProducts.sublist(0, 15) : allProducts;
+      // final limitedProducts = allProducts.length > 15 ? allProducts.sublist(0, 15) : allProducts;
+      final limitedProducts = allProducts;
+
 
       productList.value = limitedProducts;
 

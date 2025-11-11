@@ -31,6 +31,7 @@ class ProductDetailsCotroller {
 
     final cartItem = {
       'id': item['uuid'],
+      'sku': item['sku'],
       'title': item['title']?['en'] ?? 'No Name',
       'price': variantprice ?? item['price'] ?? 0,
       'image': item['img'],

@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cluckandegg/components/custom_modal_bottom_sheet.dart';
 import 'package:cluckandegg/screens/daily_subscription.dart';
+import 'package:cluckandegg/screens/products/add_to_cart_product_options.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -96,8 +98,9 @@ class ProductCard2 extends StatefulWidget {
   final dynamic product;
   final int index;
   final bool issubscription;
+  final String? source;
 
-  const ProductCard2({super.key,required this.product,required this.index,required this.issubscription});
+  const ProductCard2({super.key,required this.product,required this.index,required this.issubscription, this.source});
 
   @override
   State<ProductCard2> createState() => _ProductCard2State();
@@ -110,10 +113,11 @@ class _ProductCard2State extends State<ProductCard2> {
   final ProductDetailsCotroller controller=Get.find<ProductDetailsCotroller>();
 
   bool isoutofstock=false;
-
+  String? deliveryMessage; 
 
   @override
   Widget build(BuildContext context) {
+    print('Building ProductCard2 for ${widget.source =='bottomSheet'? widget.product : ''}=>${widget.product['price']}');
     final double width = MediaQuery.of(context).size.width;
     final double height = MediaQuery.of(context).size.height;
     RxString productvariant = (widget.product['default'] ?? '').toString().obs;
@@ -292,7 +296,7 @@ class _ProductCard2State extends State<ProductCard2> {
 
                                       final now = DateTime.now();
                                       final currentDay = now.weekday % 7; // Sunday=0, Monday=1, ...
-                                      String? deliveryMessage;
+                                    
 
                                       // helper to format time like 08:00 AM
                                       String formatTime(String time) {
@@ -391,7 +395,9 @@ class _ProductCard2State extends State<ProductCard2> {
 
                                         final diff = deliveryDateTime.difference(now);
                                         if (diff.isNegative) {
+                                         
                                           deliveryMessage = "Delivering soon";
+                                          
                                         } else {
                                           final hours = diff.inHours;
                                           final minutes = diff.inMinutes % 60;
@@ -406,8 +412,8 @@ class _ProductCard2State extends State<ProductCard2> {
                                       return Text(
                                         deliveryMessage ?? "",
                                         style: const TextStyle(
-                                          color: Color(0xFF0B9061),
-                                          fontSize: 9,
+                                          color: Color.fromARGB(255, 11, 104, 71),
+                                          fontSize: 10,
                                           fontWeight: FontWeight.w400,
                                         ),
                                         overflow: TextOverflow.ellipsis,
@@ -427,14 +433,23 @@ class _ProductCard2State extends State<ProductCard2> {
 
                     // Right Section
                     Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
+                      mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         // Price + Strike Price
-
+                    Text(widget.product['id']),
+                    Text( (widget.product['sku'] != null && widget.product['sku'].toString().isNotEmpty)
+                          ? widget.product['sku']
+                          : (widget.product['stocks']?.isNotEmpty == true
+                              ? (widget.product['stocks'][0]?['sku'] ?? '')
+                              : '')),
 
                         // Add button (with cart check)
-                        Obx(() => homecontroller.isInCart(widget.product['id'])
+                        Obx(() => homecontroller.isInCart((widget.product['sku'] != null && widget.product['sku'].toString().isNotEmpty)
+                      ? widget.product['sku']
+                      : (widget.product['stocks']?.isNotEmpty == true
+                          ? (widget.product['stocks'][0]?['sku'] ?? '')
+                          : ''))
                             ? QuantitySelector2(
                           widget.index,
                           widget.product,
@@ -443,8 +458,18 @@ class _ProductCard2State extends State<ProductCard2> {
                         )
                             : InkWell(
                           onTap: () {
+                            print('Add to cart clicked ${widget.product['stocks'].length} ${widget.product}');
+                            if (widget.product['stocks'].length > 1 && widget.source != 'bottomSheet') {
+                              customModalBottomSheet(
+                                        context,
+                                        isDismissible: true,
+                                        height: MediaQuery.of(context).size.height * 0.55,
+                                        child:  AddedToCartMessageScreen(product: widget.product, deliveryMessage: deliveryMessage),
+                              );
+                            }else{
                             controller.addToCart(widget.product, context);
                             homecontroller.getProductIdsFromCart();
+                            }
                           },
                           child: Container(
                             width: 68,
@@ -473,7 +498,7 @@ class _ProductCard2State extends State<ProductCard2> {
                             ),
                           ),
                         )),
-        SizedBox(height: 3,),
+        SizedBox(height: 6,),
         if(widget.issubscription)
         InkWell(
           onTap: () {
@@ -494,32 +519,30 @@ class _ProductCard2State extends State<ProductCard2> {
             ));
 
           },
-          child: Container(
-            width: 68,
-            height: 30,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              gradient:  LinearGradient(
-                colors: [
-                  AppColors.primaryGreen,
-                  AppColors.primaryGreen
-                ],
-                begin: Alignment.centerRight,
-                end: Alignment.centerLeft,
-              ),
-              borderRadius: BorderRadius.circular(6),
+                  child: Container(
+          width: 68,
+          height: 30,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: Colors.transparent, // transparent background
+            border: Border.all(
+              color: AppColors.primaryGreen, // outline color
+              width: 1.0, // outline thickness
             ),
-            child: const Text(
-              'Subscribe',
-              style: TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 10,
-                fontWeight: FontWeight.w500,
-                color: Colors.white,
-                letterSpacing: 0.3,
-              ),
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: const Text(
+            'Subscribe',
+            style: TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              color: Colors.black, // or AppColors.primaryGreen for outlined style
+              letterSpacing: 0.3,
             ),
           ),
+        )
+
         ),
                       ],
                     ),

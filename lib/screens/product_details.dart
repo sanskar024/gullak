@@ -370,7 +370,11 @@ class _ProductDetailsState extends State<ProductDetails> {
     }
 
     return FutureBuilder<List<String>>(
-      future: fetchVariantNames(),
+      future: /// The above code appears to be a function or method named `fetchVariantNames` in the
+      /// Dart programming language. The function is likely intended to retrieve or fetch a list
+      /// of variant names. However, without seeing the implementation of the function, it is
+      /// not possible to provide more specific details about what it does.
+      fetchVariantNames(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return Container(
