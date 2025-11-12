@@ -4508,6 +4508,7 @@ class QuantitySelectorState2 extends State<QuantitySelector2> {
 
   @override
   Widget build(BuildContext context) {
+    print('🔵 Building QuantitySelector2 for item ${widget.item['id']}... product ${widget.item['sku']} with count ${widget.count}');
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
@@ -4520,11 +4521,17 @@ class QuantitySelectorState2 extends State<QuantitySelector2> {
           GestureDetector(
             onTap: () async {
               if (widget.count >= 2) {
+                        final sku = widget.item['sku'];
+                if (sku != null) {
                 _decrement();
-                await _updateQuantity(widget.item['id'], -1);
+                await _updateQuantity(widget.item['sku'], -1);
+                }
               } else {
+                        final sku = widget.item['sku'];
+                if (sku != null) {
                 _decrement();
-                await _removeItem(widget.item['id']);
+                await _removeItem(widget.item['sku']);
+                }
               }
               await controller.fetchCartItems();
               await controller.fetchFees();
@@ -4541,12 +4548,15 @@ class QuantitySelectorState2 extends State<QuantitySelector2> {
           const SizedBox(width: 12),
           GestureDetector(
             onTap: () async {
+               final sku = widget.item['sku'];
+                if (sku != null) {
               _increment();
-              await _updateQuantity(widget.item['id'], 1);
+              await _updateQuantity(widget.item['sku'], 1);
               await controller.fetchCartItems();
               await controller.fetchFees();
               await controller.fetchCartItems();
               await homecontroller.getProductIdsFromCart();
+                }
             },
             child: const Icon(Icons.add, color: Colors.white, size: 20),
           ),
@@ -4565,7 +4575,7 @@ class QuantitySelectorState2 extends State<QuantitySelector2> {
       List items = cartData.map((e) => jsonDecode(e)).toList();
 
       for (var item in items) {
-        if (item['id'] == productId) {
+        if (item['sku'] == productId) {
           item['count'] = (item['count'] ?? 1) + change;
           if (item['count'] < 1) item['count'] = 1;
         }
@@ -4593,7 +4603,7 @@ class QuantitySelectorState2 extends State<QuantitySelector2> {
       List items = cartData.map((e) => jsonDecode(e)).toList();
 
       print('🟡 Removing item (guest) => $productId');
-      items.removeWhere((item) => item['id'] == productId);
+      items.removeWhere((item) => item['sku'] == productId);
       guestcartsize.value -= 1;
       if (guestcartsize.value < 0) guestcartsize.value = 0;
 

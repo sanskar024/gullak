@@ -425,9 +425,12 @@ class _ProductOptionsCartState extends State<ProductOptionsCart> {
                           //           fontWeight: FontWeight.bold,
 
                           //         ));
+
+                          print('stock item is ${index}===>${item}');
                           var variantProduct = {...item, ...widget.product};
                           variantProduct['price']= variantProduct['total_price'];
                           variantProduct['default']= variantProduct['variant'];
+                          variantProduct['sku']= item['sku'];
                           return ProductCard2( product: variantProduct,
                               index: index,
                               issubscription: false,

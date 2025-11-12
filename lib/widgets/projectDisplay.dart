@@ -78,11 +78,16 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
       itemBuilder: (context, index) {
         final product = displayProducts[index];
         final isSubscription = product['subscription_enabled'] == true;
-
+var product1 = product;
+product1['sku']= (product['sku'] != null && product['sku'].toString().isNotEmpty && product['stocks'].length==0)
+                          ? product['sku']
+                          : (product['stocks']?.isNotEmpty == true
+                              ? (product['stocks'][0]?['sku'] ?? '')
+                              : '');
         return Padding(
           padding: const EdgeInsets.only(bottom: 12.0),
           child: ProductCard2(
-            product: product,
+            product: product1,
             index: index,
             issubscription: isSubscription,
           ),
@@ -438,14 +443,14 @@ class _ProductCard2State extends State<ProductCard2> {
                       children: [
                         // Price + Strike Price
                     Text(widget.product['id']),
-                    Text( (widget.product['sku'] != null && widget.product['sku'].toString().isNotEmpty)
+                    Text(widget.product['sku']),
+                    Text( (widget.product['sku'] != null && widget.product['sku'].toString().isNotEmpty && widget.product['stocks'].length==0)
                           ? widget.product['sku']
                           : (widget.product['stocks']?.isNotEmpty == true
                               ? (widget.product['stocks'][0]?['sku'] ?? '')
                               : '')),
-
                         // Add button (with cart check)
-                        Obx(() => homecontroller.isInCart((widget.product['sku'] != null && widget.product['sku'].toString().isNotEmpty)
+                        Obx(() => homecontroller.isInCart((widget.product['sku'] != null && widget.product['sku'].toString().isNotEmpty && widget.product['stocks'].length==0)
                       ? widget.product['sku']
                       : (widget.product['stocks']?.isNotEmpty == true
                           ? (widget.product['stocks'][0]?['sku'] ?? '')
@@ -454,7 +459,11 @@ class _ProductCard2State extends State<ProductCard2> {
                           widget.index,
                           widget.product,
                           homecontroller
-                              .getQuantity(widget.product['id']),
+                              .getQuantity((widget.product['sku'] != null && widget.product['sku'].toString().isNotEmpty)
+                      ? widget.product['sku']
+                      : (widget.product['stocks']?.isNotEmpty == true
+                          ? (widget.product['stocks'][0]?['sku'] ?? '')
+                          : '')),
                         )
                             : InkWell(
                           onTap: () {

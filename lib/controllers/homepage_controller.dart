@@ -243,7 +243,7 @@ class HomePageController extends GetxController {
       if (snapshot.exists) {
         List<dynamic> cartItems = snapshot.data()?['cart_items'] ?? [];
 
-        int itemIndex = cartItems.indexWhere((item) => item['id'] == productId);
+        int itemIndex = cartItems.indexWhere((item) => item['sku'] == productId);
 
         if (itemIndex != -1) {
           cartItems[itemIndex]['count'] = (cartItems[itemIndex]['count'] ?? 1) + 1;
@@ -268,7 +268,7 @@ class HomePageController extends GetxController {
         List<dynamic> cartItems = snapshot.data()?['cart_items'] ?? [];
 
         // Find the index of the product in the cart_items array
-        int itemIndex = cartItems.indexWhere((item) => item['id'] == productId);
+        int itemIndex = cartItems.indexWhere((item) => item['sku'] == productId);
 
         if (itemIndex != -1) {
           int currentQty = cartItems[itemIndex]['count'] ?? 1;
@@ -301,7 +301,7 @@ class HomePageController extends GetxController {
         List<dynamic> cartItems = snapshot.data()?['cart_items'] ?? [];
 
         // Filter out the item where id matches the given productId
-        cartItems.removeWhere((item) => item['id'] == productId);
+        cartItems.removeWhere((item) => item['sku'] == productId);
 
         await cartRef.update({'cart_items': cartItems});
         print("Item with ID $productId removed from cart.");
@@ -360,8 +360,9 @@ class HomePageController extends GetxController {
   }
 
   int getQuantity(String productId) {
+    print('Getting quantity for skuiD: $productId');
     final match = cartProductList.firstWhere(
-          (item) => item['id'] == productId,
+          (item) => item['sku'] == productId,
       orElse: () => {'count': 1},
     );
     return match['count'];
