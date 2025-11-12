@@ -448,8 +448,9 @@ class _ProductDetailsState extends State<ProductDetails> {
                 children: [
                   // Title
                   Text(
-                    '${widget.product['title']['en'] ?? ' '} ${sortedStocks[selectedIdx]['sku']}- ${  homecontroller
-                                    .getQuantity(sortedStocks[selectedIdx]['sku'])}',
+                    '${widget.product['title']['en'] ?? ' '}', 
+                    // ${sortedStocks[selectedIdx]['sku']}- ${  homecontroller
+                    //                 .getQuantity(sortedStocks[selectedIdx]['sku'])}',
                     style: TextStyle(
                       color: const Color.fromRGBO(25, 25, 25, 1),
                       fontFamily: 'Inter',

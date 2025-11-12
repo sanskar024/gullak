@@ -442,46 +442,7 @@ class _ProductOptionsCartState extends State<ProductOptionsCart> {
 
 
                   // ← REPLACED DROPDOWN: Horizontal chips for variants
-                  Container(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Column(
-                        children: List.generate(sortedVariantNames.length, (index) {
-                          final isSelected = index == selectedIdx;
-
-                          return Padding(
-                            padding: const EdgeInsets.only(right: 6),
-                            child: ChoiceChip(
-                              padding: const EdgeInsets.all(4),
-                              showCheckmark: false,
-                              label: Text(
-                                sortedVariantNames[index],
-                                style: TextStyle(
-                                  fontSize: height * 0.012,
-                                  fontWeight: FontWeight.w500,
-                                  color: isSelected
-                                      ? Colors.white
-                                      : const Color.fromRGBO(25, 25, 25, 1),
-                                ),
-                              ),
-                              selected: isSelected,
-                              selectedColor: AppColors.primaryGreen,
-                              backgroundColor: Colors.grey.shade200,
-                              onSelected: (selected) {
-                                setState(() {
-                                  selectedIdx = index;
-                                  variant=sortedVariantNames[index];
-                                  variantprice=sortedStocks[index]['price'];
-                                });
-                              },
-                            ),
-                          );
-                        }),
-                      ),
-                    ),
-                  ),
-                ],
+                 ],
               ),
             ),
           );
