@@ -425,8 +425,8 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
                               right: 0,
                               child: Obx(
                                     () => Center(
-                                  child: homecontroller.isInCart(item['id'])
-                                      ? QuantitySelector2(index, item, homecontroller.getQuantity(item['id']))
+                                  child: homecontroller.isInCart(item['sku'])
+                                      ? QuantitySelector2(index, item,item['sku'], homecontroller.getQuantity(item['sku']))
                                       : InkWell(
                                     onTap: () {
                                       productcontroller.addToCart(item, context);

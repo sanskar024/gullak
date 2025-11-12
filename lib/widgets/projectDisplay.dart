@@ -450,20 +450,13 @@ class _ProductCard2State extends State<ProductCard2> {
                               ? (widget.product['stocks'][0]?['sku'] ?? '')
                               : '')),
                         // Add button (with cart check)
-                        Obx(() => homecontroller.isInCart((widget.product['sku'] != null && widget.product['sku'].toString().isNotEmpty && widget.product['stocks'].length==0)
-                      ? widget.product['sku']
-                      : (widget.product['stocks']?.isNotEmpty == true
-                          ? (widget.product['stocks'][0]?['sku'] ?? '')
-                          : ''))
+                        Obx(() => homecontroller.isInCart(widget.product['sku'])
                             ? QuantitySelector2(
                           widget.index,
                           widget.product,
+                          widget.product['sku'],
                           homecontroller
-                              .getQuantity((widget.product['sku'] != null && widget.product['sku'].toString().isNotEmpty)
-                      ? widget.product['sku']
-                      : (widget.product['stocks']?.isNotEmpty == true
-                          ? (widget.product['stocks'][0]?['sku'] ?? '')
-                          : '')),
+                              .getQuantity(widget.product['sku']),
                         )
                             : InkWell(
                           onTap: () {

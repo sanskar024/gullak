@@ -1738,11 +1738,12 @@ class _HomePageState extends State<HomePage> {
                                 Positioned(
                                   bottom: 0, // small inset from bottom
                                   right: 0,  // small inset from right
-                                  child: Obx(() => homecontroller.isInCart(product['id'])
+                                  child: Obx(() => homecontroller.isInCart(product['sku'])
                                       ? QuantitySelector2(
                                     index,
                                     product,
-                                    homecontroller.getQuantity(product['id']),
+                                    product['sku'],
+                                    homecontroller.getQuantity(product['sku']),
                                   )
                                       : InkWell(
                                     onTap: () {
@@ -4491,8 +4492,9 @@ class QuantitySelector2 extends StatefulWidget {
   final int index;
   final dynamic item;
   final int count;
+  final String sku;
 
-  const QuantitySelector2(this.index, this.item, this.count, {Key? key})
+  const QuantitySelector2(this.index, this.item,this.sku, this.count, {Key? key})
       : super(key: key);
 
   @override
@@ -4508,7 +4510,7 @@ class QuantitySelectorState2 extends State<QuantitySelector2> {
 
   @override
   Widget build(BuildContext context) {
-    print('🔵 Building QuantitySelector2 for item ${widget.item['id']}... product ${widget.item['sku']} with count ${widget.count}');
+    print('🔵 Building QuantitySelector2 for item ${widget.item['id']}... product ${widget.sku} with count ${widget.count}');
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
@@ -4521,16 +4523,16 @@ class QuantitySelectorState2 extends State<QuantitySelector2> {
           GestureDetector(
             onTap: () async {
               if (widget.count >= 2) {
-                        final sku = widget.item['sku'];
+                        final sku = widget.sku;
                 if (sku != null) {
                 _decrement();
-                await _updateQuantity(widget.item['sku'], -1);
+                await _updateQuantity(widget.sku, -1);
                 }
               } else {
-                        final sku = widget.item['sku'];
+                        final sku = widget.sku;
                 if (sku != null) {
                 _decrement();
-                await _removeItem(widget.item['sku']);
+                await _removeItem(widget.sku);
                 }
               }
               await controller.fetchCartItems();
@@ -4548,10 +4550,10 @@ class QuantitySelectorState2 extends State<QuantitySelector2> {
           const SizedBox(width: 12),
           GestureDetector(
             onTap: () async {
-               final sku = widget.item['sku'];
+               final sku = widget.sku;
                 if (sku != null) {
               _increment();
-              await _updateQuantity(widget.item['sku'], 1);
+              await _updateQuantity(widget.sku, 1);
               await controller.fetchCartItems();
               await controller.fetchFees();
               await controller.fetchCartItems();
@@ -4787,11 +4789,12 @@ class ProductCard extends StatelessWidget {
                       bottom: 0,
                       right: 0,
                       child: Obx(() {
-                        return homecontroller.isInCart(product['id'])
+                        return homecontroller.isInCart(product['sku'])
                             ? QuantitySelector2(
                           0,
                           product,
-                          homecontroller.getQuantity(product['id']),
+                          product['sku'],
+                          homecontroller.getQuantity(product['sku']),
                         )
                             : InkWell(
                           onTap: () {

@@ -21,7 +21,7 @@ class ProductDetailsCotroller {
 
 
   Future<void> addToCart(
-      Map<String, dynamic> item,
+      item,
       BuildContext context, {
         String? variantOverride,
         int? variantprice,

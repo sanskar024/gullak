@@ -38,6 +38,7 @@ class _ProductDetailsState extends State<ProductDetails> {
   var selectedVariant=''.obs;
   var selectedPrice=0.obs;
   var selectedStrikedPrice=0.obs;
+  var newProductPayload = {}.obs;
 
 
   @override
@@ -48,6 +49,8 @@ class _ProductDetailsState extends State<ProductDetails> {
     selectedVariant.value = widget.product['default']??''; // pick first variant by default
     selectedPrice.value = widget.product['price'] ?? 0;
     selectedStrikedPrice.value = widget.product['strike_price'] ?? 0;
+
+    newProductPayload.value = widget.product;
   }
 
   @override
@@ -433,6 +436,7 @@ class _ProductDetailsState extends State<ProductDetails> {
           selectedVariant.value=sortedVariantNames[selectedIdx];
           selectedPrice.value=sortedStocks[selectedIdx]['price'];
           selectedStrikedPrice.value= sortedStocks[selectedIdx]['strike_price'];
+          newProductPayload.value = {...newProductPayload, ...{'sku':sortedStocks[selectedIdx]['sku']}};
           print("In product detail ${selectedPrice}");
 
           return Container(
@@ -444,7 +448,8 @@ class _ProductDetailsState extends State<ProductDetails> {
                 children: [
                   // Title
                   Text(
-                    '${widget.product['title']['en'] ?? ' '}',
+                    '${widget.product['title']['en'] ?? ' '} ${sortedStocks[selectedIdx]['sku']}- ${  homecontroller
+                                    .getQuantity(sortedStocks[selectedIdx]['sku'])}',
                     style: TextStyle(
                       color: const Color.fromRGBO(25, 25, 25, 1),
                       fontFamily: 'Inter',
@@ -523,17 +528,18 @@ class _ProductDetailsState extends State<ProductDetails> {
                         padding: const EdgeInsets.only(right: 5),
                         child: Obx(
                               () => Center(
-                            child: homecontroller.isInCart(widget.product['id'])
+                            child: homecontroller.isInCart(sortedStocks[selectedIdx]['sku'])
                                 ? QuantitySelector2(
                                 0,
                                 widget.product,
+                                sortedStocks[selectedIdx]['sku'],
                                 homecontroller
-                                    .getQuantity(widget.product['id']))
+                                    .getQuantity(sortedStocks[selectedIdx]['sku']))
                                 : InkWell(
                               onTap: () {
                                 print(variantprice);
                                 productcontroller.addToCart(
-                                    widget.product, context,variantOverride:variant,variantprice: variantprice);
+                                    newProductPayload, context,variantOverride:variant,variantprice: variantprice);
                                 homecontroller.getProductIdsFromCart();
                               },
                               child: Container(
