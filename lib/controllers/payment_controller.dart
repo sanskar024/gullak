@@ -40,6 +40,7 @@ class PaymentController extends GetxController {
   Map<String, int> productsMap = {};
   String status="";
   String substatus="";
+  RxDouble walletBalance = 0.0.obs;
 
 
   @override
@@ -47,6 +48,7 @@ class PaymentController extends GetxController {
     // TODO: implement onInit
     super.onInit();
     //getCurrentLatitudeLongitude();
+    _listenToWallet(); 
     printDefaultStatusData();
     initializeproducts();
     deliverydate = getDeliveryDate();
@@ -55,6 +57,28 @@ class PaymentController extends GetxController {
     getAddressesFromFirestore();
     getDefaultAddress();
   }
+
+   void _listenToWallet() {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+
+    FirebaseFirestore.instance
+        .collection('wallets')
+        .doc(uid)
+        .snapshots()
+        .listen((snapshot) {
+      if (snapshot.exists) {
+        final data = snapshot.data() as Map<String, dynamic>?;
+        final balance = (data?['balance'] ?? 0).toDouble();
+        walletBalance.value = balance;
+      } else {
+        walletBalance.value = 0.0;
+      }
+    });
+  }
+
+  /// 💳 Make Payment Through Wallet
+ 
 
   Future<void> printDefaultStatusData() async {
     try {

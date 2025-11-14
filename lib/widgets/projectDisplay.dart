@@ -436,14 +436,17 @@ class _ProductCard2State extends State<ProductCard2> {
                       ),
                     ),
 
+                  
+
                     // Right Section
                     Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         // Price + Strike Price
-            
+                        
                         // Add button (with cart check)
+                        if(!isoutofstock)
                         Obx(() => homecontroller.isInCart(widget.product['sku'])
                             ? QuantitySelector2(
                           widget.index,

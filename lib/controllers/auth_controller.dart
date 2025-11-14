@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cluckandegg/controllers/cart_controller.dart';
+import 'package:cluckandegg/screens/signup_screen_email.dart';
+import 'package:cluckandegg/widgets/missing_details_entry_popup.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -119,6 +121,32 @@ class AuthController extends GetxController
     }
   }*/
 
+  Future<bool> checkHaveUserDetails() async {
+  try {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return false;
+
+    final doc = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(uid)
+        .get();
+
+    final data = doc.data();
+    if (doc.exists && data != null) {
+      final name = data['name']?.toString() ?? '';
+      final mobile = data['mobile']?.toString() ?? '';
+      final email = data['email']?.toString() ?? '';
+
+      if (name.isNotEmpty && mobile.isNotEmpty && email.isNotEmpty) {
+        return true;
+      }
+    }
+    return false;
+  } catch (error) {
+    snackBarMsg("Error checking user details: $error");
+    return false;
+  }
+}
 
 
   Future<void> login(String email, String password, BuildContext context,String redirect) async {
@@ -135,7 +163,19 @@ class AuthController extends GetxController
 
     try {
       isLoading.value = true;
+      
+    
+
+    isLoading.value = true;
+
       await _auth.signInWithEmailAndPassword(email: email, password: password);
+
+    //      bool allDetailsStored = await checkHaveUserDetails();
+
+    //   isLoading.value = false;
+    // if (!allDetailsStored) {
+    //     Get.to(MissingDetailsEntryPopup());
+    // }
       await mergeGuestCartToFirestore();
       await cartcontroller.fetchCartItems();
       saveUserFCMToken();
@@ -233,6 +273,9 @@ class AuthController extends GetxController
 
   }
 
+  
+
+
   Future<void> storeUserDetails({
     required String name,
     required String email,
@@ -242,6 +285,7 @@ class AuthController extends GetxController
     try {
       final uid = FirebaseAuth.instance.currentUser!.uid;
       final token = await FirebaseMessaging.instance.getToken();
+   
 
      // final token = await FirebaseMessaging.instance.getToken();
 
@@ -368,6 +412,11 @@ class AuthController extends GetxController
      await  storeUserDetails(name: name, email: email, mobile: phoneNumber);
      await mergeGuestCartToFirestore();
       await cartcontroller.fetchCartItems();
+
+    //    bool allDetailsStored = await checkHaveUserDetails();
+    // if (!allDetailsStored) {
+    //     Get.to(MissingDetailsEntryPopup());
+    // }
 
       if (redirect == "cart") {
         // Navigate to CartScreen after login

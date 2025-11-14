@@ -268,15 +268,17 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
                     height: 1
                 ),),
                 SizedBox(width: width*0.07,),
-                Text('${paymentController.defaultAddress.value?.houseNo?? " "} ,${paymentController.defaultAddress.value?.street?? " "}, ${paymentController.defaultAddress.value?.landmark?? ' '} ,${paymentController.defaultAddress.value?.city?? " "},\n${paymentController.defaultAddress.value?.state?? " "} '
-                    ',${paymentController.defaultAddress.value?.pincode?? " "} ,India, ', textAlign: TextAlign.left, style: TextStyle(
-                    color: Color.fromRGBO(51, 51, 51, 1),
-                    fontFamily: 'Inter',
-                    fontSize: height*0.016,
-                    letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                    fontWeight: FontWeight.normal,
-                    height: 1.2
-                ),),
+                Expanded(
+                  child: Text('${paymentController.defaultAddress.value?.houseNo?? " "} ,${paymentController.defaultAddress.value?.street?? " "}, ${paymentController.defaultAddress.value?.landmark?? ' '} ,${paymentController.defaultAddress.value?.city?? " "},\n${paymentController.defaultAddress.value?.state?? " "} '
+                      ',${paymentController.defaultAddress.value?.pincode?? " "} ,India, ', textAlign: TextAlign.left, style: TextStyle(
+                      color: Color.fromRGBO(51, 51, 51, 1),
+                      fontFamily: 'Inter',
+                      fontSize: height*0.016,
+                      letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                      fontWeight: FontWeight.normal,
+                      height: 1.2
+                  ),),
+                ),
 
               ],
             ),

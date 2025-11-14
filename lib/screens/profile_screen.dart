@@ -11,7 +11,9 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lottie/lottie.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import 'home_menu.dart';
 import 'mysubscriptions.dart';
@@ -22,9 +24,9 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  final appController=Get.find<AppScreenController>();
+  final appController = Get.find<AppScreenController>();
   int _currentIndex = 3; // Assuming Profile is 4th item
-  var user=FirebaseAuth.instance.currentUser;
+  var user = FirebaseAuth.instance.currentUser;
 
   @override
   Widget build(BuildContext context) {
@@ -36,24 +38,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
           padding: const EdgeInsets.all(8.0),
           child: Text(
             'Profile',
-            style: GoogleFonts.inter(fontSize: 18,fontWeight: FontWeight.w500),
+            style: GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.w500),
           ),
         ),
-
       ),
       backgroundColor: Colors.white,
-
-      body: (user==null)
-        ? _buildProfileLoginPrompt(context):
-      SingleChildScrollView(
-      child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const DividerLine(),
-            _buildProfileHeader(),
-            const DividerLine(),
-            _buildOrdersSection(),
-         /*   const DividerLine(),
+      body: (user == null)
+          ? _buildProfileLoginPrompt(context)
+          : SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const DividerLine(),
+                  _buildProfileHeader(),
+                  const DividerLine(),
+                  _buildOrdersSection(),
+                  /*   const DividerLine(),
             _buildSectionTitle('Account Settings'),
             _buildAccountSettings(),
             const DividerLine(),
@@ -65,34 +65,46 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const DividerLine(),
             _buildSectionTitle('Feedback and Information'),
             _buildFeedbackSection(),*/
-            const DividerLine(),
-            ListTile(
-              leading: Icon(Icons.support_agent, color: Colors.green),
-              title: Text("Customer Support", style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600)),
-              subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text("Phone: +91 8431043893"),
-                  Text("Email: cluckandegg@gmail.com"),
+                  const DividerLine(),
+                  ListTile(
+                    leading: Container(
+                      height: 50,
+                      width: 40,
+                      child: Lottie.asset(
+                        'assets/animations/whatsapp-icon.json',
+                      ),
+                    ),
+                    title: Text("Customer Support",
+                        style: GoogleFonts.inter(
+                            fontSize: 15, fontWeight: FontWeight.w600)),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text("Phone: +91 8431043893"),
+                        Text("Email: cluckandegg@gmail.com"),
+                      ],
+                    ),
+                    onTap: () async {
+                      // optional: show dialog or call/email directly
+                    },
+                  ),
+                  const DividerLine(),
+                  SizedBox(
+                    height: 10,
+                  ),
+                  _buildLogoutButton(),
+                  SizedBox(
+                    height: 10,
+                  ),
+                  Center(child: AppVersionWidget()),
+                  SizedBox(
+                    height: 100,
+                  )
                 ],
               ),
-              onTap: () async {
-                // optional: show dialog or call/email directly
-              },
             ),
-            const DividerLine(),
-            SizedBox(height: 10,),
-            _buildLogoutButton(),
-            SizedBox(height: 10,),
-            Center(child: AppVersionWidget()),
-            SizedBox(height: 100,)
-          ],
-        ),
-      ),
     );
   }
-
-
 
   Widget _buildProfileLoginPrompt(BuildContext context) {
     return Center(
@@ -158,7 +170,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       arguments: {"redirect": "profile"});
                 },
                 style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: AppColors.primaryGreen, width: 2),
+                  side:
+                      const BorderSide(color: AppColors.primaryGreen, width: 2),
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -192,16 +205,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
             CircleAvatar(
               radius: 25,
               backgroundColor: Colors.grey,
-              child: SvgPicture.asset("assets/icons/avator.svg", height: 45, width: 45),
+              child: SvgPicture.asset("assets/icons/avator.svg",
+                  height: 45, width: 45),
             ),
             const SizedBox(width: 16),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('Guest',
-                    style: GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.bold)),
+                    style: GoogleFonts.inter(
+                        fontSize: 18, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 4),
-                Text('Not signed in', style: GoogleFonts.inter(color: Colors.grey)),
+                Text('Not signed in',
+                    style: GoogleFonts.inter(color: Colors.grey)),
               ],
             ),
           ],
@@ -225,14 +241,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 CircleAvatar(
                   radius: 25,
                   backgroundColor: Colors.grey,
-                  child: SvgPicture.asset("assets/icons/avator.svg", height: 45, width: 45),
+                  child: SvgPicture.asset("assets/icons/avator.svg",
+                      height: 45, width: 45),
                 ),
                 const SizedBox(width: 16),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('Loading...',
-                        style: GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.bold)),
+                        style: GoogleFonts.inter(
+                            fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 4),
                     Text('', style: GoogleFonts.inter(color: Colors.grey)),
                   ],
@@ -247,7 +265,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
         final name = (data['name'] ?? data['fullName'] ?? '').toString().trim();
         final email = (data['email'] ?? user.email ?? '').toString().trim();
-        final mobile = (data['mobile'] ?? data['phone'] ?? '').toString().trim();
+        final mobile =
+            (data['mobile'] ?? data['phone'] ?? '').toString().trim();
 
         // friendly fallbacks when keys are missing or empty
         final displayName = name.isNotEmpty ? name : 'Your name';
@@ -262,17 +281,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 radius: 25,
                 backgroundColor: Colors.grey,
                 // ignoring profile pic as requested
-                child: SvgPicture.asset("assets/icons/avator.svg", height: 45, width: 45),
+                child: SvgPicture.asset("assets/icons/avator.svg",
+                    height: 45, width: 45),
               ),
               const SizedBox(width: 16),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(displayName,
-                      style: GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.bold)),
+                      style: GoogleFonts.inter(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      )),
                   const SizedBox(height: 4),
-                  Text(displayEmail, style: GoogleFonts.inter(color: Colors.grey)),
-                  Text(displayMobile, style: GoogleFonts.inter(color: Colors.grey)),
+                  Text(displayEmail,
+                      style: GoogleFonts.inter(color: Colors.grey)),
+                  Text(displayMobile,
+                      style: GoogleFonts.inter(color: Colors.grey)),
                 ],
               ),
             ],
@@ -286,7 +311,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       child: SizedBox(
-        height: 110,
+        height: 120,
         child: GridView.count(
           shrinkWrap: true,
           physics: NeverScrollableScrollPhysics(),
@@ -296,8 +321,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             _buildGridItem("orders", 'Orders'),
             _buildGridItem("subscription", 'Subscription'),
             _buildGridItem("wallet", 'Wallet'),
-           // _buildGridItem("discount", 'Order Again'),
-           // _buildGridItem("help", 'Help center'),
+            // _buildGridItem("discount", 'Order Again'),
+            // _buildGridItem("help", 'Help center'),
           ],
         ),
       ),
@@ -354,11 +379,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: ListView(
               scrollDirection: Axis.horizontal,
               children: [
-                _buildRecentItem('assets/icons/recently_viewed/refrigerator.png', 'Refrigerator'),
-                _buildRecentItem('assets/icons/recently_viewed/electronics.png', 'Electronics'),
-                _buildRecentItem('assets/icons/recently_viewed/utensils.png', 'Utensils'),
-                _buildRecentItem('assets/icons/recently_viewed/refrigerator.png', 'Furniture'),
-                _buildRecentItem('assets/icons/recently_viewed/electronics.png', 'Clothes'),
+                _buildRecentItem(
+                    'assets/icons/recently_viewed/refrigerator.png',
+                    'Refrigerator'),
+                _buildRecentItem('assets/icons/recently_viewed/electronics.png',
+                    'Electronics'),
+                _buildRecentItem(
+                    'assets/icons/recently_viewed/utensils.png', 'Utensils'),
+                _buildRecentItem(
+                    'assets/icons/recently_viewed/refrigerator.png',
+                    'Furniture'),
+                _buildRecentItem(
+                    'assets/icons/recently_viewed/electronics.png', 'Clothes'),
               ],
             ),
           ),
@@ -377,26 +409,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildPreferences() {
     return _buildSectionList([
-      {'title': 'Theme',  'path': 'theme'},
-      {'title': 'Language (english)',  'path': 'language'},
-      {'title': 'Notification',  'path': 'notify'},
+      {'title': 'Theme', 'path': 'theme'},
+      {'title': 'Language (english)', 'path': 'language'},
+      {'title': 'Notification', 'path': 'notify'},
     ]);
   }
 
   Widget _buildMyActivity() {
     return _buildSectionList([
-      {'title': 'Reviews',  'path': 'review'},
-      {'title': 'Give us feedback',  'path': 'feedback'},
+      {'title': 'Reviews', 'path': 'review'},
+      {'title': 'Give us feedback', 'path': 'feedback'},
     ]);
   }
 
   Widget _buildFeedbackSection() {
     return _buildSectionList([
-      {'title': 'Terms, Policies and Licenses',  'path': 'terms'},
-      {'title': 'Browse FAQs',  'path': 'faq'},
+      {'title': 'Terms, Policies and Licenses', 'path': 'terms'},
+      {'title': 'Browse FAQs', 'path': 'faq'},
     ]);
   }
-
 
   Widget _buildSectionList(List<Map<String, dynamic>> items) {
     return Column(
@@ -412,7 +443,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-
   Widget _buildLogoutButton() {
     return Padding(
       padding: const EdgeInsets.all(16),
@@ -420,9 +450,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
         onPressed: () {
           // Logout action
           FirebaseAuth.instance.signOut();
-          Get.offAll(()=>LoginScreen3());
+          Get.offAll(() => LoginScreen3());
         },
-        icon: Icon(Icons.logout, color:AppColors.primaryGreen, size: 25,),
+        icon: Icon(
+          Icons.logout,
+          color: AppColors.primaryGreen,
+          size: 25,
+        ),
         label: Text(
           'Log out',
           style: GoogleFonts.inter(
@@ -443,22 +477,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-
   Widget _buildSectionTitle(String title) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Text(title,
+      child: Text(
+        title,
         style: GoogleFonts.inter(
           color: const Color(0xFF191919) /* Black-90 */,
           fontSize: 17,
           fontWeight: FontWeight.w600,
-        ),),
+        ),
+      ),
     );
   }
 
   Widget _buildGridItem(String path, String text) {
     return Container(
-
       margin: EdgeInsets.symmetric(vertical: 4, horizontal: 3),
       decoration: BoxDecoration(
         color: const Color(0xFFF6F6F6),
@@ -467,18 +501,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Center(
         child: ListTile(
           leading: SvgPicture.asset("assets/icons/$path.svg"),
-          title: Text(text, style: GoogleFonts.inter(
-            color: const Color(0xFF333333) /* Black-80 */,
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
-          ),),
+          title: Text(
+            text,
+            style: GoogleFonts.inter(
+              color: const Color(0xFF333333) /* Black-80 */,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
           onTap: () {
-            if(text=="Subscription")
-              appController.selectedMenu.value=2;
-            if(text=="Orders")
-             appController.selectedMenu.value=1;
-            if(text=="Wallet")
-              Get.to(()=>WalletScreen());
+            if (text == "Subscription") appController.selectedMenu.value = 2;
+            if (text == "Orders") appController.selectedMenu.value = 1;
+            if (text == "Wallet") Get.to(() => WalletScreen());
           },
         ),
       ),
@@ -545,7 +579,7 @@ class SettingsItem extends StatelessWidget {
     return Column(
       children: [
         ListTile(
-          leading:SvgPicture.asset("assets/icons/$path.svg"),
+          leading: SvgPicture.asset("assets/icons/$path.svg"),
           title: Text(
             title,
             style: GoogleFonts.inter(
@@ -561,7 +595,6 @@ class SettingsItem extends StatelessWidget {
     );
   }
 }
-
 
 class AppVersionWidget extends StatefulWidget {
   const AppVersionWidget({super.key});
