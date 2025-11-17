@@ -35,6 +35,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   final cartController = Get.find<CartController>();
   bool firsttime = true;
   final paymentController = Get.find<PaymentController>();
+  
 
   @override
   initState() {
@@ -62,7 +63,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     paymentController.printDefaultStatusData();
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-
+    print("adress ${paymentController.addressList}");
     print("${FirebaseAuth.instance.currentUser?.uid}");
 
     paymentController.getDefaultAddress();

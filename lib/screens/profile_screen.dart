@@ -29,10 +29,10 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   final appController = Get.find<AppScreenController>();
-  final addressController=Get.put<AddressController>(AddressController());
+  final addressController = Get.put<AddressController>(AddressController());
   int _currentIndex = 3; // Assuming Profile is 4th item
   var user = FirebaseAuth.instance.currentUser;
-  List<Map<String,dynamic>> addressList = [];
+  List<Map<String, dynamic>> addressList = [];
 
   void openWhatsApp(String phone, String message) async {
     final url = "https://wa.me/$phone?text=${Uri.encodeFull(message)}";
@@ -43,90 +43,120 @@ class _ProfileScreenState extends State<ProfileScreen> {
       print("Could not launch WhatsApp");
     }
   }
-  void _showAllAddressesDialog(String uid) {
-  showDialog(
-    context: Get.context!,
-    builder: (context) {
-       return StatefulBuilder(
-       builder: (context, setState) {return Dialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          child: Container(
-            height: 500,
-            padding: EdgeInsets.all(16),
-            child: Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                  "All Addresses",
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-                IconButton(onPressed: (){
-                  Get.to(AddAdressScreen());
-                }, icon: Icon(Icons.add))
-                  ],
-                ),
-                SizedBox(height: 10),
-        
-                Expanded(
-                  child: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-                    stream: FirebaseFirestore.instance
-                        .collection('address')
-                        .doc(uid)
-                        .snapshots(),
-                    builder: (context, snapshot) {
-                      if (!snapshot.hasData) {
-                        return Center(child: CircularProgressIndicator());
-                      }
-        
-                      final data = snapshot.data!.data();
-                      if (data == null || data['addresses'] == null) {
-                        return Center(child: Text("No addresses found."));
-                      }
-        
-                      final List rawList = data['addresses'];
-        
-                      List<Map<String, dynamic>> list = [];
-        
-                      for (int i = 0; i < rawList.length; i++) {
-                        list.add({
-                          'address': AddressModel.fromMap(rawList[i]),
-                          'dbIndex': i
-                        });
-                      }
-        
-                      // Sort default first
-                      list.sort((a, b) {
-                        if (a['address'].defaultaddress &&
-                            !b['address'].defaultaddress) return -1;
-                        if (!a['address'].defaultaddress &&
-                            b['address'].defaultaddress) return 1;
-                        return 0;
-                      });
-        
-                      return ListView.builder(
-                        itemCount: list.length,
-                        itemBuilder: (context, index) {
-                          return _addressCard(
-                            list[index]['address'],
-                            list[index]['dbIndex'],
-                          );
-                        },
-                      );
-                    },
-                  ),
-                )
-              ],
-            ),
-          ),
-        );
-       }
-      );
-    },
-  );
-}
 
+  void _showAllAddressesDialog(String uid) {
+    showDialog(
+      context: Get.context!,
+      builder: (context) {
+        return StatefulBuilder(builder: (context, setState) {
+          return Dialog(
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            child: Container(
+              height: 500,
+              padding: EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        "All Addresses",
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold),
+                      ),
+                      IconButton(
+                          onPressed: () {
+                            Get.to(AddAdressScreen());
+                          },
+                          icon: Icon(Icons.add))
+                    ],
+                  ),
+                  SizedBox(height: 10),
+                  Expanded(
+                    child:
+                        StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+                      stream: FirebaseFirestore.instance
+                          .collection('address')
+                          .doc(uid)
+                          .snapshots(),
+                      builder: (context, snapshot) {
+                        if (!snapshot.hasData) {
+                          return Center(child: CircularProgressIndicator());
+                        }
+
+                        if (!snapshot.data!.exists) {
+                          return Center(child: Text("No address found."));
+                        }
+
+                        final data = snapshot.data!.data();
+
+                        if (data == null ||
+                            !snapshot.data!.exists ||
+                            data['addresses'] == null ||
+                            (data['addresses'] as List).isEmpty) {
+                          return Center(
+                              child: Column(
+                            children: [
+                              TextButton.icon(
+                                onPressed: () {
+                                  Get.to(AddAdressScreen());
+                                },
+                                label: Text(
+                                  'Add New Address',
+                                  style: TextStyle(
+                                      color: Colors.blue, fontSize: 15),
+                                ),
+                                icon: Icon(
+                                  Icons.add,
+                                  color: Colors.blue,
+                                ),
+                              ),
+                              Text("No address found.")
+                            ],
+                          ));
+                        }
+
+                        final List rawList = data['addresses'];
+
+                        List<Map<String, dynamic>> list = [];
+
+                        for (int i = 0; i < rawList.length; i++) {
+                          list.add({
+                            'address': AddressModel.fromMap(rawList[i]),
+                            'dbIndex': i
+                          });
+                        }
+
+                        // Sort default first
+                        list.sort((a, b) {
+                          if (a['address'].defaultaddress &&
+                              !b['address'].defaultaddress) return -1;
+                          if (!a['address'].defaultaddress &&
+                              b['address'].defaultaddress) return 1;
+                          return 0;
+                        });
+
+                        return ListView.builder(
+                          itemCount: list.length,
+                          itemBuilder: (context, index) {
+                            return _addressCard(
+                              list[index]['address'],
+                              list[index]['dbIndex'],
+                            );
+                          },
+                        );
+                      },
+                    ),
+                  )
+                ],
+              ),
+            ),
+          );
+        });
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -212,176 +242,196 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildAddressSection() {
-  final uid = FirebaseAuth.instance.currentUser!.uid;
+    final uid = FirebaseAuth.instance.currentUser!.uid;
 
-  return Container(
-    padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // HEADER
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              "Your Address",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // HEADER
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                "Your Address",
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
 
-            // SHOW ALL ADDRESSES BUTTON
-            TextButton(
-              onPressed: () {
-                _showAllAddressesDialog(uid);
-              },
-              child: Text("Show All"),
-            ),
-          ],
-        ),
+              // SHOW ALL ADDRESSES BUTTON
+              TextButton(
+                onPressed: () {
+                  _showAllAddressesDialog(uid);
+                },
+                child: Text("Show All"),
+              ),
+            ],
+          ),
 
-        SizedBox(height: 12),
+          SizedBox(height: 12),
 
-        // 🔥 SHOW ONLY DEFAULT ADDRESS
-        StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-          stream: FirebaseFirestore.instance
-              .collection('address')
-              .doc(uid)
-              .snapshots(),
-          builder: (context, snapshot) {
-            if (!snapshot.hasData) {
-              return Center(child: CircularProgressIndicator());
-            }
+          // 🔥 SHOW ONLY DEFAULT ADDRESS
+          StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+            stream: FirebaseFirestore.instance
+                .collection('address')
+                .doc(uid)
+                .snapshots(),
+            builder: (context, snapshot) {
+              if (!snapshot.hasData) {
+                return Center(child: CircularProgressIndicator());
+              }
 
-            final data = snapshot.data!.data();
-            if (data == null || data['addresses'] == null) {
-              return Center(child: Text("No address found."));
-            }
+              if (!snapshot.data!.exists) {
+                return Center(child: Text("No address found."));
+              }
 
-            final List rawList = data['addresses'];
+              final data = snapshot.data!.data();
 
-            // Convert to models with dbIndex
-            List<Map<String, dynamic>> list = [];
-            for (int i = 0; i < rawList.length; i++) {
-              list.add({
-                'address': AddressModel.fromMap(rawList[i]),
-                'dbIndex': i,
-              });
-            }
+              if (data == null ||
+                  !snapshot.data!.exists ||
+                  data['addresses'] == null ||
+                  (data['addresses'] as List).isEmpty) {
+                return Center(
+                    child: Column(
+                  children: [
+                    TextButton.icon(
+                      onPressed: () {
+                        Get.to(AddAdressScreen());
+                      },
+                      label: Text(
+                        'Add New Address',
+                        style: TextStyle(color: Colors.blue, fontSize: 15),
+                      ),
+                      icon: Icon(
+                        Icons.add,
+                        color: Colors.blue,
+                      ),
+                    ),
+                    Text("No address found.")
+                  ],
+                ));
+              }
 
-            // Find DEFAULT address
-            final defaultItem = list.firstWhere(
-              (e) => e['address'].defaultaddress == true,
-              orElse: () => list[0],
-            );
+              final List rawList = data['addresses'];
 
-            final address = defaultItem['address'];
-            final dbIndex = defaultItem['dbIndex'];
+              // Convert to models with dbIndex
+              List<Map<String, dynamic>> list = [];
+              for (int i = 0; i < rawList.length; i++) {
+                list.add({
+                  'address': AddressModel.fromMap(rawList[i]),
+                  'dbIndex': i,
+                });
+              }
 
-            return _addressCard(address, dbIndex);
-          },
-        ),
-      ],
-    ),
-  );
-}
-Widget _addressCard(AddressModel address, int dbIndex) {
-  return Container(
-    margin: EdgeInsets.only(bottom: 12),
-    padding: EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      color: Colors.grey.shade100,
-      borderRadius: BorderRadius.circular(12),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black12,
-          blurRadius: 4,
-          offset: Offset(0, 2),
-        )
-      ],
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
+              // Find DEFAULT address
+              final defaultItem = list.firstWhere(
+                (e) => e['address'].defaultaddress == true,
+                orElse: () => list[0],
+              );
+
+              final address = defaultItem['address'];
+              final dbIndex = defaultItem['dbIndex'];
+
+              return _addressCard(address, dbIndex);
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _addressCard(AddressModel address, int dbIndex) {
+    return Container(
+      margin: EdgeInsets.only(bottom: 12),
+      padding: EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade100,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black12,
+            blurRadius: 4,
+            offset: Offset(0, 2),
+          )
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  address.name,
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              Row(
+                children: [
+                  IconButton(
+                    icon: Icon(Icons.edit, color: Colors.green),
+                    onPressed: () {
+                      Get.to(() => AddAdressScreen(
+                            addressModel: address,
+                            index: dbIndex,
+                          ));
+                    },
+                  ),
+                  IconButton(
+                    icon: Icon(Icons.delete, color: Colors.red),
+                    onPressed: () async {
+                      await addressController.deleteAddressByIndex(dbIndex);
+                    },
+                  ),
+                ],
+              )
+            ],
+          ),
+          if (address.defaultaddress)
+            Container(
+              margin: EdgeInsets.only(top: 4),
+              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: Colors.green.shade100,
+                borderRadius: BorderRadius.circular(6),
+              ),
               child: Text(
-                address.name,
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                overflow: TextOverflow.ellipsis,
+                "Default Address",
+                style: TextStyle(
+                  color: Colors.green,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
-
-            Row(
-              children: [
-                IconButton(
-                  icon: Icon(Icons.edit, color: Colors.green),
-                  onPressed: () {
-                    Get.to(() => AddAdressScreen(
-                          addressModel: address,
-                          index: dbIndex,
-                        ));
-                  },
+          SizedBox(height: 8),
+          Text(address.phone),
+          SizedBox(height: 4),
+          Text("${address.houseNo}, ${address.street}, ${address.landmark}"),
+          Text("${address.city}, ${address.state} - ${address.pincode}"),
+          SizedBox(height: 6),
+          if (address.addresstype.length > 2)
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                color: Colors.blue.shade50,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(
+                address.addresstype,
+                style: TextStyle(
+                  color: Colors.blue,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
                 ),
-                IconButton(
-                  icon: Icon(Icons.delete, color: Colors.red),
-                  onPressed: () async {
-                    await addressController.deleteAddressByIndex(dbIndex);
-                  },
-                ),
-              ],
-            )
-          ],
-        ),
-
-        if (address.defaultaddress)
-          Container(
-            margin: EdgeInsets.only(top: 4),
-            padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: Colors.green.shade100,
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Text(
-              "Default Address",
-              style: TextStyle(
-                color: Colors.green,
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
               ),
             ),
-          ),
-
-        SizedBox(height: 8),
-        Text(address.phone),
-        SizedBox(height: 4),
-        Text("${address.houseNo}, ${address.street}, ${address.landmark}"),
-        Text("${address.city}, ${address.state} - ${address.pincode}"),
-
-        SizedBox(height: 6),
-        
-        if(address.addresstype.length>2)
-        Container(
-          padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-          decoration: BoxDecoration(
-            color: Colors.blue.shade50,
-            borderRadius: BorderRadius.circular(6),
-          ),
-          child: Text(
-            address.addresstype,
-            style: TextStyle(
-              color: Colors.blue,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-
+        ],
+      ),
+    );
+  }
 
   Widget _buildProfileLoginPrompt(BuildContext context) {
     return Center(
