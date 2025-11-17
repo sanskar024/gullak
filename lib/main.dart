@@ -4,6 +4,7 @@ import 'package:cluckandegg/screens/signup_screen_email.dart';
 import 'package:cluckandegg/screens/wallet_screen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -18,7 +19,38 @@ import 'controllers/payment_controller.dart';
 
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+void setupFirebaseMessagingListeners() {
+  FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+    print('📩 Foreground message received:');
+    print('Title: ${message.notification?.title}');
+    print('Body: ${message.notification?.body}');
+  });
 
+  FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+    print('🚀 Notification opened: ${message.notification?.title}');
+  });
+}
+
+Future<void> _getFCMToken() async {
+  FirebaseMessaging messaging = FirebaseMessaging.instance;
+
+  // Ask for permission (important on Android 13+ and iOS)
+  NotificationSettings settings = await messaging.requestPermission(
+    alert: true,
+    badge: true,
+    sound: true,
+  );
+
+  if (settings.authorizationStatus == AuthorizationStatus.authorized) {
+    // ✅ Get the FCM registration token
+    String? token = await messaging.getToken();
+    print('✅ FCM Token: $token');
+
+    // Optionally send this token to your backend or Supabase
+  } else {
+    print('⚠️ Notification permission not granted');
+  }
+}
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Hide status & navigation bars (immersive mode)
@@ -30,6 +62,8 @@ Future<void> main() async {
   ));
   //await NotificationService.initialize();
   await Firebase.initializeApp();
+  await _getFCMToken();
+  setupFirebaseMessagingListeners();
   await Supabase.initialize(
     url: 'https://fteuqpjrypixwlmwkixb.supabase.co',
     anonKey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ0ZXVxcGpyeXBpeHdsbXdraXhiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQxMjE3ODIsImV4cCI6MjA2OTY5Nzc4Mn0.zbERBZ7SCO-3v1uIDVdYb4P1MfOsJuoEjV-i6l-ipIQ'

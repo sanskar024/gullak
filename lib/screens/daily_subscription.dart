@@ -1155,6 +1155,29 @@ class _SubscriptionProductState extends State<SubscriptionProduct> {
                           height: 1,
                         ),
                       ),*/
+                      const SizedBox(height: 5,),
+                       Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 4, vertical: 0),
+                                decoration: BoxDecoration(
+                                  color: Colors.black,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.38),
+                                      offset: const Offset(2, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: Text(
+                                  '${widget.productvariant}',
+                                  style: GoogleFonts.outfit(
+                                    fontSize: 8,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                    letterSpacing: -0.2,
+                                  ),
+                                ),
+                              ),
                     ],
                   ),
                   const SizedBox(height: 12),

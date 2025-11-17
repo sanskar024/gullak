@@ -21,9 +21,15 @@ Future<dynamic> customModalBottomSheet(
         topRight: Radius.circular(defaultBorderRadious * 2),
       ),
     ),
-    builder: (context) => SizedBox(
-      height: height ?? MediaQuery.of(context).size.height * 0.75,
-      child: child,
-    ),
+   builder: (context) {
+  return StatefulBuilder(
+    builder: (context, setState) {
+      return SizedBox(
+        height: height ?? MediaQuery.of(context).size.height * 0.75,
+        child: child,
+      );
+    },
+  );
+},
   );
 }

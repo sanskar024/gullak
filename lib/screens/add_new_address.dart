@@ -705,10 +705,12 @@ class _AddAdressScreenState extends State<AddAdressScreen> {
                     if(widget.addressModel==null)
                       {
                         addressController.addAddressToFirestore(context);
+                        Get.back();
                       }
                     else
                       {
                         addressController.updateAddressAtIndex(widget.index??-1);
+                        Get.back();
                       }
 
                   } else {

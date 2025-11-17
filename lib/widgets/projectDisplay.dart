@@ -117,7 +117,23 @@ class _ProductCard2State extends State<ProductCard2> {
   final CartController cartcontroller=Get.find<CartController>();
   final ProductDetailsCotroller controller=Get.find<ProductDetailsCotroller>();
 
-  bool isoutofstock=false;
+
+
+  bool checkIsOutOfStock(product) {
+    final stocks = (product['stocks'] as List?) ?? [];
+    final productPrice = widget.product['price'];
+
+    // 🔍 Find the stock entry matching product['price']
+    final matchingStock = stocks.firstWhere(
+      (s) => (s as Map<String, dynamic>)['price'] == productPrice,
+      orElse: () => {},
+    );
+
+    final isOutOfStock =
+        matchingStock.isNotEmpty && (matchingStock['quantity'] ?? 0) == 0;
+
+    return isOutOfStock;
+  }
   String? deliveryMessage; 
 
   @override
@@ -259,20 +275,9 @@ class _ProductCard2State extends State<ProductCard2> {
 
                               Builder(
                                 builder: (context) {
-                                  final productPrice = widget.product['price'];
-                                  final stocks = (widget.product['stocks'] as List?) ?? [];
+                                 
 
-                                  // 🔍 Find the stock entry matching product['price']
-                                  final matchingStock = stocks.firstWhere(
-                                        (s) => (s as Map<String, dynamic>)['price'] == productPrice,
-                                    orElse: () => {},
-                                  );
-
-                                  final isOutOfStock = matchingStock.isNotEmpty &&
-                                      (matchingStock['quantity'] ?? 0) == 0;
-                                  isoutofstock=isOutOfStock;
-
-                                  if (isOutOfStock)
+                                  if (checkIsOutOfStock(widget.product))
                                   {
                                     return Text(
                                       "Out Of Stock",
@@ -436,14 +441,17 @@ class _ProductCard2State extends State<ProductCard2> {
                       ),
                     ),
 
+                  
+
                     // Right Section
                     Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         // Price + Strike Price
-            
+                        
                         // Add button (with cart check)
+                        if(!checkIsOutOfStock(widget.product))
                         Obx(() => homecontroller.isInCart(widget.product['sku'])
                             ? QuantitySelector2(
                           widget.index,
@@ -498,10 +506,20 @@ class _ProductCard2State extends State<ProductCard2> {
         if(widget.issubscription)
         InkWell(
           onTap: () {
-            Get.to(() => DailySubscription(
+            if (widget.product['stocks'].length > 1 && widget.source != 'bottomSheet') {
+                              customModalBottomSheet(
+                                        context,
+                                        isDismissible: true,
+                                        height: MediaQuery.of(context).size.height * 0.55,
+                                        child:  AddedToCartMessageScreen(product: widget.product, deliveryMessage: deliveryMessage),
+                              );
+                            }
+                            else{
+                              final variant=widget.product['default'] ??widget.product['varient'];
+                              Get.to(() => DailySubscription(
               product: widget.product,
               type: "Daily".obs,
-              productvariant: (widget.product['default'] ?? '').toString().obs,
+              productvariant: (variant).toString().obs,
               productprice: RxInt(
                 widget.product['price'] is int
                     ? widget.product['price']
@@ -513,6 +531,8 @@ class _ProductCard2State extends State<ProductCard2> {
                     : int.tryParse(widget.product['strike_price'].toString()) ?? 0,
               ),
             ));
+                            }
+            
 
           },
                   child: Container(
@@ -520,12 +540,15 @@ class _ProductCard2State extends State<ProductCard2> {
           height: 30,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: Colors.transparent, // transparent background
-            border: Border.all(
-              color: AppColors.primaryGreen, // outline color
-              width: 1.0, // outline thickness
-            ),
-            borderRadius: BorderRadius.circular(6),
+            gradient:  LinearGradient(
+                                colors: [
+                                  AppColors.primaryGreen,
+                                  AppColors.primaryGreen,
+                                ],
+                                begin: Alignment.centerRight,
+                                end: Alignment.centerLeft,
+                              ),
+                              borderRadius: BorderRadius.circular(6),
           ),
           child: const Text(
             'Subscribe',
@@ -533,7 +556,7 @@ class _ProductCard2State extends State<ProductCard2> {
               fontFamily: 'Inter',
               fontSize: 10,
               fontWeight: FontWeight.w600,
-              color: Colors.black, // or AppColors.primaryGreen for outlined style
+              color: Colors.white, // or AppColors.primaryGreen for outlined style
               letterSpacing: 0.3,
             ),
           ),
