@@ -1,3 +1,4 @@
 {
-    "idf.pythonInstallPath": "/home/akhilesh/anaconda3/bin/python"
+    "idf.pythonInstallPath": "/home/akhilesh/anaconda3/bin/python",
+    "cmake.sourceDirectory": "D:/cdrive/2025Internships/New folder/hellostores-customer-App-v1/linux"
 }

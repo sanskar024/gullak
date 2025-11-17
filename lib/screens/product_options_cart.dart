@@ -396,6 +396,7 @@ class _ProductOptionsCartState extends State<ProductOptionsCart> {
           final selectedStock = sortedStocks[selectedIdx];
           final price = selectedStock['price'] ?? widget.product['price'];
           final strikePrice = selectedStock['strike_price'];
+          print("StrikePrice::$strikePrice");
           final discountPercent = selectedStock['discount_percent'];
           selectedVariant.value=sortedVariantNames[selectedIdx];
           selectedPrice.value=sortedStocks[selectedIdx]['price'];
@@ -429,11 +430,12 @@ class _ProductOptionsCartState extends State<ProductOptionsCart> {
                           print('stock item is ${index}===>${item}');
                           var variantProduct = {...item, ...widget.product};
                           variantProduct['price']= variantProduct['total_price'];
+                          variantProduct['strike_price']=item['strike_price'];
                           variantProduct['default']= variantProduct['variant'];
                           variantProduct['sku']= item['sku'];
                           return ProductCard2( product: variantProduct,
                               index: index,
-                              issubscription: false,
+                              issubscription: widget.product['subscription_enabled'],
                               source: 'bottomSheet');
                           return ProductCard(item: item, index: index);
                         }),

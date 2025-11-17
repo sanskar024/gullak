@@ -109,6 +109,16 @@ class AddressController extends GetxController
           return;
         }
 
+
+      // Determine if this should be the default address
+      bool shouldBeDefault = isChecked || addresses.isEmpty;
+
+      // If this is to be default, make others non-default
+      if (shouldBeDefault) {
+        for (var i = 0; i < addresses.length; i++) {
+          addresses[i]['defaultaddress'] = false;
+        }
+      }
         // Build updated address Map from controllers
         Map<String, dynamic> updatedAddress = {
           'name': nameController.text,
@@ -119,6 +129,7 @@ class AddressController extends GetxController
           'pincode': pincodeController.text,
           'state': stateController.text,
           'landmark': landmarkController.text,
+          'defaultaddress':shouldBeDefault
           // add other fields if any (like defaultaddress etc.)
         };
 
@@ -128,7 +139,7 @@ class AddressController extends GetxController
         // Update Firestore document
         await docRef.update({'addresses': addresses});
 
-        print("Address updated successfully");
+        snackBarMsg("Address updated successfully");
       } else {
         print("No addresses found");
       }
@@ -189,14 +200,33 @@ class AddressController extends GetxController
 
       await paymentController.getAddressesFromFirestore();
 
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => CheckoutScreen()),
-      );
+      
     } catch (e) {
       print("Error adding address: $e");
     }
   }
+
+  Future<void> deleteAddressByIndex(int index) async {
+  final uid = FirebaseAuth.instance.currentUser!.uid;
+
+  // get document
+  final doc = await FirebaseFirestore.instance
+      .collection('address')
+      .doc(uid)
+      .get();
+
+  List<dynamic> list = doc.data()?['addresses'] ?? [];
+
+  // remove the item at that index
+  list.removeAt(index);
+
+  // update firestore
+  await FirebaseFirestore.instance
+      .collection('address')
+      .doc(uid)
+      .update({'addresses': list});
+}
+
 
 
 

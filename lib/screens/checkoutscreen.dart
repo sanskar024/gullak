@@ -1098,7 +1098,7 @@ class _ProceedToBuySection2State extends State<ProceedToBuySection2> {
                     width: 120),
                 const SizedBox(height: 16),
                 const Text(
-                  "Processing your payment...",
+                  "Processing your order",
                   style: TextStyle(fontWeight: FontWeight.w600),
                 ),
               ],
@@ -1139,7 +1139,8 @@ class _ProceedToBuySection2State extends State<ProceedToBuySection2> {
       final realorder =
           await paymentController.getOrderWithProducts(order?['id']);
 
-      // 🔹 Stop loading popup
+
+      // // 🔹 Stop loading popup
       Get.back();
 
       if (realorder != null) {
@@ -1155,13 +1156,36 @@ class _ProceedToBuySection2State extends State<ProceedToBuySection2> {
   }
 
   Future<void> _handlePaymentSuccess(PaymentSuccessResponse response) async {
-    setState(() {
-      _isLoading = true;
-    });
+    
+
+    Get.dialog(
+        Dialog(
+          backgroundColor: Colors.white,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Lottie.asset('assets/animations/shopping_cart.json',
+                    width: 120),
+                const SizedBox(height: 16),
+                const Text(
+                  "Processing your payment...",
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+          ),
+        ),
+        barrierDismissible: false,
+      );
 
     var order = await paymentController.placeOrder(context);
     var realorder = await paymentController.getOrderWithProducts(order?['id']);
 
+    Get.back();
     if (realorder != null) {
       setState(() {
         _isLoading = false;

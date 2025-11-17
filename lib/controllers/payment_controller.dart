@@ -499,7 +499,7 @@ class PaymentController extends GetxController {
       return null;
     }
   }
-
+  
   /// ✅ Get last item number from actual collection and reserve batch
   Future<int> _getAndReserveOrderItemNumbers(int count) async {
     final itemsRef = FirebaseFirestore.instance.collection('p_order_items');
@@ -535,7 +535,7 @@ class PaymentController extends GetxController {
   }
 
 
-  Future<String> _generateNextOrderId() async {
+  Future<String>  _generateNextOrderId() async {
     final ordersRef = FirebaseFirestore.instance.collection('p_orders');
 
     // Get latest order sorted by ID desc
