@@ -43,13 +43,13 @@ dependencies:
   flutter_launcher_icons: ^0.14.3
   flutter_local_notifications: ^19.5.0
   flutter_svg: ^2.0.17
-  font_awesome_flutter: ^10.12.0
+  font_awesome_flutter: ^10.7.0
   form_field_validator: ^1.1.0
   get: ^4.7.2
   google_fonts: ^6.2.1
   http: ^1.4.0
   intl: ^0.18.1
-  lottie: ^3.3.2
+  lottie: ^3.2.0
   package_info_plus: ^8.3.0
   pdf: ^3.11.3
   printing: ^5.14.2

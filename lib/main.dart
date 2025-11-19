@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cluckandegg/screens/invoice.dart';
 import 'package:cluckandegg/screens/invoice_screen.dart';
 import 'package:cluckandegg/screens/signup_screen_email.dart';
@@ -42,9 +44,26 @@ Future<void> _getFCMToken() async {
   );
 
   if (settings.authorizationStatus == AuthorizationStatus.authorized) {
+
+     if (Platform.isIOS) {
+    String? apnsToken = await messaging.getAPNSToken();
+
+    // APNs token may take a moment — wait until available
+    while (apnsToken == null) {
+      print("⏳ Waiting for APNs token...");
+      await Future.delayed(const Duration(milliseconds: 300));
+      apnsToken = await messaging.getAPNSToken();
+    }
+
+    print("📲 APNs Token: $apnsToken");
+  }
     // ✅ Get the FCM registration token
     String? token = await messaging.getToken();
     print('✅ FCM Token: $token');
+  // Optional: If you want to auto-update FCM tokens
+  FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
+    print("♻️ Token refreshed: $newToken");
+  });
 
     // Optionally send this token to your backend or Supabase
   } else {
@@ -62,7 +81,7 @@ Future<void> main() async {
   ));
   //await NotificationService.initialize();
   await Firebase.initializeApp();
-  await _getFCMToken();
+  // await _getFCMToken();
   setupFirebaseMessagingListeners();
   await Supabase.initialize(
     url: 'https://fteuqpjrypixwlmwkixb.supabase.co',
