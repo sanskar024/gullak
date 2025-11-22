@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cluckandegg/screens/invoice.dart';
 import 'package:cluckandegg/screens/invoice_screen.dart';
 import 'package:cluckandegg/screens/signup_screen_email.dart';
@@ -21,6 +23,58 @@ import 'controllers/payment_controller.dart';
 
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+<<<<<<< HEAD
+=======
+void setupFirebaseMessagingListeners() {
+  FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+    print('📩 Foreground message received:');
+    print('Title: ${message.notification?.title}');
+    print('Body: ${message.notification?.body}');
+  });
+
+  FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+    print('🚀 Notification opened: ${message.notification?.title}');
+  });
+}
+
+Future<void> _getFCMToken() async {
+  FirebaseMessaging messaging = FirebaseMessaging.instance;
+
+  // Ask for permission (important on Android 13+ and iOS)
+  NotificationSettings settings = await messaging.requestPermission(
+    alert: true,
+    badge: true,
+    sound: true,
+  );
+
+  if (settings.authorizationStatus == AuthorizationStatus.authorized) {
+
+     if (Platform.isIOS) {
+    String? apnsToken = await messaging.getAPNSToken();
+
+    // APNs token may take a moment — wait until available
+    while (apnsToken == null) {
+      print("⏳ Waiting for APNs token...");
+      await Future.delayed(const Duration(milliseconds: 300));
+      apnsToken = await messaging.getAPNSToken();
+    }
+
+    print("📲 APNs Token: $apnsToken");
+  }
+    // ✅ Get the FCM registration token
+    String? token = await messaging.getToken();
+    print('✅ FCM Token: $token');
+  // Optional: If you want to auto-update FCM tokens
+  FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
+    print("♻️ Token refreshed: $newToken");
+  });
+
+    // Optionally send this token to your backend or Supabase
+  } else {
+    print('⚠️ Notification permission not granted');
+  }
+}
+>>>>>>> c9960376f305995b9828e23b27431676837c7eb4
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
    await dotenv.load(fileName: ".env.dev");
@@ -34,7 +88,12 @@ Future<void> main() async {
   ));
   //await NotificationService.initialize();
   await Firebase.initializeApp();
+<<<<<<< HEAD
   await NotificationService.initializeNotification();
+=======
+  // await _getFCMToken();
+  setupFirebaseMessagingListeners();
+>>>>>>> c9960376f305995b9828e23b27431676837c7eb4
   await Supabase.initialize(
     url: 'https://fteuqpjrypixwlmwkixb.supabase.co',
     anonKey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ0ZXVxcGpyeXBpeHdsbXdraXhiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQxMjE3ODIsImV4cCI6MjA2OTY5Nzc4Mn0.zbERBZ7SCO-3v1uIDVdYb4P1MfOsJuoEjV-i6l-ipIQ'
