@@ -1,7 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cluckandegg/controllers/payment_controller.dart';
 import 'package:cluckandegg/screens/delete_subscription.dart';
 import 'package:cluckandegg/utils/app_colors.dart';
 import 'package:cluckandegg/utils/snackbar.dart';
+import 'package:cluckandegg/widgets/subscription_calender.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -22,6 +24,7 @@ class _MySubscriptionsState extends State<MySubscriptions> {
   bool empty = false;
 
   final appController=Get.find<AppScreenController>();
+  final paymentController=Get.find<PaymentController>();
 
   Stream<List<Map<String, dynamic>>> subscriptionStream() async* {
     final currentUser = FirebaseAuth.instance.currentUser;
@@ -110,9 +113,14 @@ class _MySubscriptionsState extends State<MySubscriptions> {
 
           return ListView.builder(
             itemCount: subs.length,
-            itemBuilder: (context, index) {
+            itemBuilder: (context, index){
               final sub = subs[index];
+              print(sub['start_timestamp']);
+              // if(paymentController.walletBalance<sub['product_price']&&sub['status']=='active'){
+              //   FirebaseFirestore.instance.collection('p_subscriptions').doc(sub['subscription_id']).update({'status':'inactive'});
+              // }
               return SubscriptionCard(
+
                 type: sub['type'] ?? '',
                 productTitle: sub['product_title'] ?? '',
                 productVariant: sub['product_variant'] ?? '',
@@ -120,6 +128,7 @@ class _MySubscriptionsState extends State<MySubscriptions> {
                 status: sub['status'] ?? '',
                 price: sub['product_price'].toString(),
                 subscriptionId: sub['subscription_id'] ?? '',
+                startDate:sub['start_timestamp'],
               );
             },
           );
@@ -408,6 +417,7 @@ class SubscriptionCard extends StatelessWidget {
   final String price;
   final String status;
   final String subscriptionId;
+  final String startDate;
   const SubscriptionCard({
     super.key,
     required this.type,
@@ -416,190 +426,198 @@ class SubscriptionCard extends StatelessWidget {
     required this.productVariant,
     required this.price,
     required this.status,
-    required this.subscriptionId
+    required this.subscriptionId,
+    required this.startDate,
   });
 
   @override
   Widget build(BuildContext context) {
     final height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;
+    
 
-    return Container(
-      width: width,
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.symmetric(
-              horizontal: width * 0.04,
-              vertical: height * 0.015,
-            ),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border.all(color: const Color(0xFFE8E8E8), width: 1),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      'Subscription ',
-                      style: GoogleFonts.inter(
-                        color: const Color(0xFF666666),
-                        fontSize: width * 0.032,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    SizedBox(width: width * 0.02),
-                    Text(
-                      type.isNotEmpty ? type.capitalizeFirst! : '—',
-                      style: GoogleFonts.inter(
-                        color: Colors.black,
-                        fontSize: width * 0.032,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-                Text(
-                  'Wallet',
-                  style: GoogleFonts.nunitoSans(
-                    color: const Color(0xFF0B9061),
-                    fontSize: width * 0.045,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-          ),
+    return GestureDetector(
+      onTap:(){
 
-          // Product Row
-          Container(
-            color: Colors.white,
-            padding: EdgeInsets.symmetric(
-              horizontal: width * 0.04,
-              vertical: height * 0.015,
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Product Image
-                Container(
-                  width: width * 0.25,
-                  height: width * 0.25,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    color: const Color(0xFFE9EBEE),
-                    image: DecorationImage(
-                      image: productImage.isNotEmpty
-                          ? NetworkImage(productImage)
-                          : const NetworkImage("https://via.placeholder.com/150"),
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                ),
-                SizedBox(width: width * 0.04),
-
-                // Product Details
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+        Get.to(SubscriptionCalender(subscriptionId: subscriptionId,initialDate:DateTime.now(),));
+      },
+      child: Container(
+        width: width,
+        margin: const EdgeInsets.symmetric(vertical: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Header
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.symmetric(
+                horizontal: width * 0.04,
+                vertical: height * 0.015,
+              ),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border.all(color: const Color(0xFFE8E8E8), width: 1),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
                     children: [
                       Text(
-                        productTitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        'Subscription ',
                         style: GoogleFonts.inter(
-                          color: const Color(0xFF191919),
-                          fontSize: width * 0.035,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      SizedBox(height: height * 0.004),
-                      Text(
-                        productVariant,
-                        style: GoogleFonts.inter(
-                          color: const Color(0xFF7F7F7F),
-                          fontSize: width * 0.030,
+                          color: const Color(0xFF666666),
+                          fontSize: width * 0.032,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
-                      SizedBox(height: height * 0.008),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '₹${price}',
-                            style: GoogleFonts.inter(
-                              color: const Color(0xFF191919),
-                              fontSize: width * 0.040,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                         /* Row(
-                            children: [
-                              Text(
-                                'MRP',
-                                style: GoogleFonts.inter(
-                                  color: const Color(0xFF666666),
-                                  fontSize: width * 0.030,
-                                ),
-                              ),
-                              SizedBox(width: width * 0.02),
-                              Text(
-                                '₹${int.tryParse(price) != null ? int.parse(price) + 10 : price}',
-                                style: GoogleFonts.inter(
-                                  color: const Color(0xFF666666),
-                                  fontSize: width * 0.030,
-                                  decoration: TextDecoration.lineThrough,
-                                ),
-                              ),
-                            ],
-                          ),*/
-                        ],
+                      SizedBox(width: width * 0.02),
+                      Text(
+                        type.isNotEmpty ? type.capitalizeFirst! : '—',
+                        style: GoogleFonts.inter(
+                          color: Colors.black,
+                          fontSize: width * 0.032,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ],
                   ),
-                ),
-              ],
+                  Text(
+                    'Wallet',
+                    style: GoogleFonts.nunitoSans(
+                      color: const Color(0xFF0B9061),
+                      fontSize: width * 0.045,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-
-          // Actions
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.symmetric(
-              horizontal: width * 0.04,
-              vertical: height * 0.015,
-            ),
-            decoration: BoxDecoration(
+      
+            // Product Row
+            Container(
               color: Colors.white,
-              border: Border.all(color: const Color(0xFFE8E8E8), width: 1),
+              padding: EdgeInsets.symmetric(
+                horizontal: width * 0.04,
+                vertical: height * 0.015,
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Product Image
+                  Container(
+                    width: width * 0.25,
+                    height: width * 0.25,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: const Color(0xFFE9EBEE),
+                      image: DecorationImage(
+                        image: productImage.isNotEmpty
+                            ? NetworkImage(productImage)
+                            : const NetworkImage("https://via.placeholder.com/150"),
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: width * 0.04),
+      
+                  // Product Details
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          productTitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.inter(
+                            color: const Color(0xFF191919),
+                            fontSize: width * 0.035,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        SizedBox(height: height * 0.004),
+                        Text(
+                          productVariant,
+                          style: GoogleFonts.inter(
+                            color: const Color(0xFF7F7F7F),
+                            fontSize: width * 0.030,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        SizedBox(height: height * 0.008),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '₹${price}',
+                              style: GoogleFonts.inter(
+                                color: const Color(0xFF191919),
+                                fontSize: width * 0.040,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                           /* Row(
+                              children: [
+                                Text(
+                                  'MRP',
+                                  style: GoogleFonts.inter(
+                                    color: const Color(0xFF666666),
+                                    fontSize: width * 0.030,
+                                  ),
+                                ),
+                                SizedBox(width: width * 0.02),
+                                Text(
+                                  '₹${int.tryParse(price) != null ? int.parse(price) + 10 : price}',
+                                  style: GoogleFonts.inter(
+                                    color: const Color(0xFF666666),
+                                    fontSize: width * 0.030,
+                                    decoration: TextDecoration.lineThrough,
+                                  ),
+                                ),
+                              ],
+                            ),*/
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-              //  _actionItem("modify", "Modify", context),
-                //_divider(),
-                _actionItem("delete", "Delete", context),
-                _divider(),
-
-                _actionItem("pause",(status=="active")?  "Pause" : "Resume", context),
-              ],
+      
+            // Actions
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.symmetric(
+                horizontal: width * 0.04,
+                vertical: height * 0.015,
+              ),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border.all(color: const Color(0xFFE8E8E8), width: 1),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                //  _actionItem("modify", "Modify", context),
+                  //_divider(),
+                  _actionItem("delete", "Delete", context),
+                  _divider(),
+      
+                  _actionItem("pause",(status=="active")?  "Pause" : "Resume", context),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
   Widget _actionItem(String path, String label, var context) {
     return InkWell(
-      onTap: () {
+      onTap: () async{
         if (label == "Pause") {
           showModalBottomSheet(
             context: context,
@@ -611,6 +629,12 @@ class SubscriptionCard extends StatelessWidget {
         if(label=="Resume")
           {
             try {
+              final snapshot=await FirebaseFirestore.instance.collection('wallets').doc(FirebaseAuth.instance.currentUser!.uid).get();
+              final balance=snapshot.data()!['balance'];
+              if(balance<int.parse(price)){
+                snackBarMsg('Wallet balance is not enough please recharge');
+                return;
+              }
                FirebaseFirestore.instance
                   .collection('p_subscriptions')
                   .doc(subscriptionId)

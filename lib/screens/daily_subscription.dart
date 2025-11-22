@@ -739,72 +739,72 @@ class _BuildDatesState extends State<BuildDates> {
 
           SizedBox(height: height * 0.02),*/
 
-          Row(
-            children: [
-              // Circle indicator
-              Container(
-                width: height * 0.015,
-                height: height * 0.015,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white,
-                  border: Border.all(color: AppColors.primaryGreen, width: 3),
-                ),
-              ),
-              SizedBox(width: width * 0.04),
+          // Row(
+          //   children: [
+          //     // Circle indicator
+          //     Container(
+          //       width: height * 0.015,
+          //       height: height * 0.015,
+          //       decoration: BoxDecoration(
+          //         shape: BoxShape.circle,
+          //         color: Colors.white,
+          //         border: Border.all(color: AppColors.primaryGreen, width: 3),
+          //       ),
+          //     ),
+          //     SizedBox(width: width * 0.04),
 
-              // Time text
-              Text(
-                'End Date',
-                style: TextStyle(
-                  color: const Color(0xFF343434),
-                  fontSize: height * 0.016,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              SizedBox(width: width * 0.04), // <-- make aligned with date field
+          //     // Time text
+          //     Text(
+          //       'End Date',
+          //       style: TextStyle(
+          //         color: const Color(0xFF343434),
+          //         fontSize: height * 0.016,
+          //         fontWeight: FontWeight.w600,
+          //       ),
+          //     ),
+          //     SizedBox(width: width * 0.04), // <-- make aligned with date field
 
-              Expanded(
-                child: TextField(
-                  controller: _enddateController,
-                  readOnly: false, // allow manual entry
-                  decoration: InputDecoration(
-                    isDense: true,
-                    hintText: "DD/MM/YYYY",
-                    hintStyle: TextStyle(
-                      fontSize: height * 0.015,
-                      color: Colors.grey,
-                    ),
-                    contentPadding: EdgeInsets.symmetric(
-                      vertical: height * 0.001,
-                      horizontal: width * 0.03,
-                    ),
-                    suffixIcon: IconButton(
-                      padding: EdgeInsets.zero,
-                      icon: const Icon(Icons.calendar_today, size: 16, color: Colors.grey),
-                      onPressed: () => _pickDate(_enddateController),
-                    ),
-                    // Normal border
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFFE8E8E8), width: 1),
-                    ),
-                    // Enabled but not focused
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFFE8E8E8), width: 1),
-                    ),
+          //     Expanded(
+          //       child: TextField(
+          //         controller: _enddateController,
+          //         readOnly: false, // allow manual entry
+          //         decoration: InputDecoration(
+          //           isDense: true,
+          //           hintText: "DD/MM/YYYY",
+          //           hintStyle: TextStyle(
+          //             fontSize: height * 0.015,
+          //             color: Colors.grey,
+          //           ),
+          //           contentPadding: EdgeInsets.symmetric(
+          //             vertical: height * 0.001,
+          //             horizontal: width * 0.03,
+          //           ),
+          //           suffixIcon: IconButton(
+          //             padding: EdgeInsets.zero,
+          //             icon: const Icon(Icons.calendar_today, size: 16, color: Colors.grey),
+          //             onPressed: () => _pickDate(_enddateController),
+          //           ),
+          //           // Normal border
+          //           border: OutlineInputBorder(
+          //             borderRadius: BorderRadius.circular(12),
+          //             borderSide: const BorderSide(color: Color(0xFFE8E8E8), width: 1),
+          //           ),
+          //           // Enabled but not focused
+          //           enabledBorder: OutlineInputBorder(
+          //             borderRadius: BorderRadius.circular(12),
+          //             borderSide: const BorderSide(color: Color(0xFFE8E8E8), width: 1),
+          //           ),
 
-                    // When focused (change color here 👇)
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide:  BorderSide(color: AppColors.primaryGreen, width: 2),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+          //           // When focused (change color here 👇)
+          //           focusedBorder: OutlineInputBorder(
+          //             borderRadius: BorderRadius.circular(12),
+          //             borderSide:  BorderSide(color: AppColors.primaryGreen, width: 2),
+          //           ),
+          //         ),
+          //       ),
+          //     ),
+          //   ],
+          // ),
         ],
       ),
     );

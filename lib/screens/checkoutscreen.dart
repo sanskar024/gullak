@@ -8,6 +8,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cluckandegg/screens/signup_screen_email.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
@@ -57,6 +58,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       selectedOption = 'Pay Online';
     }
   }
+
+  
 
   @override
   Widget build(BuildContext context) {
@@ -1212,22 +1215,25 @@ class _ProceedToBuySection2State extends State<ProceedToBuySection2> {
   }
   //rzp_live_RQdbCRwwVpL1ZG	0x4KIDNXuzt6nNqKVIonlInJ
 
-  void _openCheckout(int price) {
-    var options = {
-      'key':
-          //  'rzp_test_4TrNSHC7GEqBeY',
-          'rzp_live_RQdbCRwwVpL1ZG',
-      // Replace with your Razorpay API Key
-      'amount': price * 100, // Amount in paise (₹500)
-      'name': 'Cluck And Egg',
-      'description': 'Payment for groceries',
-    };
+  void _openCheckout(int amount) {
+    final razorpayKey = dotenv.env['ROZORPAY_KEY'];
+    final razorpayName = dotenv.env['ROZORPAY_NAME'];
+    final razorpayDescription = dotenv.env['ROZORPAY_DESCRIPTION'];
+    print(razorpayKey);
+     print(razorpayName);
+      print(razorpayDescription);
 
+    var options = {
+      'key': razorpayKey,
+      'amount': (amount * 100).toInt(), // amount in paise
+      'name': razorpayName,
+      'description': razorpayDescription,
+    };
     try {
-      _razorpay.open(options);
-    } catch (e) {
-      debugPrint('Error: $e');
-    }
+    _razorpay.open(options);
+  } catch (e) {
+    debugPrint(e.toString());
+  }
   }
 }
 

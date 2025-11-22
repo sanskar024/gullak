@@ -2,11 +2,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cluckandegg/utils/snackbar.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 
 class AddMoneyPopup2 extends StatefulWidget {
-  const AddMoneyPopup2({super.key,required this.defaultAmount});
+  const AddMoneyPopup2({super.key, required this.defaultAmount});
 
   final double defaultAmount;
 
@@ -32,15 +33,24 @@ class _AddMoneyPopup2State extends State<AddMoneyPopup2> {
   }
 
   void openCheckout(double amount) {
+    final razorpayKey = dotenv.env['ROZORPAY_KEY'];
+    final razorpayName = dotenv.env['ROZORPAY_NAME'];
+    final razorpayDescription = dotenv.env['ROZORPAY_DESCRIPTION'];
+    print(razorpayKey);
+     print(razorpayName);
+      print(razorpayDescription);
+
     var options = {
-      'key':
-    //  'rzp_test_4TrNSHC7GEqBeY',
-      'rzp_live_RQdbCRwwVpL1ZG',
+      'key': razorpayKey,
       'amount': (amount * 100).toInt(), // amount in paise
-      'name': 'Cluck And Egg Wallet',
-      'description': 'Add Money to Wallet',
+      'name': razorpayName,
+      'description': razorpayDescription,
     };
+    try {
     razorpay.open(options);
+  } catch (e) {
+    debugPrint(e.toString());
+  }
   }
 
   @override
@@ -52,7 +62,8 @@ class _AddMoneyPopup2State extends State<AddMoneyPopup2> {
   void _handlePaymentSuccess(PaymentSuccessResponse response) async {
     try {
       final uid = FirebaseAuth.instance.currentUser!.uid;
-      final walletRef = FirebaseFirestore.instance.collection('wallets').doc(uid);
+      final walletRef =
+          FirebaseFirestore.instance.collection('wallets').doc(uid);
 
       // Get current data
       final snapshot = await walletRef.get();
@@ -87,7 +98,8 @@ class _AddMoneyPopup2State extends State<AddMoneyPopup2> {
       await walletRef.set({
         'balance': currentBalance + topUpAmount!,
         'lastTransactionId': nextTransactionId,
-        'updatedAt': FieldValue.serverTimestamp(), // ✅ This is fine at root level
+        'updatedAt':
+            FieldValue.serverTimestamp(), // ✅ This is fine at root level
         'transactions': currentTransactions,
       }, SetOptions(merge: true));
 
@@ -107,23 +119,17 @@ class _AddMoneyPopup2State extends State<AddMoneyPopup2> {
     }
   }
 
-
-
-  void _handlePaymentError()
-  {
-print("Error");
+  void _handlePaymentError() {
+    print("Error");
   }
 
-  void _handleExternalWallet()
-  {
-
-  }
+  void _handleExternalWallet() {}
 
   @override
   Widget build(BuildContext context) {
     final height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;
-    _amountController.text=widget.defaultAmount.toStringAsFixed(0);
+    _amountController.text = widget.defaultAmount.toStringAsFixed(0);
 
     return Container(
       width: width,
@@ -138,7 +144,8 @@ print("Error");
       ),
       child: SingleChildScrollView(
         padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom + 20, // moves content above keyboard
+          bottom: MediaQuery.of(context).viewInsets.bottom +
+              20, // moves content above keyboard
         ),
         physics: const BouncingScrollPhysics(),
         child: Column(
@@ -167,7 +174,8 @@ print("Error");
 
             // ✅ Editable Amount Box
             Container(
-              padding: EdgeInsets.symmetric(horizontal: width * 0.04, vertical: height * 0.01),
+              padding: EdgeInsets.symmetric(
+                  horizontal: width * 0.04, vertical: height * 0.01),
               decoration: BoxDecoration(
                 border: Border.all(color: const Color(0xFF0B9061), width: 1),
                 borderRadius: BorderRadius.circular(16),
@@ -212,10 +220,13 @@ print("Error");
                       ),
                       onChanged: (value) {
                         // Allow only digits
-                        if (value.isNotEmpty && !RegExp(r'^\d+$').hasMatch(value)) {
-                          final numeric = value.replaceAll(RegExp(r'[^0-9]'), '');
+                        if (value.isNotEmpty &&
+                            !RegExp(r'^\d+$').hasMatch(value)) {
+                          final numeric =
+                              value.replaceAll(RegExp(r'[^0-9]'), '');
                           _amountController.text = numeric;
-                          _amountController.selection = TextSelection.fromPosition(
+                          _amountController.selection =
+                              TextSelection.fromPosition(
                             TextPosition(offset: numeric.length),
                           );
                         }
@@ -253,9 +264,8 @@ print("Error");
 
                   if (enteredAmount >= 500) {
                     print("✅ Entered Amount: ₹$enteredAmount");
-                    topUpAmount=enteredAmount;
+                    topUpAmount = enteredAmount;
                     openCheckout(enteredAmount);
-
                   } else {
                     snackBarMsg('Minimum amount is ₹500');
                     ScaffoldMessenger.of(context).showSnackBar(

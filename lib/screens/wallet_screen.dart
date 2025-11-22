@@ -8,6 +8,7 @@ import 'package:get/get_core/src/get_main.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 import '../utils/snackbar.dart';
 
@@ -452,15 +453,24 @@ class _AddMoneyPopup1State extends State<AddMoneyPopup1> {
   }
 
   void openCheckout(double amount) {
+    final razorpayKey = dotenv.env['ROZORPAY_KEY'];
+    final razorpayName = dotenv.env['ROZORPAY_NAME'];
+    final razorpayDescription = dotenv.env['ROZORPAY_DESCRIPTION'];
+    print(razorpayKey);
+     print(razorpayName);
+      print(razorpayDescription);
+
     var options = {
-      'key':
-     // 'rzp_test_4TrNSHC7GEqBeY',
-       'rzp_live_RQdbCRwwVpL1ZG',
+      'key': razorpayKey,
       'amount': (amount * 100).toInt(), // amount in paise
-      'name': 'Cluck And Egg Wallet',
-      'description': 'Add Money to Wallet',
+      'name': razorpayName,
+      'description': razorpayDescription,
     };
+    try {
     razorpay.open(options);
+  } catch (e) {
+    debugPrint(e.toString());
+  }
   }
 
   @override

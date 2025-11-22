@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cluckandegg/services/fcm_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
@@ -304,8 +305,8 @@ class PaymentController extends GetxController {
         "delivery_type": "delivery",
         "created_at": currentdatetime,
         "updated_at": currentdatetime,
-        "order_status": status,
-        "subStatus": substatus,
+        "order_status": status==""?'orderRecevied':status,
+        "subStatus": substatus==""?'Order Recevied':substatus,
         "deliveryman": null,
         "user": {
           "id": uid,
@@ -332,6 +333,7 @@ class PaymentController extends GetxController {
 
       // 🔹 Step 3: Create transaction
       await FirebaseFirestore.instance.collection('p_transactions').add(transactionData);
+
 
       // 🔹 Step 4: Get starting item number and reserve IDs
       int currentItemNum = await _getAndReserveOrderItemNumbers(cartcontroller.cartItems.length);
@@ -438,8 +440,8 @@ class PaymentController extends GetxController {
                 : null,
             'delivery_time_start': deliveryTimeStart,
             'delivery_time_end': deliveryTimeEnd,
-            'order_item_status': status,
-            'order_item_substatus': substatus,
+            'order_item_status': status==""?'orderRecevied':status,
+            'order_item_substatus': substatus==""?'Order Recevied':substatus,
           };
 
           await FirebaseFirestore.instance
@@ -490,6 +492,27 @@ class PaymentController extends GetxController {
       );
 
       print('✅ Order placed successfully with ID: $orderId');
+
+      // 🔹 Step 8: send notification to the admin
+    //   final adminfcmdoc = await FirebaseFirestore.instance
+    //     .collection("packed_fcmtoken")
+    //     .doc("singleton")
+    //     .get();
+    
+    // String adminToken = adminfcmdoc.data()?["token"] ?? "";
+
+    // // 🟧 PREPARE MESSAGE TEXT
+    // String message = "$name  placed an order.";
+
+    // // 🚀 CALL NOTIFICATION SERVICE
+    // if (adminToken.isNotEmpty) {
+    //   await FCMService.sendNotificationToAdmin(
+    //     token: adminToken,
+    //     orderId: orderId,
+    //     message: message,
+    //   );
+    // }
+
       return order;
     } catch (e) {
       print('Error in placeOrder: $e');
