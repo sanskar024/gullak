@@ -1,8 +1,5 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:cluckandegg/screens/my_orders_screen.dart';
 import 'package:cluckandegg/screens/order_summary_screen.dart';
 
 class PaymentSuccessScreen extends StatefulWidget {

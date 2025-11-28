@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 import 'package:cluckandegg/controllers/product_details_cotroller.dart';
 import 'package:cluckandegg/screens/home_menu.dart';
 import 'package:cluckandegg/screens/homepage.dart';
-import 'package:cluckandegg/screens/product_details_screen.dart';
 
 class ProductInfo extends StatefulWidget {
   final dynamic item;

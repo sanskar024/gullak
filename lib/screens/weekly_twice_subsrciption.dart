@@ -1,21 +1,18 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:cluckandegg/screens/homepage.dart';
 import 'package:cluckandegg/screens/product_details.dart';
 
 import 'horizontal_option_selector.dart';
 
-class WeeklyTwiceSubscription extends StatefulWidget
-{
+class WeeklyTwiceSubscription extends StatefulWidget {
   final Map<String, dynamic> product;
 
   WeeklyTwiceSubscription({required this.product});
   @override
-  State<WeeklyTwiceSubscription> createState() => _WeeklyTwiceSubscriptionState();
+  State<WeeklyTwiceSubscription> createState() =>
+      _WeeklyTwiceSubscriptionState();
 }
 
 class _WeeklyTwiceSubscriptionState extends State<WeeklyTwiceSubscription> {
@@ -23,203 +20,235 @@ class _WeeklyTwiceSubscriptionState extends State<WeeklyTwiceSubscription> {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-      return Scaffold(
-        backgroundColor: Color(	0xFFF0F0F0),
-        appBar: AppBar(
-          backgroundColor: Colors.white,
-          elevation: 0,
-          leading: IconButton(
-            icon: Icon(Icons.arrow_back, color: Colors.black, size: height * 0.03),
-            onPressed: () {
-              Get.back();
-            },
-          ),
-          title: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('Select Plan', textAlign: TextAlign.left, style: GoogleFonts.inter(
-                  color: Color.fromRGBO(25, 25, 25, 1),
-                  fontSize: height*0.022,
-                  letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                  fontWeight: FontWeight.w500,
-                  height: 1
-              ),),
-              Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: SvgPicture.asset("assets/images/home/search.svg",color: Colors.black,height: 23,),
-              )
-            ],
-          ),
-
-
+    return Scaffold(
+      backgroundColor: Color(0xFFF0F0F0),
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        leading: IconButton(
+          icon:
+              Icon(Icons.arrow_back, color: Colors.black, size: height * 0.03),
+          onPressed: () {
+            Get.back();
+          },
         ),
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Divider(thickness: 0.3,height: 1,),
-           /*  SubscriptionProduct(product: widget.product,
-               productvariant: widget.productvariant,
-               productprice: productprice, productstrikedprice: productstrikedprice,),*/
-             SizedBox(height: height*0.01,),
-          //  SubscriptionType(
-            //  height: height,
-              //width: width, product: widget.product,
-            //),
-            //SizedBox(height: height*0.01,),
-            BuildSelectDays(context,height,width),
-            SizedBox(height: height*0.01,),
-            BuildQuantity(context,height,width),
-            SizedBox(height: height*0.02,),
-            AddToCartButtonSection(
-              height: MediaQuery.of(context).size.height,
-              width: MediaQuery.of(context).size.width,
-              price: '₹${widget.product['price']}',
-              mrp:   (widget.product['strike_price']!=null) ?
-              '₹${widget.product['strike_price']}' : 'null',
-              buttonText: 'Confirm Order',
-              onTap: () {
-                // Add to cart logic here
-              },
+            Text(
+              'Select Plan',
+              textAlign: TextAlign.left,
+              style: GoogleFonts.inter(
+                  color: Color.fromRGBO(25, 25, 25, 1),
+                  fontSize: height * 0.022,
+                  letterSpacing:
+                      0 /*percentages not used in flutter. defaulting to zero*/,
+                  fontWeight: FontWeight.w500,
+                  height: 1),
             ),
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: SvgPicture.asset(
+                "assets/images/home/search.svg",
+                color: Colors.black,
+                height: 23,
+              ),
+            )
           ],
         ),
-
-      );
+      ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Divider(
+            thickness: 0.3,
+            height: 1,
+          ),
+          /*  SubscriptionProduct(product: widget.product,
+               productvariant: widget.productvariant,
+               productprice: productprice, productstrikedprice: productstrikedprice,),*/
+          SizedBox(
+            height: height * 0.01,
+          ),
+          //  SubscriptionType(
+          //  height: height,
+          //width: width, product: widget.product,
+          //),
+          //SizedBox(height: height*0.01,),
+          BuildSelectDays(context, height, width),
+          SizedBox(
+            height: height * 0.01,
+          ),
+          BuildQuantity(context, height, width),
+          SizedBox(
+            height: height * 0.02,
+          ),
+          AddToCartButtonSection(
+            height: MediaQuery.of(context).size.height,
+            width: MediaQuery.of(context).size.width,
+            price: '₹${widget.product['price']}',
+            mrp: (widget.product['strike_price'] != null)
+                ? '₹${widget.product['strike_price']}'
+                : 'null',
+            buttonText: 'Confirm Order',
+            onTap: () {
+              // Add to cart logic here
+            },
+          ),
+        ],
+      ),
+    );
   }
-  Widget BuildQuantity(context,height,width)
-  {
+
+  Widget BuildQuantity(context, height, width) {
     return Container(
       width: width,
       color: Colors.white,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14,24,14,24),
+        padding: const EdgeInsets.fromLTRB(14, 24, 14, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SectionHeader2("Select Quantity for day"),
-            SizedBox(height: height*0.02,),
+            SizedBox(
+              height: height * 0.02,
+            ),
             Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                Text('Start date', textAlign: TextAlign.left, style: TextStyle(
-                    color: Color.fromRGBO(25, 25, 25, 1),
-                    fontFamily: 'Inter',
-                    fontSize: 14,
-                    letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                    fontWeight: FontWeight.w600,
-                    height: 1
-                ),),
-                Spacer(),
-        Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: width * 0.03,
-            vertical: height * 0.01,
-          ),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: const Color.fromRGBO(232, 232, 232, 1),
-              width: 1,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                "14th July 2025",
-                style: TextStyle(
-                  color: const Color.fromRGBO(25, 25, 25, 1),
-                  fontFamily: 'DM Sans',
-                  fontSize: height * 0.015,
-                  fontWeight: FontWeight.normal,
-                  height: 1,
-                ),
-              ),
-              SizedBox(width: width * 0.025),
-              GestureDetector(
-                onTap: (){},
-                child: Text(
-                  'Edit',
+                Text(
+                  'Start date',
+                  textAlign: TextAlign.left,
                   style: TextStyle(
-                    color: const Color.fromRGBO(11, 144, 97, 1),
-                    fontFamily: 'DM Sans',
-                    fontSize: height * 0.015,
-                    fontWeight: FontWeight.normal,
-                    height: 1,
-                  ),
+                      color: Color.fromRGBO(25, 25, 25, 1),
+                      fontFamily: 'Inter',
+                      fontSize: 14,
+                      letterSpacing:
+                          0 /*percentages not used in flutter. defaulting to zero*/,
+                      fontWeight: FontWeight.w600,
+                      height: 1),
                 ),
-              ),
-            ],
-          ),
-        )
+                Spacer(),
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: width * 0.03,
+                    vertical: height * 0.01,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: const Color.fromRGBO(232, 232, 232, 1),
+                      width: 1,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        "14th July 2025",
+                        style: TextStyle(
+                          color: const Color.fromRGBO(25, 25, 25, 1),
+                          fontFamily: 'DM Sans',
+                          fontSize: height * 0.015,
+                          fontWeight: FontWeight.normal,
+                          height: 1,
+                        ),
+                      ),
+                      SizedBox(width: width * 0.025),
+                      GestureDetector(
+                        onTap: () {},
+                        child: Text(
+                          'Edit',
+                          style: TextStyle(
+                            color: const Color.fromRGBO(11, 144, 97, 1),
+                            fontFamily: 'DM Sans',
+                            fontSize: height * 0.015,
+                            fontWeight: FontWeight.normal,
+                            height: 1,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
               ],
             ),
-            SizedBox(height: height*0.01,),
+            SizedBox(
+              height: height * 0.01,
+            ),
             Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                Text('Wednesday', textAlign: TextAlign.left, style: TextStyle(
-                    color: Color.fromRGBO(25, 25, 25, 1),
-                    fontFamily: 'Inter',
-                    fontSize: 12,
-                    letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                    fontWeight: FontWeight.normal,
-                    height: 1
-                ),),
+                Text(
+                  'Wednesday',
+                  textAlign: TextAlign.left,
+                  style: TextStyle(
+                      color: Color.fromRGBO(25, 25, 25, 1),
+                      fontFamily: 'Inter',
+                      fontSize: 12,
+                      letterSpacing:
+                          0 /*percentages not used in flutter. defaulting to zero*/,
+                      fontWeight: FontWeight.normal,
+                      height: 1),
+                ),
                 Spacer(),
-                QuantitySelector(initialQuantity: 3,)
+                QuantitySelector(
+                  initialQuantity: 3,
+                )
               ],
             ),
-            SizedBox(height: height*0.01,),
+            SizedBox(
+              height: height * 0.01,
+            ),
             Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                Text('Friday', textAlign: TextAlign.left, style: TextStyle(
-                    color: Color.fromRGBO(25, 25, 25, 1),
-                    fontFamily: 'Inter',
-                    fontSize: 12,
-                    letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                    fontWeight: FontWeight.normal,
-                    height: 1
-                ),),
+                Text(
+                  'Friday',
+                  textAlign: TextAlign.left,
+                  style: TextStyle(
+                      color: Color.fromRGBO(25, 25, 25, 1),
+                      fontFamily: 'Inter',
+                      fontSize: 12,
+                      letterSpacing:
+                          0 /*percentages not used in flutter. defaulting to zero*/,
+                      fontWeight: FontWeight.normal,
+                      height: 1),
+                ),
                 Spacer(),
-                QuantitySelector( initialQuantity: 1,)
+                QuantitySelector(
+                  initialQuantity: 1,
+                )
               ],
             )
-
           ],
         ),
       ),
     );
   }
 
-  Widget  BuildSelectDays(context,height,width)
-  {
-   return Container(
+  Widget BuildSelectDays(context, height, width) {
+    return Container(
       width: width,
       color: Colors.white,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14,24,14,24),
+        padding: const EdgeInsets.fromLTRB(14, 24, 14, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SectionHeader2("Select days"),
-            SizedBox(height: height*0.02,),
-          //  HorizontalOptionSelector(
+            SizedBox(
+              height: height * 0.02,
+            ),
+            //  HorizontalOptionSelector(
             //  options: ['Su','M','Tu','W','Th','F','SA'], product: widget.product,
             //),
-
           ],
         ),
       ),
     );
   }
-
-
- 
-
 }
-
 
 class SectionHeader2 extends StatelessWidget {
   final String title;
@@ -241,8 +270,6 @@ class SectionHeader2 extends StatelessWidget {
     );
   }
 }
-
-
 
 class SubscriptionType extends StatefulWidget {
   final Map<String, dynamic> product;
@@ -277,18 +304,18 @@ class _SubscriptionTypeState extends State<SubscriptionType> {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 24, 14, 24),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             SectionHeader2("Select your Subscription type"),
             SizedBox(height: widget.height * 0.02),
             HorizontalOptionSelector(
-              options: ['Daily', 'Alternate', 'Every 3 Days', 'Week end'], product: widget.product,
+              options: ['Daily', 'Alternate', 'Every 3 Days'],
+              product: widget.product,
               type: widget.type,
               productvariant: widget.productvariant,
               productprice: widget.productprice,
-              productstrikedprice: widget.productstrikedprice, isInSubscriptionScreen: true,
-
-
+              productstrikedprice: widget.productstrikedprice,
+              isInSubscriptionScreen: true,
             ),
           ],
         ),
@@ -296,5 +323,3 @@ class _SubscriptionTypeState extends State<SubscriptionType> {
     );
   }
 }
-
-

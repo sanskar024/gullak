@@ -480,7 +480,7 @@ class SubscribeButtonWidget extends StatelessWidget {
       // 🔹 Step 5: Compute start timestamp in milliseconds (then to String)
       int startTimestampInt;
 
-      if (startdate == null || startdate.trim().isEmpty) {
+      if (startdate.trim().isEmpty) {
         // If startdate is empty → tomorrow’s date at 00:00:00
         DateTime now = DateTime.now();
         DateTime tomorrow = DateTime(now.year, now.month, now.day + 1);

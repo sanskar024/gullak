@@ -1,10 +1,7 @@
 import 'package:cluckandegg/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 import 'package:cluckandegg/screens/daily_subscription.dart';
-import 'package:cluckandegg/screens/payment_subcription.dart';
-import 'package:cluckandegg/screens/weekly_twice_subsrciption.dart';
 
 class HorizontalOptionSelector extends StatelessWidget {
   final List<String> options;

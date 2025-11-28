@@ -81,8 +81,8 @@ class AddressController extends GetxController
     final userData = await getUserDetails();
 
     if (userData != null) {
-      nameController.text=userData?['name']??"";
-   phoneController.text=userData?['mobile']??"";
+      nameController.text=userData['name']??"";
+   phoneController.text=userData['mobile']??"";
       print("👤 Name: ${userData['name']}");
       print("📧 Email: ${userData['email']}");
       print("📱 Mobile: ${userData['mobile']}");

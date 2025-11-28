@@ -2,6 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cluckandegg/screens/cart_wallet.dart';
 import 'package:cluckandegg/utils/snackbar.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:intl/intl.dart'; // Ensure this is imported
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -16,40 +18,43 @@ import '../controllers/payment_controller.dart';
 import '../utils/app_colors.dart';
 import 'CheckOutScreen.dart';
 
-class DailySubscription extends StatefulWidget
-{
+class DailySubscription extends StatefulWidget {
   final Map<String, dynamic> product;
   final RxString type;
   final RxString productvariant;
   final RxInt productprice;
   final RxInt productstrikedprice;
 
-  DailySubscription({required this.product,required this.type,
-    required this.productvariant,required this.productprice
-    ,required this.productstrikedprice});
+  DailySubscription(
+      {required this.product,
+      required this.type,
+      required this.productvariant,
+      required this.productprice,
+      required this.productstrikedprice});
   @override
   State<DailySubscription> createState() => _DailySubscriptionState();
 }
 
 class _DailySubscriptionState extends State<DailySubscription> {
-
-  var startDate="".obs;
-  var endDate="".obs;
-  var startTime="".obs;
-  var time="".obs;
-  var endTime="".obs;
+  var startDate = "".obs;
+  var endDate = "".obs;
+  var startTime = "".obs;
+  var time = "".obs;
+  var endTime = "".obs;
 
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
+    final height = MediaQuery.of(context).size.height;
+    final width = MediaQuery.of(context).size.width;
+
     return Scaffold(
       backgroundColor: const Color(0xFFF0F0F0),
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Colors.black, size: height * 0.03),
+          icon:
+              Icon(Icons.arrow_back, color: Colors.black, size: height * 0.03),
           onPressed: () {
             Get.back();
           },
@@ -70,38 +75,74 @@ class _DailySubscriptionState extends State<DailySubscription> {
           ],
         ),
       ),
-
-      // 🔹 Keep scrollable content
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Divider(thickness: 0.3, height: 1),
-          SubscriptionProduct(product: widget.product, productvariant: widget.productvariant,
-            productprice: widget.productprice,
-            productstrikedprice: widget.productstrikedprice,),
-          SizedBox(height: height * 0.01),
-          SubscriptionType(height: height, width: width, product: widget.product, type: widget.type,
-            productvariant: widget.productvariant,
-            productprice: widget.productprice,
-            productstrikedprice: widget.productstrikedprice,
+
+          // 🔹 Scrollable content
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SubscriptionProduct(
+                    product: widget.product,
+                    productvariant: widget.productvariant,
+                    productprice: widget.productprice,
+                    productstrikedprice: widget.productstrikedprice,
+                  ),
+                  SizedBox(height: height * 0.01),
+                  SubscriptionType(
+                    height: height,
+                    width: width,
+                    product: widget.product,
+                    type: widget.type,
+                    productvariant: widget.productvariant,
+                    productprice: widget.productprice,
+                    productstrikedprice: widget.productstrikedprice,
+                  ),
+                  SizedBox(height: height * 0.01),
+                  BuildDates(
+                    type: widget.type,
+                    height: height,
+                    width: width,
+                    startDate: startDate,
+                    endDate: endDate,
+                    product: widget.product,
+                    time: time,
+                    // if you extended it: type: widget.type,
+                  ),
+                  DeliveryScheduleText(
+                    productId: widget.product['uuid'],
+                    startTime: startTime,
+                    endTime: endTime,
+                  ),
+                  SizedBox(height: height * 0.02),
+                ],
+              ),
+            ),
           ),
-          SizedBox(height: height * 0.01),
-          BuildDates(height: height, width: width, startDate: startDate, endDate: endDate,
-            product: widget.product, time: time,),
-         DeliveryScheduleText( productId: widget.product['uuid'], startTime: startTime, endTime: endTime,),
-        //  SizedBox(height: height * 0.01),
-        //  BuildQuantity(context, height, width),
 
-          Spacer(),
-          DeliverySummaryWidget(product: widget.product, productprice: widget.productprice,
-            startdate: startDate, time: time,productvariant: widget.productvariant,type: widget.type, startTime: startTime, endTime: endTime,),
-
-          SizedBox(height: height * 0.05), // extra space so bottom widget not overlapped
+          // 🔹 Fixed bottom summary
+          DeliverySummaryWidget(
+            product: widget.product,
+            productprice: widget.productprice,
+            startdate: startDate,
+            time: time,
+            productvariant: widget.productvariant,
+            type: widget.type,
+            startTime: startTime,
+            endTime: endTime,
+          ),
+          SizedBox(height: height * 0.05),
         ],
       ),
+    );
+  }
 
-      // 🔹 Sticky bottom Delivery Summary
-   /*   bottomNavigationBar: Container(
+  // 🔹 Sticky bottom Delivery Summary
+  /*   bottomNavigationBar: Container(
         decoration: BoxDecoration(
           boxShadow: [
             BoxShadow(
@@ -114,10 +155,9 @@ class _DailySubscriptionState extends State<DailySubscription> {
         child: DeliverySummaryWidget(product: widget.product, productprice: widget.productprice,
           startdate: startDate, time: time,productvariant: widget.productvariant,type: widget.type,),
       ),*/
-    );
+}
 
-  }
-  /*Widget  BuildDates(context,height,width, {required double height})
+/*Widget  BuildDates(context,height,width, {required double height})
   {
     return Container(
       width: width,
@@ -136,41 +176,45 @@ class _DailySubscriptionState extends State<DailySubscription> {
       ),
     );
   }*/
-  Widget BuildQuantity(context,height,width)
-  {
-    return Container(
-      width: width,
-      color: Colors.white,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14,24,14,24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SectionHeader2("Select Quantity for day"),
-            SizedBox(height: height*0.02,),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Text('Friday', textAlign: TextAlign.left, style: TextStyle(
+Widget BuildQuantity(context, height, width) {
+  return Container(
+    width: width,
+    color: Colors.white,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(14, 24, 14, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionHeader2("Select Quantity for day"),
+          SizedBox(
+            height: height * 0.02,
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Text(
+                'Friday',
+                textAlign: TextAlign.left,
+                style: TextStyle(
                     color: Color.fromRGBO(25, 25, 25, 1),
                     fontFamily: 'Inter',
                     fontSize: 12,
-                    letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                    letterSpacing:
+                        0 /*percentages not used in flutter. defaulting to zero*/,
                     fontWeight: FontWeight.normal,
-                    height: 1
-                ),),
-                Spacer(),
-                QuantitySelector(initialQuantity: 1,)
-              ],
-            )
-
-          ],
-        ),
+                    height: 1),
+              ),
+              Spacer(),
+              QuantitySelector(
+                initialQuantity: 1,
+              )
+            ],
+          )
+        ],
       ),
-    );
-  }
+    ),
+  );
 }
-
 
 class DeliveryScheduleText extends StatelessWidget {
   final String productId;
@@ -192,7 +236,9 @@ class DeliveryScheduleText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance.collection('delivery_schedules').snapshots(),
+      stream: FirebaseFirestore.instance
+          .collection('delivery_schedules')
+          .snapshots(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting ||
             !snapshot.hasData ||
@@ -279,7 +325,8 @@ class DeliveryScheduleText extends StatelessWidget {
         // 🕐 Display formatted text
         final formattedStart = formatTime(rawStart);
         final formattedEnd = formatTime(rawEnd);
-        final message = "Delivery available from $formattedStart to $formattedEnd";
+        final message =
+            "Delivery available from $formattedStart to $formattedEnd";
 
         return Padding(
           padding: const EdgeInsets.all(12),
@@ -298,166 +345,184 @@ class DeliveryScheduleText extends StatelessWidget {
   }
 }
 
+// class CustomCalendar extends StatelessWidget {
+//   final int selectedDate;
+//   final int totalDays;
+//   final String month;
+//   final String year;
 
+//   const CustomCalendar({
+//     Key? key,
+//     required this.selectedDate,
+//     this.totalDays = 31,
+//     this.month = "July",
+//     this.year = "2025",
+//   }) : super(key: key);
 
+//   @override
+//   Widget build(BuildContext context) {
+//     double screenWidth = MediaQuery.of(context).size.width;
+//     double cellWidth =
+//         (screenWidth - 48) / 7; // 7 days in a week, 24px padding on both sides
 
+//     return Container(
+//       decoration: BoxDecoration(
+//           border: Border.all(color: Color.fromRGBO(232, 232, 232, 1)),
+//           borderRadius: BorderRadius.circular(10)),
+//       child: Column(
+//         crossAxisAlignment: CrossAxisAlignment.start,
+//         children: [
+//           const SizedBox(height: 12),
+//           Row(
+//             children: [
+//               Padding(
+//                   padding: const EdgeInsets.symmetric(horizontal: 8.0),
+//                   child: Text(
+//                     'Start date',
+//                     textAlign: TextAlign.left,
+//                     style: TextStyle(
+//                         color: Color.fromRGBO(51, 51, 51, 1),
+//                         fontFamily: 'Inter',
+//                         fontSize: 15,
+//                         letterSpacing:
+//                             0 /*percentages not used in flutter. defaulting to zero*/,
+//                         fontWeight: FontWeight.bold,
+//                         height: 1),
+//                   )),
+//               Spacer(),
+//               Padding(
+//                 padding: const EdgeInsets.only(right: 8),
+//                 child: Container(
+//                   decoration: BoxDecoration(),
+//                   padding: EdgeInsets.symmetric(horizontal: 0, vertical: 0),
+//                   child: Row(
+//                     mainAxisSize: MainAxisSize.min,
+//                     children: <Widget>[
+//                       Text(
+//                         'July 2025',
+//                         textAlign: TextAlign.left,
+//                         style: TextStyle(
+//                             color: Color.fromRGBO(25, 25, 25, 1),
+//                             fontFamily: 'DM Sans',
+//                             fontSize: 12,
+//                             letterSpacing:
+//                                 0 /*percentages not used in flutter. defaulting to zero*/,
+//                             fontWeight: FontWeight.normal,
+//                             height: 1),
+//                       ),
+//                       SizedBox(width: 12),
+//                       Container(
+//                           width: 24,
+//                           height: 24,
+//                           decoration: BoxDecoration(
+//                             borderRadius: BorderRadius.only(
+//                               topLeft: Radius.circular(4),
+//                               topRight: Radius.circular(4),
+//                               bottomLeft: Radius.circular(4),
+//                               bottomRight: Radius.circular(4),
+//                             ),
+//                             color: Color.fromRGBO(239, 239, 239, 1),
+//                           ),
+//                           child: Stack(children: <Widget>[
+//                             Positioned(
+//                                 top: 1,
+//                                 left: 2,
+//                                 child: Icon(Icons.chevron_right)),
+//                           ])),
+//                     ],
+//                   ),
+//                 ),
+//               ),
+//             ],
+//           ),
+//           const SizedBox(height: 16),
 
-class CustomCalendar extends StatelessWidget {
-  final int selectedDate;
-  final int totalDays;
-  final String month;
-  final String year;
+//           // Days of the week row
+//           Padding(
+//             padding: const EdgeInsets.symmetric(horizontal: 24.0),
+//             child: Row(
+//               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//               children: const [
+//                 Text("S",
+//                     style: TextStyle(
+//                         color: AppColors.primaryGreen,
+//                         fontWeight: FontWeight.bold)),
+//                 Text("M",
+//                     style: TextStyle(
+//                         color: AppColors.primaryGreen,
+//                         fontWeight: FontWeight.bold)),
+//                 Text("T",
+//                     style: TextStyle(
+//                         color: AppColors.primaryGreen,
+//                         fontWeight: FontWeight.bold)),
+//                 Text("W",
+//                     style: TextStyle(
+//                         color: AppColors.primaryGreen,
+//                         fontWeight: FontWeight.bold)),
+//                 Text("T",
+//                     style: TextStyle(
+//                         color: AppColors.primaryGreen,
+//                         fontWeight: FontWeight.bold)),
+//                 Text("F",
+//                     style: TextStyle(
+//                         color: AppColors.primaryGreen,
+//                         fontWeight: FontWeight.bold)),
+//                 Text("S",
+//                     style: TextStyle(
+//                         color: AppColors.primaryGreen,
+//                         fontWeight: FontWeight.bold)),
+//               ],
+//             ),
+//           ),
 
-  const CustomCalendar({
-    Key? key,
-    required this.selectedDate,
-    this.totalDays = 31,
-    this.month = "July",
-    this.year = "2025",
-  }) : super(key: key);
+//           const SizedBox(height: 16),
 
-  @override
-  Widget build(BuildContext context) {
-    double screenWidth = MediaQuery.of(context).size.width;
-    double cellWidth = (screenWidth - 48) / 7; // 7 days in a week, 24px padding on both sides
+//           // Calendar Grid
+//           Padding(
+//             padding: const EdgeInsets.symmetric(horizontal: 6.0),
+//             child: Wrap(
+//               spacing: 1,
+//               runSpacing: 16,
+//               children: List.generate(totalDays, (index) {
+//                 int date = index + 1;
+//                 bool isSelected = date == selectedDate;
+//                 bool isCompleted = date < selectedDate;
 
-    return Container(
-      decoration: BoxDecoration(
-        border : Border.all(color:  Color.fromRGBO(232, 232, 232, 1)),
-        borderRadius: BorderRadius.circular(10)
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                child: Text('Start date', textAlign: TextAlign.left, style: TextStyle(
-                    color: Color.fromRGBO(51, 51, 51, 1),
-                    fontFamily: 'Inter',
-                    fontSize: 15,
-                    letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                    fontWeight: FontWeight.bold,
-                    height: 1
-                ),)
-              ),
-              Spacer(),
-              Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: Container(
-                  decoration: BoxDecoration(
+//                 return Container(
+//                   width: cellWidth,
+//                   alignment: Alignment.center,
+//                   decoration: BoxDecoration(
+//                     color: isSelected
+//                         ? AppColors.primaryGreen
+//                         : Colors.transparent,
+//                     borderRadius: BorderRadius.circular(4),
+//                   ),
+//                   padding: const EdgeInsets.symmetric(vertical: 8),
+//                   child: Text(
+//                     date.toString(),
+//                     style: TextStyle(
+//                       fontSize: 12,
+//                       fontFamily: isSelected ? 'DM Sans' : 'Inter',
+//                       fontWeight: FontWeight.normal,
+//                       height: 1,
+//                       color: isSelected
+//                           ? const Color(0xFFF9F9F9)
+//                           : isCompleted
+//                               ? Color.fromRGBO(178, 178, 178, 1)
+//                               : const Color(0xFF333333), // default
+//                     ),
+//                   ),
+//                 );
+//               }),
+//             ),
+//           ),
 
-                  ),
-                  padding: EdgeInsets.symmetric(horizontal: 0, vertical: 0),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-
-                    children: <Widget>[
-                      Text('July 2025', textAlign: TextAlign.left, style: TextStyle(
-                          color: Color.fromRGBO(25, 25, 25, 1),
-                          fontFamily: 'DM Sans',
-                          fontSize: 12,
-                          letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                          fontWeight: FontWeight.normal,
-                          height: 1
-                      ),), SizedBox(width : 12),
-                      Container(
-                          width: 24,
-                          height: 24,
-                          decoration: BoxDecoration(
-                            borderRadius : BorderRadius.only(
-                              topLeft: Radius.circular(4),
-                              topRight: Radius.circular(4),
-                              bottomLeft: Radius.circular(4),
-                              bottomRight: Radius.circular(4),
-                            ),
-                            color : Color.fromRGBO(239, 239, 239, 1),
-                          ),
-                          child: Stack(
-                              children: <Widget>[
-                                Positioned(
-                                    top: 1,
-                                    left: 2,
-                                    child: Icon(Icons.chevron_right)
-                                ),
-                              ]
-                          )
-                      ),
-
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-
-          // Days of the week row
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: const [
-                Text("S", style: TextStyle(color: AppColors.primaryGreen, fontWeight: FontWeight.bold)),
-                Text("M", style: TextStyle(color: AppColors.primaryGreen, fontWeight: FontWeight.bold)),
-                Text("T", style: TextStyle(color: AppColors.primaryGreen, fontWeight: FontWeight.bold)),
-                Text("W", style: TextStyle(color: AppColors.primaryGreen, fontWeight: FontWeight.bold)),
-                Text("T", style: TextStyle(color: AppColors.primaryGreen, fontWeight: FontWeight.bold)),
-                Text("F", style: TextStyle(color: AppColors.primaryGreen, fontWeight: FontWeight.bold)),
-                Text("S", style: TextStyle(color: AppColors.primaryGreen, fontWeight: FontWeight.bold)),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 16),
-
-          // Calendar Grid
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6.0),
-            child: Wrap(
-              spacing: 1,
-              runSpacing: 16,
-              children: List.generate(totalDays, (index) {
-                int date = index + 1;
-                bool isSelected = date == selectedDate;
-                bool isCompleted = date < selectedDate;
-
-                return Container(
-                  width: cellWidth,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: isSelected ? AppColors.primaryGreen : Colors.transparent,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Text(
-                    date.toString(),
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontFamily: isSelected ? 'DM Sans' : 'Inter',
-                      fontWeight: FontWeight.normal,
-                      height: 1,
-                      color: isSelected
-                          ? const Color(0xFFF9F9F9)
-                          : isCompleted
-                          ?   Color.fromRGBO(178, 178, 178, 1)
-                          : const Color(0xFF333333), // default
-                    ),
-                  ),
-                );
-              }),
-            ),
-          ),
-
-
-          const SizedBox(height: 24),
-        ],
-      ),
-    );
-  }
-}
+//           const SizedBox(height: 24),
+//         ],
+//       ),
+//     );
+//   }
+// }
 
 class BuildDates extends StatefulWidget {
   final double height;
@@ -465,10 +530,19 @@ class BuildDates extends StatefulWidget {
   final RxString startDate;
   final RxString time;
   final RxString endDate;
+  final RxString type; // 🟢 Add this
   final Map<String, dynamic> product;
 
-  const BuildDates({super.key, required this.height, required this.width
-    ,required this.startDate,required this.time, required this.endDate,required this.product});
+  const BuildDates({
+    super.key,
+    required this.height,
+    required this.width,
+    required this.startDate,
+    required this.time,
+    required this.endDate,
+    required this.type, // 🟢 Add this
+    required this.product,
+  });
 
   @override
   State<BuildDates> createState() => _BuildDatesState();
@@ -477,12 +551,28 @@ class BuildDates extends StatefulWidget {
 class _BuildDatesState extends State<BuildDates> {
   final TextEditingController _dateController = TextEditingController();
   final TextEditingController _timeController = TextEditingController();
-  final TextEditingController _enddateController = TextEditingController();
+  // final TextEditingController _enddateController = TextEditingController();
 
   Future<void> _pickDate(TextEditingController controller) async {
+    // 1) Decide which initial date to use
+    DateTime initialDate;
+
+    if (widget.startDate.value.isNotEmpty) {
+      // Use already selected start date as initial date
+      try {
+        initialDate = DateFormat('dd/MM/yyyy').parse(widget.startDate.value);
+      } catch (_) {
+        // If parsing fails, fall back to tomorrow
+        initialDate = DateTime.now().add(Duration(days: 1));
+      }
+    } else {
+      // No date chosen yet → use tomorrow
+      initialDate = DateTime.now().add(Duration(days: 1));
+    }
+
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: DateTime.now().add(Duration(days: 1)), // Start from tomorrow
+      initialDate: initialDate,
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
       selectableDayPredicate: (DateTime date) {
@@ -490,23 +580,22 @@ class _BuildDatesState extends State<BuildDates> {
         final today = DateTime.now();
         final todayDate = DateTime(today.year, today.month, today.day);
         final checkDate = DateTime(date.year, date.month, date.day);
-
         return checkDate.isAfter(todayDate);
       },
       builder: (BuildContext context, Widget? child) {
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: ColorScheme.light(
-              primary: AppColors.primaryGreen, // header background & selected day
-              onPrimary: Colors.white,          // text on selected day
-              onSurface: Colors.black87,        // text color
+              primary: AppColors.primaryGreen,
+              onPrimary: Colors.white,
+              onSurface: Colors.black87,
             ),
             textButtonTheme: TextButtonThemeData(
               style: TextButton.styleFrom(
-                foregroundColor: AppColors.primaryGreen, // button text color
+                foregroundColor: AppColors.primaryGreen,
               ),
             ),
-            dialogBackgroundColor: Colors.white,
+            dialogTheme: DialogThemeData(backgroundColor: Colors.white),
           ),
           child: Container(
             decoration: BoxDecoration(
@@ -529,7 +618,6 @@ class _BuildDatesState extends State<BuildDates> {
     }
   }
 
-
   Future<void> _pickTime() async {
     final TimeOfDay? picked = await showTimePicker(
       context: context,
@@ -539,8 +627,8 @@ class _BuildDatesState extends State<BuildDates> {
           data: Theme.of(context).copyWith(
             colorScheme: ColorScheme.light(
               primary: AppColors.primaryGreen, // selected hour/minute color
-              onPrimary: Colors.white,          // text on selected segment
-              onSurface: Colors.black87,        // normal text color
+              onPrimary: Colors.white, // text on selected segment
+              onSurface: Colors.black87, // normal text color
             ),
             timePickerTheme: TimePickerThemeData(
               backgroundColor: Colors.white,
@@ -571,13 +659,13 @@ class _BuildDatesState extends State<BuildDates> {
     if (picked != null) {
       setState(() {
         final now = DateTime.now();
-        final dt = DateTime(now.year, now.month, now.day, picked.hour, picked.minute);
+        final dt =
+            DateTime(now.year, now.month, now.day, picked.hour, picked.minute);
         _timeController.text = DateFormat('hh:mm a').format(dt);
-        widget.time.value= DateFormat('hh:mm a').format(dt);
+        widget.time.value = DateFormat('hh:mm a').format(dt);
       });
     }
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -644,24 +732,28 @@ class _BuildDatesState extends State<BuildDates> {
                     ),
                     suffixIcon: IconButton(
                       padding: EdgeInsets.zero,
-                      icon: const Icon(Icons.calendar_today, size: 16, color: Colors.grey),
+                      icon: const Icon(Icons.calendar_today,
+                          size: 16, color: Colors.grey),
                       onPressed: () => _pickDate(_dateController),
                     ),
                     // Normal border
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFFE8E8E8), width: 1),
+                      borderSide:
+                          const BorderSide(color: Color(0xFFE8E8E8), width: 1),
                     ),
                     // Enabled but not focused
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFFE8E8E8), width: 1),
+                      borderSide:
+                          const BorderSide(color: Color(0xFFE8E8E8), width: 1),
                     ),
 
                     // When focused (change color here 👇)
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide:  BorderSide(color: AppColors.primaryGreen, width: 2),
+                      borderSide:
+                          BorderSide(color: AppColors.primaryGreen, width: 2),
                     ),
                   ),
                 ),
@@ -670,7 +762,30 @@ class _BuildDatesState extends State<BuildDates> {
           ),
           SizedBox(height: height * 0.02),
 
-        /*  Row(
+          Obx(() {
+            // 1. Parse the start date string to DateTime
+            DateTime? startDt;
+            try {
+              // Assuming format "dd/MM/yyyy" from your _pickDate logic
+              if (widget.startDate.value.isNotEmpty) {
+                startDt =
+                    DateFormat('dd/MM/yyyy').parse(widget.startDate.value);
+              }
+            } catch (e) {
+              print("Date parse error: $e");
+            }
+
+            // 2. Determine which month to show (Start date month OR Current month)
+            DateTime displayMonth = startDt ?? DateTime.now();
+
+            return CustomCalendar(
+              focusedMonth: displayMonth,
+              startDate: startDt,
+              subscriptionType: widget.type.value,
+            );
+          }),
+
+          /*  Row(
             children: [
               // Circle indicator
               Container(
@@ -812,7 +927,6 @@ class _BuildDatesState extends State<BuildDates> {
 }
 
 class DeliverySummaryWidget extends StatelessWidget {
-
   final RxString startdate;
   final RxString time;
   final Map<String, dynamic> product;
@@ -822,9 +936,16 @@ class DeliverySummaryWidget extends StatelessWidget {
   final RxString startTime;
   final RxString endTime;
 
-  const DeliverySummaryWidget({super.key,required this.product,required this.productprice,
-  required this.startdate,required this.time,required this.type,required this.productvariant,
-  required this.startTime,required this.endTime});
+  const DeliverySummaryWidget(
+      {super.key,
+      required this.product,
+      required this.productprice,
+      required this.startdate,
+      required this.time,
+      required this.type,
+      required this.productvariant,
+      required this.startTime,
+      required this.endTime});
 
   @override
   Widget build(BuildContext context) {
@@ -864,7 +985,8 @@ class DeliverySummaryWidget extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: const Color(0xFF0B9061), width: 1),
+                    border:
+                        Border.all(color: const Color(0xFF0B9061), width: 1),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withOpacity(0.18),
@@ -892,7 +1014,7 @@ class DeliverySummaryWidget extends StatelessWidget {
                     String addressText = "Select a delivery address";
                     if (address != null) {
                       addressText =
-                      '${address.addresstype ?? "Home"}, ${address.houseNo ?? ""}, ${address.street ?? ""}, ${address.landmark ?? ""}, ${address.city ?? ""}, ${address.state ?? ""} ${address.pincode ?? ""}, India';
+                          '${address.addresstype ?? "Home"}, ${address.houseNo ?? ""}, ${address.street ?? ""}, ${address.landmark ?? ""}, ${address.city ?? ""}, ${address.state ?? ""} ${address.pincode ?? ""}, India';
                     }
 
                     return Column(
@@ -938,7 +1060,6 @@ class DeliverySummaryWidget extends StatelessWidget {
                     );
                   }),
                 ),
-
               ],
             ),
           ),
@@ -960,7 +1081,7 @@ class DeliverySummaryWidget extends StatelessWidget {
                   children: [
                     Text(
                       '₹${productprice}',
-                    //  product['price'].toString(),
+                      //  product['price'].toString(),
                       style: GoogleFonts.inter(
                         color: Colors.white,
                         fontSize: width * 0.045,
@@ -972,20 +1093,21 @@ class DeliverySummaryWidget extends StatelessWidget {
 
                 // Subscribe Info
                 InkWell(
-                  onTap: ()
-                  {
-                    if(FirebaseAuth.instance.currentUser==null)
-                      {
-                        snackBarMsg("Please Signup or Login to Continue");
-                      }
-                    else
-                      {
-                        Get.to(()=>CartWallet(startdate: startdate, time: time,
-                          type: type,productvariant: productvariant,product: product,productprice: productprice,
-                          startTime: startTime,endTime: endTime,
-                        ));
-                      }
-
+                  onTap: () {
+                    if (FirebaseAuth.instance.currentUser == null) {
+                      snackBarMsg("Please Signup or Login to Continue");
+                    } else {
+                      Get.to(() => CartWallet(
+                            startdate: startdate,
+                            time: time,
+                            type: type,
+                            productvariant: productvariant,
+                            product: product,
+                            productprice: productprice,
+                            startTime: startTime,
+                            endTime: endTime,
+                          ));
+                    }
                   },
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
@@ -998,9 +1120,8 @@ class DeliverySummaryWidget extends StatelessWidget {
                           fontWeight: FontWeight.w500,
                         ),
                       ),
-
                       Obx(
-                          ()=> Text(
+                        () => Text(
                           'From ${formatStartDate(startdate.value)}',
                           style: GoogleFonts.inter(
                             color: Colors.white,
@@ -1019,6 +1140,7 @@ class DeliverySummaryWidget extends StatelessWidget {
       ),
     );
   }
+
   String formatStartDate(String startDate) {
     DateTime date;
 
@@ -1035,15 +1157,18 @@ class DeliverySummaryWidget extends StatelessWidget {
     return formatted;
   }
 }
+
 class SubscriptionProduct extends StatefulWidget {
   final Map<String, dynamic> product;
   final RxString productvariant;
   final RxInt productprice;
   final RxInt productstrikedprice;
 
-  SubscriptionProduct({required this.product,required this.productvariant,
-    required this.productprice,
-    required this.productstrikedprice});
+  SubscriptionProduct(
+      {required this.product,
+      required this.productvariant,
+      required this.productprice,
+      required this.productstrikedprice});
 
   @override
   State<SubscriptionProduct> createState() => _SubscriptionProductState();
@@ -1094,31 +1219,33 @@ class _SubscriptionProductState extends State<SubscriptionProduct> {
                 ),
 
                 // Discount badge
-                (widget.product['discount_percent']!=null && widget.product['discount_percent']>=1 ) ?
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  child: Container(
-                    padding:
-                    const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                    decoration: const BoxDecoration(
-                      color: Colors.green,
-                      borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(12),
-                      ),
-                    ),
-                    child: Text(
-                      '${widget.product['discount_percent']}%\nOFF',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: height * 0.01,
-                        fontWeight: FontWeight.bold,
-                        height: 1.2,
-                      ),
-                    ),
-                  ),
-                ): SizedBox.shrink()
+                (widget.product['discount_percent'] != null &&
+                        widget.product['discount_percent'] >= 1)
+                    ? Positioned(
+                        top: 0,
+                        left: 0,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 4),
+                          decoration: const BoxDecoration(
+                            color: Colors.green,
+                            borderRadius: BorderRadius.only(
+                              topLeft: Radius.circular(12),
+                            ),
+                          ),
+                          child: Text(
+                            '${widget.product['discount_percent']}%\nOFF',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: height * 0.01,
+                              fontWeight: FontWeight.bold,
+                              height: 1.2,
+                            ),
+                          ),
+                        ),
+                      )
+                    : SizedBox.shrink()
               ],
             ),
 
@@ -1155,36 +1282,38 @@ class _SubscriptionProductState extends State<SubscriptionProduct> {
                           height: 1,
                         ),
                       ),*/
-                      const SizedBox(height: 5,),
-                       Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 4, vertical: 0),
-                                decoration: BoxDecoration(
-                                  color: Colors.black,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withOpacity(0.38),
-                                      offset: const Offset(2, 2),
-                                    ),
-                                  ],
-                                ),
-                                child: Text(
-                                  '${widget.productvariant}',
-                                  style: GoogleFonts.outfit(
-                                    fontSize: 8,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white,
-                                    letterSpacing: -0.2,
-                                  ),
-                                ),
-                              ),
+                      const SizedBox(
+                        height: 5,
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 4, vertical: 0),
+                        decoration: BoxDecoration(
+                          color: Colors.black,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.38),
+                              offset: const Offset(2, 2),
+                            ),
+                          ],
+                        ),
+                        child: Text(
+                          '${widget.productvariant}',
+                          style: GoogleFonts.outfit(
+                            fontSize: 8,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                            letterSpacing: -0.2,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 12),
 
                   // Price
                   Text(
-                    '₹${widget.productprice ??' '}/pack',
+                    '₹${widget.productprice ?? ' '}/pack',
                     style: TextStyle(
                       color: const Color.fromRGBO(25, 25, 25, 1),
                       fontFamily: 'Inter',
@@ -1195,34 +1324,35 @@ class _SubscriptionProductState extends State<SubscriptionProduct> {
                   ),
                   const SizedBox(height: 4),
 
-                  (widget.product['strike_price']!=null && widget.product['strike_price']>=1 ) ?
-                  Row(
-                    children: [
-                      Text(
-                        'Mrp',
-                        style: TextStyle(
-                          color: const Color.fromRGBO(102, 102, 102, 1),
-                          fontFamily: 'Inter',
-                          fontSize: width * 0.03,
-                          fontWeight: FontWeight.normal,
-                          height: 1,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        '₹${widget.productstrikedprice}',
-                        style: TextStyle(
-                          color: const Color.fromRGBO(102, 102, 102, 1),
-                          fontFamily: 'Inter',
-                          fontSize: width * 0.03,
-                          decoration: TextDecoration.lineThrough,
-                          fontWeight: FontWeight.normal,
-                          height: 1.5,
-                        ),
-                      ),
-                    ],
-                  ):
-                  SizedBox.shrink()
+                  (widget.product['strike_price'] != null &&
+                          widget.product['strike_price'] >= 1)
+                      ? Row(
+                          children: [
+                            Text(
+                              'Mrp',
+                              style: TextStyle(
+                                color: const Color.fromRGBO(102, 102, 102, 1),
+                                fontFamily: 'Inter',
+                                fontSize: width * 0.03,
+                                fontWeight: FontWeight.normal,
+                                height: 1,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              '₹${widget.productstrikedprice}',
+                              style: TextStyle(
+                                color: const Color.fromRGBO(102, 102, 102, 1),
+                                fontFamily: 'Inter',
+                                fontSize: width * 0.03,
+                                decoration: TextDecoration.lineThrough,
+                                fontWeight: FontWeight.normal,
+                                height: 1.5,
+                              ),
+                            ),
+                          ],
+                        )
+                      : SizedBox.shrink()
                 ],
               ),
             )
@@ -1233,3 +1363,157 @@ class _SubscriptionProductState extends State<SubscriptionProduct> {
   }
 }
 
+class CustomCalendar extends StatelessWidget {
+  final DateTime focusedMonth;
+  final DateTime? startDate;
+  final String subscriptionType;
+
+  const CustomCalendar({
+    Key? key,
+    required this.focusedMonth,
+    this.startDate,
+    required this.subscriptionType,
+  }) : super(key: key);
+
+  // 🔹 Helper to determine if a specific day should be highlighted
+  bool _shouldHighlight(DateTime date) {
+    if (startDate == null) return false;
+
+    final justDate = DateTime(date.year, date.month, date.day);
+    final justStart =
+        DateTime(startDate!.year, startDate!.month, startDate!.day);
+
+    // Do not highlight dates before the start date
+    if (justDate.isBefore(justStart)) return false;
+
+    final type = subscriptionType.toLowerCase();
+
+    // 1) Daily – highlight every day from start date
+    if (type.contains('daily')) {
+      return true;
+    }
+
+    // 2) Every 2 days – 0, 2, 4, 6...
+    if (type.contains('every 2') ||
+        type.contains('2 days') ||
+        type.contains('alternate')) {
+      final diff = justDate.difference(justStart).inDays;
+      return diff % 2 == 0;
+    }
+
+    // 3) Every 3 days – 0, 3, 6, 9...
+    if (type.contains('every 3') || type.contains('3 days')) {
+      final diff = justDate.difference(justStart).inDays;
+      return diff % 3 == 0;
+    }
+
+    // No match: no highlight
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final int daysInMonth =
+        DateTime(focusedMonth.year, focusedMonth.month + 1, 0).day;
+    final int firstWeekdayOfMonth =
+        DateTime(focusedMonth.year, focusedMonth.month, 1).weekday;
+
+    // Adjust so Sunday is 0 or 7 based on your preference, standardizing on Mon=1
+    final int leadingEmptySlots = (firstWeekdayOfMonth % 7);
+
+    double screenWidth = MediaQuery.of(context).size.width;
+    double cellWidth = (screenWidth - 48) / 7;
+
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: const Color.fromRGBO(232, 232, 232, 1)),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        children: [
+          const SizedBox(height: 12),
+          // Header: Month Year
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Delivery Schedule',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                ),
+                Text(
+                  DateFormat('MMMM yyyy').format(focusedMonth),
+                  style: TextStyle(
+                    color: const Color.fromRGBO(25, 25, 25, 1),
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // Days of week header
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: ["S", "M", "T", "W", "T", "F", "S"]
+                .map((day) => SizedBox(
+                      width: cellWidth,
+                      child: Center(
+                        child: Text(day,
+                            style: const TextStyle(
+                                color:
+                                    Color(0xFF0B9061), // AppColors.primaryGreen
+                                fontWeight: FontWeight.bold)),
+                      ),
+                    ))
+                .toList(),
+          ),
+          const SizedBox(height: 8),
+
+          // Calendar Grid
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6.0),
+            child: Wrap(
+              children: [
+                // Empty slots for previous month
+                ...List.generate(leadingEmptySlots,
+                    (index) => Container(width: cellWidth, height: 40)),
+
+                // Days of the current month
+                ...List.generate(daysInMonth, (index) {
+                  DateTime date = DateTime(
+                      focusedMonth.year, focusedMonth.month, index + 1);
+                  bool isHighlighted = _shouldHighlight(date);
+
+                  return Container(
+                    width: cellWidth,
+                    height: 40,
+                    alignment: Alignment.center,
+                    margin: const EdgeInsets.only(bottom: 4),
+                    decoration: BoxDecoration(
+                      color: isHighlighted
+                          ? const Color(0xFF0B9061)
+                          : Colors.transparent,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Text(
+                      "${index + 1}",
+                      style: TextStyle(
+                        color: isHighlighted ? Colors.white : Colors.black87,
+                        fontWeight:
+                            isHighlighted ? FontWeight.bold : FontWeight.normal,
+                      ),
+                    ),
+                  );
+                }),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
+      ),
+    );
+  }
+}

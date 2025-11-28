@@ -36,7 +36,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   final cartController = Get.find<CartController>();
   bool firsttime = true;
   final paymentController = Get.find<PaymentController>();
-  
 
   @override
   initState() {
@@ -58,8 +57,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       selectedOption = 'Pay Online';
     }
   }
-
-  
 
   @override
   Widget build(BuildContext context) {
@@ -1122,7 +1119,7 @@ class _ProceedToBuySection2State extends State<ProceedToBuySection2> {
           throw Exception("Wallet not found.");
         }
 
-        final data = snapshot.data() as Map<String, dynamic>?;
+        final data = snapshot.data();
         final currentBalance = (data?['balance'] ?? 0).toDouble();
 
         if (currentBalance < finalPrice) {
@@ -1143,7 +1140,6 @@ class _ProceedToBuySection2State extends State<ProceedToBuySection2> {
       final realorder =
           await paymentController.getOrderWithProducts(order?['id']);
 
-
       // // 🔹 Stop loading popup
       Get.back();
 
@@ -1160,31 +1156,27 @@ class _ProceedToBuySection2State extends State<ProceedToBuySection2> {
   }
 
   Future<void> _handlePaymentSuccess(PaymentSuccessResponse response) async {
-    
-
     Get.dialog(
-        Dialog(
-          backgroundColor: Colors.white,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Lottie.asset('assets/animations/shopping_cart.json',
-                    width: 120),
-                const SizedBox(height: 16),
-                const Text(
-                  "Processing your payment...",
-                  style: TextStyle(fontWeight: FontWeight.w600),
-                ),
-              ],
-            ),
+      Dialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Lottie.asset('assets/animations/shopping_cart.json', width: 120),
+              const SizedBox(height: 16),
+              const Text(
+                "Processing your payment...",
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ],
           ),
         ),
-        barrierDismissible: false,
-      );
+      ),
+      barrierDismissible: false,
+    );
 
     var order = await paymentController.placeOrder(context);
     var realorder = await paymentController.getOrderWithProducts(order?['id']);
@@ -1220,8 +1212,8 @@ class _ProceedToBuySection2State extends State<ProceedToBuySection2> {
     final razorpayName = dotenv.env['ROZORPAY_NAME'];
     final razorpayDescription = dotenv.env['ROZORPAY_DESCRIPTION'];
     print(razorpayKey);
-     print(razorpayName);
-      print(razorpayDescription);
+    print(razorpayName);
+    print(razorpayDescription);
 
     var options = {
       'key': razorpayKey,
@@ -1230,10 +1222,10 @@ class _ProceedToBuySection2State extends State<ProceedToBuySection2> {
       'description': razorpayDescription,
     };
     try {
-    _razorpay.open(options);
-  } catch (e) {
-    debugPrint(e.toString());
-  }
+      _razorpay.open(options);
+    } catch (e) {
+      debugPrint(e.toString());
+    }
   }
 }
 
@@ -1539,7 +1531,7 @@ void showBottomPopup(BuildContext context, var height, var width) {
                                   mainAxisAlignment: MainAxisAlignment.start,
                                   children: [
                                     Text(
-                                      address?.name ?? " ",
+                                      address.name ?? " ",
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
                                           color: Color.fromRGBO(25, 25, 25, 1),
@@ -1559,7 +1551,7 @@ void showBottomPopup(BuildContext context, var height, var width) {
                                       child: Padding(
                                         padding: const EdgeInsets.all(8.0),
                                         child: Text(
-                                          address?.addresstype ?? "Home",
+                                          address.addresstype ?? "Home",
                                           textAlign: TextAlign.center,
                                           style: TextStyle(
                                               color:
@@ -1614,7 +1606,8 @@ void showBottomPopup(BuildContext context, var height, var width) {
                               mainAxisAlignment: MainAxisAlignment.start,
                               children: [
                                 Text(
-                                  '${address?.houseNo ?? " "} ,${address?.street ?? " "}, ${address?.landmark ?? ' '} ,${address?.city ?? " "},\n${address?.state ?? " "} ,${address?.pincode ?? " "} ,India, ',
+                                  overflow: TextOverflow.clip,
+                                  '${address.houseNo ?? " "} ,${address.street ?? " "}, ${address.landmark ?? ' '} ,${address.city ?? " "},\n${address.state ?? " "} ,${address.pincode ?? " "} ,India, ',
                                   textAlign: TextAlign.left,
                                   style: TextStyle(
                                       color: Color.fromRGBO(76, 76, 76, 1),
@@ -1634,7 +1627,7 @@ void showBottomPopup(BuildContext context, var height, var width) {
                               mainAxisAlignment: MainAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Phone number  : ${address?.phone ?? " "} ',
+                                  'Phone number  : ${address.phone ?? " "} ',
                                   textAlign: TextAlign.left,
                                   style: TextStyle(
                                       color: Color.fromRGBO(76, 76, 76, 1),

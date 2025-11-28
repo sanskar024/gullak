@@ -1,10 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cluckandegg/controllers/address_controller.dart';
-import 'package:cluckandegg/main.dart';
 import 'package:cluckandegg/models/address_model.dart';
 import 'package:cluckandegg/screens/add_new_address.dart';
 import 'package:cluckandegg/screens/login_screen3.dart';
-import 'package:cluckandegg/screens/my_orders_screen.dart';
 import 'package:cluckandegg/screens/signup_screen_email.dart';
 import 'package:cluckandegg/screens/wallet_screen.dart';
 import 'package:cluckandegg/utils/app_colors.dart';
@@ -13,14 +11,12 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'home_menu.dart';
-import 'mysubscriptions.dart';
 
 class ProfileScreen extends StatefulWidget {
   @override

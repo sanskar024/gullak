@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../main.dart';
-import '../widgets/category_product_widget.dart';
 import '../widgets/custom_dropdown.dart';
 import '../widgets/price_filter_overlay_widget.dart';
 

@@ -526,7 +526,7 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
             onTap: () {
               categoryController.toggleSearch();
               appcontroller.passedIndex.value=index;
-              print('check===> ${productDetails?.title}');
+              print('check===> ${productDetails.title}');
               appcontroller.selCategoryKey.value=category_id;
               setState(() {
 
@@ -567,11 +567,9 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
                   ),
                   SizedBox(height: height * 0.007),
                   Text(
-                    title != null
-                        ? (title.length > 8
+                    (title.length > 8
                         ? '${title.substring(0, 8)}...'
-                        : title)
-                        : 'No title',
+                        : title),
                     style: GoogleFonts.outfit(
                       fontSize: height * 0.015,
                       color: isSelected

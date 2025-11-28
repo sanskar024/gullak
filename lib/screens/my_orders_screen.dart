@@ -1,13 +1,9 @@
-import 'dart:math' as math;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cluckandegg/utils/app_colors.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:cluckandegg/controllers/myorders_controller.dart';
 import 'package:cluckandegg/screens/expandable_item_card2.dart';
 import 'package:cluckandegg/screens/track_order_screen.dart';

@@ -224,7 +224,6 @@ void showOverlaySnackbar({
   bool useBlur = false, // set false to only use dark overlay
 }) {
   final overlayState = Overlay.of(context);
-  if (overlayState == null) return;
 
   late OverlayEntry entry;
   entry = OverlayEntry(

@@ -477,9 +477,7 @@ class _HomePageSubscriptionState extends State<HomePageSubscription> {
                               ),
                               SizedBox(height: height * 0.007),
                               Text(
-                                title != null
-                                    ? (title.length > 10 ? '${title.substring(0, 10)}...' : title)
-                                    : 'No title',
+                                (title.length > 10 ? '${title.substring(0, 10)}...' : title),
                                 style: GoogleFonts.outfit(fontSize: height * 0.015),
                                 textAlign: TextAlign.center,
                               ),

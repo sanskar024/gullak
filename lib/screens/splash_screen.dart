@@ -3,10 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:cluckandegg/screens/splash_login_screen.dart';
 import 'package:cluckandegg/utils/app_colors.dart';
-import 'login_screen.dart';
 import 'home_menu.dart';
 
 class SplashScreen extends StatefulWidget {

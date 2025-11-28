@@ -430,7 +430,7 @@ class HomePageController extends GetxController {
     try {
       final querySnapshot = await FirebaseFirestore.instance.collection('T_products').get();
 
-      final allProducts = querySnapshot.docs.map((doc) => doc.data() as Map<String, dynamic>).toList();
+      final allProducts = querySnapshot.docs.map((doc) => doc.data()).toList();
 
       print("Total products fetched: ${allProducts.length}");
 
@@ -468,7 +468,7 @@ class HomePageController extends GetxController {
           .where('category_id', isEqualTo: categoryId)
           .snapshots()
           .map((snapshot) =>
-              snapshot.docs.map((doc) => doc.data() as Map<String, dynamic>).toList());
+              snapshot.docs.map((doc) => doc.data()).toList());
     }
 
   Stream<List<Map<String, dynamic>>> getAllProductsStream() {
@@ -476,7 +476,7 @@ class HomePageController extends GetxController {
         .collection('T_products')
         .snapshots()
         .map((snapshot) =>
-        snapshot.docs.map((doc) => doc.data() as Map<String, dynamic>).toList());
+        snapshot.docs.map((doc) => doc.data()).toList());
   }
 
 

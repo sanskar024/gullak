@@ -2172,7 +2172,7 @@ class _HomePageState extends State<HomePage> {
                           ),
                         ),
                         SizedBox(height: height * 0.007),
-                        title != null && title != 'All'
+                        title != 'All'
                             ? Text(
                           title.length > 10 ? '${title.substring(0, 10)}...' : title,
                           style: GoogleFonts.lexendDeca(
@@ -4524,17 +4524,13 @@ class QuantitySelectorState2 extends State<QuantitySelector2> {
             onTap: () async {
               if (widget.count >= 2) {
                         final sku = widget.sku;
-                if (sku != null) {
-                _decrement();
-                await _updateQuantity(widget.sku, -1);
-                }
-              } else {
+              _decrement();
+              await _updateQuantity(widget.sku, -1);
+                            } else {
                         final sku = widget.sku;
-                if (sku != null) {
-                _decrement();
-                await _removeItem(widget.sku);
-                }
-              }
+              _decrement();
+              await _removeItem(widget.sku);
+                            }
               await controller.fetchCartItems();
               await controller.fetchFees();
               await controller.fetchCartItems();
@@ -4551,15 +4547,13 @@ class QuantitySelectorState2 extends State<QuantitySelector2> {
           GestureDetector(
             onTap: () async {
                final sku = widget.sku;
-                if (sku != null) {
-              _increment();
-              await _updateQuantity(widget.sku, 1);
-              await controller.fetchCartItems();
-              await controller.fetchFees();
-              await controller.fetchCartItems();
-              await homecontroller.getProductIdsFromCart();
-                }
-            },
+            _increment();
+            await _updateQuantity(widget.sku, 1);
+            await controller.fetchCartItems();
+            await controller.fetchFees();
+            await controller.fetchCartItems();
+            await homecontroller.getProductIdsFromCart();
+                          },
             child: const Icon(Icons.add, color: Colors.white, size: 20),
           ),
         ],

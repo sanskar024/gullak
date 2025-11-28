@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:cluckandegg/screens/cart_screen.dart';
 import 'package:cluckandegg/utils/app_colors.dart';
 
 import '../controllers/cart_controller.dart';

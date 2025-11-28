@@ -5,11 +5,9 @@ import 'package:cluckandegg/utils/app_colors.dart';
 import 'package:cluckandegg/utils/snackbar.dart';
 import 'package:cluckandegg/widgets/subscription_calender.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:get/state_manager.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'home_menu.dart';

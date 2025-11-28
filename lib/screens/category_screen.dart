@@ -323,11 +323,9 @@ class CategoryGridItem extends StatelessWidget {
             ),
             SizedBox(height: screenSize.height * 0.005),
             Text(
-              title != null
-                  ? (title!.length > 6
+              (title!.length > 6
                   ? '${title!.substring(0, 6)}...'
-                  : title!)
-                  : 'No description',
+                  : title!),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: screenSize.width * 0.032,

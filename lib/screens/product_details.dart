@@ -1,12 +1,8 @@
-import 'dart:math' as math;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cluckandegg/screens/cart_screen.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cluckandegg/controllers/homepage_controller.dart';
 import 'package:cluckandegg/controllers/product_details_cotroller.dart';

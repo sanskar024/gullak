@@ -1,11 +1,7 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 import 'package:cluckandegg/screens/product_details_screen.dart';
 
-import '../models/product_model.dart';
-import '../screens/category_screen.dart';
 
 class ProductListItemWidget extends StatelessWidget {
   final Size screenSize;

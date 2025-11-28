@@ -1,17 +1,10 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:cluckandegg/screens/signup_screen2.dart';
-import 'package:cluckandegg/screens/signup_screen3.dart';
 import 'package:cluckandegg/screens/signup_screen_email.dart';
 
 import '../controllers/auth_controller.dart';
 import '../utils/app_colors.dart';
-import 'forgot_password.dart';
-import 'login_screen2.dart';
 import 'login_screen3.dart';
 
 class LoginScreen3Mobile extends StatefulWidget

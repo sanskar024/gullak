@@ -2,7 +2,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:cluckandegg/controllers/payment_controller.dart';
-import 'package:cluckandegg/screens/my_orders_screen.dart';
 import 'package:cluckandegg/screens/payment_sucess_screen.dart';
 import 'package:cluckandegg/utils/app_colors.dart';
 import 'package:cluckandegg/utils/snackbar.dart';

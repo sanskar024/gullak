@@ -7,9 +7,7 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cluckandegg/screens/homepage.dart';
 import 'package:cluckandegg/screens/product_details.dart';
-import 'package:cluckandegg/screens/product_details_screen.dart';
 import 'package:cluckandegg/utils/app_colors.dart';
-import 'package:cluckandegg/utils/snackbar.dart';
 
 import '../controllers/cart_controller.dart';
 import '../controllers/homepage_controller.dart';

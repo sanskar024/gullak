@@ -1,13 +1,8 @@
-import 'dart:io';
 
-import 'package:cluckandegg/screens/invoice.dart';
-import 'package:cluckandegg/screens/invoice_screen.dart';
 import 'package:cluckandegg/screens/signup_screen_email.dart';
-import 'package:cluckandegg/screens/wallet_screen.dart';
 import 'package:cluckandegg/services/notification_services.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -18,14 +13,12 @@ import 'package:cluckandegg/controllers/homepage_controller.dart';
 import 'package:cluckandegg/controllers/myorders_controller.dart';
 import 'package:cluckandegg/screens/home_menu.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-
 import 'controllers/payment_controller.dart';
-
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-   await dotenv.load(fileName: ".env.dev");
+  await dotenv.load(fileName: ".env.dev");
 
   // Hide status & navigation bars (immersive mode)
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
@@ -38,17 +31,15 @@ Future<void> main() async {
   await Firebase.initializeApp();
   await NotificationService.initializeNotification();
   await Supabase.initialize(
-    url: 'https://fteuqpjrypixwlmwkixb.supabase.co',
-    anonKey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ0ZXVxcGpyeXBpeHdsbXdraXhiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQxMjE3ODIsImV4cCI6MjA2OTY5Nzc4Mn0.zbERBZ7SCO-3v1uIDVdYb4P1MfOsJuoEjV-i6l-ipIQ'
-    //'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd3dnhncXlmd2ZtZGZ3enZoeHJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTM3ODEyOTAsImV4cCI6MjA2OTM1NzI5MH0.-FoQb0mF_6x8zUzlkAj4a9ha4ecl-CKBLU_wxyruCII',
-  );
+      url: 'https://fteuqpjrypixwlmwkixb.supabase.co',
+      anonKey:
+          'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ0ZXVxcGpyeXBpeHdsbXdraXhiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQxMjE3ODIsImV4cCI6MjA2OTY5Nzc4Mn0.zbERBZ7SCO-3v1uIDVdYb4P1MfOsJuoEjV-i6l-ipIQ'
+      //'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd3dnhncXlmd2ZtZGZ3enZoeHJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTM3ODEyOTAsImV4cCI6MjA2OTM1NzI5MH0.-FoQb0mF_6x8zUzlkAj4a9ha4ecl-CKBLU_wxyruCII',
+      );
   //await _checkNotificationPermission(); // Check permission on app start
- 
+
   runApp(const App());
 }
-
-
-
 
 class App extends StatelessWidget {
   const App({super.key});
@@ -61,33 +52,21 @@ class App extends StatelessWidget {
 
     Get.put(HomePageController());
     Get.put(MyOrdersController());
-    final paymentController=Get.put<PaymentController>(PaymentController());
+    final paymentController = Get.put<PaymentController>(PaymentController());
 
     bool isLoggedIn = FirebaseAuth.instance.currentUser != null;
     return GetMaterialApp(
-      navigatorKey: navigatorKey,
-      debugShowCheckedModeBanner: false,
-      title: 'Cluck and Egg',
-      theme: ThemeData(primarySwatch: Colors.deepPurple),
+        navigatorKey: navigatorKey,
+        debugShowCheckedModeBanner: false,
+        title: 'Cluck and Egg',
+        theme: ThemeData(primarySwatch: Colors.deepPurple),
+        home: (isLoggedIn)
+            ? HomeMenu()
+            : SignUpScreen3Email() // Set your desired starting screen
 
-      home:
-          (isLoggedIn)
-             ?
-             HomeMenu()
+        //SplashScreen(),
 
-
-           :
-          SignUpScreen3Email() // Set your desired starting screen
-
-
-      //SplashScreen(),
-
-    );
+        );
   }
 }
-
-
-
-
-
-
+  

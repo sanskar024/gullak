@@ -1,19 +1,13 @@
 import 'package:cluckandegg/screens/home_menu.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cluckandegg/screens/login_screen3.dart';
-import 'package:cluckandegg/screens/signup_screen2.dart';
 
 import '../controllers/auth_controller.dart';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../utils/app_colors.dart';
+
 class SignUpScreen3Email extends StatefulWidget {
   @override
   State<SignUpScreen3Email> createState() => _SignUpScreen3EmailState();
@@ -26,10 +20,10 @@ class _SignUpScreen3EmailState extends State<SignUpScreen3Email> {
   final TextEditingController passwordController = TextEditingController();
   final TextEditingController nameController = TextEditingController();
   final TextEditingController mobileController = TextEditingController();
-  final TextEditingController confirmpasswordController = TextEditingController();
+  final TextEditingController confirmpasswordController =
+      TextEditingController();
 
   bool _obscurePassword = true;
-
 
   OutlineInputBorder _getBorder(Color color) {
     return OutlineInputBorder(
@@ -50,7 +44,8 @@ class _SignUpScreen3EmailState extends State<SignUpScreen3Email> {
       vertical: height * 0.02,
     );
 
-    final Color inputColor = const Color(0xFF2D2D2D); // Consistent with login screen
+    final Color inputColor =
+        const Color(0xFF2D2D2D); // Consistent with login screen
 
     return Stack(
       children: [
@@ -67,35 +62,40 @@ class _SignUpScreen3EmailState extends State<SignUpScreen3Email> {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                    Spacer(),
-                    InkWell(
-                      onTap: ()
-                      {
-                        Get.offAll(()=>HomeMenu());
-
-                      },
-                      child: Row(
-                        children: [
-                          Text("Skip ",style: GoogleFonts.plusJakartaSans(color: Colors.black),),
-                          Icon(Icons.chevron_right)
-                        ],
+                      Spacer(),
+                      InkWell(
+                        onTap: () {
+                          Get.offAll(() => HomeMenu());
+                        },
+                        child: Row(
+                          children: [
+                            Text(
+                              "Skip ",
+                              style: GoogleFonts.plusJakartaSans(
+                                  color: Colors.black),
+                            ),
+                            Icon(Icons.chevron_right)
+                          ],
+                        ),
                       ),
-                    ),
-
                     ],
                   ),
-                  WelcomeHeader(str: 'SignUp with your credentials',), // Use your custom header widget
+                  WelcomeHeader(
+                    str: 'SignUp with your credentials',
+                  ), // Use your custom header widget
                   SizedBox(height: height * 0.05),
 
                   // Shop Name
                   TextField(
                     controller: nameController,
                     cursorColor: inputColor,
-                    style: GoogleFonts.plusJakartaSans(color: inputColor, fontSize: 15),
+                    style: GoogleFonts.plusJakartaSans(
+                        color: inputColor, fontSize: 15),
                     decoration: InputDecoration(
                       labelText: 'Name',
                       floatingLabelBehavior: FloatingLabelBehavior.auto,
-                      labelStyle: GoogleFonts.plusJakartaSans(color: inputColor, fontSize: 13),
+                      labelStyle: GoogleFonts.plusJakartaSans(
+                          color: inputColor, fontSize: 13),
                       hintText: 'Enter name',
                       hintStyle: TextStyle(color: Colors.grey, fontSize: 15),
                       contentPadding: inputPadding,
@@ -113,11 +113,13 @@ class _SignUpScreen3EmailState extends State<SignUpScreen3Email> {
                     controller: mobileController,
                     keyboardType: TextInputType.phone,
                     cursorColor: inputColor,
-                    style: GoogleFonts.plusJakartaSans(color: inputColor, fontSize: 15),
+                    style: GoogleFonts.plusJakartaSans(
+                        color: inputColor, fontSize: 15),
                     decoration: InputDecoration(
                       labelText: 'Mobile',
                       floatingLabelBehavior: FloatingLabelBehavior.auto,
-                      labelStyle: GoogleFonts.plusJakartaSans(color: inputColor, fontSize: 13),
+                      labelStyle: GoogleFonts.plusJakartaSans(
+                          color: inputColor, fontSize: 13),
                       hintText: 'Enter mobile number',
                       hintStyle: TextStyle(color: Colors.grey, fontSize: 15),
                       contentPadding: inputPadding,
@@ -135,11 +137,13 @@ class _SignUpScreen3EmailState extends State<SignUpScreen3Email> {
                     controller: emailController,
                     keyboardType: TextInputType.emailAddress,
                     cursorColor: inputColor,
-                    style: GoogleFonts.plusJakartaSans(color: inputColor, fontSize: 15),
+                    style: GoogleFonts.plusJakartaSans(
+                        color: inputColor, fontSize: 15),
                     decoration: InputDecoration(
                       labelText: 'Email',
                       floatingLabelBehavior: FloatingLabelBehavior.auto,
-                      labelStyle: GoogleFonts.plusJakartaSans(color: inputColor, fontSize: 13),
+                      labelStyle: GoogleFonts.plusJakartaSans(
+                          color: inputColor, fontSize: 13),
                       hintText: 'Enter email',
                       hintStyle: TextStyle(color: Colors.grey, fontSize: 15),
                       contentPadding: inputPadding,
@@ -157,11 +161,13 @@ class _SignUpScreen3EmailState extends State<SignUpScreen3Email> {
                     controller: passwordController,
                     obscureText: _obscurePassword,
                     cursorColor: inputColor,
-                    style: GoogleFonts.plusJakartaSans(color: inputColor, fontSize: 15),
+                    style: GoogleFonts.plusJakartaSans(
+                        color: inputColor, fontSize: 15),
                     decoration: InputDecoration(
                       labelText: 'Password',
                       floatingLabelBehavior: FloatingLabelBehavior.auto,
-                      labelStyle: GoogleFonts.plusJakartaSans(color: inputColor, fontSize: 13),
+                      labelStyle: GoogleFonts.plusJakartaSans(
+                          color: inputColor, fontSize: 13),
                       hintText: 'Enter password',
                       hintStyle: TextStyle(color: Colors.grey, fontSize: 15),
                       contentPadding: inputPadding,
@@ -176,7 +182,9 @@ class _SignUpScreen3EmailState extends State<SignUpScreen3Email> {
                         child: Padding(
                           padding: EdgeInsets.only(right: width * 0.02),
                           child: Icon(
-                            _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                            _obscurePassword
+                                ? Icons.visibility_off
+                                : Icons.visibility,
                             color: Colors.grey,
                           ),
                         ),
@@ -191,11 +199,13 @@ class _SignUpScreen3EmailState extends State<SignUpScreen3Email> {
                     controller: confirmpasswordController,
                     obscureText: _obscurePassword,
                     cursorColor: inputColor,
-                    style: GoogleFonts.plusJakartaSans(color: inputColor, fontSize: 15),
+                    style: GoogleFonts.plusJakartaSans(
+                        color: inputColor, fontSize: 15),
                     decoration: InputDecoration(
                       labelText: 'Confirm Password',
                       floatingLabelBehavior: FloatingLabelBehavior.auto,
-                      labelStyle: GoogleFonts.plusJakartaSans(color: inputColor, fontSize: 13),
+                      labelStyle: GoogleFonts.plusJakartaSans(
+                          color: inputColor, fontSize: 13),
                       hintText: 'Re-enter password',
                       hintStyle: TextStyle(color: Colors.grey, fontSize: 15),
                       contentPadding: inputPadding,
@@ -210,7 +220,9 @@ class _SignUpScreen3EmailState extends State<SignUpScreen3Email> {
                         child: Padding(
                           padding: EdgeInsets.only(right: width * 0.02),
                           child: Icon(
-                            _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                            _obscurePassword
+                                ? Icons.visibility_off
+                                : Icons.visibility,
                             color: Colors.grey,
                           ),
                         ),
@@ -231,13 +243,12 @@ class _SignUpScreen3EmailState extends State<SignUpScreen3Email> {
                         password: passwordController.text,
                         confirmPassword: confirmpasswordController.text,
                       )) {
-                         authController.signUpWithEmailAndPassword(
-                             emailController.text.trim(),
-                             passwordController.text.trim(),
-                             mobileController.text.trim(),
-                           nameController.text.trim(),
-                           redirect?? ' '
-                      );
+                        authController.signUpWithEmailAndPassword(
+                            emailController.text.trim(),
+                            passwordController.text.trim(),
+                            mobileController.text.trim(),
+                            nameController.text.trim(),
+                            redirect ?? ' ');
                       }
                     },
                     child: Container(
@@ -248,19 +259,19 @@ class _SignUpScreen3EmailState extends State<SignUpScreen3Email> {
                         color: AppColors.primaryOrange,
                       ),
                       child: Obx(() => Center(
-                        child: authController.isLoading.value
-                            ? CircularProgressIndicator(color: Colors.white)
-                            : Text(
-                          'Sign Up',
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.manrope(
-                            color: Colors.white,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            height: 1.5,
-                          ),
-                        ),
-                      )),
+                            child: authController.isLoading.value
+                                ? CircularProgressIndicator(color: Colors.white)
+                                : Text(
+                                    'Sign Up',
+                                    textAlign: TextAlign.center,
+                                    style: GoogleFonts.manrope(
+                                      color: Colors.white,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      height: 1.5,
+                                    ),
+                                  ),
+                          )),
                     ),
                   ),
 
@@ -270,7 +281,7 @@ class _SignUpScreen3EmailState extends State<SignUpScreen3Email> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        'Already have an account?',
+                        'Already Have An Account ? ',
                         style: GoogleFonts.manrope(
                           fontSize: height * 0.018,
                           color: Colors.black,
@@ -291,7 +302,7 @@ class _SignUpScreen3EmailState extends State<SignUpScreen3Email> {
                     ],
                   ),
                   SizedBox(height: height * 0.02),
-                /*  Center(
+                  /*  Center(
                     child: InkWell(
                       onTap: ()
                       {
@@ -313,7 +324,6 @@ class _SignUpScreen3EmailState extends State<SignUpScreen3Email> {
             ),
           ),
         ),
-
       ],
     );
   }

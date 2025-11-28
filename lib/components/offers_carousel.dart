@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:cluckandegg/components/Banner/M/banner_m.dart';
 import 'package:cluckandegg/components/Banner/M/banner_m_style_1.dart';
 import 'package:cluckandegg/components/dot_indicators.dart';
 import 'package:flutter/material.dart';

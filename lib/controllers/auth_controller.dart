@@ -2,24 +2,17 @@ import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cluckandegg/controllers/cart_controller.dart';
-import 'package:cluckandegg/screens/signup_screen_email.dart';
-import 'package:cluckandegg/widgets/missing_details_entry_popup.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:cluckandegg/screens/home_menu.dart';
-import 'package:cluckandegg/screens/login_screen.dart';
-import 'package:cluckandegg/screens/login_screen2.dart';
 import 'package:cluckandegg/screens/login_screen3.dart';
 import 'package:cluckandegg/screens/otp_screen_signup.dart';
-import 'package:cluckandegg/screens/verify_email_screen.dart';
 import 'package:cluckandegg/utils/snackbar.dart';
 
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../screens/cart_screen.dart';
 
 
 

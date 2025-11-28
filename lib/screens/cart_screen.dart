@@ -631,15 +631,16 @@ class ProductCard extends StatelessWidget {
                     originalPrice: '',
                     productId: item['id'],
                   ),*/
-               
-                   Expanded(
-                     child: DeliveryInfo(
+
+                  Expanded(
+                    child: DeliveryInfo(
                       productId: item['id'],
                       callingfromcart: true,
-                                       ),
-                   ),
-                  
-                  const SizedBox(width: 10,),
+                    ),
+                  ),
+                  const SizedBox(
+                    width: 10,
+                  ),
                   (item['price'] == 0 || item['price'] == 'Free')
                       ? SizedBox.shrink()
                       : _QuantitySelector(index, item),
@@ -962,16 +963,16 @@ class DeliveryInfo extends StatelessWidget {
                   color: (callingfromcart ? null : AppColors.primaryGreen),
                 ),
               ),
- Text(
-                    '  $deliveryMessage',
-                    style: TextStyle(
-                      color: (callingfromcart)
-                          ? const Color(0xFF666666)
-                          : AppColors.primaryGreen,
-                      fontSize: 10,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
+              Text(
+                '  $deliveryMessage',
+                style: TextStyle(
+                  color: (callingfromcart)
+                      ? const Color(0xFF666666)
+                      : AppColors.primaryGreen,
+                  fontSize: 10,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
             ],
           ),
         );
