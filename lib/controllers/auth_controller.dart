@@ -13,23 +13,17 @@ import 'package:cluckandegg/utils/snackbar.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-
-
-
-
-
-class AuthController extends GetxController
-{
+class AuthController extends GetxController {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   var isLoading = false.obs;
   var isOtpSent = false.obs;
   var verificationId = ''.obs;
-  var nameUser="";
-  var mobileuser="";
-  var emailUser="";
-  var appontroller=Get.find<AppScreenController>();
-  var cartcontroller=Get.find<CartController>();
- /* Future<void> askLocationPermission() async {
+  var nameUser = "";
+  var mobileuser = "";
+  var emailUser = "";
+  var appontroller = Get.find<AppScreenController>();
+  var cartcontroller = Get.find<CartController>();
+  /* Future<void> askLocationPermission() async {
     var status = await Permission.location.request();
     if (status.isGranted) {
       print("Location permission granted.");
@@ -39,7 +33,7 @@ class AuthController extends GetxController
       print("Location permission denied.");
     }
   }*/
- /* Future<void> sendOTP(String phoneNumber) async {
+  /* Future<void> sendOTP(String phoneNumber) async {
     isLoading.value = true;
     await _auth.verifyPhoneNumber(
       phoneNumber: phoneNumber,
@@ -115,34 +109,32 @@ class AuthController extends GetxController
   }*/
 
   Future<bool> checkHaveUserDetails() async {
-  try {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid == null) return false;
+    try {
+      final uid = FirebaseAuth.instance.currentUser?.uid;
+      if (uid == null) return false;
 
-    final doc = await FirebaseFirestore.instance
-        .collection('users')
-        .doc(uid)
-        .get();
+      final doc =
+          await FirebaseFirestore.instance.collection('users').doc(uid).get();
 
-    final data = doc.data();
-    if (doc.exists && data != null) {
-      final name = data['name']?.toString() ?? '';
-      final mobile = data['mobile']?.toString() ?? '';
-      final email = data['email']?.toString() ?? '';
+      final data = doc.data();
+      if (doc.exists && data != null) {
+        final name = data['name']?.toString() ?? '';
+        final mobile = data['mobile']?.toString() ?? '';
+        final email = data['email']?.toString() ?? '';
 
-      if (name.isNotEmpty && mobile.isNotEmpty && email.isNotEmpty) {
-        return true;
+        if (name.isNotEmpty && mobile.isNotEmpty && email.isNotEmpty) {
+          return true;
+        }
       }
+      return false;
+    } catch (error) {
+      snackBarMsg("Error checking user details: $error");
+      return false;
     }
-    return false;
-  } catch (error) {
-    snackBarMsg("Error checking user details: $error");
-    return false;
   }
-}
 
-
-  Future<void> login(String email, String password, BuildContext context,String redirect) async {
+  Future<void> login(String email, String password, BuildContext context,
+      String redirect) async {
     if (!isValidEmail(email)) {
       snackBarMsg("Invalid Email ,Please enter a valid email address");
       return;
@@ -153,34 +145,30 @@ class AuthController extends GetxController
       return;
     }
 
-
     try {
       isLoading.value = true;
-      
-    
 
-    isLoading.value = true;
+      isLoading.value = true;
 
       await _auth.signInWithEmailAndPassword(email: email, password: password);
 
-    //      bool allDetailsStored = await checkHaveUserDetails();
+      //      bool allDetailsStored = await checkHaveUserDetails();
 
-    //   isLoading.value = false;
-    // if (!allDetailsStored) {
-    //     Get.to(MissingDetailsEntryPopup());
-    // }
+      //   isLoading.value = false;
+      // if (!allDetailsStored) {
+      //     Get.to(MissingDetailsEntryPopup());
+      // }
       await mergeGuestCartToFirestore();
       await cartcontroller.fetchCartItems();
       saveUserFCMToken();
-   //   await askLocationPermission();
+      //   await askLocationPermission();
 
       if (redirect == "cart") {
         // Navigate to CartScreen after login
-        appontroller.selectedMenu.value=3;
+        appontroller.selectedMenu.value = 3;
 
         Get.offAll(() => HomeMenu());
       } else {
-
         Get.offAll(() => HomeMenu());
       }
     } catch (e) {
@@ -190,7 +178,6 @@ class AuthController extends GetxController
     }
   }
 
-
   bool validate({
     required BuildContext context,
     required String name,
@@ -198,8 +185,7 @@ class AuthController extends GetxController
     required String email,
     required String password,
     required String confirmPassword,
-  })
-  {
+  }) {
     // Name validation
     if (name.trim().length < 5) {
       snackBarMsg("Name must be at least 5 characters");
@@ -230,8 +216,7 @@ class AuthController extends GetxController
       snackBarMsg("Passwords do not match");
       return false;
     }
-  return true;
-
+    return true;
   }
 
   bool validate2({
@@ -239,9 +224,7 @@ class AuthController extends GetxController
     required String name,
     required String mobile,
     required String email,
-
-  })
-  {
+  }) {
     // Name validation
     if (name.trim().length < 5) {
       snackBarMsg("Name must be at least 5 characters");
@@ -260,37 +243,35 @@ class AuthController extends GetxController
       return false;
     }
 
-
-
     return true;
-
   }
-
-  
-
 
   Future<void> storeUserDetails({
     required String name,
     required String email,
     required String mobile,
-  }) async
-  {
+  }) async {
     try {
+      final user = FirebaseAuth.instance.currentUser;
+
+      if (user == null) {
+        print("User is null in storeUserDetails");
+        throw "Error , now User found";
+      }
+
       final uid = FirebaseAuth.instance.currentUser!.uid;
       final token = await FirebaseMessaging.instance.getToken();
-   
 
-     // final token = await FirebaseMessaging.instance.getToken();
+      // final token = await FirebaseMessaging.instance.getToken();
 
-    //  final token = await FirebaseMessaging.instance.getToken();
+      //  final token = await FirebaseMessaging.instance.getToken();
 
       await FirebaseFirestore.instance.collection('users').doc(uid).set({
         'name': name,
         'email': email,
         'mobile': mobile,
         'createdAt': FieldValue.serverTimestamp(),
-        'fcmToken':token.toString()
-
+        'fcmToken': token.toString()
       });
 
       print("✅ User details stored successfully.");
@@ -298,6 +279,7 @@ class AuthController extends GetxController
       print("❌ Error storing user details: $e");
     }
   }
+
   Future<void> saveUserFCMToken() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
@@ -314,8 +296,8 @@ class AuthController extends GetxController
     }
   }
 
-
-  Future<void> signup(String email, String password,String name, String mobile) async {
+  Future<void> signup(
+      String email, String password, String name, String mobile) async {
     if (!isValidEmail(email)) {
       snackBarMsg("Invalid Email ,Please enter a valid email address");
       return;
@@ -328,22 +310,22 @@ class AuthController extends GetxController
 
     try {
       isLoading.value = true;
-      await _auth.createUserWithEmailAndPassword(email: email, password: password);
-    // await  askLocationPermission();
+      await _auth.createUserWithEmailAndPassword(
+          email: email, password: password);
+      // await  askLocationPermission();
 
-    //  Get.snackbar("Success", "Signup Successful");
+      //  Get.snackbar("Success", "Signup Successful");
       await storeUserDetails(name: name, email: email, mobile: mobile);
       User? user = FirebaseAuth.instance.currentUser;
       //Get.offAll(()=>HomeMenu());
 
-    //  if (user != null && !user.emailVerified) {
+      //  if (user != null && !user.emailVerified) {
       //  await user.sendEmailVerification();
-        //snackBarMsg("Verification email sent. Please check your inbox.");
+      //snackBarMsg("Verification email sent. Please check your inbox.");
       //}
-     // Get.to(()=>VerifyEmailScreen());
-      Get.offAll(()=>HomeMenu());
-
-    }  on FirebaseAuthException catch (e)  {
+      // Get.to(()=>VerifyEmailScreen());
+      Get.offAll(() => HomeMenu());
+    } on FirebaseAuthException catch (e) {
       snackBarMsg(e.message.toString());
     } finally {
       isLoading.value = false;
@@ -351,21 +333,16 @@ class AuthController extends GetxController
   }
 
   Future<void> logout(var context) async {
-    appontroller.selectedMenu.value=0;
+    appontroller.selectedMenu.value = 0;
     await _auth.signOut();
     //ScaffoldMessenger.of(context).showSnackBar(
     //  SnackBar(content: Text("Logged out successfully")),
     //);
-    Get.offAll(()=>LoginScreen3());
-  //  Get.to(() => LoginScreen3());
-
+    Get.offAll(() => LoginScreen3());
+    //  Get.to(() => LoginScreen3());
   }
 
-
-
   void resetPassword(BuildContext context, String email) async {
-
-
     if (email.isEmpty) {
       snackBarMsg("Please enter your email");
       return;
@@ -380,7 +357,6 @@ class AuthController extends GetxController
     }
   }
 
-
   bool isValidEmail(String email) {
     return GetUtils.isEmail(email);
   }
@@ -389,9 +365,8 @@ class AuthController extends GetxController
     return password.length >= 6;
   }
 
-  Future<void> signUpWithEmailAndPassword(
-      String email, String password, String phoneNumber, String name,String redirect) async
-  {
+  Future<void> signUpWithEmailAndPassword(String email, String password,
+      String phoneNumber, String name, String redirect) async {
     try {
       isLoading.value = true;
 
@@ -402,35 +377,33 @@ class AuthController extends GetxController
       );
 
       print("✅ Email account created: ${emailUser.user?.uid}");
-     await  storeUserDetails(name: name, email: email, mobile: phoneNumber);
-     await mergeGuestCartToFirestore();
+      await storeUserDetails(name: name, email: email, mobile: phoneNumber);
+      await mergeGuestCartToFirestore();
       await cartcontroller.fetchCartItems();
 
-    //    bool allDetailsStored = await checkHaveUserDetails();
-    // if (!allDetailsStored) {
-    //     Get.to(MissingDetailsEntryPopup());
-    // }
+      //    bool allDetailsStored = await checkHaveUserDetails();
+      // if (!allDetailsStored) {
+      //     Get.to(MissingDetailsEntryPopup());
+      // }
 
       if (redirect == "cart") {
         // Navigate to CartScreen after login
-        appontroller.selectedMenu.value=3;
+        appontroller.selectedMenu.value = 3;
 
         Get.offAll(() => HomeMenu());
       } else {
-
         Get.offAll(() => HomeMenu());
       }
 
-
       // Step 2: Send OTP for phone verification
-    //  await sendOTP(phoneNumber, isLogin: false, emailUser: emailUser);
+      //  await sendOTP(phoneNumber, isLogin: false, emailUser: emailUser);
     }
     //catch (e) {
-      //snackBarMsg("❌ Error in email sign up: ${e.}");
-      //print("❌ Error in email sign up: $e");
+    //snackBarMsg("❌ Error in email sign up: ${e.}");
+    //print("❌ Error in email sign up: $e");
     //}
     on FirebaseAuthException catch (e) {
-      snackBarMsg("${e.message??''}");
+      snackBarMsg("${e.message ?? ''}");
     } finally {
       isLoading.value = false;
     }
@@ -463,14 +436,13 @@ class AuthController extends GetxController
       guestcartsize.value = 0;
 
       // Optional: fetch updated cart for UI
-     // cartcontroller.fetchCartItems();
+      // cartcontroller.fetchCartItems();
 
       print("Guest cart merged successfully!");
     } catch (e) {
       print("Error merging guest cart: $e");
     }
   }
-
 
 // ==================== PHONE LOGIN ====================
   Future<void> loginWithPhone(String phoneNumber) async {
@@ -485,33 +457,29 @@ class AuthController extends GetxController
   }
 
 // ==================== COMMON SEND OTP ====================
-  Future<void> sendOTP(String phoneNumber, {required bool isLogin, UserCredential? emailUser}) async {
+  Future<void> sendOTP(String phoneNumber,
+      {required bool isLogin, UserCredential? emailUser}) async {
     await _auth.verifyPhoneNumber(
       phoneNumber: "+91${phoneNumber}",
       timeout: const Duration(seconds: 60),
-
       verificationCompleted: (PhoneAuthCredential credential) async {
         await handleVerification(credential, isLogin, emailUser);
       },
-
       verificationFailed: (FirebaseAuthException e) {
         print("❌ Phone verification failed: ${e.message}");
-        if(FirebaseAuth.instance.currentUser!=null)
-          {
-            Get.offAll(()=>HomeMenu());
-          }
+        if (FirebaseAuth.instance.currentUser != null) {
+          Get.offAll(() => HomeMenu());
+        }
       },
-
       codeSent: (String verificationId, int? resendToken) {
         print("📩 OTP sent to $phoneNumber");
         // Pass isLogin and emailUser to OTP screen
         Get.to(() => OtpScreenSignUp(
-          verificationId: verificationId,
-          isLogin: isLogin,
-          emailUser: emailUser,
-        ));
+              verificationId: verificationId,
+              isLogin: isLogin,
+              emailUser: emailUser,
+            ));
       },
-
       codeAutoRetrievalTimeout: (String verificationId) {
         print("⌛ Auto retrieval timeout");
       },
@@ -519,7 +487,8 @@ class AuthController extends GetxController
   }
 
 // ==================== VERIFY OTP ====================
-  Future<void> verifyOTP(String verificationId, String smsCode, bool isLogin, UserCredential? emailUser) async {
+  Future<void> verifyOTP(String verificationId, String smsCode, bool isLogin,
+      UserCredential? emailUser) async {
     try {
       PhoneAuthCredential phoneCredential = PhoneAuthProvider.credential(
         verificationId: verificationId,
@@ -532,7 +501,8 @@ class AuthController extends GetxController
   }
 
 // ==================== HANDLE VERIFICATION ====================
-  Future<void> handleVerification(PhoneAuthCredential phoneCredential, bool isLogin, UserCredential? emailUser) async {
+  Future<void> handleVerification(PhoneAuthCredential phoneCredential,
+      bool isLogin, UserCredential? emailUser) async {
     try {
       if (isLogin) {
         // LOGIN FLOW
@@ -553,5 +523,4 @@ class AuthController extends GetxController
       print("❌ Error in handleVerification: $e");
     }
   }
-
 }

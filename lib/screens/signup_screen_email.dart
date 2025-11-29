@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:cluckandegg/screens/home_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -249,6 +251,8 @@ class _SignUpScreen3EmailState extends State<SignUpScreen3Email> {
                             mobileController.text.trim(),
                             nameController.text.trim(),
                             redirect ?? ' ');
+                      } else {
+                        log("Failure in validation");
                       }
                     },
                     child: Container(

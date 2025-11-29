@@ -1,6 +1,6 @@
-
 import 'package:cluckandegg/screens/signup_screen_email.dart';
 import 'package:cluckandegg/services/notification_services.dart';
+import 'package:cluckandegg/widgets/missing_details_entry_popup.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -61,6 +61,8 @@ class App extends StatelessWidget {
         title: 'Cluck and Egg',
         theme: ThemeData(primarySwatch: Colors.deepPurple),
         home: (isLoggedIn)
+            // ? MissingDetailsEntryPopup()
+            // : MissingDetailsEntryPopup()
             ? HomeMenu()
             : SignUpScreen3Email() // Set your desired starting screen
 
@@ -69,4 +71,3 @@ class App extends StatelessWidget {
         );
   }
 }
-  

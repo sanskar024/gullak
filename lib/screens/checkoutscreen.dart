@@ -1605,18 +1605,21 @@ void showBottomPopup(BuildContext context, var height, var width) {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.start,
                               children: [
-                                Text(
-                                  overflow: TextOverflow.clip,
-                                  '${address.houseNo ?? " "} ,${address.street ?? " "}, ${address.landmark ?? ' '} ,${address.city ?? " "},\n${address.state ?? " "} ,${address.pincode ?? " "} ,India, ',
-                                  textAlign: TextAlign.left,
-                                  style: TextStyle(
-                                      color: Color.fromRGBO(76, 76, 76, 1),
-                                      fontFamily: 'regular',
-                                      fontSize: height * 0.015,
-                                      letterSpacing:
-                                          0 /*percentages not used in flutter. defaulting to zero*/,
-                                      fontWeight: FontWeight.normal,
-                                      height: 1),
+                                Expanded(
+                                  child: Text(
+                                    maxLines: 2,
+                                    overflow: TextOverflow.clip,
+                                    '${address.houseNo ?? " "} ,${address.street ?? " "}, ${address.landmark ?? ' '} ,${address.city ?? " "},\n${address.state ?? " "} ,${address.pincode ?? " "} ,India, ',
+                                    textAlign: TextAlign.left,
+                                    style: TextStyle(
+                                        color: Color.fromRGBO(76, 76, 76, 1),
+                                        fontFamily: 'regular',
+                                        fontSize: height * 0.015,
+                                        letterSpacing:
+                                            0 /*percentages not used in flutter. defaulting to zero*/,
+                                        fontWeight: FontWeight.normal,
+                                        height: 1),
+                                  ),
                                 )
                               ],
                             ),

@@ -1,3 +1,4 @@
+import 'dart:developer';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -8,21 +9,19 @@ import 'package:cluckandegg/utils/constants.dart';
 import '../controllers/auth_controller.dart';
 import '../utils/app_colors.dart';
 
-
-class MissingDetailsEntryPopup extends StatefulWidget
-{
+class MissingDetailsEntryPopup extends StatefulWidget {
   @override
-  State<MissingDetailsEntryPopup> createState() => _MissingDetailsEntryPopupState();
+  State<MissingDetailsEntryPopup> createState() =>
+      _MissingDetailsEntryPopupState();
 }
 
 class _MissingDetailsEntryPopupState extends State<MissingDetailsEntryPopup> {
-
-  final authController=Get.find<AuthController>();
+  final authController = Get.find<AuthController>();
 
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _nameController = TextEditingController();
 
-  final authCtrl=Get.find<AuthController>();
+  final authCtrl = Get.find<AuthController>();
 
   final FocusNode _nameFocus = FocusNode();
   final FocusNode _phoneFocus = FocusNode();
@@ -30,19 +29,18 @@ class _MissingDetailsEntryPopupState extends State<MissingDetailsEntryPopup> {
   bool _mobileTouched = false;
   bool _obscurePassword = true;
 
-  bool get _isPhoneValid =>RegExp(r'^[0-9]{10}$')
-      .hasMatch(_phoneController.text);
+  bool get _isPhoneValid =>
+      RegExp(r'^[0-9]{10}$').hasMatch(_phoneController.text);
 
-
-  Color _getColor(bool isValid, bool touched) =>
-      (!touched || isValid) ?
-      Color(0xFF262626) :
+  Color _getColor(bool isValid, bool touched) => (!touched || isValid)
+      ? Color(0xFF262626)
+      :
       //Color(0xFFA83A19);
-    AppColors.primaryGreen;
+      AppColors.primaryGreen;
   OutlineInputBorder _getBorder(Color color) => OutlineInputBorder(
-    borderSide: BorderSide(color: color, width: 0),
-    borderRadius: BorderRadius.circular(8),
-  );
+        borderSide: BorderSide(color: color, width: 0),
+        borderRadius: BorderRadius.circular(8),
+      );
 
   @override
   void initState() {
@@ -54,8 +52,6 @@ class _MissingDetailsEntryPopupState extends State<MissingDetailsEntryPopup> {
         });
       }
     });
-
-    
   }
 
   @override
@@ -66,6 +62,7 @@ class _MissingDetailsEntryPopupState extends State<MissingDetailsEntryPopup> {
     _nameFocus.dispose();
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
     final Color mobileColor = _getColor(_isPhoneValid, _mobileTouched);
@@ -80,7 +77,8 @@ class _MissingDetailsEntryPopupState extends State<MissingDetailsEntryPopup> {
         child: LayoutBuilder(
           builder: (context, constraints) {
             return SingleChildScrollView(
-              padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+              padding: EdgeInsets.only(
+                  bottom: MediaQuery.of(context).viewInsets.bottom),
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: constraints.maxHeight),
                 child: Padding(
@@ -93,8 +91,9 @@ class _MissingDetailsEntryPopupState extends State<MissingDetailsEntryPopup> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      
-                      const WelcomeHeader(str: 'Enter missing details',),
+                      const WelcomeHeader(
+                        str: 'Enter missing details',
+                      ),
                       SizedBox(height: height * 0.15),
 
                       // Name Feild
@@ -140,7 +139,7 @@ class _MissingDetailsEntryPopupState extends State<MissingDetailsEntryPopup> {
                         controller: _phoneController,
                         focusNode: _phoneFocus,
                         maxLength: 20,
-                        cursorColor:mobileColor ,
+                        cursorColor: mobileColor,
                         keyboardType: TextInputType.phone,
                         style: TextStyle(
                           color: mobileColor,
@@ -149,49 +148,64 @@ class _MissingDetailsEntryPopupState extends State<MissingDetailsEntryPopup> {
                           height: 1.5,
                         ),
                         decoration: InputDecoration(
-                          labelText: 'Phone Number',
-                          floatingLabelBehavior: FloatingLabelBehavior.auto,
-                          labelStyle: GoogleFonts.plusJakartaSans(
-                            color: mobileColor,
-                            fontSize: 13,
-                            height: 1.5,
-                          ),
-                          hintText: 'Enter Phone Number',
-                          hintStyle: const TextStyle(
-                            color: Colors.grey,
-                            fontSize: 15,
-                          ),
-                          counterText: '',
-                          isDense: true,
-                          contentPadding: EdgeInsets.symmetric(
-                            horizontal: width * 0.03,
-                            vertical: height * 0.02,
-                          ),
-                          enabledBorder: _getBorder(mobileColor),
-                          focusedBorder: _getBorder(mobileColor),
-                          border: _getBorder(mobileColor),
-                          suffixIconConstraints: BoxConstraints(
-                            minHeight: height * 0.03,
-                            minWidth: width * 0.05,
-                          ),
-                          suffixIcon: Icon(Icons.phone)
-                        ),
+                            labelText: 'Phone Number',
+                            floatingLabelBehavior: FloatingLabelBehavior.auto,
+                            labelStyle: GoogleFonts.plusJakartaSans(
+                              color: mobileColor,
+                              fontSize: 13,
+                              height: 1.5,
+                            ),
+                            hintText: 'Enter Phone Number',
+                            hintStyle: const TextStyle(
+                              color: Colors.grey,
+                              fontSize: 15,
+                            ),
+                            counterText: '',
+                            isDense: true,
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: width * 0.03,
+                              vertical: height * 0.02,
+                            ),
+                            enabledBorder: _getBorder(mobileColor),
+                            focusedBorder: _getBorder(mobileColor),
+                            border: _getBorder(mobileColor),
+                            // suffixIconConstraints: BoxConstraints(
+                            //   minHeight: height * 0.04,
+                            //   minWidth: width * 0.05,
+                            // ),
+                            suffixIcon: Icon(Icons.phone)),
                         onChanged: (_) => setState(() {}),
                       ),
                       SizedBox(height: height * 0.015),
 
-                     
-
                       GestureDetector(
-                        onTap: ()async
-                            {
+                        onTap: () async {
+                          try {
+                            if (_isPhoneValid &&
+                                _nameController.text.trim().isNotEmpty &&
+                                _nameController.text.trim().length >= 5) {
+                              print(
+                                  "email:${FirebaseAuth.instance.currentUser}");
 
-                              if (_isPhoneValid&&_nameController.text.trim().isNotEmpty&&_nameController.text.trim().length>=5){
-                                print("email:${FirebaseAuth.instance.currentUser}");
-                                await authCtrl.storeUserDetails(name: _nameController.text, email:FirebaseAuth.instance.currentUser!.email??'' , mobile: _phoneController.text);
-                              }
-                          Get.back();
-                          
+                              authCtrl.isLoading.value = true;
+
+                              await authCtrl.storeUserDetails(
+                                  name: _nameController.text,
+                                  email: FirebaseAuth
+                                          .instance.currentUser!.email ??
+                                      '',
+                                  mobile: _phoneController.text);
+                              log("Missing Details Filled Successfully");
+                            } else {
+                              log("Failed Missing Details Validation");
+                            }
+                            authCtrl.isLoading.value = false;
+                          } catch (e) {
+                            print("Failed To edit Missing Details");
+                          } finally {
+                            authCtrl.isLoading.value = false;
+                            Get.back();
+                          }
                         },
                         child: Padding(
                           padding: EdgeInsets.only(top: height * 0.03),
@@ -205,33 +219,34 @@ class _MissingDetailsEntryPopupState extends State<MissingDetailsEntryPopup> {
                                   : Colors.grey,
                             ),
                             child: Obx(
-                                  () => Center(
+                              () => Center(
                                 child: authController.isLoading.value
                                     ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: CircularProgressIndicator(
-                                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                                    strokeWidth: 2,
-                                  ),
-                                )
+                                        height: 20,
+                                        width: 20,
+                                        child: CircularProgressIndicator(
+                                          valueColor:
+                                              AlwaysStoppedAnimation<Color>(
+                                                  Colors.white),
+                                          strokeWidth: 2,
+                                        ),
+                                      )
                                     : Text(
-                                  'Save Details',
-                                  textAlign: TextAlign.center,
-                                  style: GoogleFonts.manrope(
-                                    color: Colors.white,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    height: 1.5,
-                                  ),
-                                ),
+                                        'Save Details',
+                                        textAlign: TextAlign.center,
+                                        style: GoogleFonts.manrope(
+                                          color: Colors.white,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600,
+                                          height: 1.5,
+                                        ),
+                                      ),
                               ),
                             ),
                           ),
                         ),
                       ),
                       SizedBox(height: 15),
-                   
                     ],
                   ),
                 ),
@@ -241,14 +256,12 @@ class _MissingDetailsEntryPopupState extends State<MissingDetailsEntryPopup> {
         ),
       ),
     );
-
   }
-
-
 }
+
 class WelcomeHeader extends StatelessWidget {
-  final String ? str;
-  const WelcomeHeader({required this.str,super.key});
+  final String? str;
+  const WelcomeHeader({required this.str, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -307,5 +320,3 @@ class WelcomeHeader extends StatelessWidget {
     );
   }
 }
-
-
