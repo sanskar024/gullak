@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "509553652690",
-    "project_id": "hellostores-demo",
-    "storage_bucket": "hellostores-demo.firebasestorage.app"
+    "project_number": "968590910450",
+    "project_id": "organicstores01",
+    "storage_bucket": "organicstores01.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:509553652690:android:52d32472f8f8b3ff8d4e0b",
+        "mobilesdk_app_id": "1:968590910450:android:7a11ff86d440339d44c16b",
         "android_client_info": {
-          "package_name": "com.admin.cluckandegg"
+          "package_name": "com.customer.cluckandegg"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyBAn9w8nNXKU615MgXOGZJvXjVAVDkncKM"
+          "current_key": "AIzaSyDS1MfXtyPEt7bXBRVaDJOJnyY9-5P2WhA"
         }
       ],
       "services": {
@@ -26,15 +26,15 @@
     },
     {
       "client_info": {
-        "mobilesdk_app_id": "1:509553652690:android:8dfe9c37d75b632b8d4e0b",
+        "mobilesdk_app_id": "1:968590910450:android:e1b9d00c286c2ce644c16b",
         "android_client_info": {
-          "package_name": "com.customer.cluckandegg"
+          "package_name": "com.organicstore"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyBAn9w8nNXKU615MgXOGZJvXjVAVDkncKM"
+          "current_key": "AIzaSyDS1MfXtyPEt7bXBRVaDJOJnyY9-5P2WhA"
         }
       ],
       "services": {
