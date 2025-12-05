@@ -13,12 +13,10 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
 
-class TrackOrderScreen extends StatefulWidget
-{
-
+class TrackOrderScreen extends StatefulWidget {
   final Map<String, dynamic> order;
 
-  const TrackOrderScreen({Key? key,required this.order}) : super(key: key);
+  const TrackOrderScreen({Key? key, required this.order}) : super(key: key);
   @override
   State<TrackOrderScreen> createState() => _TrackOrderScreenState();
 }
@@ -43,16 +41,11 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
 
   int currentstep = 0;
 
-
-
-  String formatted="";
+  String formatted = "";
   int statusStage = 0;
-
 
   @override
   Widget build(BuildContext context) {
-
-
     final orderStatus = widget.order['order_status'];
     final subStatus = widget.order['subStatus'];
 
@@ -61,24 +54,11 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
     } else if (orderStatus == 'delivery' &&
         (subStatus == 'Delivery Assigned')) {
       statusStage = 1;
-    }
-    else if (orderStatus == 'delivery' &&
-        (subStatus == 'Out for Delivery')) {
+    } else if (orderStatus == 'delivery' && (subStatus == 'Out for Delivery')) {
+      statusStage = 2;
+    } else if (orderStatus == 'delivery' && (subStatus == 'Delivered')) {
       statusStage = 2;
     }
-    else if (orderStatus == 'delivery' &&
-        (subStatus == 'Delivered')) {
-      statusStage = 2;
-    }
-
-
-
-
-
-
-
-
-
 
     String currentDateTimeString = widget.order['updated_at'];
 
@@ -88,14 +68,8 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
     // Step 2: Format the DateTime
     formatted = DateFormat("dd MMM, hh:mm a").format(dateTime);
 
-    var height = MediaQuery
-        .of(context)
-        .size
-        .height;
-    var width = MediaQuery
-        .of(context)
-        .size
-        .width;
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -107,19 +81,20 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
             Navigator.pop(context);
           },
         ),
-        title:  Text('Track order', textAlign: TextAlign.left, style: TextStyle(
-            color: Color.fromRGBO(25, 25, 25, 1),
-            fontFamily: 'Inter',
-            fontSize: height*0.025,
-            letterSpacing: 0,
-            fontWeight: FontWeight.normal,
-            height: 1
-        ),),
+        title: Text(
+          'Track order',
+          textAlign: TextAlign.left,
+          style: TextStyle(
+              color: Color.fromRGBO(25, 25, 25, 1),
+              fontFamily: 'Inter',
+              fontSize: height * 0.025,
+              letterSpacing: 0,
+              fontWeight: FontWeight.normal,
+              height: 1),
+        ),
         actionsPadding: EdgeInsets.only(right: 8),
-
         actions: [
           IconButton(
-
             icon: Icon(Icons.download),
             onPressed: () async {
               await _downloadInvoice(context);
@@ -132,33 +107,32 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Divider(),
-           // _buildOrderIdCard(height,width,context),
-           // _buildProducts(height,width,context),
+            // _buildOrderIdCard(height,width,context),
+            // _buildProducts(height,width,context),
             //Divider(),
-           // _buildInstructions(height,width,context),
+            // _buildInstructions(height,width,context),
             //Divider(),
-           // _buildNeedHelp(height,width,context,Colors.green),
-          //  Divider(),
-           orderTrackingForStream(height, width, widget.order['id'], currentstep),
-          //  _buildOrderTracking(height,width,context),
+            // _buildNeedHelp(height,width,context,Colors.green),
+            //  Divider(),
+            orderTrackingForStream(
+                height, width, widget.order['id'], currentstep),
+            //  _buildOrderTracking(height,width,context),
             Divider(),
-            _buildOrderDetails(height,width,context),
+            _buildOrderDetails(height, width, context),
             Divider(),
-            _buildBillSummary(height,width,context),
-          //  _buildPaymentMethod(height,width,context),
-           // Divider(),
+            _buildBillSummary(height, width, context),
+            //  _buildPaymentMethod(height,width,context),
+            // Divider(),
             //_buildDownloadInvoice(height,width,context),
             //_buildNeedHelp(height,width,context,Color.fromRGBO(113, 73, 225, 1)),
             //Divider(),
-          //  _buildTopPicksForYou(height, width, context),
-            SizedBox(height: height*0.01,),
-
-
-
+            //  _buildTopPicksForYou(height, width, context),
+            SizedBox(
+              height: height * 0.01,
+            ),
           ],
         ),
       ),
-
     );
   }
 
@@ -225,7 +199,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
 // Order ID (last 5 chars)
     String rawId = (order['id'] ?? '').toString();
     String lastFive2 =
-    rawId.length > 5 ? rawId.substring(rawId.length - 5) : rawId;
+        rawId.length > 5 ? rawId.substring(rawId.length - 5) : rawId;
     String orderId = "ORD-$lastFive2";
 
 // Delivery details
@@ -234,15 +208,13 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
 
 // Payment details
     String paymenetmethod =
-    (order['payment_type'] ?? '').toString() == "Pay Online"
-        ? "UPI"
-        : "Cash On Delivery";
-    String paymentstatus =
-    paymenetmethod == "UPI" ? "Paid" : "Not Paid";
+        (order['payment_type'] ?? '').toString() == "Pay Online"
+            ? "UPI"
+            : "Cash On Delivery";
+    String paymentstatus = paymenetmethod == "UPI" ? "Paid" : "Not Paid";
 
 // Customer details
-    String customername =
-    (order['address']?['name'] ?? '').toString();
+    String customername = (order['address']?['name'] ?? '').toString();
     String email = (order['address']?['email'] ?? '').toString();
     String phone = (order['address']?['phone'] ?? '').toString();
 
@@ -285,9 +257,12 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
     String customerAddress = parts.join(', ');
 
 //
-    double subtotal = double.tryParse(order['products_price']?.toString() ?? '0') ?? 0.0;
-    double othercharges = double.tryParse(order['other_charges']?.toString() ?? '0') ?? 0.0;
-    double totalamount = double.tryParse(order['total_price']?.toString() ?? '0') ?? 0.0;
+    double subtotal =
+        double.tryParse(order['products_price']?.toString() ?? '0') ?? 0.0;
+    double othercharges =
+        double.tryParse(order['other_charges']?.toString() ?? '0') ?? 0.0;
+    double totalamount =
+        double.tryParse(order['total_price']?.toString() ?? '0') ?? 0.0;
 
 // ---- Firestore Items ----
     Future<List<Map<String, dynamic>>> fetchOrderItems(String orderId) async {
@@ -320,33 +295,26 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
 // Usage
     List<Map<String, dynamic>> items = await fetchOrderItems(rawId);
 
-
-
-
-
-
-
-
     final invoiceData = {
       'invoiceNumber': invoice,
       'date': date,
       'orderId': orderId,
       'deliveryDate': deliverydate,
-      'deliveryTime':  deliverytime,
+      'deliveryTime': deliverytime,
       'paymentMethod': paymenetmethod,
       'paymentStatus': paymentstatus,
-      'customerName':  customername,
+      'customerName': customername,
       'customerPhone': phone,
       'customerEmail': email,
-      'customerAddress':
-         customerAddress,
+      'customerAddress': customerAddress,
       'items': items,
       'subtotal': subtotal,
       'otherCharges': othercharges,
       'finalTotal': totalamount,
     };
 
-    final imageData = await rootBundle.load('assets/icons/cluck.jpeg'); // your JPEG path
+    final imageData =
+        await rootBundle.load('assets/icons/cluck.jpeg'); // your JPEG path
     final image = pw.MemoryImage(Uint8List.view(imageData.buffer));
     final phoneBytes = await rootBundle.load('assets/icons/phone.png');
     final phoneImage = pw.MemoryImage(Uint8List.view(phoneBytes.buffer));
@@ -397,7 +365,8 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                         pw.SizedBox(height: 4),
                         pw.Text(
                           'Fresh - Natural - Delivered',
-                          style: pw.TextStyle(fontSize: 12, color: slateGray300),
+                          style:
+                              pw.TextStyle(fontSize: 12, color: slateGray300),
                         ),
                       ],
                     ),
@@ -428,7 +397,8 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
           // Company Info Bar
           pw.Container(
             color: slateGray700,
-            padding: const pw.EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+            padding:
+                const pw.EdgeInsets.symmetric(horizontal: 32, vertical: 16),
             child: pw.Row(
               mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
               children: [
@@ -447,27 +417,29 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                     pw.Row(
                       crossAxisAlignment: pw.CrossAxisAlignment.center,
                       children: [
-                        pw.Image(phoneImage, width: 12, height: 12), // phone icon
+                        pw.Image(phoneImage,
+                            width: 12, height: 12), // phone icon
                         pw.SizedBox(width: 5),
                         pw.Text(
                           '+91 80 2345 6789',
-                          style: pw.TextStyle(fontSize: 10, color: PdfColors.grey600),
+                          style: pw.TextStyle(
+                              fontSize: 10, color: PdfColors.grey600),
                         ),
                       ],
                     ),
                     pw.Row(
                       crossAxisAlignment: pw.CrossAxisAlignment.center,
                       children: [
-                        pw.Image(emailImage, width: 12, height: 12), // phone icon
+                        pw.Image(emailImage,
+                            width: 12, height: 12), // phone icon
                         pw.SizedBox(width: 5),
                         pw.Text(
                           'orders@cluckandegg.com',
-                          style: pw.TextStyle(fontSize: 10, color: PdfColors.grey600),
+                          style: pw.TextStyle(
+                              fontSize: 10, color: PdfColors.grey600),
                         ),
                       ],
                     ),
-
-
                   ],
                 ),
                 pw.Column(
@@ -481,7 +453,8 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                                 fontWeight: pw.FontWeight.bold,
                                 color: PdfColors.white)),
                         pw.Text(invoiceData['date'] as String,
-                            style: pw.TextStyle(fontSize: 10, color: slateGray300)),
+                            style: pw.TextStyle(
+                                fontSize: 10, color: slateGray300)),
                       ],
                     ),
                     pw.SizedBox(height: 4),
@@ -493,7 +466,8 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                                 fontWeight: pw.FontWeight.bold,
                                 color: PdfColors.white)),
                         pw.Text(invoiceData['orderId'] as String,
-                            style: pw.TextStyle(fontSize: 10, color: slateGray300)),
+                            style: pw.TextStyle(
+                                fontSize: 10, color: slateGray300)),
                       ],
                     ),
                   ],
@@ -506,7 +480,8 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
           pw.Container(
             padding: const pw.EdgeInsets.all(32),
             decoration: pw.BoxDecoration(
-              border: pw.Border(bottom: pw.BorderSide(color: gray200, width: 1)),
+              border:
+                  pw.Border(bottom: pw.BorderSide(color: gray200, width: 1)),
             ),
             child: pw.Row(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
@@ -521,17 +496,29 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                               fontWeight: pw.FontWeight.bold,
                               color: gray900)),
                       pw.SizedBox(height: 16),
-                      _buildDetailRow('Name:', invoiceData['customerName'] as String,
-                          gray600, gray900),
+                      _buildDetailRow(
+                          'Name:',
+                          invoiceData['customerName'] as String,
+                          gray600,
+                          gray900),
                       pw.SizedBox(height: 8),
-                      _buildDetailRow('Phone:', invoiceData['customerPhone'] as String,
-                          gray600, gray900),
+                      _buildDetailRow(
+                          'Phone:',
+                          invoiceData['customerPhone'] as String,
+                          gray600,
+                          gray900),
                       pw.SizedBox(height: 8),
-                      _buildDetailRow('Email:', invoiceData['customerEmail'] as String,
-                          gray600, gray900),
+                      _buildDetailRow(
+                          'Email:',
+                          invoiceData['customerEmail'] as String,
+                          gray600,
+                          gray900),
                       pw.SizedBox(height: 8),
-                      _buildDetailRow('Address:',
-                          invoiceData['customerAddress'] as String, gray600, gray900),
+                      _buildDetailRow(
+                          'Address:',
+                          invoiceData['customerAddress'] as String,
+                          gray600,
+                          gray900),
                     ],
                   ),
                 ),
@@ -546,19 +533,29 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                               fontWeight: pw.FontWeight.bold,
                               color: gray900)),
                       pw.SizedBox(height: 16),
-                      _buildSimpleRow('Delivery Date:',
-                          invoiceData['deliveryDate'] as String, gray600, gray900),
+                      _buildSimpleRow(
+                          'Delivery Date:',
+                          invoiceData['deliveryDate'] as String,
+                          gray600,
+                          gray900),
                       pw.SizedBox(height: 8),
-                      _buildSimpleRow('Time Slot:',
-                          invoiceData['deliveryTime'] as String, gray600, gray900),
+                      _buildSimpleRow(
+                          'Time Slot:',
+                          invoiceData['deliveryTime'] as String,
+                          gray600,
+                          gray900),
                       pw.SizedBox(height: 8),
-                      _buildSimpleRow('Payment Method:',
-                          invoiceData['paymentMethod'] as String, gray600, gray900),
+                      _buildSimpleRow(
+                          'Payment Method:',
+                          invoiceData['paymentMethod'] as String,
+                          gray600,
+                          gray900),
                       pw.SizedBox(height: 8),
                       pw.Row(
                         children: [
                           pw.Text('Payment Status:',
-                              style: pw.TextStyle(fontSize: 10, color: gray600)),
+                              style:
+                                  pw.TextStyle(fontSize: 10, color: gray600)),
                           pw.SizedBox(width: 8),
                           pw.Container(
                             padding: const pw.EdgeInsets.symmetric(
@@ -592,7 +589,9 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
               children: [
                 pw.Text('Order Summary',
                     style: pw.TextStyle(
-                        fontSize: 12, fontWeight: pw.FontWeight.bold, color: gray900)),
+                        fontSize: 12,
+                        fontWeight: pw.FontWeight.bold,
+                        color: gray900)),
                 pw.SizedBox(height: 24),
 
                 // Items Table
@@ -652,35 +651,42 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                       ],
                     ),
                     ...(invoiceData['items'] as List).map((item) => pw.TableRow(
-                      children: [
-                        pw.Padding(
-                          padding: const pw.EdgeInsets.symmetric(vertical: 16),
-                          child: pw.Text(item['name'],
-                              style: pw.TextStyle(fontSize: 10, color: gray900)),
-                        ),
-                        pw.Padding(
-                          padding: const pw.EdgeInsets.symmetric(vertical: 16),
-                          child: pw.Text('${item['quantity']}',
-                              textAlign: pw.TextAlign.center,
-                              style: pw.TextStyle(fontSize: 10, color: gray700)),
-                        ),
-                        pw.Padding(
-                          padding: const pw.EdgeInsets.symmetric(vertical: 16),
-                          child: pw.Text('${item['unitPrice'].toInt()}',
-                              textAlign: pw.TextAlign.right,
-                              style: pw.TextStyle(fontSize: 10, color: gray700)),
-                        ),
-                        pw.Padding(
-                          padding: const pw.EdgeInsets.symmetric(vertical: 16),
-                          child: pw.Text('${item['total'].toInt()}',
-                              textAlign: pw.TextAlign.right,
-                              style: pw.TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: pw.FontWeight.bold,
-                                  color: gray900)),
-                        ),
-                      ],
-                    )),
+                          children: [
+                            pw.Padding(
+                              padding:
+                                  const pw.EdgeInsets.symmetric(vertical: 16),
+                              child: pw.Text(item['name'],
+                                  style: pw.TextStyle(
+                                      fontSize: 10, color: gray900)),
+                            ),
+                            pw.Padding(
+                              padding:
+                                  const pw.EdgeInsets.symmetric(vertical: 16),
+                              child: pw.Text('${item['quantity']}',
+                                  textAlign: pw.TextAlign.center,
+                                  style: pw.TextStyle(
+                                      fontSize: 10, color: gray700)),
+                            ),
+                            pw.Padding(
+                              padding:
+                                  const pw.EdgeInsets.symmetric(vertical: 16),
+                              child: pw.Text('${item['unitPrice'].toInt()}',
+                                  textAlign: pw.TextAlign.right,
+                                  style: pw.TextStyle(
+                                      fontSize: 10, color: gray700)),
+                            ),
+                            pw.Padding(
+                              padding:
+                                  const pw.EdgeInsets.symmetric(vertical: 16),
+                              child: pw.Text('${item['total'].toInt()}',
+                                  textAlign: pw.TextAlign.right,
+                                  style: pw.TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: pw.FontWeight.bold,
+                                      color: gray900)),
+                            ),
+                          ],
+                        )),
                   ],
                 ),
 
@@ -693,13 +699,19 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                     // width: 250,
                     child: pw.Column(
                       children: [
-                        _buildTotalRow('Subtotal:',
+                        _buildTotalRow(
+                            'Subtotal:',
                             '${(invoiceData['subtotal'] as double).toInt()}',
-                            gray600, gray900, false),
+                            gray600,
+                            gray900,
+                            false),
                         pw.SizedBox(height: 8),
-                        _buildTotalRow('Other Charges:',
+                        _buildTotalRow(
+                            'Other Charges:',
                             '${(invoiceData['otherCharges'] as double).toInt()}',
-                            gray600, gray900, false),
+                            gray600,
+                            gray900,
+                            false),
                         pw.SizedBox(height: 16),
                         pw.Container(
                           decoration: pw.BoxDecoration(
@@ -707,9 +719,12 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                                 top: pw.BorderSide(color: gray200, width: 1)),
                           ),
                           padding: const pw.EdgeInsets.only(top: 16),
-                          child: _buildTotalRow('Final Total:',
+                          child: _buildTotalRow(
+                              'Final Total:',
                               '${(invoiceData['finalTotal'] as double).toInt()}',
-                              gray900, slateGray700, true),
+                              gray900,
+                              slateGray700,
+                              true),
                         ),
                       ],
                     ),
@@ -741,11 +756,13 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                           pw.Row(
                             crossAxisAlignment: pw.CrossAxisAlignment.center,
                             children: [
-                              pw.Image(phoneImage, width: 12, height: 12), // phone icon
+                              pw.Image(phoneImage,
+                                  width: 12, height: 12), // phone icon
                               pw.SizedBox(width: 5),
                               pw.Text(
                                 '+91 80 2345 6789',
-                                style: pw.TextStyle(fontSize: 10, color: PdfColors.grey600),
+                                style: pw.TextStyle(
+                                    fontSize: 10, color: PdfColors.grey600),
                               ),
                             ],
                           ),
@@ -753,11 +770,13 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                           pw.Row(
                             crossAxisAlignment: pw.CrossAxisAlignment.center,
                             children: [
-                              pw.Image(emailImage, width: 12, height: 12), // phone icon
+                              pw.Image(emailImage,
+                                  width: 12, height: 12), // phone icon
                               pw.SizedBox(width: 5),
                               pw.Text(
                                 'orders@cluckandegg.com',
-                                style: pw.TextStyle(fontSize: 10, color: PdfColors.grey600),
+                                style: pw.TextStyle(
+                                    fontSize: 10, color: PdfColors.grey600),
                               ),
                             ],
                           ),
@@ -765,15 +784,16 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                           pw.Row(
                             crossAxisAlignment: pw.CrossAxisAlignment.center,
                             children: [
-                              pw.Image(clockImage, width: 12, height: 12), // phone icon
+                              pw.Image(clockImage,
+                                  width: 12, height: 12), // phone icon
                               pw.SizedBox(width: 5),
                               pw.Text(
                                 'Mon-Sun: 6:00 AM - 10:00 PM',
-                                style: pw.TextStyle(fontSize: 10, color: PdfColors.grey600),
+                                style: pw.TextStyle(
+                                    fontSize: 10, color: PdfColors.grey600),
                               ),
                             ],
                           ),
-
                         ],
                       ),
                     ),
@@ -789,13 +809,17 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                                   color: gray900)),
                           pw.SizedBox(height: 12),
                           pw.Text('- Quality guarantee on all fresh products',
-                              style: pw.TextStyle(fontSize: 10, color: gray600)),
+                              style:
+                                  pw.TextStyle(fontSize: 10, color: gray600)),
                           pw.SizedBox(height: 4),
-                          pw.Text('- Fresh delivery within specified time slots',
-                              style: pw.TextStyle(fontSize: 10, color: gray600)),
+                          pw.Text(
+                              '- Fresh delivery within specified time slots',
+                              style:
+                                  pw.TextStyle(fontSize: 10, color: gray600)),
                           pw.SizedBox(height: 4),
                           pw.Text('-  Temperature controlled transportation',
-                              style: pw.TextStyle(fontSize: 10, color: gray600)),
+                              style:
+                                  pw.TextStyle(fontSize: 10, color: gray600)),
                         ],
                       ),
                     ),
@@ -815,24 +839,15 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                     children: [
                       pw.Row(
                           mainAxisAlignment: pw.MainAxisAlignment.center,
-                          children:
-                          [
+                          children: [
                             pw.Text('Thank you for ordering with Cluck & Egg! ',
                                 style: pw.TextStyle(
                                     fontSize: 11,
                                     fontWeight: pw.FontWeight.bold,
                                     color: slateGray700)),
-                            pw.Image(
-                                image,
-                                height: 30,
-                                width: 30
-                            ),
-                          ]
-                      ),
-
-
+                            pw.Image(image, height: 30, width: 30),
+                          ]),
                       pw.SizedBox(height: 4),
-
                       pw.Text('Fresh quality delivered to your doorstep',
                           style: pw.TextStyle(fontSize: 10, color: gray600)),
                     ],
@@ -882,25 +897,25 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
   }
 
   pw.Widget _buildDetailRow(
-      String label, String value, PdfColor labelColor, PdfColor valueColor)
-  {
+      String label, String value, PdfColor labelColor, PdfColor valueColor) {
     return pw.Row(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
         pw.Container(
           width: 70,
-          child: pw.Text(label, style: pw.TextStyle(fontSize: 10, color: labelColor)),
+          child: pw.Text(label,
+              style: pw.TextStyle(fontSize: 10, color: labelColor)),
         ),
         pw.Expanded(
-          child: pw.Text(value, style: pw.TextStyle(fontSize: 10, color: valueColor)),
+          child: pw.Text(value,
+              style: pw.TextStyle(fontSize: 10, color: valueColor)),
         ),
       ],
     );
   }
 
   pw.Widget _buildSimpleRow(
-      String label, String value, PdfColor labelColor, PdfColor valueColor)
-  {
+      String label, String value, PdfColor labelColor, PdfColor valueColor) {
     return pw.Row(
       children: [
         pw.Text(label, style: pw.TextStyle(fontSize: 10, color: labelColor)),
@@ -911,8 +926,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
   }
 
   pw.Widget _buildTotalRow(String label, String value, PdfColor labelColor,
-      PdfColor valueColor, bool isBold)
-  {
+      PdfColor valueColor, bool isBold) {
     return pw.Row(
       mainAxisAlignment: pw.MainAxisAlignment.start,
       children: [
@@ -931,147 +945,262 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
     );
   }
 
-  Widget  _buildOrderIdCard(height,width,context)
-  {
+  Widget _buildOrderIdCard(height, width, context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12,15,8,10),
+      padding: const EdgeInsets.fromLTRB(12, 15, 8, 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Order ID: ${widget.order['id'] ?? " "}', textAlign: TextAlign.left, style: TextStyle(
-              color: Color.fromRGBO(52, 64, 84, 1),
-              fontFamily: 'Inter',
-              fontSize: height*0.016,
-              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-              fontWeight: FontWeight.normal,
-              height: 1
-          ),),
-          SizedBox(height: height*0.01,),
+          Text(
+            'Order ID: ${widget.order['id'] ?? " "}',
+            textAlign: TextAlign.left,
+            style: TextStyle(
+                color: Color.fromRGBO(52, 64, 84, 1),
+                fontFamily: 'Inter',
+                fontSize: height * 0.016,
+                letterSpacing:
+                    0 /*percentages not used in flutter. defaulting to zero*/,
+                fontWeight: FontWeight.normal,
+                height: 1),
+          ),
+          SizedBox(
+            height: height * 0.01,
+          ),
           Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              SvgPicture.asset("assets/images/vehicle.svg",color:Color.fromRGBO(200, 3, 51, 1),),
-              SizedBox(width: width*0.02,),
-              Text('Estimated delivery: May 16, 2022', textAlign: TextAlign.left, style: TextStyle(
-                  color: Color.fromRGBO(200, 3, 51, 1),
-                  fontFamily: 'Inter',
-                  fontSize: height*0.016,
-                  letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                  fontWeight: FontWeight.normal,
-                  height: 1
-              ),)
+              SvgPicture.asset(
+                "assets/images/vehicle.svg",
+                color: Color.fromRGBO(200, 3, 51, 1),
+              ),
+              SizedBox(
+                width: width * 0.02,
+              ),
+              Text(
+                'Estimated delivery: May 16, 2022',
+                textAlign: TextAlign.left,
+                style: TextStyle(
+                    color: Color.fromRGBO(200, 3, 51, 1),
+                    fontFamily: 'Inter',
+                    fontSize: height * 0.016,
+                    letterSpacing:
+                        0 /*percentages not used in flutter. defaulting to zero*/,
+                    fontWeight: FontWeight.normal,
+                    height: 1),
+              )
             ],
           ),
-          SizedBox(height: height*0.025,),
+          SizedBox(
+            height: height * 0.025,
+          ),
           Divider()
         ],
       ),
     );
   }
-  Widget  _buildProducts(height,width,context)
-  {
-    var size=height*0.07;
-    final products = List<Map<String, dynamic>>.from(widget.order['productDetails']);
-    return  ExpandableItemCard2(products:products, order: widget.order,);
+
+  Widget _buildProducts(height, width, context) {
+    var size = height * 0.07;
+    final products =
+        List<Map<String, dynamic>>.from(widget.order['productDetails']);
+    return ExpandableItemCard2(
+      products: products,
+      order: widget.order,
+    );
   }
-  Widget _buildOrderTracking(height,width,context,currentStep)
-  {
+
+  Widget _buildStepRow({
+    required bool isCancelled,
+    required double height,
+    required double width,
+    required String label,
+    required bool isCompleted,
+    required bool isLast,
+    required int index, // 1-based
+    required int currentStep, // 1-based
+    required int totalSteps,
+    required Color activeColor,
+    required Color inactiveColor,
+    required Color containerColor,
+  }) {
+    return Container(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Column(
+            children: [
+              Container(
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  color: isCompleted ? activeColor : Colors.white,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    width: 2,
+                    color: isCompleted ? activeColor : inactiveColor,
+                  ),
+                ),
+                child: isCompleted
+                    ? const Icon(Icons.check, color: Colors.white, size: 16)
+                    : const SizedBox.shrink(),
+              ),
+              if (!isLast)
+                Container(
+                  width: 3,
+                  height: height * 0.06,
+                  color: index < currentStep ? activeColor : inactiveColor,
+                ),
+            ],
+          ),
+          SizedBox(width: width * 0.04),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 4, 0, 0),
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: height * 0.018,
+                  fontWeight: FontWeight.w500,
+                  color: isCompleted ? Colors.black : inactiveColor,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOrderTracking(height, width, context, currentStep,
+      {bool isCancelled = false}) {
+    final List<String> normalStatuses = [
+      "Order Confirmed",
+      "Delivery Assigned",
+      "Out for Delivery",
+      "Delivered",
+    ];
+
+    final List<String> cancelledStatuses = [
+      "Order Confirmed",
+      "Order Cancelled",
+    ];
+
+    final labels = isCancelled ? cancelledStatuses : normalStatuses;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
       child: Column(
-        children: List.generate(statuses.length, (index) {
-          final bool isCompleted = index < currentStep;
-          final bool isCurrent = index == currentStep - 1;
+        children: List.generate(labels.length, (index) {
+          final stepIndex = index + 1;
+          final bool isCompleted = stepIndex < currentStep;
+          final bool isDone = stepIndex <= currentStep;
+          final bool isCurrent = stepIndex == currentStep;
+          final Color activeColor =
+              isCancelled && labels[index] == 'Order Cancelled'
+                  ? Colors.red
+                  : AppColors.primaryGreen;
+          const Color inactiveColor = Color.fromRGBO(109, 109, 109, 1);
 
-          return Container(
-
-            color:
-            isCurrent ? Color.fromRGBO(13, 118, 0, 0.13) :
-            Colors.transparent,
-            padding: const EdgeInsets.symmetric(vertical: 0),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-
-                Column(
-                  children: [
-                    Container(
-                      width: 24,
-                      height: 24,
-                      decoration: BoxDecoration(
-                        color: isCompleted ? AppColors.primaryGreen : Colors.white,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          width: 2,
-                          color: isCompleted
-                              ? AppColors.primaryGreen
-                              : Color.fromRGBO(109, 109, 109, 1),
-                        ),
-                      ),
-                      child: isCompleted
-                          ? Icon(Icons.check, color: Colors.white, size: 16)
-                          : SizedBox.shrink(),
-                    ),
-                    if (index != statuses.length - 1)
-                      Container(
-                        width: 3,
-                        height: height * 0.06,
-                        color: index < currentStep
-                            ? Color.fromRGBO(13, 118, 0, 1)
-                            : Color.fromRGBO(109, 109, 109, 1),
-                      ),
-                  ],
-                ),
-                SizedBox(width: width*0.04),
-
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 0),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(8, 4,0,0),
-                      child: (index != 1)
-                          ? Text(
-                        statuses[index],
-                        style: TextStyle(
-                          fontSize: height * 0.018,
-                          fontWeight: FontWeight.w500,
-                          color: isCompleted
-                              ? Colors.black
-                              : Color.fromRGBO(109, 109, 109, 1),
-                        ),
-                      )
-                          : Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            statuses[index],
-                            style: TextStyle(
-                              fontSize: height * 0.018,
-                              fontWeight: FontWeight.w500,
-                              color: isCompleted
-                                  ? Colors.black
-                                  : Color.fromRGBO(109, 109, 109, 1),
-                            ),
-                          ),
-                          SizedBox(height: height * 0.005),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+          final Color containerColor =
+              isCancelled && labels[index] == 'Order Cancelled'
+                  ? Colors.red.shade100
+                  : Colors.green.shade100;
+          return _buildStepRow(
+            containerColor: containerColor,
+            isCancelled: isCancelled,
+            height: height,
+            width: width,
+            label: labels[index],
+            isCompleted: isCompleted,
+            isLast: index == labels.length - 1,
+            index: stepIndex, // use 1-based step index
+            currentStep: currentStep,
+            totalSteps: labels.length,
+            activeColor: activeColor,
+            inactiveColor: inactiveColor,
           );
+          // Container(
+          //   color: color,
+          //   child: Row(
+          //     crossAxisAlignment: CrossAxisAlignment.start,
+          //     children: [
+          //       Column(
+          //         children: [
+          //           Container(
+          //             width: 24,
+          //             height: 24,
+          //             decoration: BoxDecoration(
+          //               color:
+          //                   isCompleted ? AppColors.primaryGreen : Colors.white,
+          //               shape: BoxShape.circle,
+          //               border: Border.all(
+          //                 width: 2,
+          //                 color: isCompleted
+          //                     ? AppColors.primaryGreen
+          //                     : Color.fromRGBO(109, 109, 109, 1),
+          //               ),
+          //             ),
+          //             child: isCompleted
+          //                 ? Icon(Icons.check, color: Colors.white, size: 16)
+          //                 : SizedBox.shrink(),
+          //           ),
+          //           if (index != labels.length - 1)
+          //             Container(
+          //               width: 3,
+          //               height: height * 0.06,
+          //               color: index < currentStep
+          //                   ? Color.fromRGBO(13, 118, 0, 1)
+          //                   : Color.fromRGBO(109, 109, 109, 1),
+          //             ),
+          //         ],
+          //       ),
+          //       SizedBox(width: width * 0.04),
+          //       Expanded(
+          //         child: Padding(
+          //           padding: const EdgeInsets.only(left: 0),
+          //           child: Padding(
+          //             padding: const EdgeInsets.fromLTRB(8, 4, 0, 0),
+          //             child: (index != 1)
+          //                 ? Text(
+          //                     labels[index],
+          //                     style: TextStyle(
+          //                       fontSize: height * 0.018,
+          //                       fontWeight: FontWeight.w500,
+          //                       color: isCompleted
+          //                           ? Colors.black
+          //                           : Color.fromRGBO(109, 109, 109, 1),
+          //                     ),
+          //                   )
+          //                 : Column(
+          //                     crossAxisAlignment: CrossAxisAlignment.start,
+          //                     children: [
+          //                       Text(
+          //                         labels[index],
+          //                         style: TextStyle(
+          //                           fontSize: height * 0.018,
+          //                           fontWeight: FontWeight.w500,
+          //                           color: isCompleted
+          //                               ? Colors.black
+          //                               : Color.fromRGBO(109, 109, 109, 1),
+          //                         ),
+          //                       ),
+          //                       SizedBox(height: height * 0.005),
+          //                     ],
+          //                   ),
+          //           ),
+          //         ),
+          //       ),
+          //     ],
+          //   ),
+          // );
         }),
       ),
     );
   }
 
-  Widget   _buildInstructions(height,width,context)
-  {
+  Widget _buildInstructions(height, width, context) {
     return Container(
-      height: height*0.06,
+      height: height * 0.06,
       width: width,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -1080,47 +1209,67 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              Text('Add delivery instruction', textAlign: TextAlign.left, style: TextStyle(
-                  color: Color.fromRGBO(76, 76, 76, 1),
-                  fontFamily: 'Inter',
-                  fontSize: 14,
-                  letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                  fontWeight: FontWeight.normal,
-                  height: 1
-              ),),
-
-              SizedBox(width: width*0.05,),
+              Text(
+                'Add delivery instruction',
+                textAlign: TextAlign.left,
+                style: TextStyle(
+                    color: Color.fromRGBO(76, 76, 76, 1),
+                    fontFamily: 'Inter',
+                    fontSize: 14,
+                    letterSpacing:
+                        0 /*percentages not used in flutter. defaulting to zero*/,
+                    fontWeight: FontWeight.normal,
+                    height: 1),
+              ),
+              SizedBox(
+                width: width * 0.05,
+              ),
               Container(
                 width: 1,
                 height: 240,
                 color: Colors.grey,
               ),
-              SizedBox(width: width*0.05,),
-              Text('Cancel Order', textAlign: TextAlign.left, style: TextStyle(
-                  color: Color.fromRGBO(76, 76, 76, 1),
-                  fontFamily: 'Inter',
-                  fontSize: 14,
-                  letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                  fontWeight: FontWeight.normal,
-                  height: 1
-              ),),
-              SizedBox(width: width*0.05,),
+              SizedBox(
+                width: width * 0.05,
+              ),
+              Text(
+                'Cancel Order',
+                textAlign: TextAlign.left,
+                style: TextStyle(
+                    color: Color.fromRGBO(76, 76, 76, 1),
+                    fontFamily: 'Inter',
+                    fontSize: 14,
+                    letterSpacing:
+                        0 /*percentages not used in flutter. defaulting to zero*/,
+                    fontWeight: FontWeight.normal,
+                    height: 1),
+              ),
+              SizedBox(
+                width: width * 0.05,
+              ),
               Container(
                 width: 1,
                 height: 240,
                 color: Colors.grey,
               ),
-              SizedBox(width: width*0.05,),
-              Text('Buy Again', textAlign: TextAlign.left, style: TextStyle(
-                  color: Color.fromRGBO(76, 76, 76, 1),
-                  fontFamily: 'Inter',
-                  fontSize: 14,
-                  letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                  fontWeight: FontWeight.normal,
-                  height: 1
-              ),),
-              SizedBox(width: width*0.05,),
-
+              SizedBox(
+                width: width * 0.05,
+              ),
+              Text(
+                'Buy Again',
+                textAlign: TextAlign.left,
+                style: TextStyle(
+                    color: Color.fromRGBO(76, 76, 76, 1),
+                    fontFamily: 'Inter',
+                    fontSize: 14,
+                    letterSpacing:
+                        0 /*percentages not used in flutter. defaulting to zero*/,
+                    fontWeight: FontWeight.normal,
+                    height: 1),
+              ),
+              SizedBox(
+                width: width * 0.05,
+              ),
             ],
           ),
         ),
@@ -1142,7 +1291,6 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
     }
   }
 
-
   Widget _buildOrderDetails(height, width, context) {
     return FutureBuilder<DocumentSnapshot>(
       future: FirebaseFirestore.instance
@@ -1161,7 +1309,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
         for (var d in deliveryDates) {
           if (d['delivery_date'] != null && d['delivery_time'] != null) {
             final deliveryDate =
-            DateTime.fromMillisecondsSinceEpoch(d['delivery_date']);
+                DateTime.fromMillisecondsSinceEpoch(d['delivery_date']);
             final dayWithSuffix = getDayWithSuffix(deliveryDate.day);
             final month = DateFormat('MMM').format(deliveryDate);
 
@@ -1170,7 +1318,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
             final hour = int.parse(timeParts[0]);
             final minute = int.parse(timeParts[1]);
             final formattedTime =
-            DateFormat('h:mm a').format(DateTime(0, 0, 0, hour, minute));
+                DateFormat('h:mm a').format(DateTime(0, 0, 0, hour, minute));
 
             deliveryText = '$dayWithSuffix $month, $formattedTime';
             break;
@@ -1224,8 +1372,9 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                   ],
                 ),
               ),
-              Container(width: width * 0.8, child: const Divider(thickness: 0.5)),
-            /*  SizedBox(height: height * 0.02),
+              Container(
+                  width: width * 0.8, child: const Divider(thickness: 0.5)),
+              /*  SizedBox(height: height * 0.02),
 
               // ✅ New “Delivery On” Row
               Padding(
@@ -1258,7 +1407,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                 ),
               ),*/
 
-          //    Container(width: width * 0.8, child: const Divider(thickness: 0.5)),
+              //    Container(width: width * 0.8, child: const Divider(thickness: 0.5)),
               SizedBox(height: height * 0.02),
 
               // ✅ Order Placed Row
@@ -1292,7 +1441,8 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                 ),
               ),
 
-              Container(width: width * 0.8, child: const Divider(thickness: 0.5)),
+              Container(
+                  width: width * 0.8, child: const Divider(thickness: 0.5)),
               SizedBox(height: height * 0.02),
 
               // ✅ Arrived At Row
@@ -1302,7 +1452,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
                     Text(
-                      'Arrived at',
+                      'Status       ',
                       style: TextStyle(
                         color: const Color.fromRGBO(102, 102, 102, 1),
                         fontFamily: 'Inter',
@@ -1313,7 +1463,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                     ),
                     SizedBox(width: width * 0.18),
                     Text(
-                      'Order Confirmed',
+                      orderData["order_status"],
                       style: TextStyle(
                         color: const Color.fromRGBO(51, 51, 51, 1),
                         fontFamily: 'Inter',
@@ -1326,7 +1476,8 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                 ),
               ),
 
-              Container(width: width * 0.8, child: const Divider(thickness: 0.5)),
+              Container(
+                  width: width * 0.8, child: const Divider(thickness: 0.5)),
               SizedBox(height: height * 0.02),
 
               // ✅ Delivery Address
@@ -1367,38 +1518,48 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
       },
     );
   }
-  Widget _buildBillSummary(height,width,context)
-  {
-    var dashWidth=7.0;
-    var dashHeight=1.0;
-    var gap=4;
+
+  Widget _buildBillSummary(height, width, context) {
+    var dashWidth = 7.0;
+    var dashHeight = 1.0;
+    var gap = 4;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12,16,8,8),
+      padding: const EdgeInsets.fromLTRB(12, 16, 8, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Bill Summary', textAlign: TextAlign.left, style: TextStyle(
-              color: Color.fromRGBO(22, 22, 22, 1),
-              fontFamily: 'Inter',
-              fontSize: height*0.02,
-              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-              fontWeight: FontWeight.w800,
-              height: 1
-          ),),
-          SizedBox(height: height*0.03,),
+          Text(
+            'Bill Summary',
+            textAlign: TextAlign.left,
+            style: TextStyle(
+                color: Color.fromRGBO(22, 22, 22, 1),
+                fontFamily: 'Inter',
+                fontSize: height * 0.02,
+                letterSpacing:
+                    0 /*percentages not used in flutter. defaulting to zero*/,
+                fontWeight: FontWeight.w800,
+                height: 1),
+          ),
+          SizedBox(
+            height: height * 0.03,
+          ),
           Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              Text('Price '
-                  '(${(widget.order['order_details_count'])}'
-                  ' items )', textAlign: TextAlign.left, style: TextStyle(
-                  color: Color.fromRGBO(25, 25, 25, 1),
-                  fontFamily: 'Inter',
-                  fontSize: height*0.016,
-                  letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                  fontWeight: FontWeight.normal,
-                  height: 1
-              ),),
+              Text(
+                'Price '
+                '(${(widget.order['order_details_count'])}'
+                ' items )',
+                textAlign: TextAlign.left,
+                style: TextStyle(
+                    color: Color.fromRGBO(25, 25, 25, 1),
+                    fontFamily: 'Inter',
+                    fontSize: height * 0.016,
+                    letterSpacing:
+                        0 /*percentages not used in flutter. defaulting to zero*/,
+                    fontWeight: FontWeight.normal,
+                    height: 1),
+              ),
               Spacer(),
               Padding(
                 padding: const EdgeInsets.only(right: 13),
@@ -1413,15 +1574,15 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                         decoration: TextDecoration.lineThrough,
                       ),
                     ),*/
-                    SizedBox(width: width*0.02,),
-                    Text('₹${widget.order['products_price'] ?? ' '}',
-                      style: TextStyle(
-                          fontSize: height*0.016,
-                          fontWeight: FontWeight.bold
-                      ),
+                    SizedBox(
+                      width: width * 0.02,
                     ),
-
-
+                    Text(
+                      '₹${widget.order['products_price'] ?? ' '}',
+                      style: TextStyle(
+                          fontSize: height * 0.016,
+                          fontWeight: FontWeight.bold),
+                    ),
                   ],
                 ),
               ),
@@ -1454,33 +1615,40 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
               ],
             ),
           ),*/
-          SizedBox(height: height*0.01,),
+          SizedBox(
+            height: height * 0.01,
+          ),
           Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
               Text(
                 'Other Charges',
                 style: TextStyle(
-                //    decoration: TextDecoration.underline,
-                    fontSize: height*0.016,
-                    height: 1
-                ),
+                    //    decoration: TextDecoration.underline,
+                    fontSize: height * 0.016,
+                    height: 1),
               ),
               Spacer(),
               Padding(
                 padding: const EdgeInsets.only(right: 13),
-                child: Text('₹${widget.order['other_charges']??''}', textAlign: TextAlign.left, style: TextStyle(
-                    color: Color.fromRGBO(25, 25, 25, 1),
-                    fontFamily: 'Inter',
-                    fontSize: height*0.016,
-                    letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                    fontWeight: FontWeight.bold,
-                    height: 1
-                ),),
+                child: Text(
+                  '₹${widget.order['other_charges'] ?? ''}',
+                  textAlign: TextAlign.left,
+                  style: TextStyle(
+                      color: Color.fromRGBO(25, 25, 25, 1),
+                      fontFamily: 'Inter',
+                      fontSize: height * 0.016,
+                      letterSpacing:
+                          0 /*percentages not used in flutter. defaulting to zero*/,
+                      fontWeight: FontWeight.bold,
+                      height: 1),
+                ),
               ),
             ],
           ),
-          SizedBox(height: height*0.01,),
+          SizedBox(
+            height: height * 0.01,
+          ),
           /*  Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
@@ -1518,12 +1686,15 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
               ),
             ],
           ),*/
-          SizedBox(height: height*0.02,),
+          SizedBox(
+            height: height * 0.02,
+          ),
           Container(
-            width: width*0.91,
+            width: width * 0.91,
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final boxCount = (constraints.maxWidth / (dashWidth + gap)).floor();
+                final boxCount =
+                    (constraints.maxWidth / (dashWidth + gap)).floor();
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: List.generate(boxCount, (_) {
@@ -1538,42 +1709,46 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(0,12,13,0),
+            padding: const EdgeInsets.fromLTRB(0, 12, 13, 0),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                Text('TOTAL AMOUNT', textAlign: TextAlign.left, style: TextStyle(
-                    color: Color.fromRGBO(13, 13, 13, 1),
-                    fontFamily: 'Inter',
-                    fontSize: height*0.02,
-                    letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                    fontWeight: FontWeight.normal,
-                    height: 1
-                ),),
-                Spacer(),
-                Text('₹${widget.order['total_price']}',
+                Text(
+                  'TOTAL AMOUNT',
+                  textAlign: TextAlign.left,
                   style: TextStyle(
-                      fontSize: height*0.023,
-                      fontWeight: FontWeight.bold
-                  ),
+                      color: Color.fromRGBO(13, 13, 13, 1),
+                      fontFamily: 'Inter',
+                      fontSize: height * 0.02,
+                      letterSpacing:
+                          0 /*percentages not used in flutter. defaulting to zero*/,
+                      fontWeight: FontWeight.normal,
+                      height: 1),
                 ),
-
-
+                Spacer(),
+                Text(
+                  '₹${widget.order['total_price']}',
+                  style: TextStyle(
+                      fontSize: height * 0.023, fontWeight: FontWeight.bold),
+                ),
               ],
             ),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.start,
-
             children: [
-              Text('Incl. all taxes ad charges', textAlign: TextAlign.left, style: TextStyle(
-                  color: Color.fromRGBO(102, 102, 102, 1),
-                  fontFamily: 'Inter',
-                  fontSize: height*0.013,
-                  letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                  fontWeight: FontWeight.normal,
-                  height: 1
-              ),),
+              Text(
+                'Incl. all taxes ad charges',
+                textAlign: TextAlign.left,
+                style: TextStyle(
+                    color: Color.fromRGBO(102, 102, 102, 1),
+                    fontFamily: 'Inter',
+                    fontSize: height * 0.013,
+                    letterSpacing:
+                        0 /*percentages not used in flutter. defaulting to zero*/,
+                    fontWeight: FontWeight.normal,
+                    height: 1),
+              ),
               Spacer(),
               /*Padding(
                 padding: const EdgeInsets.only(right: 13),
@@ -1594,121 +1769,144 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
               )*/
             ],
           ),
-          SizedBox(height: height*0.02,),
+          SizedBox(
+            height: height * 0.02,
+          ),
           Divider()
         ],
       ),
     );
   }
-  Widget  _buildPaymentMethod(height,width,context)
-  {
+
+  Widget _buildPaymentMethod(height, width, context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(10,10,0,0),
+      padding: const EdgeInsets.fromLTRB(10, 10, 0, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Payment Method', textAlign: TextAlign.left, style: TextStyle(
-              color: Color.fromRGBO(22, 22, 22, 1),
-              fontFamily: 'Inter',
-              fontSize: height*0.02,
-              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-              fontWeight: FontWeight.w800,
-              height: 1
-          ),),
-          SizedBox(height: height*0.025,),
+          Text(
+            'Payment Method',
+            textAlign: TextAlign.left,
+            style: TextStyle(
+                color: Color.fromRGBO(22, 22, 22, 1),
+                fontFamily: 'Inter',
+                fontSize: height * 0.02,
+                letterSpacing:
+                    0 /*percentages not used in flutter. defaulting to zero*/,
+                fontWeight: FontWeight.w800,
+                height: 1),
+          ),
+          SizedBox(
+            height: height * 0.025,
+          ),
           Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
               Container(
-                  height: height*0.06,
-                  width: width*0.12,
-
+                  height: height * 0.06,
+                  width: width * 0.12,
                   decoration: BoxDecoration(
                     color: Colors.white,
                     border: Border.all(
-                      color: Colors.grey,  // You can change this to any color you want
-                      width: 0.5,          // Thin border
+                      color: Colors
+                          .grey, // You can change this to any color you want
+                      width: 0.5, // Thin border
                     ),
                   ),
-                  child: Image.asset("assets/images/money 2.png")
+                  child: Image.asset("assets/images/money 2.png")),
+              SizedBox(
+                width: width * 0.06,
               ),
-              SizedBox(width: width*0.06,),
-              Text('Pay on Delivery(Cash/UPI)', textAlign: TextAlign.left, style: TextStyle(
-                  color: Color.fromRGBO(25, 25, 25, 1),
-                  fontFamily: 'Inter',
-                  fontSize: 14,
-                  letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                  fontWeight: FontWeight.normal,
-                  height: 1
-              ),)
+              Text(
+                'Pay on Delivery(Cash/UPI)',
+                textAlign: TextAlign.left,
+                style: TextStyle(
+                    color: Color.fromRGBO(25, 25, 25, 1),
+                    fontFamily: 'Inter',
+                    fontSize: 14,
+                    letterSpacing:
+                        0 /*percentages not used in flutter. defaulting to zero*/,
+                    fontWeight: FontWeight.normal,
+                    height: 1),
+              )
             ],
           ),
-          SizedBox(height: height*0.02,),
+          SizedBox(
+            height: height * 0.02,
+          ),
           Divider()
         ],
       ),
     );
   }
-  Widget  _buildNeedHelp(height,width,context,color)
-  {
-    return   Padding(
-      padding: const EdgeInsets.fromLTRB(12,15,12,15),
-      child: Container(
-        decoration: BoxDecoration(
 
-        ),
+  Widget _buildNeedHelp(height, width, context, color) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 15, 12, 15),
+      child: Container(
+        decoration: BoxDecoration(),
         padding: EdgeInsets.symmetric(horizontal: 0, vertical: 0),
         child: Row(
           mainAxisSize: MainAxisSize.min,
-          children:[
-            Text('Need help?', textAlign: TextAlign.left, style: TextStyle(
-                color: Color.fromRGBO(51, 51, 51, 1),
-                fontFamily: 'Inter',
-                fontSize: height*0.019,
-                letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                fontWeight: FontWeight.bold,
-                height: 1
-            ),),
-            SizedBox(width : width*0.04),
+          children: [
+            Text(
+              'Need help?',
+              textAlign: TextAlign.left,
+              style: TextStyle(
+                  color: Color.fromRGBO(51, 51, 51, 1),
+                  fontFamily: 'Inter',
+                  fontSize: height * 0.019,
+                  letterSpacing:
+                      0 /*percentages not used in flutter. defaulting to zero*/,
+                  fontWeight: FontWeight.bold,
+                  height: 1),
+            ),
+            SizedBox(width: width * 0.04),
             Column(
               children: [
-                Text('Contact Us', textAlign: TextAlign.left, style: TextStyle(
-                    color: color,
-                    fontFamily: 'Inter',
-                    fontSize: height*0.019,
-                    letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                    fontWeight: FontWeight.normal,
-                    height: 1
-                ),),
+                Text(
+                  'Contact Us',
+                  textAlign: TextAlign.left,
+                  style: TextStyle(
+                      color: color,
+                      fontFamily: 'Inter',
+                      fontSize: height * 0.019,
+                      letterSpacing:
+                          0 /*percentages not used in flutter. defaulting to zero*/,
+                      fontWeight: FontWeight.normal,
+                      height: 1),
+                ),
                 Container(
-                  width: width*0.2,
+                  width: width * 0.2,
                   height: 2,
-                  color:color,
+                  color: color,
                 ),
               ],
             ),
-
           ],
         ),
       ),
     );
   }
-  Widget _buildTopPicksForYou(height, width, context)
-  {
+
+  Widget _buildTopPicksForYou(height, width, context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8,10,8,15),
+      padding: const EdgeInsets.fromLTRB(8, 10, 8, 15),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Top Picks For You', textAlign: TextAlign.left, style: TextStyle(
-              color: Color.fromRGBO(51, 51, 51, 1),
-              // fontFamily: 'semibold',
-              fontSize: height*0.02,
-              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-              fontWeight: FontWeight.w800,
-              height: 1.1428571428571428
-          ),),
-
+          Text(
+            'Top Picks For You',
+            textAlign: TextAlign.left,
+            style: TextStyle(
+                color: Color.fromRGBO(51, 51, 51, 1),
+                // fontFamily: 'semibold',
+                fontSize: height * 0.02,
+                letterSpacing:
+                    0 /*percentages not used in flutter. defaulting to zero*/,
+                fontWeight: FontWeight.w800,
+                height: 1.1428571428571428),
+          ),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
@@ -1720,84 +1918,133 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Container(
-                            height: height*0.18,
-                            width: width*0.36,
-                            child: Image.asset("assets/images/iron_table.png")
+                            height: height * 0.18,
+                            width: width * 0.36,
+                            child: Image.asset("assets/images/iron_table.png")),
+                        SizedBox(
+                          height: height * 0.01,
                         ),
-                        SizedBox(height: height*0.01,),
-                        Text('Travel Steamer Iron for Clothe...', textAlign: TextAlign.left, style: TextStyle(
-                            color: Color.fromRGBO(25, 25, 25, 1),
-                            // fontFamily: 'regular',
-                            fontSize: height*0.011,
-                            letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                            fontWeight: FontWeight.normal,
-                            height: 1
-                        ),),
-                        SizedBox(height: height*0.004,),
+                        Text(
+                          'Travel Steamer Iron for Clothe...',
+                          textAlign: TextAlign.left,
+                          style: TextStyle(
+                              color: Color.fromRGBO(25, 25, 25, 1),
+                              // fontFamily: 'regular',
+                              fontSize: height * 0.011,
+                              letterSpacing:
+                                  0 /*percentages not used in flutter. defaulting to zero*/,
+                              fontWeight: FontWeight.normal,
+                              height: 1),
+                        ),
+                        SizedBox(
+                          height: height * 0.004,
+                        ),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
-                            Text('₹189',
+                            Text(
+                              '₹189',
                               style: TextStyle(
-                                fontSize: height*0.016,
+                                fontSize: height * 0.016,
                                 //    fontFamily: 'regular'
                               ),
                             ),
-                            SizedBox(width: width*0.02,),
-                            Text('₹199',
+                            SizedBox(
+                              width: width * 0.02,
+                            ),
+                            Text(
+                              '₹199',
                               style: TextStyle(
                                 color: Colors.black.withOpacity(0.5),
-                                fontSize: height*0.016,
+                                fontSize: height * 0.016,
                                 //fontFamily: 'regular',
                                 decoration: TextDecoration.lineThrough,
                               ),
                             ),
-
                           ],
                         ),
-                        SizedBox(height: height*0.003,),
-                        Text('- 10% Off', textAlign: TextAlign.left, style: TextStyle(
-                            color: Color.fromRGBO(200, 3, 51, 1),
-                            // fontFamily: 'regular',
-                            fontSize: height*0.012,
-                            letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                            fontWeight: FontWeight.normal,
-                            height: 1
-                        ),),
+                        SizedBox(
+                          height: height * 0.003,
+                        ),
+                        Text(
+                          '- 10% Off',
+                          textAlign: TextAlign.left,
+                          style: TextStyle(
+                              color: Color.fromRGBO(200, 3, 51, 1),
+                              // fontFamily: 'regular',
+                              fontSize: height * 0.012,
+                              letterSpacing:
+                                  0 /*percentages not used in flutter. defaulting to zero*/,
+                              fontWeight: FontWeight.normal,
+                              height: 1),
+                        ),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
-                            Icon(Icons.star,color: Colors.orange,size: height*0.02,),
-                            Icon(Icons.star,color: Colors.orange,size: height*0.02,),
-                            Icon(Icons.star,color: Colors.orange,size: height*0.02,),
-                            Icon(Icons.star,color: Colors.orange,size: height*0.02,),
-                            Icon(Icons.star_border,color: Colors.orange,size: height*0.02,),
-                            SizedBox(width: width*0.013,),
-                            Text('4,764', textAlign: TextAlign.left, style: TextStyle(
-                                color: Color.fromRGBO(102, 102, 102, 1),
-                                //    fontFamily: 'regular',
-                                fontSize: height*0.011,
-                                letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                                fontWeight: FontWeight.normal,
-                                height: 1
-                            ),)
+                            Icon(
+                              Icons.star,
+                              color: Colors.orange,
+                              size: height * 0.02,
+                            ),
+                            Icon(
+                              Icons.star,
+                              color: Colors.orange,
+                              size: height * 0.02,
+                            ),
+                            Icon(
+                              Icons.star,
+                              color: Colors.orange,
+                              size: height * 0.02,
+                            ),
+                            Icon(
+                              Icons.star,
+                              color: Colors.orange,
+                              size: height * 0.02,
+                            ),
+                            Icon(
+                              Icons.star_border,
+                              color: Colors.orange,
+                              size: height * 0.02,
+                            ),
+                            SizedBox(
+                              width: width * 0.013,
+                            ),
+                            Text(
+                              '4,764',
+                              textAlign: TextAlign.left,
+                              style: TextStyle(
+                                  color: Color.fromRGBO(102, 102, 102, 1),
+                                  //    fontFamily: 'regular',
+                                  fontSize: height * 0.011,
+                                  letterSpacing:
+                                      0 /*percentages not used in flutter. defaulting to zero*/,
+                                  fontWeight: FontWeight.normal,
+                                  height: 1),
+                            )
                           ],
                         ),
-                        SizedBox(height: height*0.006,),
-                        Text('50+ bought in past month', textAlign: TextAlign.left, style: TextStyle(
-                            color: Color.fromRGBO(102, 102, 102, 1),
-                            // fontFamily: 'regular',
-                            fontSize: height*0.011,
-                            letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                            fontWeight: FontWeight.normal,
-                            height: 1
-                        ),)
-
+                        SizedBox(
+                          height: height * 0.006,
+                        ),
+                        Text(
+                          '50+ bought in past month',
+                          textAlign: TextAlign.left,
+                          style: TextStyle(
+                              color: Color.fromRGBO(102, 102, 102, 1),
+                              // fontFamily: 'regular',
+                              fontSize: height * 0.011,
+                              letterSpacing:
+                                  0 /*percentages not used in flutter. defaulting to zero*/,
+                              fontWeight: FontWeight.normal,
+                              height: 1),
+                        )
                       ],
                     ),
                   ),
                 ),
-                SizedBox(width: width*0.013,),
+                SizedBox(
+                  width: width * 0.013,
+                ),
                 Padding(
                   padding: const EdgeInsets.only(top: 15),
                   child: Container(
@@ -1805,84 +2052,133 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Container(
-                            height: height*0.18,
-                            width: width*0.36,
-                            child: Image.asset("assets/images/iron_table.png")
+                            height: height * 0.18,
+                            width: width * 0.36,
+                            child: Image.asset("assets/images/iron_table.png")),
+                        SizedBox(
+                          height: height * 0.01,
                         ),
-                        SizedBox(height: height*0.01,),
-                        Text('Travel Steamer Iron for Clothe...', textAlign: TextAlign.left, style: TextStyle(
-                            color: Color.fromRGBO(25, 25, 25, 1),
-                            // fontFamily: 'regular',
-                            fontSize: height*0.011,
-                            letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                            fontWeight: FontWeight.normal,
-                            height: 1
-                        ),),
-                        SizedBox(height: height*0.004,),
+                        Text(
+                          'Travel Steamer Iron for Clothe...',
+                          textAlign: TextAlign.left,
+                          style: TextStyle(
+                              color: Color.fromRGBO(25, 25, 25, 1),
+                              // fontFamily: 'regular',
+                              fontSize: height * 0.011,
+                              letterSpacing:
+                                  0 /*percentages not used in flutter. defaulting to zero*/,
+                              fontWeight: FontWeight.normal,
+                              height: 1),
+                        ),
+                        SizedBox(
+                          height: height * 0.004,
+                        ),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
-                            Text('₹189',
+                            Text(
+                              '₹189',
                               style: TextStyle(
-                                fontSize: height*0.016,
+                                fontSize: height * 0.016,
                                 //    fontFamily: 'regular'
                               ),
                             ),
-                            SizedBox(width: width*0.02,),
-                            Text('₹199',
+                            SizedBox(
+                              width: width * 0.02,
+                            ),
+                            Text(
+                              '₹199',
                               style: TextStyle(
                                 color: Colors.black.withOpacity(0.5),
-                                fontSize: height*0.016,
+                                fontSize: height * 0.016,
                                 //fontFamily: 'regular',
                                 decoration: TextDecoration.lineThrough,
                               ),
                             ),
-
                           ],
                         ),
-                        SizedBox(height: height*0.003,),
-                        Text('- 10% Off', textAlign: TextAlign.left, style: TextStyle(
-                            color: Color.fromRGBO(200, 3, 51, 1),
-                            // fontFamily: 'regular',
-                            fontSize: height*0.012,
-                            letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                            fontWeight: FontWeight.normal,
-                            height: 1
-                        ),),
+                        SizedBox(
+                          height: height * 0.003,
+                        ),
+                        Text(
+                          '- 10% Off',
+                          textAlign: TextAlign.left,
+                          style: TextStyle(
+                              color: Color.fromRGBO(200, 3, 51, 1),
+                              // fontFamily: 'regular',
+                              fontSize: height * 0.012,
+                              letterSpacing:
+                                  0 /*percentages not used in flutter. defaulting to zero*/,
+                              fontWeight: FontWeight.normal,
+                              height: 1),
+                        ),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
-                            Icon(Icons.star,color: Colors.orange,size: height*0.02,),
-                            Icon(Icons.star,color: Colors.orange,size: height*0.02,),
-                            Icon(Icons.star,color: Colors.orange,size: height*0.02,),
-                            Icon(Icons.star,color: Colors.orange,size: height*0.02,),
-                            Icon(Icons.star_border,color: Colors.orange,size: height*0.02,),
-                            SizedBox(width: width*0.013,),
-                            Text('4,764', textAlign: TextAlign.left, style: TextStyle(
-                                color: Color.fromRGBO(102, 102, 102, 1),
-                                //    fontFamily: 'regular',
-                                fontSize: height*0.011,
-                                letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                                fontWeight: FontWeight.normal,
-                                height: 1
-                            ),)
+                            Icon(
+                              Icons.star,
+                              color: Colors.orange,
+                              size: height * 0.02,
+                            ),
+                            Icon(
+                              Icons.star,
+                              color: Colors.orange,
+                              size: height * 0.02,
+                            ),
+                            Icon(
+                              Icons.star,
+                              color: Colors.orange,
+                              size: height * 0.02,
+                            ),
+                            Icon(
+                              Icons.star,
+                              color: Colors.orange,
+                              size: height * 0.02,
+                            ),
+                            Icon(
+                              Icons.star_border,
+                              color: Colors.orange,
+                              size: height * 0.02,
+                            ),
+                            SizedBox(
+                              width: width * 0.013,
+                            ),
+                            Text(
+                              '4,764',
+                              textAlign: TextAlign.left,
+                              style: TextStyle(
+                                  color: Color.fromRGBO(102, 102, 102, 1),
+                                  //    fontFamily: 'regular',
+                                  fontSize: height * 0.011,
+                                  letterSpacing:
+                                      0 /*percentages not used in flutter. defaulting to zero*/,
+                                  fontWeight: FontWeight.normal,
+                                  height: 1),
+                            )
                           ],
                         ),
-                        SizedBox(height: height*0.006,),
-                        Text('50+ bought in past month', textAlign: TextAlign.left, style: TextStyle(
-                            color: Color.fromRGBO(102, 102, 102, 1),
-                            // fontFamily: 'regular',
-                            fontSize: height*0.011,
-                            letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                            fontWeight: FontWeight.normal,
-                            height: 1
-                        ),)
-
+                        SizedBox(
+                          height: height * 0.006,
+                        ),
+                        Text(
+                          '50+ bought in past month',
+                          textAlign: TextAlign.left,
+                          style: TextStyle(
+                              color: Color.fromRGBO(102, 102, 102, 1),
+                              // fontFamily: 'regular',
+                              fontSize: height * 0.011,
+                              letterSpacing:
+                                  0 /*percentages not used in flutter. defaulting to zero*/,
+                              fontWeight: FontWeight.normal,
+                              height: 1),
+                        )
                       ],
                     ),
                   ),
                 ),
-                SizedBox(width: width*0.013,),
+                SizedBox(
+                  width: width * 0.013,
+                ),
                 Padding(
                   padding: const EdgeInsets.only(top: 15),
                   child: Container(
@@ -1890,85 +2186,133 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Container(
-                            height: height*0.18,
-                            width: width*0.36,
-                            child: Image.asset("assets/images/iron_table.png")
+                            height: height * 0.18,
+                            width: width * 0.36,
+                            child: Image.asset("assets/images/iron_table.png")),
+                        SizedBox(
+                          height: height * 0.01,
                         ),
-                        SizedBox(height: height*0.01,),
-                        Text('Travel Steamer Iron for Clothe...', textAlign: TextAlign.left, style: TextStyle(
-                            color: Color.fromRGBO(25, 25, 25, 1),
-                            // fontFamily: 'regular',
-                            fontSize: height*0.011,
-                            letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                            fontWeight: FontWeight.normal,
-                            height: 1
-                        ),),
-                        SizedBox(height: height*0.004,),
+                        Text(
+                          'Travel Steamer Iron for Clothe...',
+                          textAlign: TextAlign.left,
+                          style: TextStyle(
+                              color: Color.fromRGBO(25, 25, 25, 1),
+                              // fontFamily: 'regular',
+                              fontSize: height * 0.011,
+                              letterSpacing:
+                                  0 /*percentages not used in flutter. defaulting to zero*/,
+                              fontWeight: FontWeight.normal,
+                              height: 1),
+                        ),
+                        SizedBox(
+                          height: height * 0.004,
+                        ),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
-                            Text('₹189',
+                            Text(
+                              '₹189',
                               style: TextStyle(
-                                fontSize: height*0.016,
+                                fontSize: height * 0.016,
                                 //    fontFamily: 'regular'
                               ),
                             ),
-                            SizedBox(width: width*0.02,),
-                            Text('₹199',
+                            SizedBox(
+                              width: width * 0.02,
+                            ),
+                            Text(
+                              '₹199',
                               style: TextStyle(
                                 color: Colors.black.withOpacity(0.5),
-                                fontSize: height*0.016,
+                                fontSize: height * 0.016,
                                 //fontFamily: 'regular',
                                 decoration: TextDecoration.lineThrough,
                               ),
                             ),
-
                           ],
                         ),
-                        SizedBox(height: height*0.003,),
-                        Text('- 10% Off', textAlign: TextAlign.left, style: TextStyle(
-                            color: Color.fromRGBO(200, 3, 51, 1),
-                            // fontFamily: 'regular',
-                            fontSize: height*0.012,
-                            letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                            fontWeight: FontWeight.normal,
-                            height: 1
-                        ),),
+                        SizedBox(
+                          height: height * 0.003,
+                        ),
+                        Text(
+                          '- 10% Off',
+                          textAlign: TextAlign.left,
+                          style: TextStyle(
+                              color: Color.fromRGBO(200, 3, 51, 1),
+                              // fontFamily: 'regular',
+                              fontSize: height * 0.012,
+                              letterSpacing:
+                                  0 /*percentages not used in flutter. defaulting to zero*/,
+                              fontWeight: FontWeight.normal,
+                              height: 1),
+                        ),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
-                            Icon(Icons.star,color: Colors.orange,size: height*0.02,),
-                            Icon(Icons.star,color: Colors.orange,size: height*0.02,),
-                            Icon(Icons.star,color: Colors.orange,size: height*0.02,),
-                            Icon(Icons.star,color: Colors.orange,size: height*0.02,),
-                            Icon(Icons.star_border,color: Colors.orange,size: height*0.02,),
-                            SizedBox(width: width*0.013,),
-                            Text('4,764', textAlign: TextAlign.left, style: TextStyle(
-                                color: Color.fromRGBO(102, 102, 102, 1),
-                                //    fontFamily: 'regular',
-                                fontSize: height*0.011,
-                                letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                                fontWeight: FontWeight.normal,
-                                height: 1
-                            ),)
+                            Icon(
+                              Icons.star,
+                              color: Colors.orange,
+                              size: height * 0.02,
+                            ),
+                            Icon(
+                              Icons.star,
+                              color: Colors.orange,
+                              size: height * 0.02,
+                            ),
+                            Icon(
+                              Icons.star,
+                              color: Colors.orange,
+                              size: height * 0.02,
+                            ),
+                            Icon(
+                              Icons.star,
+                              color: Colors.orange,
+                              size: height * 0.02,
+                            ),
+                            Icon(
+                              Icons.star_border,
+                              color: Colors.orange,
+                              size: height * 0.02,
+                            ),
+                            SizedBox(
+                              width: width * 0.013,
+                            ),
+                            Text(
+                              '4,764',
+                              textAlign: TextAlign.left,
+                              style: TextStyle(
+                                  color: Color.fromRGBO(102, 102, 102, 1),
+                                  //    fontFamily: 'regular',
+                                  fontSize: height * 0.011,
+                                  letterSpacing:
+                                      0 /*percentages not used in flutter. defaulting to zero*/,
+                                  fontWeight: FontWeight.normal,
+                                  height: 1),
+                            )
                           ],
                         ),
-                        SizedBox(height: height*0.006,),
-                        Text('50+ bought in past month', textAlign: TextAlign.left, style: TextStyle(
-                            color: Color.fromRGBO(102, 102, 102, 1),
-                            // fontFamily: 'regular',
-                            fontSize: height*0.011,
-                            letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                            fontWeight: FontWeight.normal,
-                            height: 1
-                        ),)
-
+                        SizedBox(
+                          height: height * 0.006,
+                        ),
+                        Text(
+                          '50+ bought in past month',
+                          textAlign: TextAlign.left,
+                          style: TextStyle(
+                              color: Color.fromRGBO(102, 102, 102, 1),
+                              // fontFamily: 'regular',
+                              fontSize: height * 0.011,
+                              letterSpacing:
+                                  0 /*percentages not used in flutter. defaulting to zero*/,
+                              fontWeight: FontWeight.normal,
+                              height: 1),
+                        )
                       ],
                     ),
                   ),
                 ),
-                SizedBox(width: width*0.013,),
-
+                SizedBox(
+                  width: width * 0.013,
+                ),
               ],
             ),
           )
@@ -1976,64 +2320,73 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
       ),
     );
   }
- Widget  _buildDownloadInvoice(height,width,context)
- {
-   return Padding(
-     padding: const EdgeInsets.fromLTRB(10,15,0,0),
-     child: Column(
-       crossAxisAlignment: CrossAxisAlignment.start,
-       children: [
-         Text('Download Invoice', textAlign: TextAlign.left, style: TextStyle(
-             color: Color.fromRGBO(22, 22, 22, 1),
-             fontFamily: 'Inter',
-             fontSize: height*0.02,
-             letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-             fontWeight: FontWeight.w800,
-             height: 1
-         ),),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(0,20,20,20),
-          child: Container(
-            height: height*0.07,
-            width: width,
-            decoration: BoxDecoration(
-              borderRadius : BorderRadius.only(
-                topLeft: Radius.circular(8),
-                topRight: Radius.circular(8),
-                bottomLeft: Radius.circular(8),
-                bottomRight: Radius.circular(8),
+
+  Widget _buildDownloadInvoice(height, width, context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(10, 15, 0, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Download Invoice',
+            textAlign: TextAlign.left,
+            style: TextStyle(
+                color: Color.fromRGBO(22, 22, 22, 1),
+                fontFamily: 'Inter',
+                fontSize: height * 0.02,
+                letterSpacing:
+                    0 /*percentages not used in flutter. defaulting to zero*/,
+                fontWeight: FontWeight.w800,
+                height: 1),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(0, 20, 20, 20),
+            child: Container(
+              height: height * 0.07,
+              width: width,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(8),
+                  topRight: Radius.circular(8),
+                  bottomLeft: Radius.circular(8),
+                  bottomRight: Radius.circular(8),
+                ),
+                color: Color.fromRGBO(245, 245, 245, 1),
+                border: Border.all(
+                  color: Color.fromRGBO(232, 232, 232, 1),
+                  width: 1,
+                ),
               ),
-              color : Color.fromRGBO(245, 245, 245, 1),
-              border : Border.all(
-                color: Color.fromRGBO(232, 232, 232, 1),
-                width: 1,
-              ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  Text('Download Invoice', textAlign: TextAlign.left, style: TextStyle(
-                      color: Color.fromRGBO(25, 25, 25, 1),
-                      fontFamily: 'Inter',
-                      fontSize: 14,
-                      letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                      fontWeight: FontWeight.normal,
-                      height: 1
-                  ),),
-                  Spacer(),
-                  Image.asset("assets/images/download.png")
-                ],
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Download Invoice',
+                      textAlign: TextAlign.left,
+                      style: TextStyle(
+                          color: Color.fromRGBO(25, 25, 25, 1),
+                          fontFamily: 'Inter',
+                          fontSize: 14,
+                          letterSpacing:
+                              0 /*percentages not used in flutter. defaulting to zero*/,
+                          fontWeight: FontWeight.normal,
+                          height: 1),
+                    ),
+                    Spacer(),
+                    Image.asset("assets/images/download.png")
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-         Divider()
-       ],
-     ),
-   );
- }
+          Divider()
+        ],
+      ),
+    );
+  }
+
   String formatAddress(Map<String, dynamic> address) {
     List<String> parts = [];
 
@@ -2061,7 +2414,6 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
 
     return parts.join(', ');
   }
-
 
   Widget orderTrackingForStream(
       double height, double width, String orderId, int currentStep) {
@@ -2094,7 +2446,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
 
             if (orderSnapshot.hasData && orderSnapshot.data!.exists) {
               final orderData =
-              orderSnapshot.data!.data() as Map<String, dynamic>?;
+                  orderSnapshot.data!.data() as Map<String, dynamic>?;
               if (orderData != null && orderData['delivery_dates'] != null) {
                 deliveryDates = List<Map<String, dynamic>>.from(
                   orderData['delivery_dates']
@@ -2116,10 +2468,14 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                 final orderStatus = item['order_item_status'];
                 final subStatus = item['order_item_substatus'];
                 final price = item['subtotal']?.toString() ?? '--';
+                final bool isCancelled = orderStatus == 'cancelled';
+                final int step = isCancelled
+                    ? 4
+                    : getStepFromStatus(orderStatus, subStatus) + 1;
 
                 // Try both document ID and 'id' field
                 final orderItemId = item['id'] ?? docId;
-                final int step = getStepFromStatus(orderStatus, subStatus) + 1;
+                // final int step = getStepFromStatus(orderStatus, subStatus) + 1;
 
                 // Debug print
                 print('Order Item ID: $orderItemId');
@@ -2129,7 +2485,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                 // Find matching delivery date for this order item
                 String arrivingText = 'Arriving soon';
                 final matchingDelivery = deliveryDates.firstWhere(
-                      (delivery) => delivery['order_item_id'] == orderItemId,
+                  (delivery) => delivery['order_item_id'] == orderItemId,
                   orElse: () => {},
                 );
 
@@ -2147,7 +2503,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
 
                 return Padding(
                   padding:
-                  const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+                      const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
                   child: Theme(
                     data: Theme.of(context)
                         .copyWith(dividerColor: Colors.transparent),
@@ -2165,8 +2521,8 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                       child: ExpansionTile(
                         tilePadding: const EdgeInsets.symmetric(
                             horizontal: 12, vertical: 0),
-                        childrenPadding:
-                        const EdgeInsets.only(bottom: 12, left: 8, right: 8),
+                        childrenPadding: const EdgeInsets.only(
+                            bottom: 12, left: 8, right: 8),
                         trailing: Transform.rotate(
                           angle: 1.57,
                           child: const Icon(Icons.chevron_right_rounded,
@@ -2223,10 +2579,10 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                                   Text(
                                     productName,
                                     style: const TextStyle(
-                                      color: Color(0xFF666666),
-                                      fontSize: 12,
+                                      color: Color.fromARGB(255, 45, 45, 45),
+                                      fontSize: 14,
                                       fontFamily: 'Inter',
-                                      fontWeight: FontWeight.w400,
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
                                   const SizedBox(height: 2),
@@ -2236,7 +2592,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                                         : 'Delivery on $arrivingText',
                                     style: const TextStyle(
                                       color: Color(0xFF0B9061),
-                                      fontSize: 12,
+                                      fontSize: 14,
                                       fontFamily: 'Inter',
                                       fontWeight: FontWeight.w400,
                                     ),
@@ -2260,7 +2616,8 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
 
                         // Expanded timeline
                         children: [
-                          _buildOrderTracking(height, width, context, step),
+                          _buildOrderTracking(height, width, context, step,
+                              isCancelled: isCancelled),
                         ],
                       ),
                     ),
@@ -2275,9 +2632,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
   }
 
   /// ✅ Helper: formats date + start-end time
-  String formatDeliveryDateRange(
-      int deliveryDate, String? start, String? end)
-  {
+  String formatDeliveryDateRange(int deliveryDate, String? start, String? end) {
     final date = DateTime.fromMillisecondsSinceEpoch(deliveryDate);
     final dayWithSuffix = getDayWithSuffix(date.day);
     final month = DateFormat('MMM').format(date);
@@ -2302,7 +2657,6 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
 
     return '$dayWithSuffix $month, $timeRange';
   }
-
 
 // Helper function to format delivery date
   String formatDeliveryDate(dynamic deliveryDate, String deliveryTime) {

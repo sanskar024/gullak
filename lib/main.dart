@@ -1,3 +1,4 @@
+import 'package:cluckandegg/screens/mysubscriptions.dart';
 import 'package:cluckandegg/screens/signup_screen_email.dart';
 import 'package:cluckandegg/services/notification_services.dart';
 import 'package:cluckandegg/widgets/missing_details_entry_popup.dart';
@@ -61,13 +62,10 @@ class App extends StatelessWidget {
         title: 'Cluck and Egg',
         theme: ThemeData(primarySwatch: Colors.deepPurple),
         home: (isLoggedIn)
-            // ? MissingDetailsEntryPopup()
-            // : MissingDetailsEntryPopup()
             ? HomeMenu()
             : SignUpScreen3Email() // Set your desired starting screen
 
         //SplashScreen(),
-
         );
   }
 }

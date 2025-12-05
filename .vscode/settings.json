@@ -1,4 +1,5 @@
 {
-    "idf.pythonInstallPath": "/home/akhilesh/anaconda3/bin/python",
-    "cmake.sourceDirectory": "D:/cdrive/2025Internships/New folder/hellostores-customer-App-v1/linux"
+  "idf.pythonInstallPath": "/home/akhilesh/anaconda3/bin/python",
+  "cmake.sourceDirectory": "a:/Ensar Solutions/Ensar Solutions 1/hellostores-customer-App-v1/linux",
+  "java.configuration.updateBuildConfiguration": "interactive"
 }

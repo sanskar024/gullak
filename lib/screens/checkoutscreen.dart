@@ -44,6 +44,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   }
 
   void selectedOptions() async {
+
     final wallet = await FirebaseFirestore.instance
         .collection('wallets')
         .doc(FirebaseAuth.instance.currentUser!.uid)

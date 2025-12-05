@@ -39,7 +39,6 @@ import 'home_menu.dart';
 
 import 'package:cluckandegg/screens/login_screen.dart';
 
-
 var cartitems = 0.obs;
 
 class HomePage extends StatefulWidget {
@@ -54,8 +53,9 @@ class _HomePageState extends State<HomePage> {
   final homecontroller = Get.find<HomePageController>();
   final appcontroller = Get.find<AppScreenController>();
 
-  final CartController cartcontroller=Get.find<CartController>();
-  final ProductDetailsCotroller controller=Get.put<ProductDetailsCotroller>(ProductDetailsCotroller());
+  final CartController cartcontroller = Get.find<CartController>();
+  final ProductDetailsCotroller controller =
+      Get.put<ProductDetailsCotroller>(ProductDetailsCotroller());
 
   @override
   void initState() {
@@ -64,19 +64,23 @@ class _HomePageState extends State<HomePage> {
     SystemChrome.setSystemUIOverlayStyle(
       SystemUiOverlayStyle(
         statusBarColor: Color(0xFFFFFF), // Your dark blue color
-        statusBarIconBrightness: Brightness.light, // Light icons for dark background
+        statusBarIconBrightness:
+            Brightness.light, // Light icons for dark background
         statusBarBrightness: Brightness.dark, // For iOS
       ),
     );
     AppUpdateChecker.checkForUpdate(
       context,
-      androidUrl: 'https://play.google.com/store/apps/details?id=com.customer.cluckandegg',
-      iosUrl: 'https://apps.apple.com/in/app/cluck-and-egg/id6752256821', // replace with your App Store link
-    ); }
+      androidUrl:
+          'https://play.google.com/store/apps/details?id=com.customer.cluckandegg',
+      iosUrl:
+          'https://apps.apple.com/in/app/cluck-and-egg/id6752256821', // replace with your App Store link
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-  /*  AppUpdateChecker.checkForUpdate(
+    /*  AppUpdateChecker.checkForUpdate(
       context,
       androidUrl: 'https://play.google.com/store/apps/details?id=com.customer.cluckandegg',
       iosUrl: 'https://apps.apple.com/in/app/cluck-and-egg/id6752256821', // replace with your App Store link
@@ -84,11 +88,12 @@ class _HomePageState extends State<HomePage> {
     SystemChrome.setSystemUIOverlayStyle(
       SystemUiOverlayStyle(
         statusBarColor: Color(0xFFFFFF), // Your dark blue color
-        statusBarIconBrightness: Brightness.light, // Light icons for dark background
+        statusBarIconBrightness:
+            Brightness.light, // Light icons for dark background
         statusBarBrightness: Brightness.dark, // For iOS
       ),
     );
-   // homecontroller.getCurrentLocation();
+    // homecontroller.getCurrentLocation();
     //homecontroller.fetchCategories();
     //homecontroller.getDetailedAddress();
     print(FirebaseAuth.instance.currentUser?.uid);
@@ -104,118 +109,119 @@ class _HomePageState extends State<HomePage> {
       },
       child: Scaffold(
         backgroundColor: Colors.white,
-        body: Padding(
-          padding: EdgeInsets.only(top: height*0.0),
-          child: CustomScrollView(
-            slivers: [
-              // Sticky Header
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: _StickyHeaderDelegate(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Colors.white, Colors.white],
+        body: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.only(top: height * 0.0),
+            child: CustomScrollView(
+              slivers: [
+                // Sticky Header
+                SliverPersistentHeader(
+                  pinned: true,
+                  delegate: _StickyHeaderDelegate(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Colors.white, Colors.white],
+                        ),
                       ),
+                      child: _buildAppBar(context, height, width),
                     ),
-                    child: _buildAppBar(context, height, width),
+
+                    height: height *
+                        0.15, // Combined height of both previous headers
                   ),
-
-                  height:
-                      height * 0.227, // Combined height of both previous headers
                 ),
-              ),
-              Obx(() {
-                return homecontroller.searchText.value.isEmpty
-                    ? SliverToBoxAdapter(child: buildStealDealsSection(context, height, width))
-                    : SliverToBoxAdapter(child: SizedBox.shrink());
-              }),
-              Obx(() {
-                return homecontroller.searchText.value.isEmpty
-                    ? SliverToBoxAdapter(child: _buildmainthings(context, height, width))
-                    : SliverToBoxAdapter(child: SizedBox.shrink());
-              }),
-            /*  Obx(() {
-                return homecontroller.searchText.value.isEmpty
-                    ? SliverToBoxAdapter(child: _buildTodaysOffers(context, height, width))
-                    : SliverToBoxAdapter(child: SizedBox.shrink());
-              }),*/
+                Obx(() {
+                  return homecontroller.searchText.value.isEmpty
+                      ? SliverToBoxAdapter(
+                          child: buildStealDealsSection(context, height, width))
+                      : SliverToBoxAdapter(child: SizedBox.shrink());
+                }),
+                Obx(() {
+                  return homecontroller.searchText.value.isEmpty
+                      ? SliverToBoxAdapter(
+                          child: _buildmainthings(context, height, width))
+                      : SliverToBoxAdapter(child: SizedBox.shrink());
+                }),
+                /*  Obx(() {
+                  return homecontroller.searchText.value.isEmpty
+                      ? SliverToBoxAdapter(child: _buildTodaysOffers(context, height, width))
+                      : SliverToBoxAdapter(child: SizedBox.shrink());
+                }),*/
 
-              Obx(() {
-                final search = homecontroller.searchText.value;
+                Obx(() {
+                  final search = homecontroller.searchText.value;
 
-                if (search.isEmpty) {
-                  // 🔹 User is NOT searching → return category blocks as a SliverList
-                  return SliverToBoxAdapter(child: _buildTodaysOffers(context, height, width));
-                } else {
-                  // 🔹 User IS searching → return single SliverToBoxAdapter with search results
-                  return SliverToBoxAdapter(child: _buildSearchResults(context, height, width));
-                }
-              }),
+                  if (search.isEmpty) {
+                    // 🔹 User is NOT searching → return category blocks as a SliverList
+                    return SliverToBoxAdapter(
+                        child: _buildTodaysOffers(context, height, width));
+                  } else {
+                    // 🔹 User IS searching → return single SliverToBoxAdapter with search results
+                    return SliverToBoxAdapter(
+                        child: _buildSearchResults(context, height, width));
+                  }
+                }),
 
+                // SliverToBoxAdapter(child: Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,)),
+                /*   Obx(() {
+                  final search = homecontroller.searchText.value;
+            
+                  if (search.isEmpty) {
+                    // 🔹 User is NOT searching → return category blocks as a SliverList
+                    return SliverList(
+                      delegate: SliverChildListDelegate(
+                        [
+                          {'categoryLabel': 'Meat', 'cateId': '57e5fe64-37f3-4308-b07e-0db129c161e6'},
+                          {'categoryLabel': 'Vegetables', 'cateId': '10a4d1e8-e27d-4c98-b54f-5dd3ba8fbd49'},
+                          {'categoryLabel': 'Fruits', 'cateId': 'ea9e87c7-bd54-4682-9a7d-41447b083ca1'},
+            
+                          {'categoryLabel': 'Sauses & Seasoning', 'cateId': 'dab3818e-2568-410f-97bc-ae298e7abb07'},
+                          {'categoryLabel': 'Packeing Materials', 'cateId': 'db5a59e9-4716-4249-9e66-1425fa11a043'},
+                          {'categoryLabel': 'Frozen & Bakery', 'cateId': '833319f3-4707-4a7b-bc85-7e65e17716b0'},
+                          {'categoryLabel': 'Grocery', 'cateId': '13423892-aaaa-4af6-9242-b1b6ded151a7'},
+                        ].map((data) => _buildFruits(context, height, width, data)).toList(),
+                      ),
+                    );
+                  } else {
+                    // 🔹 User IS searching → return single SliverToBoxAdapter with search results
+                    return SliverToBoxAdapter(child: _buildSearchResults(context, height, width));
+                  }
+                }),*/
 
+                // SliverToBoxAdapter(child: _buildVegetables(context, height, width)),
+                // SliverToBoxAdapter(child: Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,)),
+                // SliverToBoxAdapter(child: _buildFruits(context, height, width)),
+                // SliverToBoxAdapter(child: Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,)),
 
+                //   SliverToBoxAdapter(child: previouslyBoughtSection(context, height, width),),
+                //  SliverToBoxAdapter(child: bestsellerSection(context, height, width),),
+                //SliverToBoxAdapter(child: buildUtensilsAndCookwareSection()),
+                //SliverToBoxAdapter(child: buildGroceryAndKitchenSection()),
+                // SliverToBoxAdapter(child: shopByStore(context, height, width)),
+                //SliverToBoxAdapter(child: buildStealDealsHappyCulturesSection()),
+                //SliverToBoxAdapter(child: buildStealDealsFootwearSection()),
+                //SliverToBoxAdapter(child: buildStealDealsProtronicsSection()),
+                //SliverToBoxAdapter(child: todaysEditSection(context)),
+                //  SliverToBoxAdapter(child: mostLovedBrandsSection(context)),
+                //SliverToBoxAdapter(child: _buildElectronics(context,height,width)),
+                // SliverToBoxAdapter(child: buildmostLovedBrandsSection2()),
+                //SliverToBoxAdapter(child: gadgetCentralSection()),
+                /*SliverToBoxAdapter(child: SizedBox(height: height * 0.04)),
+                SliverToBoxAdapter(child: buildmostLovedBrandsSection2()),
+                SliverToBoxAdapter(child: SizedBox(height: height * 0.04)),
+                SliverToBoxAdapter(child: buildpinkBannerSection()),
+                SliverToBoxAdapter(child: SizedBox(height: height * 0.04)),
+                SliverToBoxAdapter(child: buildsavingsBannerSection()),
+                SliverToBoxAdapter(child: SizedBox(height: height * 0.04)),
+                SliverToBoxAdapter(child: recommendedSection(context)),
+                SliverToBoxAdapter(child: recommendedSection2(context)),*/
 
-
-             // SliverToBoxAdapter(child: Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,)),
-           /*   Obx(() {
-                final search = homecontroller.searchText.value;
-
-                if (search.isEmpty) {
-                  // 🔹 User is NOT searching → return category blocks as a SliverList
-                  return SliverList(
-                    delegate: SliverChildListDelegate(
-                      [
-                        {'categoryLabel': 'Meat', 'cateId': '57e5fe64-37f3-4308-b07e-0db129c161e6'},
-                        {'categoryLabel': 'Vegetables', 'cateId': '10a4d1e8-e27d-4c98-b54f-5dd3ba8fbd49'},
-                        {'categoryLabel': 'Fruits', 'cateId': 'ea9e87c7-bd54-4682-9a7d-41447b083ca1'},
-
-                        {'categoryLabel': 'Sauses & Seasoning', 'cateId': 'dab3818e-2568-410f-97bc-ae298e7abb07'},
-                        {'categoryLabel': 'Packeing Materials', 'cateId': 'db5a59e9-4716-4249-9e66-1425fa11a043'},
-                        {'categoryLabel': 'Frozen & Bakery', 'cateId': '833319f3-4707-4a7b-bc85-7e65e17716b0'},
-                        {'categoryLabel': 'Grocery', 'cateId': '13423892-aaaa-4af6-9242-b1b6ded151a7'},
-                      ].map((data) => _buildFruits(context, height, width, data)).toList(),
-                    ),
-                  );
-                } else {
-                  // 🔹 User IS searching → return single SliverToBoxAdapter with search results
-                  return SliverToBoxAdapter(child: _buildSearchResults(context, height, width));
-                }
-              }),*/
-
-
-              // SliverToBoxAdapter(child: _buildVegetables(context, height, width)),
-              // SliverToBoxAdapter(child: Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,)),
-              // SliverToBoxAdapter(child: _buildFruits(context, height, width)),
-              // SliverToBoxAdapter(child: Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,)),
-
-           //   SliverToBoxAdapter(child: previouslyBoughtSection(context, height, width),),
-            //  SliverToBoxAdapter(child: bestsellerSection(context, height, width),),
-              //SliverToBoxAdapter(child: buildUtensilsAndCookwareSection()),
-              //SliverToBoxAdapter(child: buildGroceryAndKitchenSection()),
-             // SliverToBoxAdapter(child: shopByStore(context, height, width)),
-              //SliverToBoxAdapter(child: buildStealDealsHappyCulturesSection()),
-              //SliverToBoxAdapter(child: buildStealDealsFootwearSection()),
-              //SliverToBoxAdapter(child: buildStealDealsProtronicsSection()),
-              //SliverToBoxAdapter(child: todaysEditSection(context)),
-            //  SliverToBoxAdapter(child: mostLovedBrandsSection(context)),
-              //SliverToBoxAdapter(child: _buildElectronics(context,height,width)),
-             // SliverToBoxAdapter(child: buildmostLovedBrandsSection2()),
-              //SliverToBoxAdapter(child: gadgetCentralSection()),
-              /*SliverToBoxAdapter(child: SizedBox(height: height * 0.04)),
-              SliverToBoxAdapter(child: buildmostLovedBrandsSection2()),
-              SliverToBoxAdapter(child: SizedBox(height: height * 0.04)),
-              SliverToBoxAdapter(child: buildpinkBannerSection()),
-              SliverToBoxAdapter(child: SizedBox(height: height * 0.04)),
-              SliverToBoxAdapter(child: buildsavingsBannerSection()),
-              SliverToBoxAdapter(child: SizedBox(height: height * 0.04)),
-              SliverToBoxAdapter(child: recommendedSection(context)),
-              SliverToBoxAdapter(child: recommendedSection2(context)),*/
-
-              SliverToBoxAdapter(child: SizedBox(height: height * 0.15)),
-            ],
+                SliverToBoxAdapter(child: SizedBox(height: height * 0.15)),
+              ],
+            ),
           ),
         ),
       ),
@@ -226,9 +232,9 @@ class _HomePageState extends State<HomePage> {
     GlobalKey _buttonKey = GlobalKey();
     return Container(
       width: width,
-      padding: EdgeInsets.only(bottom: height * 0.015,), // responsive
+      padding: EdgeInsets.only(bottom: height * 0.0), // responsive
       decoration: ShapeDecoration(
-        color: const Color(0xFF020F1D),
+        color: const Color.fromARGB(255, 255, 255, 255),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.only(
             bottomLeft: Radius.circular(height * 0.03),
@@ -237,14 +243,14 @@ class _HomePageState extends State<HomePage> {
         ),
       ),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
+        // mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           //Container(color: Colors.black,height: height*0.035,),
           // Header Section
           Container(
             width: double.infinity,
-            height: height * 0.09, // responsive height
+            height: height * 0.082, // responsive height
             padding: EdgeInsets.symmetric(
               horizontal: width * 0.04,
               vertical: height * 0.012,
@@ -311,7 +317,7 @@ class _HomePageState extends State<HomePage> {
                     height: height * 0.055,
                     padding: EdgeInsets.all(height * 0.007),
                     decoration: ShapeDecoration(
-                      color: Colors.white,
+                      color: const Color.fromARGB(255, 239, 239, 239),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(height * 0.027),
                       ),
@@ -331,14 +337,14 @@ class _HomePageState extends State<HomePage> {
           Padding(
             padding: EdgeInsets.symmetric(
               horizontal: width * 0.04,
-              vertical: height * 0.015,
+              vertical: height * 0,
             ),
             child: Container(
               width: width,
               height: height * 0.055,
               padding: EdgeInsets.symmetric(horizontal: width * 0.02),
               decoration: ShapeDecoration(
-                color: Colors.white,
+                color: const Color.fromARGB(255, 239, 239, 239),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(height * 0.015),
                 ),
@@ -377,197 +383,200 @@ class _HomePageState extends State<HomePage> {
                           fontWeight: FontWeight.w400,
                         ),
                         border: InputBorder.none,
-                        isCollapsed: true, // <-- important for vertical alignment
+                        isCollapsed:
+                            true, // <-- important for vertical alignment
                         contentPadding: EdgeInsets.zero,
                       ),
                     ),
                   ),
-
                 ],
               ),
             ),
-          ),
+          )
         ],
       ),
     );
   }
 
- 
- Widget _buildAppBarNew(BuildContext context, double height, double width) {
-  GlobalKey _buttonKey = GlobalKey();
-  return AnnotatedRegion<SystemUiOverlayStyle>(
-    value: SystemUiOverlayStyle(
-      statusBarColor: const Color(0xFF020F1D),
-      statusBarIconBrightness: Brightness.light,
-      statusBarBrightness: Brightness.dark,
-    ),
-    child: Container(
-      width: width,
-      decoration: ShapeDecoration(
-        color: const Color(0xFF020F1D),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.only(
-            bottomLeft: Radius.circular(height * 0.03),
-            bottomRight: Radius.circular(height * 0.03),
+  Widget _buildAppBarNew(BuildContext context, double height, double width) {
+    GlobalKey _buttonKey = GlobalKey();
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle(
+        statusBarColor: const Color(0xFF020F1D),
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ),
+      child: Container(
+        width: width,
+        decoration: ShapeDecoration(
+          color: const Color(0xFF020F1D),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.only(
+              bottomLeft: Radius.circular(height * 0.03),
+              bottomRight: Radius.circular(height * 0.03),
+            ),
           ),
         ),
-      ),
-      child: SafeArea(
-        bottom: false,
-        // 👇 Use this trick to slightly pull content upward
-        minimum: EdgeInsets.only(top: height * 0.005),
-        child: Padding(
-          padding: EdgeInsets.only(
-            bottom: height * 0.012, // slightly reduced
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header Section
-              Container(
-                width: double.infinity,
-                height: height * 0.08, // was 0.09, reduced to pull content up
-                padding: EdgeInsets.symmetric(
-                  horizontal: width * 0.04,
-                  vertical: height * 0.008, // reduced from 0.012
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    // App name
-                    Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: 'CLUCK & ',
-                            style: GoogleFonts.lexendDeca(
-                              color: const Color(0xFF1EBDE7),
-                              fontSize: height * 0.024,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          TextSpan(
-                            text: 'EGG',
-                            style: GoogleFonts.lexendDeca(
-                              color: const Color(0xFFFD8319),
-                              fontSize: height * 0.024,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    // Profile button
-                    GestureDetector(
-                      key: _buttonKey,
-                      onTap: () {
-                        appcontroller.selectedMenu.value = 3;
-                      },
-                      child: Container(
-                        width: height * 0.052,
-                        height: height * 0.052,
-                        padding: EdgeInsets.all(height * 0.007),
-                        decoration: ShapeDecoration(
-                          color: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(height * 0.027),
-                          ),
-                        ),
-                        child: Icon(
-                          Icons.person_outline,
-                          color: Colors.black,
-                          size: height * 0.024,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              // Search Bar Section
-              Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: width * 0.04,
-                  vertical: height * 0.010, // reduced gap below
-                ),
-                child: Container(
-                  width: width,
-                  height: height * 0.055,
-                  padding: EdgeInsets.symmetric(horizontal: width * 0.02),
-                  decoration: ShapeDecoration(
-                    color: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(height * 0.015),
-                    ),
+        child: SafeArea(
+          bottom: false,
+          // 👇 Use this trick to slightly pull content upward
+          minimum: EdgeInsets.only(top: height * 0.005),
+          child: Padding(
+            padding: EdgeInsets.only(
+              bottom: height * 0.012, // slightly reduced
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Header Section
+                Container(
+                  width: double.infinity,
+                  height: height * 0.08, // was 0.09, reduced to pull content up
+                  padding: EdgeInsets.symmetric(
+                    horizontal: width * 0.04,
+                    vertical: height * 0.008, // reduced from 0.012
                   ),
                   child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Padding(
-                        padding: EdgeInsets.only(right: width * 0.02),
-                        child: SvgPicture.asset(
-                          'assets/images/home/search.svg',
-                          width: height * 0.022,
-                          height: height * 0.022,
+                      // App name
+                      Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: 'CLUCK & ',
+                              style: GoogleFonts.lexendDeca(
+                                color: const Color(0xFF1EBDE7),
+                                fontSize: height * 0.024,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            TextSpan(
+                              text: 'EGG',
+                              style: GoogleFonts.lexendDeca(
+                                color: const Color(0xFFFD8319),
+                                fontSize: height * 0.024,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      Expanded(
-                        child: TextField(
-                          onChanged: (value) {
-                            homecontroller.searchText.value =
-                                value.toLowerCase().trim();
-                          },
-                          style: TextStyle(
-                            fontSize: height * 0.017,
-                            fontFamily: 'Inter',
-                            fontWeight: FontWeight.w400,
-                          ),
-                          decoration: InputDecoration(
-                            hintText: 'Search "meat"',
-                            hintStyle: TextStyle(
-                              color: const Color(0xFF6D6D6D),
-                              fontSize: height * 0.017,
-                              fontFamily: 'Inter',
-                              fontWeight: FontWeight.w400,
+
+                      // Profile button
+                      GestureDetector(
+                        key: _buttonKey,
+                        onTap: () {
+                          appcontroller.selectedMenu.value = 3;
+                        },
+                        child: Container(
+                          width: height * 0.052,
+                          height: height * 0.052,
+                          padding: EdgeInsets.all(height * 0.007),
+                          decoration: ShapeDecoration(
+                            color: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius:
+                                  BorderRadius.circular(height * 0.027),
                             ),
-                            border: InputBorder.none,
-                            isCollapsed: true,
-                            contentPadding: EdgeInsets.zero,
+                          ),
+                          child: Icon(
+                            Icons.person_outline,
+                            color: Colors.black,
+                            size: height * 0.024,
                           ),
                         ),
                       ),
                     ],
                   ),
                 ),
-              ),
-            ],
+
+                // Search Bar Section
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: width * 0.04,
+                    vertical: height * 0.010, // reduced gap below
+                  ),
+                  child: Container(
+                    width: width,
+                    height: height * 0.055,
+                    padding: EdgeInsets.symmetric(horizontal: width * 0.02),
+                    decoration: ShapeDecoration(
+                      color: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(height * 0.015),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.only(right: width * 0.02),
+                          child: SvgPicture.asset(
+                            'assets/images/home/search.svg',
+                            width: height * 0.022,
+                            height: height * 0.022,
+                          ),
+                        ),
+                        Expanded(
+                          child: TextField(
+                            onChanged: (value) {
+                              homecontroller.searchText.value =
+                                  value.toLowerCase().trim();
+                            },
+                            style: TextStyle(
+                              fontSize: height * 0.017,
+                              fontFamily: 'Inter',
+                              fontWeight: FontWeight.w400,
+                            ),
+                            decoration: InputDecoration(
+                              hintText: 'Search "meat"',
+                              hintStyle: TextStyle(
+                                color: const Color(0xFF6D6D6D),
+                                fontSize: height * 0.017,
+                                fontFamily: 'Inter',
+                                fontWeight: FontWeight.w400,
+                              ),
+                              border: InputBorder.none,
+                              isCollapsed: true,
+                              contentPadding: EdgeInsets.zero,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   Widget _buildElectronics(BuildContext context, var height, var width) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 24,8,16),
+      padding: const EdgeInsets.fromLTRB(12, 24, 8, 16),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(left: 0,bottom: 9),
+            padding: const EdgeInsets.only(left: 0, bottom: 9),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                Text('Electronics', textAlign: TextAlign.left, style: GoogleFonts.inter(
-                    color: Color.fromRGBO(51, 51, 51, 1),
-                    fontSize: 17,
-                    letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                    fontWeight: FontWeight.bold,
-                    height: 1.1428571428571428
-                ),),
-
+                Text(
+                  'Electronics',
+                  textAlign: TextAlign.left,
+                  style: GoogleFonts.inter(
+                      color: Color.fromRGBO(51, 51, 51, 1),
+                      fontSize: 17,
+                      letterSpacing:
+                          0 /*percentages not used in flutter. defaulting to zero*/,
+                      fontWeight: FontWeight.bold,
+                      height: 1.1428571428571428),
+                ),
               ],
             ),
           ),
@@ -577,7 +586,7 @@ class _HomePageState extends State<HomePage> {
               Padding(
                 padding: const EdgeInsets.only(top: 13),
                 child: Container(
-                  width: width*0.45,
+                  width: width * 0.45,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -592,20 +601,22 @@ class _HomePageState extends State<HomePage> {
                           children: [
                             Center(
                               child: Container(
-
-                                  child: Image.asset("assets/images/doughmixer.png"),
-                                height: height*0.13,
-                                width: width*0.29,
+                                child:
+                                    Image.asset("assets/images/doughmixer.png"),
+                                height: height * 0.13,
+                                width: width * 0.29,
                               ),
                             ),
                             Positioned(
                               top: 0,
                               left: 0,
                               child: Container(
-                                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: 6, vertical: 2),
                                 decoration: BoxDecoration(
                                   color: Colors.green,
-                                  borderRadius: BorderRadius.only(topLeft: Radius.circular(8)),
+                                  borderRadius: BorderRadius.only(
+                                      topLeft: Radius.circular(8)),
                                 ),
                                 child: Text(
                                   "10%\nOFF",
@@ -619,11 +630,11 @@ class _HomePageState extends State<HomePage> {
                             ),
                             Positioned(
                               bottom: 0,
-
                               right: 0,
                               child: Center(
                                 child: Container(
-                                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 4),
                                   decoration: BoxDecoration(
                                     border: Border.all(color: Colors.green),
                                     borderRadius: BorderRadius.circular(8),
@@ -642,177 +653,23 @@ class _HomePageState extends State<HomePage> {
                           ],
                         ),
                       ),
-                      SizedBox(height: height*0.01,),
-                      Text('Stainless Steel Dough Mixer', textAlign: TextAlign.left, style: GoogleFonts.inter(
-                          color: Color.fromRGBO(25, 25, 25, 1),
-                          fontSize: 11,
-                          letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                          fontWeight: FontWeight.w700,
-                          height: 1
-                      ),),
-                      SizedBox(height: height*0.006,),
-                     /* Padding(
-                        padding: const EdgeInsets.only(right: 10),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            Text('1kg', textAlign: TextAlign.left, style: GoogleFonts.inter(
-                                color: Color.fromRGBO(102, 102, 102, 1),
-                                fontSize: 10,
-                                letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                                fontWeight: FontWeight.normal,
-                                height: 1
-                            ),),
-                            Spacer(),
-                            Text('Option', textAlign: TextAlign.left, style: GoogleFonts.inter(
-                                color: Color.fromRGBO(31, 121, 211, 1),
-
-                                fontSize: 10,
-                                letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                                fontWeight: FontWeight.normal,
-                                height: 1
-                            ),)
-                          ],
-                        ),
+                      SizedBox(
+                        height: height * 0.01,
                       ),
-                      SizedBox(height: height*0.006,),*/
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          Text('4.4', textAlign: TextAlign.left, style: GoogleFonts.inter(
-                              color: Color.fromRGBO(25, 25, 25, 1),
-
-                              fontSize: 11,
-                              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                              fontWeight: FontWeight.normal,
-                              height: 1
-                          ),),
-                          SizedBox(width: width*0.01,),
-                          SvgPicture.asset("assets/images/Star_light.svg",height: 13,),
-                          SizedBox(width: width*0.01,),
-                          Text('(21,002)', textAlign: TextAlign.left, style: GoogleFonts.inter(
-
-
-                              fontSize: 11,
-                              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                              fontWeight: FontWeight.w300,
-                              height: 1
-                          ),),
-                        ],
+                      Text(
+                        'Stainless Steel Dough Mixer',
+                        textAlign: TextAlign.left,
+                        style: GoogleFonts.inter(
+                            color: Color.fromRGBO(25, 25, 25, 1),
+                            fontSize: 11,
+                            letterSpacing:
+                                0 /*percentages not used in flutter. defaulting to zero*/,
+                            fontWeight: FontWeight.w700,
+                            height: 1),
                       ),
-                      SizedBox(height: height*0.006,),
-                      Row(
-                        children: [
-                          Text(
-                            "₹3189",
-                            style: TextStyle(
-                              fontSize: height*0.017,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          SizedBox(width:width*0.02),
-                          Text(
-                            "₹4199",
-                            style: TextStyle(
-                              fontSize: height*0.014,
-                              color: Colors.grey,
-                              decoration: TextDecoration.lineThrough,
-                            ),
-                          ),
-                        ],
+                      SizedBox(
+                        height: height * 0.006,
                       ),
-                      SizedBox(height: height*0.006,),
-                      Text('20k+ bought in past month', textAlign: TextAlign.left, style: GoogleFonts.inter(
-                          color: Color.fromRGBO(25, 25, 25, 1),
-                          fontSize: 12,
-                          letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                          fontWeight: FontWeight.normal,
-                          height: 1
-                      ),)
-
-
-                    ],
-                  ),
-                ),
-              ),
-              Spacer(),
-              Padding(
-                padding: const EdgeInsets.only(top: 13),
-                child: Container(
-                  width: width*0.45,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        height: height * 0.19,
-                        width: width * 0.44,
-                        decoration: BoxDecoration(
-                          color: Color(0xFFF5F5F5),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Stack(
-                          children: [
-                            Center(
-                              child: Container(
-
-                                child: Image.asset("assets/images/doughmixer.png"),
-                                height: height*0.13,
-                                width: width*0.29,
-                              ),
-                            ),
-                            Positioned(
-                              top: 0,
-                              left: 0,
-                              child: Container(
-                                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                decoration: BoxDecoration(
-                                  color: Colors.green,
-                                  borderRadius: BorderRadius.only(topLeft: Radius.circular(8)),
-                                ),
-                                child: Text(
-                                  "10%\nOFF",
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: height * 0.013,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            Positioned(
-                              bottom: 0,
-
-                              right: 0,
-                              child: Center(
-                                child: Container(
-                                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                                  decoration: BoxDecoration(
-                                    border: Border.all(color: Colors.green),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Text(
-                                    "ADD",
-                                    style: TextStyle(
-                                      color: Color.fromRGBO(11, 144, 97, 1),
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: height * 0.016,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      SizedBox(height: height*0.01,),
-                      Text('Stainless Steel Dough Mixer', textAlign: TextAlign.left, style: GoogleFonts.inter(
-                          color: Color.fromRGBO(25, 25, 25, 1),
-                          fontSize: 11,
-                          letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                          fontWeight: FontWeight.w700,
-                          height: 1
-                      ),),
-                      SizedBox(height: height*0.006,),
                       /* Padding(
                         padding: const EdgeInsets.only(right: 10),
                         child: Row(
@@ -841,74 +698,282 @@ class _HomePageState extends State<HomePage> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
-                          Text('4.4', textAlign: TextAlign.left, style: GoogleFonts.inter(
-                              color: Color.fromRGBO(25, 25, 25, 1),
-
-                              fontSize: 11,
-                              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                              fontWeight: FontWeight.normal,
-                              height: 1
-                          ),),
-                          SizedBox(width: width*0.01,),
-                          SvgPicture.asset("assets/images/Star_light.svg",height: 13,),
-                          SizedBox(width: width*0.01,),
-                          Text('(21,002)', textAlign: TextAlign.left, style: GoogleFonts.inter(
-
-
-                              fontSize: 11,
-                              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                              fontWeight: FontWeight.w300,
-                              height: 1
-                          ),),
+                          Text(
+                            '4.4',
+                            textAlign: TextAlign.left,
+                            style: GoogleFonts.inter(
+                                color: Color.fromRGBO(25, 25, 25, 1),
+                                fontSize: 11,
+                                letterSpacing:
+                                    0 /*percentages not used in flutter. defaulting to zero*/,
+                                fontWeight: FontWeight.normal,
+                                height: 1),
+                          ),
+                          SizedBox(
+                            width: width * 0.01,
+                          ),
+                          SvgPicture.asset(
+                            "assets/images/Star_light.svg",
+                            height: 13,
+                          ),
+                          SizedBox(
+                            width: width * 0.01,
+                          ),
+                          Text(
+                            '(21,002)',
+                            textAlign: TextAlign.left,
+                            style: GoogleFonts.inter(
+                                fontSize: 11,
+                                letterSpacing:
+                                    0 /*percentages not used in flutter. defaulting to zero*/,
+                                fontWeight: FontWeight.w300,
+                                height: 1),
+                          ),
                         ],
                       ),
-                      SizedBox(height: height*0.006,),
+                      SizedBox(
+                        height: height * 0.006,
+                      ),
                       Row(
                         children: [
                           Text(
                             "₹3189",
                             style: TextStyle(
-                              fontSize: height*0.017,
+                              fontSize: height * 0.017,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          SizedBox(width:width*0.02),
+                          SizedBox(width: width * 0.02),
                           Text(
                             "₹4199",
                             style: TextStyle(
-                              fontSize: height*0.014,
+                              fontSize: height * 0.014,
                               color: Colors.grey,
                               decoration: TextDecoration.lineThrough,
                             ),
                           ),
                         ],
                       ),
-                      SizedBox(height: height*0.006,),
-                      Text('20k+ bought in past month', textAlign: TextAlign.left, style: GoogleFonts.inter(
-                          color: Color.fromRGBO(25, 25, 25, 1),
-                          fontSize: 12,
-                          letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                          fontWeight: FontWeight.normal,
-                          height: 1
-                      ),)
-
-
+                      SizedBox(
+                        height: height * 0.006,
+                      ),
+                      Text(
+                        '20k+ bought in past month',
+                        textAlign: TextAlign.left,
+                        style: GoogleFonts.inter(
+                            color: Color.fromRGBO(25, 25, 25, 1),
+                            fontSize: 12,
+                            letterSpacing:
+                                0 /*percentages not used in flutter. defaulting to zero*/,
+                            fontWeight: FontWeight.normal,
+                            height: 1),
+                      )
                     ],
                   ),
                 ),
               ),
+              Spacer(),
+              Padding(
+                padding: const EdgeInsets.only(top: 13),
+                child: Container(
+                  width: width * 0.45,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        height: height * 0.19,
+                        width: width * 0.44,
+                        decoration: BoxDecoration(
+                          color: Color(0xFFF5F5F5),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Stack(
+                          children: [
+                            Center(
+                              child: Container(
+                                child:
+                                    Image.asset("assets/images/doughmixer.png"),
+                                height: height * 0.13,
+                                width: width * 0.29,
+                              ),
+                            ),
+                            Positioned(
+                              top: 0,
+                              left: 0,
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: Colors.green,
+                                  borderRadius: BorderRadius.only(
+                                      topLeft: Radius.circular(8)),
+                                ),
+                                child: Text(
+                                  "10%\nOFF",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: height * 0.013,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              bottom: 0,
+                              right: 0,
+                              child: Center(
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(color: Colors.green),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    "ADD",
+                                    style: TextStyle(
+                                      color: Color.fromRGBO(11, 144, 97, 1),
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: height * 0.016,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(
+                        height: height * 0.01,
+                      ),
+                      Text(
+                        'Stainless Steel Dough Mixer',
+                        textAlign: TextAlign.left,
+                        style: GoogleFonts.inter(
+                            color: Color.fromRGBO(25, 25, 25, 1),
+                            fontSize: 11,
+                            letterSpacing:
+                                0 /*percentages not used in flutter. defaulting to zero*/,
+                            fontWeight: FontWeight.w700,
+                            height: 1),
+                      ),
+                      SizedBox(
+                        height: height * 0.006,
+                      ),
+                      /* Padding(
+                        padding: const EdgeInsets.only(right: 10),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Text('1kg', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                                color: Color.fromRGBO(102, 102, 102, 1),
+                                fontSize: 10,
+                                letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                                fontWeight: FontWeight.normal,
+                                height: 1
+                            ),),
+                            Spacer(),
+                            Text('Option', textAlign: TextAlign.left, style: GoogleFonts.inter(
+                                color: Color.fromRGBO(31, 121, 211, 1),
 
-
+                                fontSize: 10,
+                                letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
+                                fontWeight: FontWeight.normal,
+                                height: 1
+                            ),)
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: height*0.006,),*/
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          Text(
+                            '4.4',
+                            textAlign: TextAlign.left,
+                            style: GoogleFonts.inter(
+                                color: Color.fromRGBO(25, 25, 25, 1),
+                                fontSize: 11,
+                                letterSpacing:
+                                    0 /*percentages not used in flutter. defaulting to zero*/,
+                                fontWeight: FontWeight.normal,
+                                height: 1),
+                          ),
+                          SizedBox(
+                            width: width * 0.01,
+                          ),
+                          SvgPicture.asset(
+                            "assets/images/Star_light.svg",
+                            height: 13,
+                          ),
+                          SizedBox(
+                            width: width * 0.01,
+                          ),
+                          Text(
+                            '(21,002)',
+                            textAlign: TextAlign.left,
+                            style: GoogleFonts.inter(
+                                fontSize: 11,
+                                letterSpacing:
+                                    0 /*percentages not used in flutter. defaulting to zero*/,
+                                fontWeight: FontWeight.w300,
+                                height: 1),
+                          ),
+                        ],
+                      ),
+                      SizedBox(
+                        height: height * 0.006,
+                      ),
+                      Row(
+                        children: [
+                          Text(
+                            "₹3189",
+                            style: TextStyle(
+                              fontSize: height * 0.017,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(width: width * 0.02),
+                          Text(
+                            "₹4199",
+                            style: TextStyle(
+                              fontSize: height * 0.014,
+                              color: Colors.grey,
+                              decoration: TextDecoration.lineThrough,
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(
+                        height: height * 0.006,
+                      ),
+                      Text(
+                        '20k+ bought in past month',
+                        textAlign: TextAlign.left,
+                        style: GoogleFonts.inter(
+                            color: Color.fromRGBO(25, 25, 25, 1),
+                            fontSize: 12,
+                            letterSpacing:
+                                0 /*percentages not used in flutter. defaulting to zero*/,
+                            fontWeight: FontWeight.normal,
+                            height: 1),
+                      )
+                    ],
+                  ),
+                ),
+              ),
             ],
           ),
-          SizedBox(height: height*0.016,),
+          SizedBox(
+            height: height * 0.016,
+          ),
           Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
               Padding(
                 padding: const EdgeInsets.only(top: 13),
                 child: Container(
-                  width: width*0.45,
+                  width: width * 0.45,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -923,20 +988,22 @@ class _HomePageState extends State<HomePage> {
                           children: [
                             Center(
                               child: Container(
-
-                                child: Image.asset("assets/images/doughmixer.png"),
-                                height: height*0.13,
-                                width: width*0.29,
+                                child:
+                                    Image.asset("assets/images/doughmixer.png"),
+                                height: height * 0.13,
+                                width: width * 0.29,
                               ),
                             ),
                             Positioned(
                               top: 0,
                               left: 0,
                               child: Container(
-                                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: 6, vertical: 2),
                                 decoration: BoxDecoration(
                                   color: Colors.green,
-                                  borderRadius: BorderRadius.only(topLeft: Radius.circular(8)),
+                                  borderRadius: BorderRadius.only(
+                                      topLeft: Radius.circular(8)),
                                 ),
                                 child: Text(
                                   "10%\nOFF",
@@ -950,11 +1017,11 @@ class _HomePageState extends State<HomePage> {
                             ),
                             Positioned(
                               bottom: 0,
-
                               right: 0,
                               child: Center(
                                 child: Container(
-                                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 4),
                                   decoration: BoxDecoration(
                                     border: Border.all(color: Colors.green),
                                     borderRadius: BorderRadius.circular(8),
@@ -973,15 +1040,23 @@ class _HomePageState extends State<HomePage> {
                           ],
                         ),
                       ),
-                      SizedBox(height: height*0.01,),
-                      Text('Stainless Steel Dough Mixer', textAlign: TextAlign.left, style: GoogleFonts.inter(
-                          color: Color.fromRGBO(25, 25, 25, 1),
-                          fontSize: 11,
-                          letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                          fontWeight: FontWeight.w700,
-                          height: 1
-                      ),),
-                      SizedBox(height: height*0.006,),
+                      SizedBox(
+                        height: height * 0.01,
+                      ),
+                      Text(
+                        'Stainless Steel Dough Mixer',
+                        textAlign: TextAlign.left,
+                        style: GoogleFonts.inter(
+                            color: Color.fromRGBO(25, 25, 25, 1),
+                            fontSize: 11,
+                            letterSpacing:
+                                0 /*percentages not used in flutter. defaulting to zero*/,
+                            fontWeight: FontWeight.w700,
+                            height: 1),
+                      ),
+                      SizedBox(
+                        height: height * 0.006,
+                      ),
                       /* Padding(
                         padding: const EdgeInsets.only(right: 10),
                         child: Row(
@@ -1010,58 +1085,76 @@ class _HomePageState extends State<HomePage> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
-                          Text('4.4', textAlign: TextAlign.left, style: GoogleFonts.inter(
-                              color: Color.fromRGBO(25, 25, 25, 1),
-
-                              fontSize: 11,
-                              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                              fontWeight: FontWeight.normal,
-                              height: 1
-                          ),),
-                          SizedBox(width: width*0.01,),
-                          SvgPicture.asset("assets/images/Star_light.svg",height: 13,),
-                          SizedBox(width: width*0.01,),
-                          Text('(21,002)', textAlign: TextAlign.left, style: GoogleFonts.inter(
-
-
-                              fontSize: 11,
-                              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                              fontWeight: FontWeight.w300,
-                              height: 1
-                          ),),
+                          Text(
+                            '4.4',
+                            textAlign: TextAlign.left,
+                            style: GoogleFonts.inter(
+                                color: Color.fromRGBO(25, 25, 25, 1),
+                                fontSize: 11,
+                                letterSpacing:
+                                    0 /*percentages not used in flutter. defaulting to zero*/,
+                                fontWeight: FontWeight.normal,
+                                height: 1),
+                          ),
+                          SizedBox(
+                            width: width * 0.01,
+                          ),
+                          SvgPicture.asset(
+                            "assets/images/Star_light.svg",
+                            height: 13,
+                          ),
+                          SizedBox(
+                            width: width * 0.01,
+                          ),
+                          Text(
+                            '(21,002)',
+                            textAlign: TextAlign.left,
+                            style: GoogleFonts.inter(
+                                fontSize: 11,
+                                letterSpacing:
+                                    0 /*percentages not used in flutter. defaulting to zero*/,
+                                fontWeight: FontWeight.w300,
+                                height: 1),
+                          ),
                         ],
                       ),
-                      SizedBox(height: height*0.006,),
+                      SizedBox(
+                        height: height * 0.006,
+                      ),
                       Row(
                         children: [
                           Text(
                             "₹3189",
                             style: TextStyle(
-                              fontSize: height*0.017,
+                              fontSize: height * 0.017,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          SizedBox(width:width*0.02),
+                          SizedBox(width: width * 0.02),
                           Text(
                             "₹4199",
                             style: TextStyle(
-                              fontSize: height*0.014,
+                              fontSize: height * 0.014,
                               color: Colors.grey,
                               decoration: TextDecoration.lineThrough,
                             ),
                           ),
                         ],
                       ),
-                      SizedBox(height: height*0.006,),
-                      Text('20k+ bought in past month', textAlign: TextAlign.left, style: GoogleFonts.inter(
-                          color: Color.fromRGBO(25, 25, 25, 1),
-                          fontSize: 12,
-                          letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                          fontWeight: FontWeight.normal,
-                          height: 1
-                      ),)
-
-
+                      SizedBox(
+                        height: height * 0.006,
+                      ),
+                      Text(
+                        '20k+ bought in past month',
+                        textAlign: TextAlign.left,
+                        style: GoogleFonts.inter(
+                            color: Color.fromRGBO(25, 25, 25, 1),
+                            fontSize: 12,
+                            letterSpacing:
+                                0 /*percentages not used in flutter. defaulting to zero*/,
+                            fontWeight: FontWeight.normal,
+                            height: 1),
+                      )
                     ],
                   ),
                 ),
@@ -1070,7 +1163,7 @@ class _HomePageState extends State<HomePage> {
               Padding(
                 padding: const EdgeInsets.only(top: 13),
                 child: Container(
-                  width: width*0.45,
+                  width: width * 0.45,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -1085,20 +1178,22 @@ class _HomePageState extends State<HomePage> {
                           children: [
                             Center(
                               child: Container(
-
-                                child: Image.asset("assets/images/doughmixer.png"),
-                                height: height*0.13,
-                                width: width*0.29,
+                                child:
+                                    Image.asset("assets/images/doughmixer.png"),
+                                height: height * 0.13,
+                                width: width * 0.29,
                               ),
                             ),
                             Positioned(
                               top: 0,
                               left: 0,
                               child: Container(
-                                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: 6, vertical: 2),
                                 decoration: BoxDecoration(
                                   color: Colors.green,
-                                  borderRadius: BorderRadius.only(topLeft: Radius.circular(8)),
+                                  borderRadius: BorderRadius.only(
+                                      topLeft: Radius.circular(8)),
                                 ),
                                 child: Text(
                                   "10%\nOFF",
@@ -1112,11 +1207,11 @@ class _HomePageState extends State<HomePage> {
                             ),
                             Positioned(
                               bottom: 0,
-
                               right: 0,
                               child: Center(
                                 child: Container(
-                                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 4),
                                   decoration: BoxDecoration(
                                     border: Border.all(color: Colors.green),
                                     borderRadius: BorderRadius.circular(8),
@@ -1135,15 +1230,23 @@ class _HomePageState extends State<HomePage> {
                           ],
                         ),
                       ),
-                      SizedBox(height: height*0.01,),
-                      Text('Stainless Steel Dough Mixer', textAlign: TextAlign.left, style: GoogleFonts.inter(
-                          color: Color.fromRGBO(25, 25, 25, 1),
-                          fontSize: 11,
-                          letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                          fontWeight: FontWeight.w700,
-                          height: 1
-                      ),),
-                      SizedBox(height: height*0.006,),
+                      SizedBox(
+                        height: height * 0.01,
+                      ),
+                      Text(
+                        'Stainless Steel Dough Mixer',
+                        textAlign: TextAlign.left,
+                        style: GoogleFonts.inter(
+                            color: Color.fromRGBO(25, 25, 25, 1),
+                            fontSize: 11,
+                            letterSpacing:
+                                0 /*percentages not used in flutter. defaulting to zero*/,
+                            fontWeight: FontWeight.w700,
+                            height: 1),
+                      ),
+                      SizedBox(
+                        height: height * 0.006,
+                      ),
                       /* Padding(
                         padding: const EdgeInsets.only(right: 10),
                         child: Row(
@@ -1172,74 +1275,92 @@ class _HomePageState extends State<HomePage> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
-                          Text('4.4', textAlign: TextAlign.left, style: GoogleFonts.inter(
-                              color: Color.fromRGBO(25, 25, 25, 1),
-
-                              fontSize: 11,
-                              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                              fontWeight: FontWeight.normal,
-                              height: 1
-                          ),),
-                          SizedBox(width: width*0.01,),
-                          SvgPicture.asset("assets/images/Star_light.svg",height: 13,),
-                          SizedBox(width: width*0.01,),
-                          Text('(21,002)', textAlign: TextAlign.left, style: GoogleFonts.inter(
-
-
-                              fontSize: 11,
-                              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                              fontWeight: FontWeight.w300,
-                              height: 1
-                          ),),
+                          Text(
+                            '4.4',
+                            textAlign: TextAlign.left,
+                            style: GoogleFonts.inter(
+                                color: Color.fromRGBO(25, 25, 25, 1),
+                                fontSize: 11,
+                                letterSpacing:
+                                    0 /*percentages not used in flutter. defaulting to zero*/,
+                                fontWeight: FontWeight.normal,
+                                height: 1),
+                          ),
+                          SizedBox(
+                            width: width * 0.01,
+                          ),
+                          SvgPicture.asset(
+                            "assets/images/Star_light.svg",
+                            height: 13,
+                          ),
+                          SizedBox(
+                            width: width * 0.01,
+                          ),
+                          Text(
+                            '(21,002)',
+                            textAlign: TextAlign.left,
+                            style: GoogleFonts.inter(
+                                fontSize: 11,
+                                letterSpacing:
+                                    0 /*percentages not used in flutter. defaulting to zero*/,
+                                fontWeight: FontWeight.w300,
+                                height: 1),
+                          ),
                         ],
                       ),
-                      SizedBox(height: height*0.006,),
+                      SizedBox(
+                        height: height * 0.006,
+                      ),
                       Row(
                         children: [
                           Text(
                             "₹3189",
                             style: TextStyle(
-                              fontSize: height*0.017,
+                              fontSize: height * 0.017,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          SizedBox(width:width*0.02),
+                          SizedBox(width: width * 0.02),
                           Text(
                             "₹4199",
                             style: TextStyle(
-                              fontSize: height*0.014,
+                              fontSize: height * 0.014,
                               color: Colors.grey,
                               decoration: TextDecoration.lineThrough,
                             ),
                           ),
                         ],
                       ),
-                      SizedBox(height: height*0.006,),
-                      Text('20k+ bought in past month', textAlign: TextAlign.left, style: GoogleFonts.inter(
-                          color: Color.fromRGBO(25, 25, 25, 1),
-                          fontSize: 12,
-                          letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                          fontWeight: FontWeight.normal,
-                          height: 1
-                      ),)
-
-
+                      SizedBox(
+                        height: height * 0.006,
+                      ),
+                      Text(
+                        '20k+ bought in past month',
+                        textAlign: TextAlign.left,
+                        style: GoogleFonts.inter(
+                            color: Color.fromRGBO(25, 25, 25, 1),
+                            fontSize: 12,
+                            letterSpacing:
+                                0 /*percentages not used in flutter. defaulting to zero*/,
+                            fontWeight: FontWeight.normal,
+                            height: 1),
+                      )
                     ],
                   ),
                 ),
               ),
-
-
             ],
           ),
-          SizedBox(height: height*0.016,),
+          SizedBox(
+            height: height * 0.016,
+          ),
           Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
               Padding(
                 padding: const EdgeInsets.only(top: 13),
                 child: Container(
-                  width: width*0.45,
+                  width: width * 0.45,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -1254,20 +1375,22 @@ class _HomePageState extends State<HomePage> {
                           children: [
                             Center(
                               child: Container(
-
-                                child: Image.asset("assets/images/doughmixer.png"),
-                                height: height*0.13,
-                                width: width*0.29,
+                                child:
+                                    Image.asset("assets/images/doughmixer.png"),
+                                height: height * 0.13,
+                                width: width * 0.29,
                               ),
                             ),
                             Positioned(
                               top: 0,
                               left: 0,
                               child: Container(
-                                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: 6, vertical: 2),
                                 decoration: BoxDecoration(
                                   color: Colors.green,
-                                  borderRadius: BorderRadius.only(topLeft: Radius.circular(8)),
+                                  borderRadius: BorderRadius.only(
+                                      topLeft: Radius.circular(8)),
                                 ),
                                 child: Text(
                                   "10%\nOFF",
@@ -1281,11 +1404,11 @@ class _HomePageState extends State<HomePage> {
                             ),
                             Positioned(
                               bottom: 0,
-
                               right: 0,
                               child: Center(
                                 child: Container(
-                                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 4),
                                   decoration: BoxDecoration(
                                     border: Border.all(color: Colors.green),
                                     borderRadius: BorderRadius.circular(8),
@@ -1304,15 +1427,23 @@ class _HomePageState extends State<HomePage> {
                           ],
                         ),
                       ),
-                      SizedBox(height: height*0.01,),
-                      Text('Stainless Steel Dough Mixer', textAlign: TextAlign.left, style: GoogleFonts.inter(
-                          color: Color.fromRGBO(25, 25, 25, 1),
-                          fontSize: 11,
-                          letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                          fontWeight: FontWeight.w700,
-                          height: 1
-                      ),),
-                      SizedBox(height: height*0.006,),
+                      SizedBox(
+                        height: height * 0.01,
+                      ),
+                      Text(
+                        'Stainless Steel Dough Mixer',
+                        textAlign: TextAlign.left,
+                        style: GoogleFonts.inter(
+                            color: Color.fromRGBO(25, 25, 25, 1),
+                            fontSize: 11,
+                            letterSpacing:
+                                0 /*percentages not used in flutter. defaulting to zero*/,
+                            fontWeight: FontWeight.w700,
+                            height: 1),
+                      ),
+                      SizedBox(
+                        height: height * 0.006,
+                      ),
                       /* Padding(
                         padding: const EdgeInsets.only(right: 10),
                         child: Row(
@@ -1341,58 +1472,76 @@ class _HomePageState extends State<HomePage> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
-                          Text('4.4', textAlign: TextAlign.left, style: GoogleFonts.inter(
-                              color: Color.fromRGBO(25, 25, 25, 1),
-
-                              fontSize: 11,
-                              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                              fontWeight: FontWeight.normal,
-                              height: 1
-                          ),),
-                          SizedBox(width: width*0.01,),
-                          SvgPicture.asset("assets/images/Star_light.svg",height: 13,),
-                          SizedBox(width: width*0.01,),
-                          Text('(21,002)', textAlign: TextAlign.left, style: GoogleFonts.inter(
-
-
-                              fontSize: 11,
-                              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                              fontWeight: FontWeight.w300,
-                              height: 1
-                          ),),
+                          Text(
+                            '4.4',
+                            textAlign: TextAlign.left,
+                            style: GoogleFonts.inter(
+                                color: Color.fromRGBO(25, 25, 25, 1),
+                                fontSize: 11,
+                                letterSpacing:
+                                    0 /*percentages not used in flutter. defaulting to zero*/,
+                                fontWeight: FontWeight.normal,
+                                height: 1),
+                          ),
+                          SizedBox(
+                            width: width * 0.01,
+                          ),
+                          SvgPicture.asset(
+                            "assets/images/Star_light.svg",
+                            height: 13,
+                          ),
+                          SizedBox(
+                            width: width * 0.01,
+                          ),
+                          Text(
+                            '(21,002)',
+                            textAlign: TextAlign.left,
+                            style: GoogleFonts.inter(
+                                fontSize: 11,
+                                letterSpacing:
+                                    0 /*percentages not used in flutter. defaulting to zero*/,
+                                fontWeight: FontWeight.w300,
+                                height: 1),
+                          ),
                         ],
                       ),
-                      SizedBox(height: height*0.006,),
+                      SizedBox(
+                        height: height * 0.006,
+                      ),
                       Row(
                         children: [
                           Text(
                             "₹3189",
                             style: TextStyle(
-                              fontSize: height*0.017,
+                              fontSize: height * 0.017,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          SizedBox(width:width*0.02),
+                          SizedBox(width: width * 0.02),
                           Text(
                             "₹4199",
                             style: TextStyle(
-                              fontSize: height*0.014,
+                              fontSize: height * 0.014,
                               color: Colors.grey,
                               decoration: TextDecoration.lineThrough,
                             ),
                           ),
                         ],
                       ),
-                      SizedBox(height: height*0.006,),
-                      Text('20k+ bought in past month', textAlign: TextAlign.left, style: GoogleFonts.inter(
-                          color: Color.fromRGBO(25, 25, 25, 1),
-                          fontSize: 12,
-                          letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                          fontWeight: FontWeight.normal,
-                          height: 1
-                      ),)
-
-
+                      SizedBox(
+                        height: height * 0.006,
+                      ),
+                      Text(
+                        '20k+ bought in past month',
+                        textAlign: TextAlign.left,
+                        style: GoogleFonts.inter(
+                            color: Color.fromRGBO(25, 25, 25, 1),
+                            fontSize: 12,
+                            letterSpacing:
+                                0 /*percentages not used in flutter. defaulting to zero*/,
+                            fontWeight: FontWeight.normal,
+                            height: 1),
+                      )
                     ],
                   ),
                 ),
@@ -1401,7 +1550,7 @@ class _HomePageState extends State<HomePage> {
               Padding(
                 padding: const EdgeInsets.only(top: 13),
                 child: Container(
-                  width: width*0.45,
+                  width: width * 0.45,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -1416,20 +1565,22 @@ class _HomePageState extends State<HomePage> {
                           children: [
                             Center(
                               child: Container(
-
-                                child: Image.asset("assets/images/doughmixer.png"),
-                                height: height*0.13,
-                                width: width*0.29,
+                                child:
+                                    Image.asset("assets/images/doughmixer.png"),
+                                height: height * 0.13,
+                                width: width * 0.29,
                               ),
                             ),
                             Positioned(
                               top: 0,
                               left: 0,
                               child: Container(
-                                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: 6, vertical: 2),
                                 decoration: BoxDecoration(
                                   color: Colors.green,
-                                  borderRadius: BorderRadius.only(topLeft: Radius.circular(8)),
+                                  borderRadius: BorderRadius.only(
+                                      topLeft: Radius.circular(8)),
                                 ),
                                 child: Text(
                                   "10%\nOFF",
@@ -1443,11 +1594,11 @@ class _HomePageState extends State<HomePage> {
                             ),
                             Positioned(
                               bottom: 0,
-
                               right: 0,
                               child: Center(
                                 child: Container(
-                                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 4),
                                   decoration: BoxDecoration(
                                     border: Border.all(color: Colors.green),
                                     borderRadius: BorderRadius.circular(8),
@@ -1466,15 +1617,23 @@ class _HomePageState extends State<HomePage> {
                           ],
                         ),
                       ),
-                      SizedBox(height: height*0.01,),
-                      Text('Stainless Steel Dough Mixer', textAlign: TextAlign.left, style: GoogleFonts.inter(
-                          color: Color.fromRGBO(25, 25, 25, 1),
-                          fontSize: 11,
-                          letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                          fontWeight: FontWeight.w700,
-                          height: 1
-                      ),),
-                      SizedBox(height: height*0.006,),
+                      SizedBox(
+                        height: height * 0.01,
+                      ),
+                      Text(
+                        'Stainless Steel Dough Mixer',
+                        textAlign: TextAlign.left,
+                        style: GoogleFonts.inter(
+                            color: Color.fromRGBO(25, 25, 25, 1),
+                            fontSize: 11,
+                            letterSpacing:
+                                0 /*percentages not used in flutter. defaulting to zero*/,
+                            fontWeight: FontWeight.w700,
+                            height: 1),
+                      ),
+                      SizedBox(
+                        height: height * 0.006,
+                      ),
                       /* Padding(
                         padding: const EdgeInsets.only(right: 10),
                         child: Row(
@@ -1503,68 +1662,85 @@ class _HomePageState extends State<HomePage> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
-                          Text('4.4', textAlign: TextAlign.left, style: GoogleFonts.inter(
-                              color: Color.fromRGBO(25, 25, 25, 1),
-
-                              fontSize: 11,
-                              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                              fontWeight: FontWeight.normal,
-                              height: 1
-                          ),),
-                          SizedBox(width: width*0.01,),
-                          SvgPicture.asset("assets/images/Star_light.svg",height: 13,),
-                          SizedBox(width: width*0.01,),
-                          Text('(21,002)', textAlign: TextAlign.left, style: GoogleFonts.inter(
-
-
-                              fontSize: 11,
-                              letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                              fontWeight: FontWeight.w300,
-                              height: 1
-                          ),),
+                          Text(
+                            '4.4',
+                            textAlign: TextAlign.left,
+                            style: GoogleFonts.inter(
+                                color: Color.fromRGBO(25, 25, 25, 1),
+                                fontSize: 11,
+                                letterSpacing:
+                                    0 /*percentages not used in flutter. defaulting to zero*/,
+                                fontWeight: FontWeight.normal,
+                                height: 1),
+                          ),
+                          SizedBox(
+                            width: width * 0.01,
+                          ),
+                          SvgPicture.asset(
+                            "assets/images/Star_light.svg",
+                            height: 13,
+                          ),
+                          SizedBox(
+                            width: width * 0.01,
+                          ),
+                          Text(
+                            '(21,002)',
+                            textAlign: TextAlign.left,
+                            style: GoogleFonts.inter(
+                                fontSize: 11,
+                                letterSpacing:
+                                    0 /*percentages not used in flutter. defaulting to zero*/,
+                                fontWeight: FontWeight.w300,
+                                height: 1),
+                          ),
                         ],
                       ),
-                      SizedBox(height: height*0.006,),
+                      SizedBox(
+                        height: height * 0.006,
+                      ),
                       Row(
                         children: [
                           Text(
                             "₹3189",
                             style: TextStyle(
-                              fontSize: height*0.017,
+                              fontSize: height * 0.017,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          SizedBox(width:width*0.02),
+                          SizedBox(width: width * 0.02),
                           Text(
                             "₹4199",
                             style: TextStyle(
-                              fontSize: height*0.014,
+                              fontSize: height * 0.014,
                               color: Colors.grey,
                               decoration: TextDecoration.lineThrough,
                             ),
                           ),
                         ],
                       ),
-                      SizedBox(height: height*0.006,),
-                      Text('20k+ bought in past month', textAlign: TextAlign.left, style: GoogleFonts.inter(
-                          color: Color.fromRGBO(25, 25, 25, 1),
-                          fontSize: 12,
-                          letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                          fontWeight: FontWeight.normal,
-                          height: 1
-                      ),)
-
-
+                      SizedBox(
+                        height: height * 0.006,
+                      ),
+                      Text(
+                        '20k+ bought in past month',
+                        textAlign: TextAlign.left,
+                        style: GoogleFonts.inter(
+                            color: Color.fromRGBO(25, 25, 25, 1),
+                            fontSize: 12,
+                            letterSpacing:
+                                0 /*percentages not used in flutter. defaulting to zero*/,
+                            fontWeight: FontWeight.normal,
+                            height: 1),
+                      )
                     ],
                   ),
                 ),
               ),
-
-
             ],
           ),
-          SizedBox(height: height*0.016,),
-
+          SizedBox(
+            height: height * 0.016,
+          ),
         ],
       ),
     );
@@ -1603,9 +1779,9 @@ class _HomePageState extends State<HomePage> {
             final filteredList = selectedCategory == "all"
                 ? productList
                 : productList
-                .where((product) =>
-            product['category_id'] == selectedCategory)
-                .toList();
+                    .where(
+                        (product) => product['category_id'] == selectedCategory)
+                    .toList();
             print(filteredList.length);
 
             if (filteredList.isEmpty) {
@@ -1637,17 +1813,20 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _buildSearchResults(BuildContext context, double height, double width) {
+  Widget _buildSearchResults(
+      BuildContext context, double height, double width) {
     return Padding(
       padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text("Search Results",
-              style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: height * 0.022)),
+              style: GoogleFonts.outfit(
+                  fontWeight: FontWeight.bold, fontSize: height * 0.022)),
           SizedBox(height: 12),
           StreamBuilder<List<Map<String, dynamic>>>(
-            stream: homecontroller.getAllProductsStream(), // fetches all products
+            stream:
+                homecontroller.getAllProductsStream(), // fetches all products
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return Center(child: CircularProgressIndicator());
@@ -1659,7 +1838,8 @@ class _HomePageState extends State<HomePage> {
 
               final query = homecontroller.searchText.value.toLowerCase();
               final filtered = snapshot.data!.where((product) {
-                final name = (product['title']['en'] ?? '').toString().toLowerCase();
+                final name =
+                    (product['title']['en'] ?? '').toString().toLowerCase();
                 return name.contains(query);
               }).toList();
 
@@ -1707,9 +1887,9 @@ class _HomePageState extends State<HomePage> {
                                     product['img'],
                                     width: double.infinity,
                                     fit: BoxFit.cover,
-                                    errorBuilder: (_, __, ___) =>
-                                        Image.asset('assets/refrigerator.png',
-                                            fit: BoxFit.cover),
+                                    errorBuilder: (_, __, ___) => Image.asset(
+                                        'assets/refrigerator.png',
+                                        fit: BoxFit.cover),
                                   ),
                                 ),
 
@@ -1737,39 +1917,46 @@ class _HomePageState extends State<HomePage> {
                                 // ADD / Quantity
                                 Positioned(
                                   bottom: 0, // small inset from bottom
-                                  right: 0,  // small inset from right
-                                  child: Obx(() => homecontroller.isInCart(product['sku'])
-                                      ? QuantitySelector2(
-                                    index,
-                                    product,
-                                    product['sku'],
-                                    homecontroller.getQuantity(product['sku']),
-                                  )
-                                      : InkWell(
-                                    onTap: () {
-                                     // (isoutofstock)?
-                                      //snackBarMsg("Cannot Add Now"):
-                                    controller.addToCart(product, context);
-                                      homecontroller.getProductIdsFromCart();
-                                    },
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.primaryGreen,
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      child: Text(
-                                        "ADD",
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: height * 0.014,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
-                                  )),
+                                  right: 0, // small inset from right
+                                  child: Obx(() =>
+                                      homecontroller.isInCart(product['sku'])
+                                          ? QuantitySelector2(
+                                              index,
+                                              product,
+                                              product['sku'],
+                                              homecontroller
+                                                  .getQuantity(product['sku']),
+                                            )
+                                          : InkWell(
+                                              onTap: () {
+                                                // (isoutofstock)?
+                                                //snackBarMsg("Cannot Add Now"):
+                                                controller.addToCart(
+                                                    product, context);
+                                                homecontroller
+                                                    .getProductIdsFromCart();
+                                              },
+                                              child: Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 12,
+                                                        vertical: 6),
+                                                decoration: BoxDecoration(
+                                                  color: AppColors.primaryGreen,
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
+                                                ),
+                                                child: Text(
+                                                  "ADD",
+                                                  style: TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: height * 0.014,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                                ),
+                                              ),
+                                            )),
                                 ),
-
                               ],
                             ),
                           ),
@@ -1781,7 +1968,7 @@ class _HomePageState extends State<HomePage> {
                             product['title']['en'] ?? 'NA',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style:GoogleFonts.lexendDeca(
+                            style: GoogleFonts.lexendDeca(
                               color: const Color(0xFF333333) /* Black-80 */,
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
@@ -1810,11 +1997,13 @@ class _HomePageState extends State<HomePage> {
 
                               // 🔍 Find the stock entry matching product['price']
                               final matchingStock = stocks.firstWhere(
-                                    (s) => (s as Map<String, dynamic>)['price'] == productPrice,
+                                (s) =>
+                                    (s as Map<String, dynamic>)['price'] ==
+                                    productPrice,
                                 orElse: () => {},
                               );
 
-                           /*   final isOutOfStock = matchingStock.isNotEmpty &&
+                              /*   final isOutOfStock = matchingStock.isNotEmpty &&
                                   (matchingStock['quantity'] ?? 0) == 0;
                               isoutofstock=isOutOfStock;
 
@@ -1831,18 +2020,20 @@ class _HomePageState extends State<HomePage> {
                               }
 */
 
-
                               // ✅ Stock available → show delivery info
                               return StreamBuilder<QuerySnapshot>(
                                 stream: FirebaseFirestore.instance
                                     .collection('delivery_schedules')
-                                    .where('product_ids', arrayContains: product['id'])
+                                    .where('product_ids',
+                                        arrayContains: product['id'])
                                     .snapshots(),
                                 builder: (context, snapshot) {
-                                  if (snapshot.connectionState == ConnectionState.waiting) {
+                                  if (snapshot.connectionState ==
+                                      ConnectionState.waiting) {
                                     return const SizedBox.shrink();
                                   }
-                                  if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                                  if (!snapshot.hasData ||
+                                      snapshot.data!.docs.isEmpty) {
                                     return const SizedBox.shrink();
                                   }
 
@@ -1850,28 +2041,51 @@ class _HomePageState extends State<HomePage> {
                                   String? deliveryMessage;
 
                                   for (var doc in snapshot.data!.docs) {
-                                    final data = doc.data() as Map<String, dynamic>;
+                                    final data =
+                                        doc.data() as Map<String, dynamic>;
 
-                                    final orderStart = data['order_start'] as String;
-                                    final orderEnd = data['order_end'] as String;
-                                    final deliveryTime = data['delivery_time'] as String;
-                                    final offset = data['delivery_day_offset'] as int;
+                                    final orderStart =
+                                        data['order_start'] as String;
+                                    final orderEnd =
+                                        data['order_end'] as String;
+                                    final deliveryTime =
+                                        data['delivery_time'] as String;
+                                    final offset =
+                                        data['delivery_day_offset'] as int;
 
                                     final startParts = orderStart.split(':');
                                     final endParts = orderEnd.split(':');
                                     final startTime = DateTime(
-                                        now.year, now.month, now.day,
-                                        int.parse(startParts[0]), int.parse(startParts[1]));
+                                        now.year,
+                                        now.month,
+                                        now.day,
+                                        int.parse(startParts[0]),
+                                        int.parse(startParts[1]));
                                     final endTime = DateTime(
-                                        now.year, now.month, now.day,
-                                        int.parse(endParts[0]), int.parse(endParts[1]));
+                                        now.year,
+                                        now.month,
+                                        now.day,
+                                        int.parse(endParts[0]),
+                                        int.parse(endParts[1]));
 
-                                    if (now.isAfter(startTime) && now.isBefore(endTime)) {
-                                      final deliveryDate = now.add(Duration(days: offset));
+                                    if (now.isAfter(startTime) &&
+                                        now.isBefore(endTime)) {
+                                      final deliveryDate =
+                                          now.add(Duration(days: offset));
 
                                       const monthNames = [
-                                        "Jan","Feb","Mar","Apr","May","Jun",
-                                        "Jul","Aug","Sep","Oct","Nov","Dec"
+                                        "Jan",
+                                        "Feb",
+                                        "Mar",
+                                        "Apr",
+                                        "May",
+                                        "Jun",
+                                        "Jul",
+                                        "Aug",
+                                        "Sep",
+                                        "Oct",
+                                        "Nov",
+                                        "Dec"
                                       ];
 
                                       String formatTime(String time) {
@@ -1879,16 +2093,20 @@ class _HomePageState extends State<HomePage> {
                                         int hour = int.parse(parts[0]);
                                         int minute = int.parse(parts[1]);
                                         final isPM = hour >= 12;
-                                        final displayHour = (hour % 12 == 0) ? 12 : hour % 12;
-                                        final displayMinute = minute.toString().padLeft(2, '0');
+                                        final displayHour =
+                                            (hour % 12 == 0) ? 12 : hour % 12;
+                                        final displayMinute =
+                                            minute.toString().padLeft(2, '0');
                                         final suffix = isPM ? "PM" : "AM";
                                         return "$displayHour:$displayMinute $suffix";
                                       }
 
-                                      final formattedTime = formatTime(deliveryTime);
+                                      final formattedTime =
+                                          formatTime(deliveryTime);
 
                                       if (offset == 0) {
-                                        final deliveryParts = deliveryTime.split(':');
+                                        final deliveryParts =
+                                            deliveryTime.split(':');
                                         final deliveryDateTime = DateTime(
                                           now.year,
                                           now.month,
@@ -1897,22 +2115,35 @@ class _HomePageState extends State<HomePage> {
                                           int.parse(deliveryParts[1]),
                                         );
 
-                                        final diff = deliveryDateTime.difference(now);
+                                        final diff =
+                                            deliveryDateTime.difference(now);
                                         if (diff.isNegative) {
                                           deliveryMessage = "Delivering soon";
                                         } else {
                                           final hours = diff.inHours;
                                           final minutes = diff.inMinutes % 60;
-                                          deliveryMessage = "${hours}h ${minutes}m";
+                                          deliveryMessage =
+                                              "${hours}h ${minutes}m";
                                         }
                                       } else if (offset == 1) {
-                                        deliveryMessage = "Tomorrow $formattedTime";
-                                      } else {
-                                        const weekdayNames = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
-                                        final weekday = weekdayNames[deliveryDate.weekday - 1];
-                                        final month = monthNames[deliveryDate.month - 1];
                                         deliveryMessage =
-                                        "${deliveryDate.day} $month, $weekday  $formattedTime";
+                                            "Tomorrow $formattedTime";
+                                      } else {
+                                        const weekdayNames = [
+                                          "Mon",
+                                          "Tue",
+                                          "Wed",
+                                          "Thu",
+                                          "Fri",
+                                          "Sat",
+                                          "Sun"
+                                        ];
+                                        final weekday = weekdayNames[
+                                            deliveryDate.weekday - 1];
+                                        final month =
+                                            monthNames[deliveryDate.month - 1];
+                                        deliveryMessage =
+                                            "${deliveryDate.day} $month, $weekday  $formattedTime";
                                       }
                                       break;
                                     }
@@ -1935,9 +2166,6 @@ class _HomePageState extends State<HomePage> {
                               );
                             },
                           ),
-
-
-
 
                           const SizedBox(height: 6),
 
@@ -1972,7 +2200,6 @@ class _HomePageState extends State<HomePage> {
                   );
                 },
               );
-
             },
           ),
         ],
@@ -1980,7 +2207,8 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _buildFruits(BuildContext context, var height, var width, var categoryDetails) {
+  Widget _buildFruits(
+      BuildContext context, var height, var width, var categoryDetails) {
     return StreamBuilder<List<Map<String, dynamic>>>(
       stream: homecontroller.fetchProductsByCategory(categoryDetails['cateId']),
       builder: (context, snapshot) {
@@ -2007,48 +2235,49 @@ class _HomePageState extends State<HomePage> {
               Obx(() {
                 return homecontroller.searchText.value.isEmpty
                     ? Padding(
-                  padding: const EdgeInsets.only(left: 0, bottom: 8),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${categoryDetails['categoryLabel']}',
-                        textAlign: TextAlign.left,
-                        style: GoogleFonts.inter(
-                          color: Color.fromRGBO(51, 51, 51, 1),
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
-                          height: 1.14,
+                        padding: const EdgeInsets.only(left: 0, bottom: 8),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${categoryDetails['categoryLabel']}',
+                              textAlign: TextAlign.left,
+                              style: GoogleFonts.inter(
+                                color: Color.fromRGBO(51, 51, 51, 1),
+                                fontSize: 17,
+                                fontWeight: FontWeight.bold,
+                                height: 1.14,
+                              ),
+                            ),
+                            Spacer(),
+                            InkWell(
+                              onTap: () {
+                                Get.to(() => CategoryProductScreen());
+                              },
+                              child: Text(
+                                "View all",
+                                style: GoogleFonts.inter(
+                                  fontSize: height * 0.017,
+                                  color: Color(0xff666666),
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                      Spacer(),
-                      InkWell(
-                        onTap: () {
-                          Get.to(() => CategoryProductScreen());
-                        },
-                        child: Text(
-                          "View all",
-                          style: GoogleFonts.inter(
-                            fontSize: height * 0.017,
-                            color: Color(0xff666666),
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                )
+                      )
                     : SizedBox.shrink();
               }),
-
               Obx(() {
                 final query = homecontroller.searchText.value;
                 final filteredProducts = query.isEmpty
                     ? allProducts
                     : allProducts.where((product) {
-                  final name = (product['title']['en'] ?? '').toString().toLowerCase();
-                  return name.contains(query);
-                }).toList();
+                        final name = (product['title']['en'] ?? '')
+                            .toString()
+                            .toLowerCase();
+                        return name.contains(query);
+                      }).toList();
 
                 if (filteredProducts.isEmpty && query.isNotEmpty) {
                   return SizedBox.shrink();
@@ -2062,7 +2291,7 @@ class _HomePageState extends State<HomePage> {
                   cartController: cartcontroller,
                   controller: controller,
                   onProductTap: (product) {
-                 //   Get.to(() => ProductDetailsScreen(), arguments: product);
+                    //   Get.to(() => ProductDetailsScreen(), arguments: product);
                   },
                 );
               }),
@@ -2105,103 +2334,103 @@ class _HomePageState extends State<HomePage> {
 
           // Horizontal scroll section
           SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Row(
-              children: List.generate(totalCategories, (index) {
-                bool isAll = index == 0;
-                String? title =
-                isAll ? "All" : homecontroller.categoryList[index - 1].title;
-                String? categoryId = isAll
-                    ? "all"
-                    : homecontroller.categoryList[index - 1].category_id;
-                String imgUrl = isAll
-                    ? "assets/icons/all_items.png" // ✅ Local asset for "All"
-                    : homecontroller.categoryList[index - 1].img;
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Row(
+                children: List.generate(totalCategories, (index) {
+                  bool isAll = index == 0;
+                  String? title = isAll
+                      ? "All"
+                      : homecontroller.categoryList[index - 1].title;
+                  String? categoryId = isAll
+                      ? "all"
+                      : homecontroller.categoryList[index - 1].category_id;
+                  String imgUrl = isAll
+                      ? "assets/icons/all_items.png" // ✅ Local asset for "All"
+                      : homecontroller.categoryList[index - 1].img;
 
-                bool isSelected =
-                    appcontroller.selCategoryKey.value == categoryId ||
-                        (isAll && appcontroller.selCategoryKey.value == "all");
+                  bool isSelected = appcontroller.selCategoryKey.value ==
+                          categoryId ||
+                      (isAll && appcontroller.selCategoryKey.value == "all");
 
-                return GestureDetector(
-                  onTap: () {
-                    appcontroller.selCategoryKey.value = categoryId ?? "all";
-                    print(appcontroller.selCategoryKey.value);
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    child: Column(
-                      children: [
-                        Container(
-                          width: height * 0.09,
-                          height: height * 0.09,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: isSelected
-                                ? AppColors.primaryGreen.withOpacity(0.15)
-                                : Colors.white,
-                            border: Border.all(
+                  return GestureDetector(
+                    onTap: () {
+                      appcontroller.selCategoryKey.value = categoryId ?? "all";
+                      print(appcontroller.selCategoryKey.value);
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: Column(
+                        children: [
+                          Container(
+                            width: height * 0.09,
+                            height: height * 0.09,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
                               color: isSelected
-                                  ? AppColors.primaryGreen
-                                  : Colors.transparent,
-                              width: 2,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.1),
-                                blurRadius: 6,
+                                  ? AppColors.primaryGreen.withOpacity(0.15)
+                                  : Colors.white,
+                              border: Border.all(
+                                color: isSelected
+                                    ? AppColors.primaryGreen
+                                    : Colors.transparent,
+                                width: 2,
                               ),
-                            ],
-                          ),
-                          child: ClipOval(
-                            child: isAll
-                                ? Image.asset( // ✅ Local image for first category
-                              imgUrl,
-                              fit: BoxFit.cover,
-                            )
-                                : Image.network(
-                              imgUrl,
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) {
-                                return Image.asset(
-                                  'assets/refrigerator.png',
-                                  fit: BoxFit.cover,
-                                );
-                              },
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.1),
+                                  blurRadius: 6,
+                                ),
+                              ],
+                            ),
+                            child: ClipOval(
+                              child: isAll
+                                  ? Image.asset(
+                                      // ✅ Local image for first category
+                                      imgUrl,
+                                      fit: BoxFit.cover,
+                                    )
+                                  : Image.network(
+                                      imgUrl,
+                                      fit: BoxFit.cover,
+                                      errorBuilder:
+                                          (context, error, stackTrace) {
+                                        return Image.asset(
+                                          'assets/refrigerator.png',
+                                          fit: BoxFit.cover,
+                                        );
+                                      },
+                                    ),
                             ),
                           ),
-                        ),
-                        SizedBox(height: height * 0.007),
-                        title != 'All'
-                            ? Text(
-                          title.length > 10 ? '${title.substring(0, 10)}...' : title,
-                          style: GoogleFonts.lexendDeca(
-                            fontSize: height * 0.015,
-                            color: isSelected
-                                ? AppColors.primaryGreen
-                                : Colors.black,
-                            fontWeight:
-                            isSelected ? FontWeight.w600 : FontWeight.normal,
-                          ),
-                          textAlign: TextAlign.center,
-                        )
-                            : const SizedBox.shrink(),
-
-                      ],
+                          SizedBox(height: height * 0.007),
+                          title != 'All'
+                              ? Text(
+                                  title.length > 10
+                                      ? '${title.substring(0, 10)}...'
+                                      : title,
+                                  style: GoogleFonts.lexendDeca(
+                                    fontSize: height * 0.015,
+                                    color: isSelected
+                                        ? AppColors.primaryGreen
+                                        : Colors.black,
+                                    fontWeight: isSelected
+                                        ? FontWeight.w600
+                                        : FontWeight.normal,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                )
+                              : const SizedBox.shrink(),
+                        ],
+                      ),
                     ),
-                  ),
-                );
-              }),
-            )
-
-          ),
+                  );
+                }),
+              )),
         ],
       );
     });
   }
-
-
-
 
   // PREVIOUSLY BOUGHT SECTION
   Widget previouslyBoughtSection(BuildContext context, var height, var width) {
@@ -2603,58 +2832,57 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-
   Widget buildStealDealCard2(String imgUrl) {
-return Padding(
-  padding: const EdgeInsets.only(right: 0.0),
-  child: ClipRRect(
-    borderRadius: BorderRadius.circular(16.0),
-    child: CachedNetworkImage(
-      imageUrl: imgUrl,
-      width: 280,
-      height: 150,
-      fit: BoxFit.cover,
-      errorWidget: (context, url, error) => const Icon(Icons.error),
-    ),
-  ),
-);
-  // return  Padding(
-  //               padding: const EdgeInsets.only(right: 16.0),
-  //               child: ClipRRect(
-  //                 borderRadius: const BorderRadius.all(
-  //                   Radius.circular(12.0 * 2),
-  //                 ),
-  //                 child: 
-  //    Padding(
-  //               padding: const EdgeInsets.only(right: 16.0),
-  //               child: ClipRRect(
-  //                 borderRadius: const BorderRadius.all(
-  //                   Radius.circular(12.0 * 2),
-  //                 ),
-  //                 // child: NetworkImageWithLoader(widget.images[index]),
-  //                 child: ClipRRect(
-  //     borderRadius: BorderRadius.all(Radius.circular(16.0)),
-  //     child: CachedNetworkImage(
-  //       fit: BoxFit.cover,
-  //       imageUrl: imgUrl,
-  //       imageBuilder: (context, imageProvider) => Container(
-  //         decoration: BoxDecoration(
-  //           image: DecorationImage(
-  //             image: imageProvider,
-  //             fit: BoxFit.cover,
-  //           ),
-  //         ),
-  //       ),
-  //       errorWidget: (context, url, error) => const Icon(Icons.error),
-  //     ),
-  //   )
-  
-  //               ),
-  //             )
-  //               ),
-  //             );
+    return Padding(
+      padding: const EdgeInsets.only(right: 0.0),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16.0),
+        child: CachedNetworkImage(
+          imageUrl: imgUrl,
+          width: 280,
+          height: 150,
+          fit: BoxFit.cover,
+          errorWidget: (context, url, error) => const Icon(Icons.error),
+        ),
+      ),
+    );
+    // return  Padding(
+    //               padding: const EdgeInsets.only(right: 16.0),
+    //               child: ClipRRect(
+    //                 borderRadius: const BorderRadius.all(
+    //                   Radius.circular(12.0 * 2),
+    //                 ),
+    //                 child:
+    //    Padding(
+    //               padding: const EdgeInsets.only(right: 16.0),
+    //               child: ClipRRect(
+    //                 borderRadius: const BorderRadius.all(
+    //                   Radius.circular(12.0 * 2),
+    //                 ),
+    //                 // child: NetworkImageWithLoader(widget.images[index]),
+    //                 child: ClipRRect(
+    //     borderRadius: BorderRadius.all(Radius.circular(16.0)),
+    //     child: CachedNetworkImage(
+    //       fit: BoxFit.cover,
+    //       imageUrl: imgUrl,
+    //       imageBuilder: (context, imageProvider) => Container(
+    //         decoration: BoxDecoration(
+    //           image: DecorationImage(
+    //             image: imageProvider,
+    //             fit: BoxFit.cover,
+    //           ),
+    //         ),
+    //       ),
+    //       errorWidget: (context, url, error) => const Icon(Icons.error),
+    //     ),
+    //   )
 
-  // version 0
+    //               ),
+    //             )
+    //               ),
+    //             );
+
+    // version 0
 
     // return ClipRRect(
     //   borderRadius: BorderRadius.circular(12),
@@ -2683,9 +2911,6 @@ return Padding(
     //   ),
     // );
   }
-
-
-
 
   Widget buildStealDealCard(String imgUrl) {
     return Container(
@@ -2741,7 +2966,8 @@ return Padding(
               errorBuilder: (context, error, stackTrace) {
                 return const Padding(
                   padding: EdgeInsets.all(20.0),
-                  child: Icon(Icons.shopping_basket, size: 60, color: Colors.black38),
+                  child: Icon(Icons.shopping_basket,
+                      size: 60, color: Colors.black38),
                 );
               },
             ),
@@ -3519,23 +3745,21 @@ return Padding(
                   ),
                   child: Center(
                     child: Padding(
-                      padding: const EdgeInsets.all(12.0), // adjust this to control image size
+                      padding: const EdgeInsets.all(
+                          12.0), // adjust this to control image size
                       child: Image.asset(
                         brandLogos[index],
                         fit: BoxFit.contain,
                       ),
                     ),
                   ),
-
                 ),
               );
             },
           ),
-
         ),
       ],
     );
-
   }
 
   Widget buildmostLovedBrandsSection2() {
@@ -4161,121 +4385,120 @@ return Padding(
     );
   }
 
- Widget recommendedSection2(BuildContext context) {
-  return Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Header
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              'RECOMMENDED',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: Colors.black87,
+  Widget recommendedSection2(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'RECOMMENDED',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black87,
+                ),
               ),
-            ),
-            Icon(Icons.more_vert, size: 18, color: Colors.grey[700]),
-          ],
-        ),
-        SizedBox(height: 12),
-
-        // Grid
-        GridView.builder(
-          itemCount: 9,
-          shrinkWrap: true,
-          physics: NeverScrollableScrollPhysics(),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 3,
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 16,
-            childAspectRatio: 0.62, // Increased height per item
+              Icon(Icons.more_vert, size: 18, color: Colors.grey[700]),
+            ],
           ),
-          itemBuilder: (context, index) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  height: 105,
-                  decoration: BoxDecoration(
-                    image: DecorationImage(
-                      image: AssetImage('assets/images/home/grey.png'),
-                      fit: BoxFit.cover,
-                    ),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Center(
-                    child: Image.asset(
-                      'assets/images/home/frame4.png',
-                      width: 80,
-                      height: 80,
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'HAPPY CULTURES',
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.grey[600],
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
-                ),
-                Text(
-                  'great sleep awaits',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
-                ),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    Text(
-                      '₹189',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    SizedBox(width: 4),
-                    Text(
-                      '₹399',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Colors.grey,
-                        decoration: TextDecoration.lineThrough,
-                      ),
-                    ),
-                    SizedBox(width: 4),
-                    Text(
-                      '53% off',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Colors.green,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            );
-          },
-        ),
-      ],
-    ),
-  );
-}
+          SizedBox(height: 12),
 
+          // Grid
+          GridView.builder(
+            itemCount: 9,
+            shrinkWrap: true,
+            physics: NeverScrollableScrollPhysics(),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 16,
+              childAspectRatio: 0.62, // Increased height per item
+            ),
+            itemBuilder: (context, index) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    height: 105,
+                    decoration: BoxDecoration(
+                      image: DecorationImage(
+                        image: AssetImage('assets/images/home/grey.png'),
+                        fit: BoxFit.cover,
+                      ),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Center(
+                      child: Image.asset(
+                        'assets/images/home/frame4.png',
+                        width: 80,
+                        height: 80,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'HAPPY CULTURES',
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.grey[600],
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 1,
+                  ),
+                  Text(
+                    'great sleep awaits',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 1,
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Text(
+                        '₹189',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      SizedBox(width: 4),
+                      Text(
+                        '₹399',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: Colors.grey,
+                          decoration: TextDecoration.lineThrough,
+                        ),
+                      ),
+                      SizedBox(width: 4),
+                      Text(
+                        '53% off',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: Colors.green,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
 
   void _showPopupAboveButton(BuildContext context, GlobalKey key) {
     final RenderBox renderBox =
@@ -4296,62 +4519,55 @@ return Padding(
     OverlayEntry? overlayEntry;
 
     overlayEntry = OverlayEntry(
-      builder:
-          (context) => GestureDetector(
-            behavior: HitTestBehavior.translucent,
-            onTap: () {
-              overlayEntry?.remove();
-            },
-            child: Stack(
-              children: [
-                Positioned(
-                  top: offset.dy + size.height + 5,
-                  left: popupLeft,
-                  child: GestureDetector(
-                    onTap: () {
-                      overlayEntry?.remove();
-                      authcontroller.logout(context);
-                      Get.offAll(() => LoginScreen());
-                    },
-                    child: Material(
-                      color: Colors.transparent,
-                      child: Container(
-                        color: Colors.black,
-                        child: Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: Text(
-                            "Logout",
-                            style: GoogleFonts.outfit(
-                              color: Colors.white,
-                              fontSize: height * 0.02,
-                            ),
-                          ),
+      builder: (context) => GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () {
+          overlayEntry?.remove();
+        },
+        child: Stack(
+          children: [
+            Positioned(
+              top: offset.dy + size.height + 5,
+              left: popupLeft,
+              child: GestureDetector(
+                onTap: () {
+                  overlayEntry?.remove();
+                  authcontroller.logout(context);
+                  Get.offAll(() => LoginScreen());
+                },
+                child: Material(
+                  color: Colors.transparent,
+                  child: Container(
+                    color: Colors.black,
+                    child: Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Text(
+                        "Logout",
+                        style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontSize: height * 0.02,
                         ),
                       ),
                     ),
                   ),
                 ),
-              ],
+              ),
             ),
-          ),
+          ],
+        ),
+      ),
     );
 
     Overlay.of(context).insert(overlayEntry);
   }
 }
 
-
-
-
-
-
-
 class AppUpdateChecker {
   static Future<void> checkForUpdate(
-      BuildContext context, {
-        required String androidUrl,
-        required String iosUrl,
-      }) async {
+    BuildContext context, {
+    required String androidUrl,
+    required String iosUrl,
+  }) async {
     try {
       final remoteConfig = FirebaseRemoteConfig.instance;
       await remoteConfig.setConfigSettings(RemoteConfigSettings(
@@ -4386,7 +4602,8 @@ class AppUpdateChecker {
     final currentParts = current.split('.').map(int.parse).toList();
     final latestParts = latest.split('.').map(int.parse).toList();
     for (int i = 0; i < latestParts.length; i++) {
-      if (i >= currentParts.length || latestParts[i] > currentParts[i]) return true;
+      if (i >= currentParts.length || latestParts[i] > currentParts[i])
+        return true;
       if (latestParts[i] < currentParts[i]) return false;
     }
     return false;
@@ -4459,9 +4676,6 @@ class AppUpdateChecker {
   }
 }
 
-
-
-
 class _StickyHeaderDelegate extends SliverPersistentHeaderDelegate {
   final Widget child;
   final double height;
@@ -4494,7 +4708,8 @@ class QuantitySelector2 extends StatefulWidget {
   final int count;
   final String sku;
 
-  const QuantitySelector2(this.index, this.item,this.sku, this.count, {Key? key})
+  const QuantitySelector2(this.index, this.item, this.sku, this.count,
+      {Key? key})
       : super(key: key);
 
   @override
@@ -4506,11 +4721,13 @@ class QuantitySelectorState2 extends State<QuantitySelector2> {
   final homecontroller = Get.find<HomePageController>();
 
   void _increment() => setState(() => _quantity++);
-  void _decrement() => setState(() => _quantity = _quantity > 1 ? _quantity - 1 : 1);
+  void _decrement() =>
+      setState(() => _quantity = _quantity > 1 ? _quantity - 1 : 1);
 
   @override
   Widget build(BuildContext context) {
-    print('🔵 Building QuantitySelector2 for item ${widget.item['id']}... product ${widget.sku} with count ${widget.count}');
+    print(
+        '🔵 Building QuantitySelector2 for item ${widget.item['id']}... product ${widget.sku} with count ${widget.count}');
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
@@ -4523,14 +4740,14 @@ class QuantitySelectorState2 extends State<QuantitySelector2> {
           GestureDetector(
             onTap: () async {
               if (widget.count >= 2) {
-                        final sku = widget.sku;
-              _decrement();
-              await _updateQuantity(widget.sku, -1);
-                            } else {
-                        final sku = widget.sku;
-              _decrement();
-              await _removeItem(widget.sku);
-                            }
+                final sku = widget.sku;
+                _decrement();
+                await _updateQuantity(widget.sku, -1);
+              } else {
+                final sku = widget.sku;
+                _decrement();
+                await _removeItem(widget.sku);
+              }
               await controller.fetchCartItems();
               await controller.fetchFees();
               await controller.fetchCartItems();
@@ -4541,19 +4758,20 @@ class QuantitySelectorState2 extends State<QuantitySelector2> {
           const SizedBox(width: 12),
           Text(
             '${widget.count}',
-            style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
+            style: const TextStyle(
+                fontWeight: FontWeight.bold, color: Colors.white),
           ),
           const SizedBox(width: 12),
           GestureDetector(
             onTap: () async {
-               final sku = widget.sku;
-            _increment();
-            await _updateQuantity(widget.sku, 1);
-            await controller.fetchCartItems();
-            await controller.fetchFees();
-            await controller.fetchCartItems();
-            await homecontroller.getProductIdsFromCart();
-                          },
+              final sku = widget.sku;
+              _increment();
+              await _updateQuantity(widget.sku, 1);
+              await controller.fetchCartItems();
+              await controller.fetchFees();
+              await controller.fetchCartItems();
+              await homecontroller.getProductIdsFromCart();
+            },
             child: const Icon(Icons.add, color: Colors.white, size: 20),
           ),
         ],
@@ -4577,7 +4795,8 @@ class QuantitySelectorState2 extends State<QuantitySelector2> {
         }
       }
 
-      await prefs.setStringList('guest_cart', items.map((e) => jsonEncode(e)).toList());
+      await prefs.setStringList(
+          'guest_cart', items.map((e) => jsonEncode(e)).toList());
     } else {
       // Logged-in → update Firestore
       if (change > 0) {
@@ -4610,19 +4829,21 @@ class QuantitySelectorState2 extends State<QuantitySelector2> {
       // 🔍 Now check for linked free products
       print('🔍 Checking for free offers after removing $productId (guest)...');
       await _removeLinkedFreeOffersGuest(items, prefs);
-
     } else {
       // 🧭 Logged-in → remove from Firestore
       print('🟡 Removing item (logged-in) => $productId');
       await homecontroller.deleteItemFromCartById(productId);
 
       // 🔍 Now check for linked free products in Firestore cart
-      print('🔍 Checking for free offers after removing $productId (logged-in)...');
+      print(
+          '🔍 Checking for free offers after removing $productId (logged-in)...');
       await _removeLinkedFreeOffersFirestore(uid);
     }
   }
+
   /// 🧩 For guest carts (SharedPreferences)
-  Future<void> _removeLinkedFreeOffersGuest(List currentItems, SharedPreferences prefs) async {
+  Future<void> _removeLinkedFreeOffersGuest(
+      List currentItems, SharedPreferences prefs) async {
     try {
       for (var item in currentItems) {
         if (item['is_free'] == true && item['free_offer_id'] != null) {
@@ -4638,7 +4859,8 @@ class QuantitySelectorState2 extends State<QuantitySelector2> {
 
           final offer = offerSnap.data()!;
           final targetType = offer['target_type'];
-          final targetProducts = (offer['target_product_ids'] ?? []).cast<String>();
+          final targetProducts =
+              (offer['target_product_ids'] ?? []).cast<String>();
 
           bool shouldRemove = false;
 
@@ -4647,13 +4869,14 @@ class QuantitySelectorState2 extends State<QuantitySelector2> {
           } else {
             // Remove if no main eligible product remains
             final stillHasMain = currentItems.any((ci) =>
-            ci['is_free'] != true && targetProducts.contains(ci['uuid']));
+                ci['is_free'] != true && targetProducts.contains(ci['uuid']));
             shouldRemove = !stillHasMain;
           }
 
           if (shouldRemove) {
             print('🟥 Removing free product (guest) for offer $offerId');
-            currentItems.removeWhere((ci) => ci['is_free'] == true && ci['free_offer_id'] == offerId);
+            currentItems.removeWhere((ci) =>
+                ci['is_free'] == true && ci['free_offer_id'] == offerId);
             await prefs.setStringList(
                 'guest_cart', currentItems.map((e) => jsonEncode(e)).toList());
           }
@@ -4686,7 +4909,8 @@ class QuantitySelectorState2 extends State<QuantitySelector2> {
         final offer = doc.data();
         final offerId = offer['id'];
         final targetType = offer['target_type'];
-        final targetProducts = (offer['target_product_ids'] ?? []).cast<String>();
+        final targetProducts =
+            (offer['target_product_ids'] ?? []).cast<String>();
 
         bool shouldRemove = false;
 
@@ -4695,26 +4919,24 @@ class QuantitySelectorState2 extends State<QuantitySelector2> {
         } else {
           // Check if any eligible main product still remains
           final stillHasMain = cartItems.any((ci) =>
-          ci['is_free'] != true && targetProducts.contains(ci['id']));
+              ci['is_free'] != true && targetProducts.contains(ci['id']));
           shouldRemove = !stillHasMain;
         }
 
         if (shouldRemove) {
           print('🟥 Removing free product(s) linked to offer: $offerId');
-          cartItems.removeWhere((ci) =>
-          ci['is_free'] == true && ci['free_offer_id'] == offerId);
+          cartItems.removeWhere(
+              (ci) => ci['is_free'] == true && ci['free_offer_id'] == offerId);
         }
       }
 
       // ✅ Update Firestore after all removals
       await cartRef.update({'cart_items': cartItems});
-
     } catch (e) {
-      print('⚠️ Error while checking Firestore free offers (array version): $e');
+      print(
+          '⚠️ Error while checking Firestore free offers (array version): $e');
     }
   }
-
-
 }
 
 class ProductCard extends StatelessWidget {
@@ -4760,24 +4982,26 @@ class ProductCard extends StatelessWidget {
                     Center(child: Image.network(product['img'] ?? "")),
                     product['discount_percent'] != null
                         ? Positioned(
-                      top: 0,
-                      left: 0,
-                      child: Container(
-                        padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryGreen,
-                          borderRadius: BorderRadius.only(topLeft: Radius.circular(8)),
-                        ),
-                        child: Text(
-                          "${product['discount_percent']}%\nOFF",
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: height * 0.013,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    )
+                            top: 0,
+                            left: 0,
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                  horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: AppColors.primaryGreen,
+                                borderRadius: BorderRadius.only(
+                                    topLeft: Radius.circular(8)),
+                              ),
+                              child: Text(
+                                "${product['discount_percent']}%\nOFF",
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: height * 0.013,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          )
                         : SizedBox.shrink(),
                     Positioned(
                       bottom: 0,
@@ -4785,33 +5009,35 @@ class ProductCard extends StatelessWidget {
                       child: Obx(() {
                         return homecontroller.isInCart(product['sku'])
                             ? QuantitySelector2(
-                          0,
-                          product,
-                          product['sku'],
-                          homecontroller.getQuantity(product['sku']),
-                        )
+                                0,
+                                product,
+                                product['sku'],
+                                homecontroller.getQuantity(product['sku']),
+                              )
                             : InkWell(
-                          onTap: () {
-                            controller.addToCart(product, context);
-                            homecontroller.getProductIdsFromCart();
-                          },
-                          child: Container(
-                            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              border: Border.all(color: AppColors.primaryGreen),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              "ADD",
-                              style: TextStyle(
-                                color: AppColors.primaryGreen,
-                                fontWeight: FontWeight.w600,
-                                fontSize: height * 0.016,
-                              ),
-                            ),
-                          ),
-                        );
+                                onTap: () {
+                                  controller.addToCart(product, context);
+                                  homecontroller.getProductIdsFromCart();
+                                },
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    border: Border.all(
+                                        color: AppColors.primaryGreen),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    "ADD",
+                                    style: TextStyle(
+                                      color: AppColors.primaryGreen,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: height * 0.016,
+                                    ),
+                                  ),
+                                ),
+                              );
                       }),
                     ),
                   ],
@@ -4822,7 +5048,7 @@ class ProductCard extends StatelessWidget {
                 product['title']['en'] ?? 'NA',
                 textAlign: TextAlign.left,
                 //maxLines: 1,
-               // overflow: TextOverflow.ellipsis,
+                // overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.inter(
                   color: Color.fromRGBO(25, 25, 25, 1),
                   fontSize: 13,
@@ -4843,13 +5069,13 @@ class ProductCard extends StatelessWidget {
                   SizedBox(width: width * 0.02),
                   product['strike_price'] != null
                       ? Text(
-                    "₹${product['strike_price']}",
-                    style: TextStyle(
-                      fontSize: height * 0.017,
-                      color: Colors.grey,
-                      decoration: TextDecoration.lineThrough,
-                    ),
-                  )
+                          "₹${product['strike_price']}",
+                          style: TextStyle(
+                            fontSize: height * 0.017,
+                            color: Colors.grey,
+                            decoration: TextDecoration.lineThrough,
+                          ),
+                        )
                       : SizedBox.shrink(),
                 ],
               ),
@@ -4861,4 +5087,3 @@ class ProductCard extends StatelessWidget {
     );
   }
 }
-

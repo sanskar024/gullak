@@ -1168,6 +1168,8 @@ class PriceSummary extends StatelessWidget {
           .doc("pricing")
           .snapshots(),
       builder: (context, snapshot) {
+        print("Data ${snapshot.data}");
+
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         }
@@ -1192,10 +1194,10 @@ class PriceSummary extends StatelessWidget {
               return const Center(child: CircularProgressIndicator());
             }
 
-            if (!shippingSnapshot.hasData ||
-                shippingSnapshot.data!.docs.isEmpty) {
-              return const Center(child: Text("⚠️ No shipping rules found"));
-            }
+            // if (!shippingSnapshot.hasData ||
+            //     shippingSnapshot.data!.docs.isEmpty) {
+            //   return const Center(child: Text("⚠️ No shipping rules found"));
+            // }
 
             // Determine applicable rule
             final totalPrice = controller.totalPrice;

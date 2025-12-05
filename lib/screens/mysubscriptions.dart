@@ -12,8 +12,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'home_menu.dart';
 
-class MySubscriptions extends StatefulWidget
-{
+class MySubscriptions extends StatefulWidget {
   @override
   State<MySubscriptions> createState() => _MySubscriptionsState();
 }
@@ -21,8 +20,8 @@ class MySubscriptions extends StatefulWidget
 class _MySubscriptionsState extends State<MySubscriptions> {
   bool empty = false;
 
-  final appController=Get.find<AppScreenController>();
-  final paymentController=Get.find<PaymentController>();
+  final appController = Get.find<AppScreenController>();
+  final paymentController = Get.find<PaymentController>();
 
   Stream<List<Map<String, dynamic>>> subscriptionStream() async* {
     final currentUser = FirebaseAuth.instance.currentUser;
@@ -111,14 +110,13 @@ class _MySubscriptionsState extends State<MySubscriptions> {
 
           return ListView.builder(
             itemCount: subs.length,
-            itemBuilder: (context, index){
+            itemBuilder: (context, index) {
               final sub = subs[index];
               print(sub['start_timestamp']);
               // if(paymentController.walletBalance<sub['product_price']&&sub['status']=='active'){
               //   FirebaseFirestore.instance.collection('p_subscriptions').doc(sub['subscription_id']).update({'status':'inactive'});
               // }
               return SubscriptionCard(
-
                 type: sub['type'] ?? '',
                 productTitle: sub['product_title'] ?? '',
                 productVariant: sub['product_variant'] ?? '',
@@ -126,7 +124,9 @@ class _MySubscriptionsState extends State<MySubscriptions> {
                 status: sub['status'] ?? '',
                 price: sub['product_price'].toString(),
                 subscriptionId: sub['subscription_id'] ?? '',
-                startDate:sub['start_timestamp'],
+                startDate: sub['start_timestamp'],
+                vacationStart: sub["vacation_start"],
+                vacationEnd: sub["vacation_end"],
               );
             },
           );
@@ -165,15 +165,15 @@ class _MySubscriptionsState extends State<MySubscriptions> {
           ),
           const SizedBox(height: 10),
           InkWell(
-            onTap: ()
-            {
-              appController.selectedMenu.value=0;
+            onTap: () {
+              appController.selectedMenu.value = 0;
             },
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
                 decoration: ShapeDecoration(
                   color: const Color(0xFF0B9061),
                   shape: RoundedRectangleBorder(
@@ -199,10 +199,6 @@ class _MySubscriptionsState extends State<MySubscriptions> {
   }
 }
 
-
-
-
-
 class PauseSubscriptionPopup extends StatelessWidget {
   final String subscriptionId;
 
@@ -214,6 +210,8 @@ class PauseSubscriptionPopup extends StatelessWidget {
       final docRef = FirebaseFirestore.instance
           .collection('p_subscriptions')
           .doc(subscriptionId);
+
+      print("Doc Info ${docRef}");
 
       await docRef.update({
         'status': status,
@@ -375,8 +373,7 @@ class PauseSubscriptionPopup extends StatelessWidget {
                 width: double.infinity,
                 height: height * 0.065,
                 child: OutlinedButton(
-                  onPressed: () =>
-                      _updateStatus(context, 'inactive', null),
+                  onPressed: () => _updateStatus(context, 'inactive', null),
                   style: OutlinedButton.styleFrom(
                     side: const BorderSide(color: Color(0xFFB3B3B3), width: 1),
                     shape: RoundedRectangleBorder(
@@ -402,11 +399,6 @@ class PauseSubscriptionPopup extends StatelessWidget {
   }
 }
 
-
-
-
-
-
 class SubscriptionCard extends StatelessWidget {
   final String type;
   final String productTitle;
@@ -416,6 +408,8 @@ class SubscriptionCard extends StatelessWidget {
   final String status;
   final String subscriptionId;
   final String startDate;
+  final String? vacationStart;
+  final String? vacationEnd;
   const SubscriptionCard({
     super.key,
     required this.type,
@@ -426,18 +420,44 @@ class SubscriptionCard extends StatelessWidget {
     required this.status,
     required this.subscriptionId,
     required this.startDate,
+    this.vacationStart,
+    this.vacationEnd,
   });
+
+  final vacMonths = const [
+    "Jan",
+    "Feb",
+    "March",
+    "April",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec"
+  ];
 
   @override
   Widget build(BuildContext context) {
     final height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;
-    
+
+    DateTime? vacStart;
+    DateTime? vacEnd;
+
+    if (vacationStart != null && vacationEnd != null) {
+      vacStart = DateTime.fromMillisecondsSinceEpoch(int.parse(vacationStart!));
+      vacEnd = DateTime.fromMillisecondsSinceEpoch(int.parse(vacationEnd!));
+    }
 
     return GestureDetector(
-      onTap:(){
-
-        Get.to(SubscriptionCalender(subscriptionId: subscriptionId,initialDate:DateTime.now(),));
+      onTap: () {
+        Get.to(SubscriptionCalender(
+          subscriptionId: subscriptionId,
+          initialDate: DateTime.now(),
+        ));
       },
       child: Container(
         width: width,
@@ -491,7 +511,7 @@ class SubscriptionCard extends StatelessWidget {
                 ],
               ),
             ),
-      
+
             // Product Row
             Container(
               color: Colors.white,
@@ -500,7 +520,7 @@ class SubscriptionCard extends StatelessWidget {
                 vertical: height * 0.015,
               ),
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   // Product Image
                   Container(
@@ -512,13 +532,14 @@ class SubscriptionCard extends StatelessWidget {
                       image: DecorationImage(
                         image: productImage.isNotEmpty
                             ? NetworkImage(productImage)
-                            : const NetworkImage("https://via.placeholder.com/150"),
+                            : const NetworkImage(
+                                "https://via.placeholder.com/150"),
                         fit: BoxFit.cover,
                       ),
                     ),
                   ),
                   SizedBox(width: width * 0.04),
-      
+
                   // Product Details
                   Expanded(
                     child: Column(
@@ -555,7 +576,7 @@ class SubscriptionCard extends StatelessWidget {
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                           /* Row(
+                            /* Row(
                               children: [
                                 Text(
                                   'MRP',
@@ -580,10 +601,53 @@ class SubscriptionCard extends StatelessWidget {
                       ],
                     ),
                   ),
+                  Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Center(
+                            child: Padding(
+                              padding: const EdgeInsets.only(right: 5),
+                              child: Icon(
+                                color: status == "vacation"
+                                    ? const Color.fromARGB(255, 197, 148, 32)
+                                    : Colors.green,
+                                status == "vacation"
+                                    ? Icons.pause_circle_outline
+                                    : Icons.check_circle_outline,
+                                size: 18,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            status.replaceFirst(
+                                status[0], status[0].toUpperCase()),
+                            style: TextStyle(
+                                color: status == "vacation"
+                                    ? const Color.fromARGB(255, 197, 148, 32)
+                                    : Colors.green),
+                          ),
+                        ],
+                      ),
+                      status == "vacation"
+                          ? Padding(
+                              padding: const EdgeInsets.only(top: 8.0),
+                              child: Text(
+                                "${vacStart?.day.toString().padLeft(2, "0")}-${vacMonths[vacStart!.month - 1]} to ${vacEnd?.day.toString().padLeft(2, "0")}-${vacMonths[vacEnd!.month - 1]} ",
+                                style: TextStyle(
+                                    color: const Color.fromARGB(
+                                        255, 197, 148, 32)),
+                              ),
+                            )
+                          : SizedBox.shrink()
+                    ],
+                  )
                 ],
               ),
             ),
-      
+
             // Actions
             Container(
               width: double.infinity,
@@ -598,12 +662,13 @@ class SubscriptionCard extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                //  _actionItem("modify", "Modify", context),
+                  //  _actionItem("modify", "Modify", context),
                   //_divider(),
                   _actionItem("delete", "Delete", context),
                   _divider(),
-      
-                  _actionItem("pause",(status=="active")?  "Pause" : "Resume", context),
+
+                  _actionItem("pause",
+                      (status == "active") ? "Pause" : "Resume", context),
                 ],
               ),
             ),
@@ -615,39 +680,48 @@ class SubscriptionCard extends StatelessWidget {
 
   Widget _actionItem(String path, String label, var context) {
     return InkWell(
-      onTap: () async{
+      onTap: () async {
         if (label == "Pause") {
           showModalBottomSheet(
             context: context,
             isScrollControlled: true,
             backgroundColor: Colors.transparent,
-            builder: (context) => PauseSubscriptionPopup(subscriptionId: subscriptionId),
+            builder: (context) =>
+                PauseSubscriptionPopup(subscriptionId: subscriptionId),
           );
         }
-        if(label=="Resume")
-          {
-            try {
-              final snapshot=await FirebaseFirestore.instance.collection('wallets').doc(FirebaseAuth.instance.currentUser!.uid).get();
-              final balance=snapshot.data()!['balance'];
-              if(balance<int.parse(price)){
-                snackBarMsg('Wallet balance is not enough please recharge');
-                return;
-              }
-               FirebaseFirestore.instance
-                  .collection('p_subscriptions')
-                  .doc(subscriptionId)
-                  .update({'status': 'active'});
-            //  Navigator.pop(context);
-              snackBarMsg("Subscription Resumed");
-            } catch (e) {
-            //  Navigator.pop(context);
-              // snackBarMsg("Subscription Paused");
+        if (label == "Resume") {
+          try {
+            final snapshot = await FirebaseFirestore.instance
+                .collection('wallets')
+                .doc(FirebaseAuth.instance.currentUser!.uid)
+                .get();
+            final balance = snapshot.data()!['balance'];
+            if (balance < int.parse(price)) {
+              snackBarMsg('Wallet balance is not enough please recharge');
+              return;
             }
+            FirebaseFirestore.instance
+                .collection('p_subscriptions')
+                .doc(subscriptionId)
+                .update({'status': 'active'});
+            //  Navigator.pop(context);
+            snackBarMsg("Subscription Resumed");
+          } catch (e) {
+            //  Navigator.pop(context);
+            // snackBarMsg("Subscription Paused");
           }
+        }
 
         if (label == "Delete") {
-          Get.to(() =>  DeleteSubscription(productImage: productImage, productTitle: productTitle
-            , productVariant: productVariant, productPrice: price, subscriptionid: subscriptionId, type: type,));
+          Get.to(() => DeleteSubscription(
+                productImage: productImage,
+                productTitle: productTitle,
+                productVariant: productVariant,
+                productPrice: price,
+                subscriptionid: subscriptionId,
+                type: type,
+              ));
         }
       },
       child: Row(
