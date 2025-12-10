@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:cluckandegg/screens/product_details_screen.dart';
+import 'package:cluckandegg/screens/products/product_details_screen/product_details_screen.dart';
 
 
 class ProductListItemWidget extends StatelessWidget {

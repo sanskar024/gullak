@@ -1,5 +1,5 @@
-import 'package:cluckandegg/screens/mysubscriptions.dart';
-import 'package:cluckandegg/screens/signup_screen_email.dart';
+import 'package:cluckandegg/screens/home/home_page2.dart';
+import 'package:cluckandegg/screens/login/signup_screen_email.dart';
 import 'package:cluckandegg/services/notification_services.dart';
 import 'package:cluckandegg/widgets/missing_details_entry_popup.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -12,7 +12,8 @@ import 'package:cluckandegg/controllers/auth_controller.dart';
 import 'package:cluckandegg/controllers/cart_controller.dart';
 import 'package:cluckandegg/controllers/homepage_controller.dart';
 import 'package:cluckandegg/controllers/myorders_controller.dart';
-import 'package:cluckandegg/screens/home_menu.dart';
+import 'package:cluckandegg/screens/home/home_menu.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'controllers/payment_controller.dart';
 
@@ -60,7 +61,9 @@ class App extends StatelessWidget {
         navigatorKey: navigatorKey,
         debugShowCheckedModeBanner: false,
         title: 'Cluck and Egg',
-        theme: ThemeData(primarySwatch: Colors.deepPurple),
+        theme: ThemeData(
+            primarySwatch: Colors.deepPurple,
+            textTheme: TextTheme().copyWith()),
         home: (isLoggedIn)
             ? HomeMenu()
             : SignUpScreen3Email() // Set your desired starting screen

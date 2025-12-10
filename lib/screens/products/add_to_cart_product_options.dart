@@ -1,5 +1,5 @@
 import 'package:cluckandegg/constants.dart';
-import 'package:cluckandegg/screens/product_options_cart.dart';
+import 'package:cluckandegg/screens/products/product_details_screen/product_options_cart.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 // import 'package:shop/constants.dart';

@@ -4,7 +4,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 
-
 import 'package:get/get.dart';
 import 'package:cluckandegg/models/category_model.dart';
 import 'package:cluckandegg/models/product_model.dart';
@@ -14,13 +13,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../utils/snackbar.dart';
 
 class HomePageController extends GetxController {
-
-  var house="".obs;
-  var street2="".obs;
-  var area2="".obs;
-  var city2="".obs;
-  var state2="".obs;
-  var pincode="".obs;
+  var house = "".obs;
+  var street2 = "".obs;
+  var area2 = "".obs;
+  var city2 = "".obs;
+  var state2 = "".obs;
+  var pincode = "".obs;
   var searchText = ''.obs;
 
   RxList<CategoryModel> categoryList = <CategoryModel>[].obs;
@@ -29,21 +27,20 @@ class HomePageController extends GetxController {
   RxList<Map<String, dynamic>> secondProductList = <Map<String, dynamic>>[].obs;
   RxList<Map<String, dynamic>> thirdProductList = <Map<String, dynamic>>[].obs;
   var selectedCategoryIndex = 0.obs;
-  var userhascart=false.obs;
+  var userhascart = false.obs;
   RxList<Map<String, dynamic>> cartProductList = <Map<String, dynamic>>[].obs;
   var productsByCategory = <dynamic>[].obs;
-
 
   @override
   void onInit() {
     // TODO: implement onInit
     super.onInit();
 
-   fetchCategories();
-   fetchProductsByCategoryHomePage();
-   fetchProductsByCategory('57e5fe64-37f3-4308-b07e-0db129c161e6');
-   getProductIdsFromCart();
-   //getDetailedAddress();
+    fetchCategories();
+    fetchProductsByCategoryHomePage();
+    fetchProductsByCategory('57e5fe64-37f3-4308-b07e-0db129c161e6');
+    getProductIdsFromCart();
+    //getDetailedAddress();
   }
 
   bool isInCart(String productId) {
@@ -64,13 +61,12 @@ class HomePageController extends GetxController {
   //         permission == LocationPermission.deniedForever) {
   //             permission = await Geolocator.requestPermission();
   //   if (permission == LocationPermission.denied) {
-  //     return 
+  //     return
   //   }
   //       print("Location permission not granted.");
   //       return;
   //     }
 
-   
   //   Position position = await Geolocator.getCurrentPosition(
   //       desiredAccuracy: LocationAccuracy.high);
   //   double lat = position.latitude;
@@ -139,8 +135,7 @@ class HomePageController extends GetxController {
   //   }
   // }
 
-
- /* Future<void> getDetailedAddress() async {
+  /* Future<void> getDetailedAddress() async {
   try {
     // Check if location services are enabled
     bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
@@ -230,11 +225,7 @@ class HomePageController extends GetxController {
   }
 }*/
 
-
-
-
-
-  Future<void> incrementCountForHome( String productId) async {
+  Future<void> incrementCountForHome(String productId) async {
     var userId = FirebaseAuth.instance.currentUser?.uid;
     try {
       final cartRef = FirebaseFirestore.instance.collection('cart').doc(userId);
@@ -243,10 +234,12 @@ class HomePageController extends GetxController {
       if (snapshot.exists) {
         List<dynamic> cartItems = snapshot.data()?['cart_items'] ?? [];
 
-        int itemIndex = cartItems.indexWhere((item) => item['sku'] == productId);
+        int itemIndex =
+            cartItems.indexWhere((item) => item['sku'] == productId);
 
         if (itemIndex != -1) {
-          cartItems[itemIndex]['count'] = (cartItems[itemIndex]['count'] ?? 1) + 1;
+          cartItems[itemIndex]['count'] =
+              (cartItems[itemIndex]['count'] ?? 1) + 1;
 
           await cartRef.update({'cart_items': cartItems});
         } else {
@@ -268,7 +261,8 @@ class HomePageController extends GetxController {
         List<dynamic> cartItems = snapshot.data()?['cart_items'] ?? [];
 
         // Find the index of the product in the cart_items array
-        int itemIndex = cartItems.indexWhere((item) => item['sku'] == productId);
+        int itemIndex =
+            cartItems.indexWhere((item) => item['sku'] == productId);
 
         if (itemIndex != -1) {
           int currentQty = cartItems[itemIndex]['count'] ?? 1;
@@ -289,6 +283,7 @@ class HomePageController extends GetxController {
       print('Error decrementing count: $e');
     }
   }
+
   Future<void> deleteItemFromCartById(String productId) async {
     var userId = FirebaseAuth.instance.currentUser?.uid;
     if (userId == null) return;
@@ -310,11 +305,6 @@ class HomePageController extends GetxController {
       print('Error deleting item from cart: $e');
     }
   }
-
-
-
-
-
 
   Future<void> getProductIdsFromCart() async {
     String? uid = FirebaseAuth.instance.currentUser?.uid;
@@ -339,7 +329,7 @@ class HomePageController extends GetxController {
 
     // 🔹 Logged-in user → fetch from Firestore
     DocumentSnapshot doc =
-    await FirebaseFirestore.instance.collection('cart').doc(uid).get();
+        await FirebaseFirestore.instance.collection('cart').doc(uid).get();
 
     if (!doc.exists) {
       cartProductList.value = [];
@@ -362,44 +352,33 @@ class HomePageController extends GetxController {
   int getQuantity(String productId) {
     print('Getting quantity for skuiD: $productId');
     final match = cartProductList.firstWhere(
-          (item) => item['sku'] == productId,
+      (item) => item['sku'] == productId,
       orElse: () => {'count': 1},
     );
     return match['count'];
   }
 
-
   Stream<List<CategoryModel>> getCategoriesStream() {
-    return FirebaseFirestore.instance
-        .collection('p_category')
-        .snapshots()
-        .map((snapshot) => snapshot.docs
-        .map((doc) => CategoryModel.fromJson(doc.data()))
-        .toList());
+    return FirebaseFirestore.instance.collection('p_category').snapshots().map(
+        (snapshot) => snapshot.docs
+            .map((doc) => CategoryModel.fromJson(doc.data()))
+            .toList());
   }
-
-
-
-
-
-
-
 
   void fetchCategories() async {
     try {
-      final querySnapshot = await FirebaseFirestore.instance.collection('p_category').get();
-
+      final querySnapshot =
+          await FirebaseFirestore.instance.collection('p_category').get();
 
       final items = querySnapshot.docs
           .map((doc) => CategoryModel.fromJson(doc.data()))
           .toList();
- //print(' Categoty Error fetching items: ${items[0]}');
+      //print(' Categoty Error fetching items: ${items[0]}');
       categoryList.value = items;
     } catch (e) {
       print(' Categoty Error fetching items: $e');
     }
   }
-
 
   Future<void> notifyClick(String productId) async {
     final FirebaseFirestore firestore = FirebaseFirestore.instance;
@@ -408,7 +387,8 @@ class HomePageController extends GetxController {
     final String uid = auth.currentUser!.uid;
     final int timestamp = DateTime.now().millisecondsSinceEpoch;
 
-    final DocumentReference productDoc = firestore.collection('notify').doc(productId);
+    final DocumentReference productDoc =
+        firestore.collection('notify').doc(productId);
 
     try {
       await productDoc.set(
@@ -428,7 +408,8 @@ class HomePageController extends GetxController {
 
   void fetchProductsByCategoryHomePage() async {
     try {
-      final querySnapshot = await FirebaseFirestore.instance.collection('T_products').get();
+      final querySnapshot =
+          await FirebaseFirestore.instance.collection('T_products').get();
 
       final allProducts = querySnapshot.docs.map((doc) => doc.data()).toList();
 
@@ -437,7 +418,6 @@ class HomePageController extends GetxController {
       // Take only first 15 if more
       // final limitedProducts = allProducts.length > 15 ? allProducts.sublist(0, 15) : allProducts;
       final limitedProducts = allProducts;
-
 
       productList.value = limitedProducts;
 
@@ -460,28 +440,19 @@ class HomePageController extends GetxController {
     }
   }
 
-
-
-    Stream<List<Map<String, dynamic>>> fetchProductsByCategory(String categoryId) {
-      return FirebaseFirestore.instance
-          .collection('T_products')
-          .where('category_id', isEqualTo: categoryId)
-          .snapshots()
-          .map((snapshot) =>
-              snapshot.docs.map((doc) => doc.data()).toList());
-    }
+  Stream<List<Map<String, dynamic>>> fetchProductsByCategory(
+      String categoryId) {
+    return FirebaseFirestore.instance
+        .collection('T_products')
+        .where('category_id', isEqualTo: categoryId)
+        .snapshots()
+        .map((snapshot) => snapshot.docs.map((doc) => doc.data()).toList());
+  }
 
   Stream<List<Map<String, dynamic>>> getAllProductsStream() {
     return FirebaseFirestore.instance
         .collection('T_products')
         .snapshots()
-        .map((snapshot) =>
-        snapshot.docs.map((doc) => doc.data()).toList());
+        .map((snapshot) => snapshot.docs.map((doc) => doc.data()).toList());
   }
-
-
-
-
-
-
 }

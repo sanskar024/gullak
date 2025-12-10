@@ -4,7 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:cluckandegg/controllers/payment_controller.dart';
-import 'package:cluckandegg/screens/checkoutscreen.dart';
+import 'package:cluckandegg/screens/payment/checkoutscreen.dart';
 
 import '../models/address_model.dart';
 import '../utils/snackbar.dart';

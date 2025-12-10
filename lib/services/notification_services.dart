@@ -20,8 +20,10 @@ class NotificationService {
     });
 
     // 🔔 Local notification init
-    const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
-    const initializationSettings = InitializationSettings(android: androidSettings);
+    const androidSettings =
+        AndroidInitializationSettings('@mipmap/ic_launcher');
+    const initializationSettings =
+        InitializationSettings(android: androidSettings);
     await _localNotifications.initialize(initializationSettings);
 
     // 📌 Attach listeners
@@ -83,7 +85,8 @@ class NotificationService {
 
   /// 🔔 Local Popup Notification
   static Future<void> _showLocalNotification(String title, String body) async {
-    const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
+    const AndroidNotificationDetails androidDetails =
+        AndroidNotificationDetails(
       "high_importance_channel",
       "High Importance Notifications",
       importance: Importance.max,

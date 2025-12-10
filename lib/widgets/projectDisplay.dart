@@ -1,12 +1,13 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cluckandegg/components/custom_modal_bottom_sheet.dart';
-import 'package:cluckandegg/screens/daily_subscription.dart';
+import 'package:cluckandegg/screens/subscription/daily_subscription.dart';
 import 'package:cluckandegg/screens/products/add_to_cart_product_options.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:cluckandegg/screens/homepage.dart';
-import 'package:cluckandegg/screens/product_details.dart';
+import 'package:cluckandegg/screens/home/homepage.dart';
+import 'package:cluckandegg/screens/products/product_details_screen/product_details.dart';
 import 'package:cluckandegg/utils/app_colors.dart';
 
 import '../controllers/cart_controller.dart';
@@ -183,10 +184,10 @@ class _ProductCard2State extends State<ProductCard2> {
                 borderRadius: BorderRadius.circular(8),
               ),
               clipBehavior: Clip.hardEdge,
-              child: Image.network(
-                widget.product['img'] ?? '',
+              child: CachedNetworkImage(
+                imageUrl: widget.product['img'] ?? '',
                 fit: BoxFit.contain, // ✅ shows full image without cropping
-                errorBuilder: (context, error, stackTrace) => Container(
+                errorWidget: (context, error, stackTrace) => Container(
                   color: Colors.grey[300],
                   alignment: Alignment.center,
                   child: const Icon(Icons.broken_image, color: Colors.grey),

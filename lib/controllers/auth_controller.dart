@@ -6,9 +6,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:cluckandegg/screens/home_menu.dart';
-import 'package:cluckandegg/screens/login_screen3.dart';
-import 'package:cluckandegg/screens/otp_screen_signup.dart';
+import 'package:cluckandegg/screens/home/home_menu.dart';
+import 'package:cluckandegg/screens/login/login_screen3.dart';
+import 'package:cluckandegg/screens/addressing/otp_screen_signup.dart';
 import 'package:cluckandegg/utils/snackbar.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
