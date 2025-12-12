@@ -15,20 +15,20 @@ const grandisExtendedFont = "Grandis Extended";
 
 // On color 80, 60.... those means opacity
 
-const Color primaryColor = Color(0xFF7B61FF);
+const Color primaryColor = Color(0xFFE91E63);
 
 const MaterialColor primaryMaterialColor =
-    MaterialColor(0xFF9581FF, <int, Color>{
-  50: Color(0xFFEFECFF),
-  100: Color(0xFFD7D0FF),
-  200: Color(0xFFBDB0FF),
-  300: Color(0xFFA390FF),
-  400: Color(0xFF8F79FF),
-  500: Color(0xFF7B61FF),
-  600: Color(0xFF7359FF),
-  700: Color(0xFF684FFF),
-  800: Color(0xFF5E45FF),
-  900: Color(0xFF6C56DD),
+    MaterialColor(0xFFE91E63, <int, Color>{
+  50: Color(0xFFFCE4EC),
+  100: Color(0xFFF8BBD0),
+  200: Color(0xFFF48FB1),
+  300: Color(0xFFF06292),
+  400: Color(0xFFEC407A),
+  500: Color(0xFFE91E63),
+  600: Color(0xFFD81B60),
+  700: Color(0xFFC2185B),
+  800: Color(0xFFAD1457),
+  900: Color(0xFF880E4F),
 });
 
 const Color blackColor = Color(0xFF16161E);

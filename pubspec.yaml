@@ -16,7 +16,7 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.1.2+8
+version: 1.1.1
 
 environment:
   sdk: ">=3.1.5 <4.0.0"
@@ -67,7 +67,7 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/icons/cluck.jpeg"
+  image_path: "assets/app_logo/app_logo.jpg"
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
@@ -161,6 +161,39 @@ flutter:
           weight: 500
         - asset: assets/fonts/Gilroy-Bold.ttf
           weight: 900
+
+    - family: HostGrotesk
+      fonts:
+        - asset: assets/fonts/Host_Grotesk/HostGrotesk-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Host_Grotesk/HostGrotesk-LightItalic.ttf
+          weight: 300
+          style: italic
+        - asset: assets/fonts/Host_Grotesk/HostGrotesk-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Host_Grotesk/HostGrotesk-Italic.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/Host_Grotesk/HostGrotesk-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Host_Grotesk/HostGrotesk-MediumItalic.ttf
+          weight: 500
+          style: italic
+        - asset: assets/fonts/Host_Grotesk/HostGrotesk-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Host_Grotesk/HostGrotesk-SemiBoldItalic.ttf
+          weight: 600
+          style: italic
+        - asset: assets/fonts/Host_Grotesk/HostGrotesk-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Host_Grotesk/HostGrotesk-BoldItalic.ttf
+          weight: 700
+          style: italic
+        - asset: assets/fonts/Host_Grotesk/HostGrotesk-ExtraBold.ttf
+          weight: 800
+        - asset: assets/fonts/Host_Grotesk/HostGrotesk-ExtraBoldItalic.ttf
+          weight: 800
+          style: italic
   # fonts:
   #   - family: Schyler
   #     fonts:

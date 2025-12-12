@@ -1,25 +1,23 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cluckandegg/screens/login/signup_screen_email.dart';
 import 'package:cluckandegg/utils/constants.dart';
+import 'package:ionicons/ionicons.dart';
 
 import '../../controllers/auth_controller.dart';
 import '../../utils/app_colors.dart';
 import 'forgot_password.dart';
 import '../home/home_menu.dart';
 
-class LoginScreen3 extends StatefulWidget
-{
+class LoginScreen3 extends StatefulWidget {
   @override
   State<LoginScreen3> createState() => _LoginScreen3State();
 }
 
 class _LoginScreen3State extends State<LoginScreen3> {
-
-  final authController=Get.find<AuthController>();
+  final authController = Get.find<AuthController>();
 
   final TextEditingController _mobileController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
@@ -32,19 +30,19 @@ class _LoginScreen3State extends State<LoginScreen3> {
   bool _obscurePassword = true;
 
   bool get _isMobileValid => RegExp(
-      r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9]+\.[a-zA-Z]+")
+          r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9]+\.[a-zA-Z]+")
       .hasMatch(_mobileController.text);
   bool get _isPasswordValid => _passwordController.text.length >= 6;
 
-  Color _getColor(bool isValid, bool touched) =>
-      (!touched || isValid) ?
-      Color(0xFF262626) :
+  Color _getColor(bool isValid, bool touched) => (!touched || isValid)
+      ? Color(0xFF262626)
+      :
       //Color(0xFFA83A19);
-    AppColors.primaryGreen;
+      AppColors.primaryGreen;
   OutlineInputBorder _getBorder(Color color) => OutlineInputBorder(
-    borderSide: BorderSide(color: color, width: 0),
-    borderRadius: BorderRadius.circular(8),
-  );
+        borderSide: BorderSide(color: color, width: 0),
+        borderRadius: BorderRadius.circular(8),
+      );
 
   @override
   void initState() {
@@ -74,6 +72,7 @@ class _LoginScreen3State extends State<LoginScreen3> {
     _passwordFocus.dispose();
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
     final args = Get.arguments as Map<String, dynamic>?;
@@ -92,7 +91,8 @@ class _LoginScreen3State extends State<LoginScreen3> {
         child: LayoutBuilder(
           builder: (context, constraints) {
             return SingleChildScrollView(
-              padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+              padding: EdgeInsets.only(
+                  bottom: MediaQuery.of(context).viewInsets.bottom),
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: constraints.maxHeight),
                 child: Padding(
@@ -110,22 +110,25 @@ class _LoginScreen3State extends State<LoginScreen3> {
                         children: [
                           Spacer(),
                           InkWell(
-                            onTap: ()
-                            {
-                              Get.offAll(()=>HomeMenu());
-
+                            onTap: () {
+                              Get.offAll(() => HomeMenu());
                             },
                             child: Row(
                               children: [
-                                Text("Skip ",style: GoogleFonts.plusJakartaSans(color: Colors.black),),
+                                Text(
+                                  "Skip ",
+                                  style: GoogleFonts.plusJakartaSans(
+                                      color: Colors.black),
+                                ),
                                 Icon(Icons.chevron_right)
                               ],
                             ),
                           ),
-
                         ],
                       ),
-                      const WelcomeHeader(str: 'Login with your credentials',),
+                      const WelcomeHeader(
+                        str: 'Login with your credentials',
+                      ),
                       SizedBox(height: height * 0.15),
 
                       // ✅ Mobile Field
@@ -232,7 +235,7 @@ class _LoginScreen3State extends State<LoginScreen3> {
                           const Spacer(),
                           InkWell(
                             onTap: () {
-                               Get.to(() => ForgotPassword());
+                              Get.to(() => ForgotPassword());
                             },
                             child: Text(
                               'Forgot password?',
@@ -251,13 +254,12 @@ class _LoginScreen3State extends State<LoginScreen3> {
                       GestureDetector(
                         onTap: (_isMobileValid && _isPasswordValid)
                             ? () {
-                          authController.login(
-                            _mobileController.text.trim(),
-                            _passwordController.text.trim(),
-                            context,
-                            redirect??''
-                          );
-                        }
+                                authController.login(
+                                    _mobileController.text.trim(),
+                                    _passwordController.text.trim(),
+                                    context,
+                                    redirect ?? '');
+                              }
                             : null,
                         child: Padding(
                           padding: EdgeInsets.only(top: height * 0.03),
@@ -271,26 +273,28 @@ class _LoginScreen3State extends State<LoginScreen3> {
                                   : Colors.grey,
                             ),
                             child: Obx(
-                                  () => Center(
+                              () => Center(
                                 child: authController.isLoading.value
                                     ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: CircularProgressIndicator(
-                                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                                    strokeWidth: 2,
-                                  ),
-                                )
+                                        height: 20,
+                                        width: 20,
+                                        child: CircularProgressIndicator(
+                                          valueColor:
+                                              AlwaysStoppedAnimation<Color>(
+                                                  Colors.white),
+                                          strokeWidth: 2,
+                                        ),
+                                      )
                                     : Text(
-                                  'Continue',
-                                  textAlign: TextAlign.center,
-                                  style: GoogleFonts.manrope(
-                                    color: Colors.white,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    height: 1.5,
-                                  ),
-                                ),
+                                        'Continue',
+                                        textAlign: TextAlign.center,
+                                        style: GoogleFonts.manrope(
+                                          color: Colors.white,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600,
+                                          height: 1.5,
+                                        ),
+                                      ),
                               ),
                             ),
                           ),
@@ -300,10 +304,13 @@ class _LoginScreen3State extends State<LoginScreen3> {
                       Center(
                         child: Wrap(
                           children: [
-                            const Text("Don't have an account? ", style: TextStyle(  color: Color.fromRGBO(97, 97, 97, 1),)),
+                            const Text("Don't have an account? ",
+                                style: TextStyle(
+                                  color: Color.fromRGBO(97, 97, 97, 1),
+                                )),
                             GestureDetector(
-                             onTap: () => Get.off(() =>SignUpScreen3Email()),
-                              child:  Text(
+                              onTap: () => Get.off(() => SignUpScreen3Email()),
+                              child: Text(
                                 "Sign Up",
                                 style: TextStyle(
                                   color: AppColors.primaryGreen,
@@ -314,7 +321,7 @@ class _LoginScreen3State extends State<LoginScreen3> {
                           ],
                         ),
                       ),
-                   /*   SizedBox(height: 15),
+                      /*   SizedBox(height: 15),
                       Center(
                         child: InkWell(
                           onTap: ()
@@ -340,14 +347,12 @@ class _LoginScreen3State extends State<LoginScreen3> {
         ),
       ),
     );
-
   }
-
-
 }
+
 class WelcomeHeader extends StatelessWidget {
-  final String ? str;
-  const WelcomeHeader({required this.str,super.key});
+  final String? str;
+  const WelcomeHeader({required this.str, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -360,13 +365,14 @@ class WelcomeHeader extends StatelessWidget {
         Row(
           children: [
             Container(
-              height: height * 0.04,
-              width: width * 0.08,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Image.asset("assets/icons/cluck.jpeg"),
-            ),
+                height: height * 0.04,
+                width: width * 0.08,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Image.asset(
+                  'assets/app_logo/app_logo.jpg',
+                )),
             SizedBox(width: width * 0.02),
             Text(
               AppConstants.appName,
@@ -406,5 +412,3 @@ class WelcomeHeader extends StatelessWidget {
     );
   }
 }
-
-

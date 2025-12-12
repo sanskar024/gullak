@@ -8,7 +8,7 @@ plugins {
 
 
 android {
-    namespace = "com.customer.cluckandegg"
+    namespace = "com.ellemar.foods"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = "29.0.13113456"
 
@@ -33,7 +33,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.customer.cluckandegg"
+        applicationId = "com.ellemar.foods"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk =29

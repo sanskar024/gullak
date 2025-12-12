@@ -1155,19 +1155,19 @@ class PriceSummary extends StatelessWidget {
       builder: (context, snapshot) {
         print("Data ${snapshot.data}");
 
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        if (!snapshot.hasData || !snapshot.data!.exists) {
-          return const Center(child: Text("⚠️ No pricing details found"));
-        }
+        // if (snapshot.connectionState == ConnectionState.waiting) {
+        //   return const Center(child: CircularProgressIndicator());
+        // }
+        // if (!snapshot.hasData || !snapshot.data!.exists) {
+        //   return const Center(child: Text("⚠️ No pricing details found"));
+        // }
 
-        var data = snapshot.data!.data() as Map<String, dynamic>;
+        // var data = snapshot.data!.data() as Map<String, dynamic>;
 
-        // Platform fee (commented intentionally — don’t remove)
-        var platformFee = data["platform_fee"]["fee"] ?? 0;
-        var platformStatus = data["platform_fee"]["status"] ?? false;
-        platformFee = 0;
+        // // Platform fee (commented intentionally — don’t remove)
+        // var platformFee = data["platform_fee"]["fee"] ?? 0;
+        // var platformStatus = data["platform_fee"]["status"] ?? false;
+        // platformFee = 0;
 
         return StreamBuilder<QuerySnapshot>(
           stream: FirebaseFirestore.instance

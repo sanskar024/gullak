@@ -217,11 +217,10 @@ class _ProductCard2State extends State<ProductCard2> {
                             children: [
                               Text(
                                 widget.product['title']?['en'] ?? 'No name',
-                                style: GoogleFonts.nunitoSans(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: const Color(0xFF1A1A1A),
-                                ),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleSmall!
+                                    .copyWith(fontWeight: FontWeight.w500),
                                 maxLines: 3,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -268,14 +267,13 @@ class _ProductCard2State extends State<ProductCard2> {
                                       widget.product['strike_price'] >
                                           widget.product['price'])
                                     const SizedBox(width: 4),
-                                  Text(
-                                    '₹${widget.product['price'] ?? ''}',
-                                    style: GoogleFonts.lexendDeca(
-                                      fontSize: 14,
-                                      color: Color(0xFF1A1A1A),
-                                      height: 1.1,
-                                    ),
-                                  ),
+                                  Text('₹${widget.product['price'] ?? ''}',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyMedium!
+                                          .copyWith(
+                                            fontWeight: FontWeight.w600,
+                                          )),
                                 ],
                               ),
                               const SizedBox(height: 10),

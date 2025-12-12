@@ -16,19 +16,20 @@ import 'package:cluckandegg/screens/home/home_menu.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'controllers/payment_controller.dart';
+import 'package:cluckandegg/constants.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await dotenv.load(fileName: ".env.dev");
+  await dotenv.load(fileName: ".env.prod");
 
   // Hide status & navigation bars (immersive mode)
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Colors.white, // white background
-    statusBarIconBrightness: Brightness.dark, // dark icons for visibility
-    statusBarBrightness: Brightness.light, // for iOS compatibility
-  ));
+  // SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+  //   statusBarColor: Colors.white, // white background
+  //   statusBarIconBrightness: Brightness.dark, // dark icons for visibility
+  //   statusBarBrightness: Brightness.light, // for iOS compatibility
+  // ));
   //await NotificationService.initialize();
   await Firebase.initializeApp();
   await NotificationService.initializeNotification();
@@ -60,10 +61,11 @@ class App extends StatelessWidget {
     return GetMaterialApp(
         navigatorKey: navigatorKey,
         debugShowCheckedModeBanner: false,
-        title: 'Cluck and Egg',
+        title: 'Ellemar Foods',
         theme: ThemeData(
-            primarySwatch: Colors.deepPurple,
-            textTheme: TextTheme().copyWith()),
+          fontFamily: "HostGrotesk",
+          primarySwatch: primaryMaterialColor,
+        ),
         home: (isLoggedIn)
             ? HomeMenu()
             : SignUpScreen3Email() // Set your desired starting screen

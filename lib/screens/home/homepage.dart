@@ -118,33 +118,36 @@ class _HomePageState extends State<HomePage> {
             slivers: [
               SliverAppBar(
                 surfaceTintColor: Colors.transparent,
-                backgroundColor: const Color.fromARGB(250, 238, 192, 192),
+                backgroundColor: Color(0xFFE4F0DA),
                 elevation: 10,
                 pinned: true,
-                expandedHeight: 140,
-                title: Padding(
-                  padding: const EdgeInsets.only(bottom: 10.0),
-                  child: Text(
-                    "Cluck And Egg",
-                    style: GoogleFonts.inter(
-                        fontWeight: FontWeight.w500, color: Colors.black),
+                expandedHeight: 120,
+                title: Container(
+                  child: SizedBox(
+                    height: 40,
+                    width: 80,
+                    child: Image.asset(
+                      "assets/app_logo/app_logo.jpg",
+                      fit: BoxFit.cover,
+                    ),
                   ),
                 ),
-                actionsPadding: EdgeInsets.fromLTRB(0, 0, 10, 10),
+                actionsPadding: EdgeInsets.fromLTRB(0, 0, 10, 0),
                 actions: [
                   IconButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      appcontroller.selectedMenu.value = 3;
+                    },
                     icon: Icon(Ionicons.person),
                     style: IconButton.styleFrom(
                       backgroundColor: const Color.fromARGB(178, 255, 255, 255),
-                      padding: EdgeInsets.all(12),
                     ),
                   )
                 ],
                 flexibleSpace: FlexibleSpaceBar(
                   background: LayoutBuilder(
                     builder: (context, constraints) {
-                      final maxHeight = 140.0;
+                      final maxHeight = 120.0;
                       final collapsedHeight =
                           MediaQuery.of(context).padding.top + kToolbarHeight;
                       final currentHeight = constraints.biggest.height;
@@ -166,9 +169,9 @@ class _HomePageState extends State<HomePage> {
                       return Stack(
                         fit: StackFit.expand,
                         children: [
-                          Image.network(
-                              fit: BoxFit.fill,
-                              "https://lh3.googleusercontent.com/gg/AIJ2gl9vLQODIgMVkN-GLmD-xnyXZMsiJyptoDGtyT8BzIVfBDubbGBUWI35C-IwEyR_dPhMTSx-BwmAT-GF7MvNX2R662k8uGQPDRZfUBkahvQkFGKWZHjqiL6WjJo0mOoA6uoxj5esTY0MQU_MtlHpgZYFm4OxAd67tii6sJvhscgh7yg1HtPk=s1024-rj-mp2"),
+                          // Image.network(
+                          //     fit: BoxFit.fill,
+                          //     "https://lh3.googleusercontent.com/gg/AIJ2gl9hH5Nu3Fpa-jKpFJBaTqIwqmwJDaUPWr2dTRfa6wN2s1lI0-J-mTl20dJujd8j6InY4seo0_-3YNNaKQ9mP0N5tJHist-vc5t0-Bn4fmS5S5kmzX5PFOjOFANtVsrfgOgbo9e5Cc5incWcEJMSMFhPtj0smY_eRdmeHOrSfP5e22qL7KUc=s1024-rj-mp2"),
                           if (_isCollapsed)
                             ClipRect(
                               child: BackdropFilter(
@@ -186,8 +189,13 @@ class _HomePageState extends State<HomePage> {
                             child: Opacity(
                               opacity: opacity,
                               child: Padding(
-                                padding: const EdgeInsets.all(16),
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 12),
                                 child: TextField(
+                                  onChanged: (value) {
+                                    homecontroller.searchText.value =
+                                        value.toLowerCase().trim();
+                                  },
                                   decoration: InputDecoration(
                                     filled: true,
                                     fillColor: const Color.fromARGB(
@@ -206,6 +214,8 @@ class _HomePageState extends State<HomePage> {
                                         borderRadius:
                                             BorderRadius.circular(25)),
                                     hintText: 'Search',
+                                    hintStyle:
+                                        Theme.of(context).textTheme.bodyLarge,
                                     prefixIcon: Icon(Icons.search),
                                   ),
                                 ),
@@ -1859,15 +1869,12 @@ class _HomePageState extends State<HomePage> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                Text(
-                  'All Products',
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.lexendDeca(
-                    color: Colors.black,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
+                Text('All Products',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleLarge!
+                        .copyWith(fontWeight: FontWeight.w500)),
               ],
             ),
           ),
@@ -2020,44 +2027,42 @@ class _HomePageState extends State<HomePage> {
                                 Positioned(
                                   bottom: 0, // small inset from bottom
                                   right: 0, // small inset from right
-                                  child: Obx(() =>
-                                      homecontroller.isInCart(product['sku'])
-                                          ? QuantitySelector2(
-                                              index,
-                                              product,
-                                              product['sku'],
-                                              homecontroller
-                                                  .getQuantity(product['sku']),
-                                            )
-                                          : InkWell(
-                                              onTap: () {
-                                                // (isoutofstock)?
-                                                //snackBarMsg("Cannot Add Now"):
-                                                controller.addToCart(
-                                                    product, context);
-                                                homecontroller
-                                                    .getProductIdsFromCart();
-                                              },
-                                              child: Container(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                        horizontal: 12,
-                                                        vertical: 6),
-                                                decoration: BoxDecoration(
-                                                  color: AppColors.primaryGreen,
-                                                  borderRadius:
-                                                      BorderRadius.circular(8),
-                                                ),
-                                                child: Text(
-                                                  "ADD",
-                                                  style: TextStyle(
-                                                    color: Colors.white,
-                                                    fontSize: height * 0.014,
-                                                    fontWeight: FontWeight.w600,
-                                                  ),
-                                                ),
+                                  child: Obx(() => homecontroller.isInCart(
+                                          product['sku']?.toString() ?? '')
+                                      ? QuantitySelector2(
+                                          index,
+                                          product,
+                                          product['sku']?.toString() ?? '',
+                                          homecontroller.getQuantity(
+                                              product['sku']?.toString() ?? ''),
+                                        )
+                                      : InkWell(
+                                          onTap: () {
+                                            // (isoutofstock)?
+                                            //snackBarMsg("Cannot Add Now"):
+                                            controller.addToCart(
+                                                product, context);
+                                            homecontroller
+                                                .getProductIdsFromCart();
+                                          },
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 12, vertical: 6),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.primaryGreen,
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                            ),
+                                            child: Text(
+                                              "ADD",
+                                              style: TextStyle(
+                                                color: Colors.white,
+                                                fontSize: height * 0.014,
+                                                fontWeight: FontWeight.w600,
                                               ),
-                                            )),
+                                            ),
+                                          ),
+                                        )),
                                 ),
                               ],
                             ),
@@ -2419,14 +2424,11 @@ class _HomePageState extends State<HomePage> {
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(3, 8, 8, 0),
-                  child: Text(
-                    "Category",
-                    style: GoogleFonts.lexendDeca(
-                      color: Colors.black,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  child: Text("Category",
+                      style: Theme.of(context)
+                          .textTheme
+                          .titleLarge!
+                          .copyWith(fontWeight: FontWeight.w500)),
                 ),
               ],
             ),
@@ -2922,7 +2924,7 @@ class _HomePageState extends State<HomePage> {
               //   Color.fromARGB(255, 9, 82, 52),
               //   Color.fromARGB(255, 19, 20, 20)
               // ])),
-              colors: [Color.fromARGB(255, 255, 230, 228), Colors.white])),
+              colors: [Color(0xFFE4F0DA), Colors.white])),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -2950,17 +2952,14 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget buildStealDealCard2(String imgUrl) {
-    return Padding(
-      padding: const EdgeInsets.all(10.0),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16.0),
-        child: CachedNetworkImage(
-          imageUrl: imgUrl,
-          width: 280,
-          height: 150,
-          fit: BoxFit.cover,
-          errorWidget: (context, url, error) => const Icon(Icons.error),
-        ),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16.0),
+      child: CachedNetworkImage(
+        imageUrl: imgUrl,
+        width: 280,
+        height: 150,
+        fit: BoxFit.cover,
+        errorWidget: (context, url, error) => const Icon(Icons.error),
       ),
     );
     // return  Padding(

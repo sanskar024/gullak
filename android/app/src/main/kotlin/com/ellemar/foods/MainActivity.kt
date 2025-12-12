@@ -1,4 +1,4 @@
-package com.customer.cluckandegg
+package com.ellemar.foods
 
 import io.flutter.embedding.android.FlutterActivity
 
