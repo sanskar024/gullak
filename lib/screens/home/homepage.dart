@@ -118,29 +118,53 @@ class _HomePageState extends State<HomePage> {
             slivers: [
               SliverAppBar(
                 surfaceTintColor: Colors.transparent,
-                backgroundColor: Color(0xFFE4F0DA),
+                backgroundColor: Colors.white,
                 elevation: 10,
                 pinned: true,
                 expandedHeight: 120,
-                title: Container(
-                  child: SizedBox(
-                    height: 50,
-                    width: 90,
-                    child: Image.asset(
-                      "assets/app_logo/app_logo.png",
-                      fit: BoxFit.cover,
-                    ),
-                  ),
+                title: RichText(
+                  text: TextSpan(
+                      style: Theme.of(context)
+                          .textTheme
+                          .headlineSmall!
+                          .copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.storescolor),
+                      text: "Cluck",
+                      children: [
+                        TextSpan(
+                          text: " And Egg",
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineSmall!
+                              .copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.hellocolor),
+                        )
+                      ]),
                 ),
+                // title: Container(
+                //   child: SizedBox(
+                //     height: 50,
+                //     width: 90,
+                //     child: Image.asset(
+                //       "assets/app_logo/app_logo.png",
+                //       fit: BoxFit.cover,
+                //     ),
+                //   ),
+                // ),
                 actionsPadding: EdgeInsets.fromLTRB(0, 0, 10, 0),
                 actions: [
                   IconButton(
                     onPressed: () {
                       appcontroller.selectedMenu.value = 3;
                     },
-                    icon: Icon(Ionicons.person),
+                    icon: Padding(
+                      padding: const EdgeInsets.all(2.0),
+                      child: Icon(Ionicons.person),
+                    ),
                     style: IconButton.styleFrom(
-                      backgroundColor: const Color.fromARGB(178, 255, 255, 255),
+                      backgroundColor: const Color.fromARGB(255, 231, 231, 231),
                     ),
                   )
                 ],
@@ -199,7 +223,7 @@ class _HomePageState extends State<HomePage> {
                                   decoration: InputDecoration(
                                     filled: true,
                                     fillColor: const Color.fromARGB(
-                                        178, 255, 255, 255),
+                                        255, 233, 233, 233),
                                     contentPadding: EdgeInsets.all(0),
                                     focusedBorder: OutlineInputBorder(
                                         borderSide: BorderSide(
@@ -2156,7 +2180,7 @@ class _HomePageState extends State<HomePage> {
                                     final orderEnd =
                                         data['order_end'] as String;
                                     final deliveryTime =
-                                        data['delivery_time'] as String;
+                                        (data['delivery_time'] ?? "") as String;
                                     final offset =
                                         data['delivery_day_offset'] as int;
 
@@ -2196,41 +2220,58 @@ class _HomePageState extends State<HomePage> {
                                       ];
 
                                       String formatTime(String time) {
-                                        final parts = time.split(':');
-                                        int hour = int.parse(parts[0]);
-                                        int minute = int.parse(parts[1]);
-                                        final isPM = hour >= 12;
-                                        final displayHour =
-                                            (hour % 12 == 0) ? 12 : hour % 12;
-                                        final displayMinute =
-                                            minute.toString().padLeft(2, '0');
-                                        final suffix = isPM ? "PM" : "AM";
-                                        return "$displayHour:$displayMinute $suffix";
+                                        try {
+                                          if (time.isEmpty) return "";
+                                          final parts = time.split(':');
+                                          if (parts.length < 2) return time;
+                                          int hour = int.parse(parts[0].trim());
+                                          int minute =
+                                              int.parse(parts[1].trim());
+                                          final isPM = hour >= 12;
+                                          final displayHour =
+                                              (hour % 12 == 0) ? 12 : hour % 12;
+                                          final displayMinute =
+                                              minute.toString().padLeft(2, '0');
+                                          final suffix = isPM ? "PM" : "AM";
+                                          return "$displayHour:$displayMinute $suffix";
+                                        } catch (e) {
+                                          return time;
+                                        }
                                       }
 
                                       final formattedTime =
                                           formatTime(deliveryTime);
 
                                       if (offset == 0) {
-                                        final deliveryParts =
-                                            deliveryTime.split(':');
-                                        final deliveryDateTime = DateTime(
-                                          now.year,
-                                          now.month,
-                                          now.day,
-                                          int.parse(deliveryParts[0]),
-                                          int.parse(deliveryParts[1]),
-                                        );
+                                        try {
+                                          final deliveryParts =
+                                              deliveryTime.split(':');
+                                          if (deliveryParts.length >= 2) {
+                                            final deliveryDateTime = DateTime(
+                                              now.year,
+                                              now.month,
+                                              now.day,
+                                              int.parse(
+                                                  deliveryParts[0].trim()),
+                                              int.parse(
+                                                  deliveryParts[1].trim()),
+                                            );
 
-                                        final diff =
-                                            deliveryDateTime.difference(now);
-                                        if (diff.isNegative) {
-                                          deliveryMessage = "Delivering soon";
-                                        } else {
-                                          final hours = diff.inHours;
-                                          final minutes = diff.inMinutes % 60;
-                                          deliveryMessage =
-                                              "${hours}h ${minutes}m";
+                                            final diff = deliveryDateTime
+                                                .difference(now);
+                                            if (diff.isNegative) {
+                                              deliveryMessage =
+                                                  "Delivering soon";
+                                            } else {
+                                              final hours = diff.inHours;
+                                              final minutes =
+                                                  diff.inMinutes % 60;
+                                              deliveryMessage =
+                                                  "${hours}h ${minutes}m";
+                                            }
+                                          }
+                                        } catch (e) {
+                                          // Handle parsing error silently
                                         }
                                       } else if (offset == 1) {
                                         deliveryMessage =
@@ -2916,15 +2957,15 @@ class _HomePageState extends State<HomePage> {
         print("Banners : ${banners.length}");
 
         return Container(
-          decoration: BoxDecoration(gradient: LinearGradient(
-              begin: AlignmentGeometry.topCenter,
-              end: AlignmentGeometry.bottomCenter,
-              //     colors: [
-              //   Color.fromARGB(255, 19, 20, 20),
-              //   Color.fromARGB(255, 9, 82, 52),
-              //   Color.fromARGB(255, 19, 20, 20)
-              // ])),
-              colors: [Color(0xFFE4F0DA), Colors.white])),
+          // decoration: BoxDecoration(gradient: LinearGradient(
+          //     begin: AlignmentGeometry.topCenter,
+          //     end: AlignmentGeometry.bottomCenter,
+          //     //     colors: [
+          //     //   Color.fromARGB(255, 19, 20, 20),
+          //     //   Color.fromARGB(255, 9, 82, 52),
+          //     //   Color.fromARGB(255, 19, 20, 20)
+          //     // ])),
+          //     colors: [Color(0xFFE4F0DA), Colors.white])),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
