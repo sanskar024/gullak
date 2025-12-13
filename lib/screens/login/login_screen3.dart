@@ -371,7 +371,7 @@ class WelcomeHeader extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Image.asset(
-                  'assets/app_logo/app_logo.jpg',
+                  'assets/app_logo/app_logo.png',
                 )),
             SizedBox(width: width * 0.02),
             Text(

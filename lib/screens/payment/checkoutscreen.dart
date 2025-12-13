@@ -50,7 +50,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         .doc(FirebaseAuth.instance.currentUser!.uid)
         .get();
     final balanceData = wallet.data();
-    final balance = balanceData!['balance'] ?? 0.0;
+    final balance = balanceData?['balance'] ?? 0.0;
 
     if (balance >= cartController.finaltotalPrice.value) {
       selectedOption = 'Store Wallet';

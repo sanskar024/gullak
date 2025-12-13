@@ -124,10 +124,10 @@ class _HomePageState extends State<HomePage> {
                 expandedHeight: 120,
                 title: Container(
                   child: SizedBox(
-                    height: 40,
-                    width: 80,
+                    height: 50,
+                    width: 90,
                     child: Image.asset(
-                      "assets/app_logo/app_logo.jpg",
+                      "assets/app_logo/app_logo.png",
                       fit: BoxFit.cover,
                     ),
                   ),

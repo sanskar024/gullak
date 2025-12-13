@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "521641846538",
+    "project_id": "ellemarfoods-3dd27",
+    "storage_bucket": "ellemarfoods-3dd27.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:521641846538:android:e69241f5567fef266d3cf3",
+        "android_client_info": {
+          "package_name": "com.ellemar.foods"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDPj_z892kes_MS_RS-DMITVGRQfrxTGQU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

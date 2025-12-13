@@ -1,7 +1,6 @@
 import 'package:cluckandegg/screens/carts/cart_screen.dart';
 import 'package:cluckandegg/screens/orders/my_orders_screen.dart';
 import 'package:cluckandegg/screens/subscription/mysubscriptions.dart';
-
 import 'package:cluckandegg/widgets/subscription_calender.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -18,7 +17,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:cluckandegg/screens/profile/profile_screen.dart';
 import 'package:cluckandegg/screens/profile/profile_screen2.dart';
 import 'package:cluckandegg/utils/app_colors.dart';
-
 import '../../controllers/product_details_cotroller.dart';
 import '../products/product_details_screen/category_product.dart';
 

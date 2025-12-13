@@ -215,8 +215,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("Phone: +91 8431043893"),
-                        Text("Email: cluckandegg@gmail.com"),
+                        // Text("Phone: +91 8431043893"),
+                        // Text("Email: cluckandegg@gmail.com"),
+                        Text("Phone: +91 8121855577"),
+                        Text("Email: ellemarfoods@gmail.com"),
                       ],
                     ),
                     onTap: () async {

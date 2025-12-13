@@ -21,7 +21,7 @@ import 'package:cluckandegg/constants.dart';
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await dotenv.load(fileName: ".env.prod");
+  await dotenv.load(fileName: ".env.dev");
 
   // Hide status & navigation bars (immersive mode)
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
@@ -64,7 +64,6 @@ class App extends StatelessWidget {
         title: 'Ellemar Foods',
         theme: ThemeData(
           fontFamily: "HostGrotesk",
-          primarySwatch: primaryMaterialColor,
         ),
         home: (isLoggedIn)
             ? HomeMenu()

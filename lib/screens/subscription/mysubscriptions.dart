@@ -144,67 +144,65 @@ class _MySubscriptionsState extends State<MySubscriptions> {
   }
 
   Widget emptystate(var height, var width) {
-    return Expanded(
-      child: Container(
-        color: Colors.white,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            SizedBox(height: height * 0.2),
-            SvgPicture.asset("assets/icons/empty.svg"),
-            const SizedBox(height: 10),
-            Text(
-              'You don’t have any active subscription',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.inter(
-                color: const Color(0xFF090A0A),
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-              ),
+    return Container(
+      color: Colors.white,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          SizedBox(height: height * 0.2),
+          SvgPicture.asset("assets/icons/empty.svg"),
+          const SizedBox(height: 10),
+          Text(
+            'You don’t have any active subscription',
+            textAlign: TextAlign.center,
+            style: GoogleFonts.inter(
+              color: const Color(0xFF090A0A),
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
             ),
-            const SizedBox(height: 10),
-            Text(
-              'Add items to get started',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.inter(
-                color: const Color(0xFF090A0A),
-                fontSize: 14,
-                fontWeight: FontWeight.w400,
-                height: 1.43,
-              ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'Add items to get started',
+            textAlign: TextAlign.center,
+            style: GoogleFonts.inter(
+              color: const Color(0xFF090A0A),
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
+              height: 1.43,
             ),
-            const SizedBox(height: 10),
-            InkWell(
-              onTap: () {
-                appController.selectedMenu.value = 0;
-              },
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Container(
-                  width: double.infinity,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-                  decoration: ShapeDecoration(
-                    color: const Color(0xFF0B9061),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
+          ),
+          const SizedBox(height: 10),
+          InkWell(
+            onTap: () {
+              appController.selectedMenu.value = 0;
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Container(
+                width: double.infinity,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                decoration: ShapeDecoration(
+                  color: const Color(0xFF0B9061),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Center(
-                    child: Text(
-                      'Discover Products',
-                      style: GoogleFonts.inter(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                      ),
+                ),
+                child: Center(
+                  child: Text(
+                    'Discover Products',
+                    style: GoogleFonts.inter(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ),
               ),
-            )
-          ],
-        ),
+            ),
+          )
+        ],
       ),
     );
   }

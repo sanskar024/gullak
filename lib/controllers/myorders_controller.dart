@@ -2,15 +2,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
 
-class MyOrdersController extends GetxController
-{
-
+class MyOrdersController extends GetxController {
   RxList<Map<String, dynamic>> finalProductList = <Map<String, dynamic>>[].obs;
-  var myorderslist=[].obs;
+  var myorderslist = [].obs;
 
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
-
 
   @override
   void onInit() {
@@ -18,6 +15,23 @@ class MyOrdersController extends GetxController
     super.onInit();
     //fetchOrderedProducts();
     fetchOrdersWithProductDetails();
+  }
+
+  void sortOrdersByDateDesc() {
+    myorderslist.sort((a, b) {
+      // Prefer updated_at; if missing, fall back to created_at
+      final aDateString = a['updated_at'] ?? a['created_at'];
+      final bDateString = b['updated_at'] ?? b['created_at'];
+
+      // Parse to DateTime
+      final aDate = DateTime.parse(aDateString);
+      final bDate = DateTime.parse(bDateString);
+
+      // Newest first
+      return bDate.compareTo(aDate);
+    });
+
+    myorderslist.refresh(); // because it's RxList
   }
 
   Future<void> fetchOrderedProducts() async {
@@ -40,12 +54,12 @@ class MyOrdersController extends GetxController
       Map<String, int> allProductsMap = {};
 
       for (var order in orders) {
-        Map<String, dynamic> products = Map<String, dynamic>.from(order['products']);
+        Map<String, dynamic> products =
+            Map<String, dynamic>.from(order['products']);
         products.forEach((productId, qty) {
           allProductsMap[productId] =
               (allProductsMap[productId] ?? 0) + (qty as num).toInt();
         });
-
       }
 
       // Fetch all product details from T_products
@@ -64,8 +78,8 @@ class MyOrdersController extends GetxController
             orderedProductDetails.add({
               'title': productData['title'] ?? 'No Title',
               'quantity': allProductsMap[productId],
-              'img':productData['img'],
-              'price':productData['price']
+              'img': productData['img'],
+              'price': productData['price']
             });
           }
         }
@@ -73,18 +87,16 @@ class MyOrdersController extends GetxController
 
       // ✅ Example Output
       for (var item in orderedProductDetails) {
-       print('Title: ${item['title']}, Quantity: ${item['quantity']}');
+        print('Title: ${item['title']}, Quantity: ${item['quantity']}');
       }
-      finalProductList.value=orderedProductDetails;
+      finalProductList.value = orderedProductDetails;
 
       // You can also store this in a `RxList` if showing in UI
       // RxList<Map<String, dynamic>> displayList = orderedProductDetails.obs;
-
     } catch (e) {
       print('Error fetching ordered products: $e');
     }
   }
-
 
   void fetchOrdersWithProductDetails() async {
     final user = _auth.currentUser;
@@ -131,11 +143,11 @@ class MyOrdersController extends GetxController
 
           // Fetch product info
           DocumentSnapshot productDoc =
-          await _firestore.collection('T_products').doc(productId).get();
+              await _firestore.collection('T_products').doc(productId).get();
 
           if (productDoc.exists) {
             Map<String, dynamic> productData =
-            productDoc.data() as Map<String, dynamic>;
+                productDoc.data() as Map<String, dynamic>;
 
             productDetails.add({
               'productId': productId,
@@ -157,9 +169,7 @@ class MyOrdersController extends GetxController
     } catch (e) {
       print("Error while fetching orders: $e");
     }
+
+    sortOrdersByDateDesc();
   }
-
-
-
-
 }

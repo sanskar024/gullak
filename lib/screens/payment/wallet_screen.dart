@@ -10,8 +10,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 import '../../utils/snackbar.dart';
 
-class WalletScreen extends StatelessWidget
-{
+class WalletScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -22,12 +21,12 @@ class WalletScreen extends StatelessWidget
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Colors.black, size: height * 0.03),
+          icon:
+              Icon(Icons.arrow_back, color: Colors.black, size: height * 0.03),
           onPressed: () {
             Get.back();
           },
         ),
-
         title: Row(
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
@@ -50,18 +49,13 @@ class WalletScreen extends StatelessWidget
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-             WalletCard(),
+            WalletCard(),
           ],
         ),
       ),
-
     );
-
   }
-
 }
-
-
 
 class WalletCard extends StatelessWidget {
   const WalletCard({super.key});
@@ -82,8 +76,9 @@ class WalletCard extends StatelessWidget {
           // 💰 Wallet Balance Card
           Container(
             width: double.infinity,
-          //  height: height*0.16,
-            padding: EdgeInsets.symmetric(horizontal: width*0.06,vertical: height*0.04),
+            //  height: height*0.16,
+            padding: EdgeInsets.symmetric(
+                horizontal: width * 0.06, vertical: height * 0.04),
             decoration: BoxDecoration(
               color: const Color(0xFFD5F2E5),
               borderRadius: BorderRadius.circular(16),
@@ -125,8 +120,11 @@ class WalletCard extends StatelessWidget {
 
                       // Get balance
                       double balance = 0.0;
-                      if (snapshot.hasData && snapshot.data != null && snapshot.data!.exists) {
-                        final data = snapshot.data!.data() as Map<String, dynamic>?;
+                      if (snapshot.hasData &&
+                          snapshot.data != null &&
+                          snapshot.data!.exists) {
+                        final data =
+                            snapshot.data!.data() as Map<String, dynamic>?;
                         if (data != null && data['balance'] != null) {
                           balance = (data['balance'] is int)
                               ? (data['balance'] as int).toDouble()
@@ -164,8 +162,7 @@ class WalletCard extends StatelessWidget {
 
           // ➕ Add Money Button
           InkWell(
-            onTap: ()
-            {
+            onTap: () {
               showModalBottomSheet(
                 context: context,
                 isScrollControlled: true,
@@ -201,7 +198,6 @@ class WalletCard extends StatelessWidget {
               ),
             ),
           ),
-
 
           SizedBox(height: height * 0.03),
 
@@ -240,12 +236,15 @@ class WalletCard extends StatelessWidget {
 
               // Get transactions
               List<dynamic> transactions = [];
-              if (snapshot.hasData && snapshot.data != null && snapshot.data!.exists) {
+              if (snapshot.hasData &&
+                  snapshot.data != null &&
+                  snapshot.data!.exists) {
                 final data = snapshot.data!.data() as Map<String, dynamic>?;
                 if (data != null && data['transactions'] != null) {
                   transactions = List.from(data['transactions']);
                   // Sort by ID descending (newest first)
-                  transactions.sort((a, b) => (b['id'] ?? 0).compareTo(a['id'] ?? 0));
+                  transactions
+                      .sort((a, b) => (b['id'] ?? 0).compareTo(a['id'] ?? 0));
                 }
               }
 
@@ -270,7 +269,8 @@ class WalletCard extends StatelessWidget {
                 children: [
                   ...transactions.map((transaction) {
                     final amount = transaction['amount'] ?? 0;
-                    final type = transaction['type'] ?? 'add'; // 'add' or 'deduct'
+                    final type =
+                        transaction['type'] ?? 'add'; // 'add' or 'deduct'
                     final method = transaction['method'] ?? 'Unknown';
                     final paymentId = transaction['paymentId'] ?? '';
                     final createdAt = transaction['createdAt'];
@@ -301,13 +301,16 @@ class WalletCard extends StatelessWidget {
                       final now = DateTime.now();
                       final difference = now.difference(dateTime);
 
-                      if (difference.inDays == 0) {
-                        timeString = 'Today at ${DateFormat('hh:mm a').format(dateTime)}';
-                      } else if (difference.inDays == 1) {
-                        timeString = 'Yesterday at ${DateFormat('hh:mm a').format(dateTime)}';
-                      } else {
-                        timeString = DateFormat('dd MMM yyyy, hh:mm a').format(dateTime);
-                      }
+                      timeString =
+                          DateFormat('dd MMM yyyy, hh:mm a').format(dateTime);
+
+                      //   if (difference.inDays == 0) {
+                      //     timeString = 'Today at ${DateFormat('hh:mm a').format(dateTime)}';
+                      //   } else if (difference.inDays == 1) {
+                      //     timeString = 'Yesterday at ${DateFormat('hh:mm a').format(dateTime)}';
+                      //   } else {
+                      //     timeString = DateFormat('dd MMM yyyy, hh:mm a').format(dateTime);
+                      //   }
                     }
 
                     return Column(
@@ -335,12 +338,12 @@ class WalletCard extends StatelessWidget {
 
   // 💳 Reusable Transaction Item
   Widget _buildTransactionItem(
-      BuildContext context, {
-        required String title,
-        required String time,
-        required String amount,
-        required bool outgoing,
-      }) {
+    BuildContext context, {
+    required String title,
+    required String time,
+    required String amount,
+    required bool outgoing,
+  }) {
     final width = MediaQuery.of(context).size.width;
     final height = MediaQuery.of(context).size.height;
 
@@ -376,7 +379,7 @@ class WalletCard extends StatelessWidget {
                           : 'assets/icons/arrow_in.svg',
                       width: width * 0.04,
                       height: width * 0.04,
-                      color: outgoing? Color(0xFFD32F2F) : Color(0xFF0B9061),
+                      color: outgoing ? Color(0xFFD32F2F) : Color(0xFF0B9061),
                     ),
                   ),
                 ),
@@ -424,8 +427,8 @@ class WalletCard extends StatelessWidget {
       ),
     );
   }
-
 }
+
 class AddMoneyPopup1 extends StatefulWidget {
   const AddMoneyPopup1({super.key});
 
@@ -435,7 +438,8 @@ class AddMoneyPopup1 extends StatefulWidget {
 
 class _AddMoneyPopup1State extends State<AddMoneyPopup1> {
   bool showExpanded = false;
-  final TextEditingController _amountController = TextEditingController(text: "1500");
+  final TextEditingController _amountController =
+      TextEditingController(text: "1500");
 
   late Razorpay razorpay;
 
@@ -455,8 +459,8 @@ class _AddMoneyPopup1State extends State<AddMoneyPopup1> {
     final razorpayName = dotenv.env['ROZORPAY_NAME'];
     final razorpayDescription = dotenv.env['ROZORPAY_DESCRIPTION'];
     print(razorpayKey);
-     print(razorpayName);
-      print(razorpayDescription);
+    print(razorpayName);
+    print(razorpayDescription);
 
     var options = {
       'key': razorpayKey,
@@ -465,10 +469,10 @@ class _AddMoneyPopup1State extends State<AddMoneyPopup1> {
       'description': razorpayDescription,
     };
     try {
-    razorpay.open(options);
-  } catch (e) {
-    debugPrint(e.toString());
-  }
+      razorpay.open(options);
+    } catch (e) {
+      debugPrint(e.toString());
+    }
   }
 
   @override
@@ -480,7 +484,8 @@ class _AddMoneyPopup1State extends State<AddMoneyPopup1> {
   void _handlePaymentSuccess(PaymentSuccessResponse response) async {
     try {
       final uid = FirebaseAuth.instance.currentUser!.uid;
-      final walletRef = FirebaseFirestore.instance.collection('wallets').doc(uid);
+      final walletRef =
+          FirebaseFirestore.instance.collection('wallets').doc(uid);
 
       // Get current data
       final snapshot = await walletRef.get();
@@ -515,7 +520,8 @@ class _AddMoneyPopup1State extends State<AddMoneyPopup1> {
       await walletRef.set({
         'balance': currentBalance + topUpAmount!,
         'lastTransactionId': nextTransactionId,
-        'updatedAt': FieldValue.serverTimestamp(), // ✅ This is fine at root level
+        'updatedAt':
+            FieldValue.serverTimestamp(), // ✅ This is fine at root level
         'transactions': currentTransactions,
       }, SetOptions(merge: true));
 
@@ -535,17 +541,11 @@ class _AddMoneyPopup1State extends State<AddMoneyPopup1> {
     }
   }
 
-
-
-  void _handlePaymentError()
-  {
+  void _handlePaymentError() {
     print("Error");
   }
 
-  void _handleExternalWallet()
-  {
-
-  }
+  void _handleExternalWallet() {}
 
   @override
   Widget build(BuildContext context) {
@@ -565,7 +565,8 @@ class _AddMoneyPopup1State extends State<AddMoneyPopup1> {
       ),
       child: SingleChildScrollView(
         padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom + 20, // moves content above keyboard
+          bottom: MediaQuery.of(context).viewInsets.bottom +
+              20, // moves content above keyboard
         ),
         physics: const BouncingScrollPhysics(),
         child: Column(
@@ -594,7 +595,8 @@ class _AddMoneyPopup1State extends State<AddMoneyPopup1> {
 
             // ✅ Editable Amount Box
             Container(
-              padding: EdgeInsets.symmetric(horizontal: width * 0.04, vertical: height * 0.01),
+              padding: EdgeInsets.symmetric(
+                  horizontal: width * 0.04, vertical: height * 0.01),
               decoration: BoxDecoration(
                 border: Border.all(color: const Color(0xFF0B9061), width: 1),
                 borderRadius: BorderRadius.circular(16),
@@ -639,10 +641,13 @@ class _AddMoneyPopup1State extends State<AddMoneyPopup1> {
                       ),
                       onChanged: (value) {
                         // Allow only digits
-                        if (value.isNotEmpty && !RegExp(r'^\d+$').hasMatch(value)) {
-                          final numeric = value.replaceAll(RegExp(r'[^0-9]'), '');
+                        if (value.isNotEmpty &&
+                            !RegExp(r'^\d+$').hasMatch(value)) {
+                          final numeric =
+                              value.replaceAll(RegExp(r'[^0-9]'), '');
                           _amountController.text = numeric;
-                          _amountController.selection = TextSelection.fromPosition(
+                          _amountController.selection =
+                              TextSelection.fromPosition(
                             TextPosition(offset: numeric.length),
                           );
                         }
@@ -680,9 +685,8 @@ class _AddMoneyPopup1State extends State<AddMoneyPopup1> {
 
                   if (enteredAmount >= 500) {
                     print("✅ Entered Amount: ₹$enteredAmount");
-                    topUpAmount=enteredAmount;
+                    topUpAmount = enteredAmount;
                     openCheckout(enteredAmount);
-
                   } else {
                     snackBarMsg('Minimum amount is ₹500');
                     ScaffoldMessenger.of(context).showSnackBar(
@@ -767,7 +771,7 @@ class _AddMoneyPopupState extends State<AddMoneyPopup> {
               ),
             ),
             SizedBox(height: height * 0.02),
-        
+
             // Amount Box
             Container(
               width: double.infinity,
@@ -794,7 +798,7 @@ class _AddMoneyPopupState extends State<AddMoneyPopup> {
               ),
             ),
             SizedBox(height: height * 0.03),
-        
+
             Align(
               alignment: Alignment.centerLeft,
               child: Text(
@@ -808,7 +812,7 @@ class _AddMoneyPopupState extends State<AddMoneyPopup> {
               ),
             ),
             SizedBox(height: height * 0.015),
-        
+
             // Existing payment cards
             _paymentCard(
               context,
@@ -834,7 +838,7 @@ class _AddMoneyPopupState extends State<AddMoneyPopup> {
               subtitle: 'UPI ID',
             ),
             SizedBox(height: height * 0.02),
-        
+
             // Add Payment Method section (toggle)
             GestureDetector(
               onTap: () {
@@ -847,38 +851,40 @@ class _AddMoneyPopupState extends State<AddMoneyPopup> {
                 child: showExpanded
                     ? _expandedAddPayment(context)
                     : Align(
-                  alignment: Alignment.centerLeft,
-                  child: Container(
-                    key: const ValueKey("collapsed"),
-                    height: height * 0.05,
-                    padding: EdgeInsets.symmetric(horizontal: width * 0.04),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: const Color(0xFFE7E7E7), width: 1),
-                      borderRadius: BorderRadius.circular(32),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.add, color: Color(0xFF343434)),
-                        SizedBox(width: width * 0.02),
-                        Text(
-                          'Add Payment Method',
-                          style: GoogleFonts.inter(
-                            color: const Color(0xFF343434),
-                            fontSize: width * 0.032,
-                            fontWeight: FontWeight.w600,
-                            height: 1.7,
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          key: const ValueKey("collapsed"),
+                          height: height * 0.05,
+                          padding:
+                              EdgeInsets.symmetric(horizontal: width * 0.04),
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                                color: const Color(0xFFE7E7E7), width: 1),
+                            borderRadius: BorderRadius.circular(32),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.add, color: Color(0xFF343434)),
+                              SizedBox(width: width * 0.02),
+                              Text(
+                                'Add Payment Method',
+                                style: GoogleFonts.inter(
+                                  color: const Color(0xFF343434),
+                                  fontSize: width * 0.032,
+                                  fontWeight: FontWeight.w600,
+                                  height: 1.7,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                ),
+                      ),
               ),
             ),
-        
+
             SizedBox(height: height * 0.03),
-        
+
             // Continue button
             Container(
               width: double.infinity,
@@ -898,12 +904,12 @@ class _AddMoneyPopupState extends State<AddMoneyPopup> {
                 ],
               ),
               child: InkWell(
-                onTap: ()
-                {
+                onTap: () {
                   showDialog(
                     context: context,
                     barrierDismissible: false, // user must tap button to close
-                    barrierColor: Colors.black.withOpacity(0.4), // dim background
+                    barrierColor:
+                        Colors.black.withOpacity(0.4), // dim background
                     builder: (context) {
                       return Center(
                         child: Material(
@@ -940,12 +946,12 @@ class _AddMoneyPopupState extends State<AddMoneyPopup> {
   }
 
   Widget _paymentCard(
-      BuildContext context, {
-        required Color borderColor,
-        required String iconPath,
-        required String title,
-        required String subtitle,
-      }) {
+    BuildContext context, {
+    required Color borderColor,
+    required String iconPath,
+    required String title,
+    required String subtitle,
+  }) {
     final width = MediaQuery.of(context).size.width;
     final height = MediaQuery.of(context).size.height;
 
@@ -1092,8 +1098,6 @@ class _AddMoneyPopupState extends State<AddMoneyPopup> {
   }
 }
 
-
-
 class AddSuccessPopup extends StatelessWidget {
   const AddSuccessPopup({super.key});
 
@@ -1145,9 +1149,7 @@ class AddSuccessPopup extends StatelessWidget {
                   decoration: const BoxDecoration(
                     shape: BoxShape.circle,
                   ),
-                  child: SvgPicture.asset(
-                    'assets/icons/tick.svg'
-                  ),
+                  child: SvgPicture.asset('assets/icons/tick.svg'),
                 ),
               ),
 
@@ -1246,6 +1248,3 @@ class AddSuccessPopup extends StatelessWidget {
     );
   }
 }
-
-
-

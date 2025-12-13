@@ -1524,7 +1524,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                     ),
                   ),
 
-                  SizedBox(height: height * 0.015),
+                  SizedBox(height: height * 0.005),
 
                   // Delivery Address
                   Padding(

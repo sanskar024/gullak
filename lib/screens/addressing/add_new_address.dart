@@ -198,47 +198,80 @@ class _AddAdressScreenState extends State<AddAdressScreen> {
               SizedBox(
                 height: height * 0.01,
               ),
-              // Building Name Input + Suggestions
-              DropdownButtonFormField<Map<String, dynamic>>(
-                initialValue: selectedAddress,
-                isExpanded: true,
-                hint: const Text(
-                  "Select address",
-                  style: TextStyle(color: Colors.grey),
-                ),
-                items: allAddresses.map((addr) {
-                  return DropdownMenuItem<Map<String, dynamic>>(
-                    value: addr,
-                    child: Text(
-                      // 👈 only apartment name shown
-                      addr["deliveryLocation"],
-                      style: const TextStyle(fontSize: 14),
+              Container(
+                height: height * 0.08,
+                width: width * 0.9,
+                child: TextField(
+                  style: TextStyle(
+                    fontSize: height * 0.02,
+                  ),
+                  controller: addressController.streetController,
+                  decoration: InputDecoration(
+                    hintText: 'Enter',
+                    hintStyle: TextStyle(color: Colors.grey),
+                    labelStyle: TextStyle(
+                      color: Colors.grey,
                     ),
-                  );
-                }).toList(),
-                onChanged: (addr) {
-                  if (addr != null) {
-                    // Print the full selected object
-                    print("Selected Address: $addr");
-                    print(
-                        "City: ${addr["city"]}, State: ${addr["state"]}, Pincode: ${addr["pincode"]}");
+                    floatingLabelStyle: TextStyle(
+                      color: Colors.grey,
+                    ),
+                    isDense: true, // Makes it more compact
+                    contentPadding:
+                        EdgeInsets.symmetric(horizontal: 12, vertical: 10),
 
-                    fillAddressFields(addr);
-                    setState(() {
-                      selectedAddress = addr;
-                    });
-                  }
-                },
-                decoration: InputDecoration(
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(4),
-                    borderSide:
-                        const BorderSide(color: Colors.grey, width: 0.8),
+                    enabledBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: Colors.grey, width: 0.8),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+
+                    focusedBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: Colors.grey, width: 1.2),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
                 ),
               ),
+              // Building Name Input + Suggestions
+              // DropdownButtonFormField<Map<String, dynamic>>(
+              //   initialValue: selectedAddress,
+              //   isExpanded: false,
+              //   hint: const Text(
+              //     "Select address",
+              //     style: TextStyle(color: Colors.grey),
+              //   ),
+              //   items: allAddresses.map((addr) {
+              //     return DropdownMenuItem<Map<String, dynamic>>(
+              //       value: addr,
+              //       child: Text(
+              //         // 👈 only apartment name shown
+              //         addr["deliveryLocation"],
+              //         style: const TextStyle(fontSize: 14),
+              //       ),
+              //     );
+              //   }).toList(),
+              //   onChanged: (addr) {
+              //     if (addr != null) {
+              //       // Print the full selected object
+              //       print("Selected Address: $addr");
+              //       print(
+              //           "City: ${addr["city"]}, State: ${addr["state"]}, Pincode: ${addr["pincode"]}");
+
+              //       fillAddressFields(addr);
+              //       setState(() {
+              //         selectedAddress = addr;
+              //       });
+              //     }
+              //   },
+              //   decoration: InputDecoration(
+              //     contentPadding:
+              //         const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              //     border: OutlineInputBorder(
+              //       borderRadius: BorderRadius.circular(4),
+              //       borderSide:
+              //           const BorderSide(color: Colors.grey, width: 0.8),
+              //     ),
+              //   ),
+              // ),
 
               SizedBox(
                 height: height * 0.01,
