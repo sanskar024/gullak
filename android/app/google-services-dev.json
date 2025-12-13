@@ -1,0 +1,474 @@
+{
+  "project_info": {
+    "project_number": "158530064456",
+    "project_id": "hellostores-860e8",
+    "storage_bucket": "hellostores-860e8.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:158530064456:android:c4330ba214a66659d8487d",
+        "android_client_info": {
+          "package_name": "com.cluckandeggdelivery"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "158530064456-c7dknhk1l6g6omak0ubns43ld3i5sg4p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCSa9rsVOX8tnj0qguc8QTh33S1ur_DkwE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "158530064456-c7dknhk1l6g6omak0ubns43ld3i5sg4p.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "158530064456-0rce898hp0j1n8ik2u394r4hvmss4608.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.helloStore"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:158530064456:android:856f6d2a07bf6971d8487d",
+        "android_client_info": {
+          "package_name": "com.customer.cluckandegg"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "158530064456-c7dknhk1l6g6omak0ubns43ld3i5sg4p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCSa9rsVOX8tnj0qguc8QTh33S1ur_DkwE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "158530064456-c7dknhk1l6g6omak0ubns43ld3i5sg4p.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "158530064456-0rce898hp0j1n8ik2u394r4hvmss4608.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.helloStore"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:158530064456:android:30c6464a92c68c06d8487d",
+        "android_client_info": {
+          "package_name": "com.dev.admin.hellostores"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "158530064456-c7dknhk1l6g6omak0ubns43ld3i5sg4p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCSa9rsVOX8tnj0qguc8QTh33S1ur_DkwE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "158530064456-c7dknhk1l6g6omak0ubns43ld3i5sg4p.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "158530064456-0rce898hp0j1n8ik2u394r4hvmss4608.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.helloStore"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:158530064456:android:a1f07f0c59c0d2dfd8487d",
+        "android_client_info": {
+          "package_name": "com.ellemar.foods"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "158530064456-c7dknhk1l6g6omak0ubns43ld3i5sg4p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCSa9rsVOX8tnj0qguc8QTh33S1ur_DkwE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "158530064456-c7dknhk1l6g6omak0ubns43ld3i5sg4p.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "158530064456-0rce898hp0j1n8ik2u394r4hvmss4608.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.helloStore"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:158530064456:android:15c401882c0a6006d8487d",
+        "android_client_info": {
+          "package_name": "com.example.cwt_ecommerce_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "158530064456-9fmhsg8ou2p1jk9enek8uu7rssu9pci4.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.cwt_ecommerce_app",
+            "certificate_hash": "2ab2b0f671aae20d5b1c4700c37d9b9e4b0e7b24"
+          }
+        },
+        {
+          "client_id": "158530064456-c7dknhk1l6g6omak0ubns43ld3i5sg4p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCSa9rsVOX8tnj0qguc8QTh33S1ur_DkwE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "158530064456-c7dknhk1l6g6omak0ubns43ld3i5sg4p.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "158530064456-0rce898hp0j1n8ik2u394r4hvmss4608.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.helloStore"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:158530064456:android:8905604889370c58d8487d",
+        "android_client_info": {
+          "package_name": "com.example.goshops"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "158530064456-ofbafnf6f0s5ihl52qtr1pqb48657n4m.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.goshops",
+            "certificate_hash": "2ab2b0f671aae20d5b1c4700c37d9b9e4b0e7b24"
+          }
+        },
+        {
+          "client_id": "158530064456-c7dknhk1l6g6omak0ubns43ld3i5sg4p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCSa9rsVOX8tnj0qguc8QTh33S1ur_DkwE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "158530064456-c7dknhk1l6g6omak0ubns43ld3i5sg4p.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "158530064456-0rce898hp0j1n8ik2u394r4hvmss4608.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.helloStore"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:158530064456:android:c3b204c055e3a8e8d8487d",
+        "android_client_info": {
+          "package_name": "com.example.hello_store"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "158530064456-e83n01ja810a077l36lkbfigsb3mst8i.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.hello_store",
+            "certificate_hash": "2ab2b0f671aae20d5b1c4700c37d9b9e4b0e7b24"
+          }
+        },
+        {
+          "client_id": "158530064456-c7dknhk1l6g6omak0ubns43ld3i5sg4p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCSa9rsVOX8tnj0qguc8QTh33S1ur_DkwE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "158530064456-c7dknhk1l6g6omak0ubns43ld3i5sg4p.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "158530064456-0rce898hp0j1n8ik2u394r4hvmss4608.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.helloStore"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:158530064456:android:f36c508ffd4b4069d8487d",
+        "android_client_info": {
+          "package_name": "com.example.hello_store_admin"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "158530064456-c7dknhk1l6g6omak0ubns43ld3i5sg4p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCSa9rsVOX8tnj0qguc8QTh33S1ur_DkwE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "158530064456-c7dknhk1l6g6omak0ubns43ld3i5sg4p.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "158530064456-0rce898hp0j1n8ik2u394r4hvmss4608.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.helloStore"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:158530064456:android:c9e070e562a4898cd8487d",
+        "android_client_info": {
+          "package_name": "com.hello_stores_order"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "158530064456-c7dknhk1l6g6omak0ubns43ld3i5sg4p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCSa9rsVOX8tnj0qguc8QTh33S1ur_DkwE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "158530064456-c7dknhk1l6g6omak0ubns43ld3i5sg4p.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "158530064456-0rce898hp0j1n8ik2u394r4hvmss4608.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.helloStore"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:158530064456:android:05d741132c05eb6fd8487d",
+        "android_client_info": {
+          "package_name": "com.hellostores"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "158530064456-lsbabtqojeof2kgblpo76m9ctqptefjg.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.hellostores",
+            "certificate_hash": "2ab2b0f671aae20d5b1c4700c37d9b9e4b0e7b24"
+          }
+        },
+        {
+          "client_id": "158530064456-c7dknhk1l6g6omak0ubns43ld3i5sg4p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCSa9rsVOX8tnj0qguc8QTh33S1ur_DkwE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "158530064456-c7dknhk1l6g6omak0ubns43ld3i5sg4p.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "158530064456-0rce898hp0j1n8ik2u394r4hvmss4608.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.helloStore"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:158530064456:android:f2b0e781e9090b21d8487d",
+        "android_client_info": {
+          "package_name": "com.hellostores.deliverycaptain"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "158530064456-c7dknhk1l6g6omak0ubns43ld3i5sg4p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCSa9rsVOX8tnj0qguc8QTh33S1ur_DkwE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "158530064456-c7dknhk1l6g6omak0ubns43ld3i5sg4p.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "158530064456-0rce898hp0j1n8ik2u394r4hvmss4608.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.helloStore"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:158530064456:android:529b02e3df7b86a3d8487d",
+        "android_client_info": {
+          "package_name": "com.hellostores.ordermanagement"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "158530064456-c7dknhk1l6g6omak0ubns43ld3i5sg4p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCSa9rsVOX8tnj0qguc8QTh33S1ur_DkwE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "158530064456-c7dknhk1l6g6omak0ubns43ld3i5sg4p.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "158530064456-0rce898hp0j1n8ik2u394r4hvmss4608.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.helloStore"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

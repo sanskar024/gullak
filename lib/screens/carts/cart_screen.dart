@@ -153,6 +153,7 @@ class _CartScreenState extends State<CartScreen> {
                                             (index) {
                                           var item =
                                               controller.cartItems[index];
+
                                           return ProductCard(
                                               item: item, index: index);
                                         }),
@@ -791,10 +792,10 @@ class __QuantitySelectorState extends State<_QuantitySelector> {
           GestureDetector(
             onTap: () async {
               _increment();
-              await controller.incrementCount(widget.index);
-              await controller.fetchCartItems();
-              await controller.fetchFees();
-              await controller.fetchCartItems();
+              await cartcontroller.incrementCount(widget.index);
+              await cartcontroller.fetchCartItems();
+              await cartcontroller.fetchFees();
+              await cartcontroller.fetchCartItems();
               await homecontroller.getProductIdsFromCart();
             },
             child: Icon(
