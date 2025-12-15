@@ -269,14 +269,15 @@ class WalletCard extends StatelessWidget {
                 children: [
                   ...transactions.map((transaction) {
                     final amount = transaction['amount'] ?? 0;
-                    final type =
-                        transaction['type'] ?? 'add'; // 'add' or 'deduct'
+                    final type = transaction['type']; // 'add' or 'deduct'
                     final method = transaction['method'] ?? 'Unknown';
-                    final paymentId = transaction['paymentId'] ?? '';
+                    final paymentId = transaction['orderId'];
                     final createdAt = transaction['createdAt'];
 
                     // Determine if outgoing or incoming
                     bool isOutgoing = type == 'deduct';
+
+                    print(type);
 
                     // Format title based on type
                     String title;
