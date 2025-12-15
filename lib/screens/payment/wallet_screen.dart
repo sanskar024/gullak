@@ -416,9 +416,9 @@ class WalletCard extends StatelessWidget {
           // Right Side Amount
           SizedBox(width: width * 0.02), // optional spacing
           Text(
-            amount,
+            !outgoing ? "+ $amount" : "- $amount",
             style: TextStyle(
-              color: const Color(0xFF343434),
+              color: !outgoing ? Colors.green : Colors.red,
               fontSize: width * 0.037,
               fontFamily: 'Inter',
               fontWeight: FontWeight.w600,
