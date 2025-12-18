@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "968590910450",
+    "project_id": "organicstores01",
+    "storage_bucket": "organicstores01.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:968590910450:android:7a11ff86d440339d44c16b",
+        "android_client_info": {
+          "package_name": "com.customer.cluckandegg"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDS1MfXtyPEt7bXBRVaDJOJnyY9-5P2WhA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:968590910450:android:e1b9d00c286c2ce644c16b",
+        "android_client_info": {
+          "package_name": "com.organicstore"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDS1MfXtyPEt7bXBRVaDJOJnyY9-5P2WhA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

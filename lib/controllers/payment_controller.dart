@@ -314,10 +314,13 @@ class PaymentController extends GetxController {
       final transactionData = {
         "id": orderId,
         "userid": uid,
+        "status": "deducted",
         "price": cartcontroller.finaltotalPrice.value,
         "perform_time": currentdatetime,
-        "status_description": "Transaction for Order #$orderId",
+        "status_description": "Transaction for Orderr #$orderId",
       };
+
+    
 
       // 🔹 Step 2: Create main order
       await FirebaseFirestore.instance

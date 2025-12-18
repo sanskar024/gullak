@@ -566,6 +566,19 @@ class _AddMoneyPopup1State extends State<AddMoneyPopup1> {
         'transactions': currentTransactions,
       }, SetOptions(merge: true));
 
+      final userid = FirebaseAuth.instance.currentUser!.uid;
+      final now = DateTime.now().toIso8601String();
+      final txRef = FirebaseFirestore.instance.collection('p_transactions');
+
+      await txRef.add({
+        "id": "TOPUP$now", // or any ID scheme
+        "userid": userid,
+        "status": "credited", // <-- matches what UI expects
+        "price": topUpAmount, // top‑up amount
+        "perform_time": now,
+        "status_description": "Amount credited to wallet",
+      });
+
       if (!mounted) return;
 
       Navigator.of(context).pop();
