@@ -1,5 +1,6 @@
 import 'package:cluckandegg/screens/home/home_page2.dart';
 import 'package:cluckandegg/screens/login/signup_screen_email.dart';
+import 'package:cluckandegg/screens/payment/checkoutscreen.dart';
 import 'package:cluckandegg/services/notification_services.dart';
 import 'package:cluckandegg/widgets/missing_details_entry_popup.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -66,6 +67,7 @@ class App extends StatelessWidget {
           fontFamily: "HostGrotesk",
         ),
         home: (isLoggedIn)
+            // ? CheckoutScreen() : CheckoutScreen()
             ? HomeMenu()
             : SignUpScreen3Email() // Set your desired starting screen
 

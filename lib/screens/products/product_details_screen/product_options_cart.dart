@@ -435,7 +435,8 @@ class _ProductOptionsCartState extends State<ProductOptionsCart> {
                     return ProductCard2(
                         product: variantProduct,
                         index: index,
-                        issubscription: widget.product['subscription_enabled'],
+                        issubscription:
+                            widget.product['subscription_enabled'] ?? false,
                         source: 'bottomSheet');
                   }),
                   // Price Row

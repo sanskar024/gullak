@@ -214,10 +214,11 @@ class WalletCard extends StatelessWidget {
           SizedBox(height: height * 0.015),
 
           // 🧾 Transaction List
-          StreamBuilder<DocumentSnapshot>(
+          StreamBuilder<QuerySnapshot>(
             stream: FirebaseFirestore.instance
-                .collection('wallets')
-                .doc(FirebaseAuth.instance.currentUser!.uid)
+                .collection('p_transactions')
+                .where('userid',
+                    isEqualTo: FirebaseAuth.instance.currentUser!.uid)
                 .snapshots(),
             builder: (context, snapshot) {
               // Loading state
@@ -234,22 +235,23 @@ class WalletCard extends StatelessWidget {
                 );
               }
 
+              if (snapshot.hasData) {}
+
               // Get transactions
-              List<dynamic> transactions = [];
-              if (snapshot.hasData &&
-                  snapshot.data != null &&
-                  snapshot.data!.exists) {
-                final data = snapshot.data!.data() as Map<String, dynamic>?;
-                if (data != null && data['transactions'] != null) {
-                  transactions = List.from(data['transactions']);
-                  // Sort by ID descending (newest first)
-                  transactions
-                      .sort((a, b) => (b['id'] ?? 0).compareTo(a['id'] ?? 0));
-                }
-              }
+              // if (snapshot.hasData &&
+              //     snapshot.data != null &&
+              //     snapshot.data!.exists) {
+              //   final data = snapshot.data!.data() as Map<String, dynamic>?;
+              //   if (data != null && data['transactions'] != null) {
+              //     transactions = List.from(data['transactions']);
+              //     // Sort by ID descending (newest first)
+              //     transactions
+              //         .sort((a, b) => (b['id'] ?? 0).compareTo(a['id'] ?? 0));
+              //   }
+              // }
 
               // Empty state
-              if (transactions.isEmpty) {
+              if (snapshot.data!.docs.length < 1) {
                 return Center(
                   child: Padding(
                     padding: EdgeInsets.all(20),
@@ -264,25 +266,47 @@ class WalletCard extends StatelessWidget {
                 );
               }
 
+              // final  transaction = snapshot.data!.docs[0].data();
+              // print(transaction ?? "");
+
               // Show transactions
               return Column(
                 children: [
-                  ...transactions.map((transaction) {
-                    final amount = transaction['amount'] ?? 0;
-                    final type = transaction['type']; // 'add' or 'deduct'
-                    final method = transaction['method'] ?? 'Unknown';
-                    final paymentId = transaction['orderId'];
-                    final createdAt = transaction['createdAt'];
+                  ...snapshot.data!.docs.map((transaction) {
+                    final amount = transaction['price'] ?? 0;
+                    // String type; // 'add' or 'deduct'
+                    // try {
+                    //   type = transaction["status"];
+                    // } catch (e) {
+                    //   type = "deducted";
+                    // }
+                    // final method = transaction['method'] ?? 'Unknown';
+
+                    final data = transaction.data() as Map<String, dynamic>;
+
+                    final String paymentId =
+                        (data.containsKey('id') && data['id'] != null)
+                            ? data['id'].toString()
+                            : "";
+
+                    // You don’t have a 'status' field in that screenshot, so keep a default
+                    String type;
+                    if (data.containsKey('status') && data['status'] != null) {
+                      type = data['status'].toString();
+                    } else {
+                      type = "";
+                    }
+                    // final paymentId = transaction['id'];
+                    final createdAt = transaction['perform_time'];
 
                     // Determine if outgoing or incoming
-                    bool isOutgoing = type == 'deduct';
 
                     print(type);
 
                     // Format title based on type
                     String title;
                     if (type == 'add') {
-                      title = 'Added Money via $method';
+                      title = 'Added Money To Wallet';
                     } else {
                       title = 'Payment for Order #$paymentId';
                     }
@@ -320,10 +344,10 @@ class WalletCard extends StatelessWidget {
                           context,
                           title: title,
                           time: timeString,
-                          amount: '₹${amount.toStringAsFixed(0)}',
-                          outgoing: isOutgoing,
+                          amount: '${amount.toStringAsFixed(0)}',
+                          outgoing: type,
                         ),
-                        if (transaction != transactions.last)
+                        if (transaction != snapshot.data!.docs.last)
                           SizedBox(height: height * 0.015),
                       ],
                     );
@@ -343,7 +367,7 @@ class WalletCard extends StatelessWidget {
     required String title,
     required String time,
     required String amount,
-    required bool outgoing,
+    required String outgoing,
   }) {
     final width = MediaQuery.of(context).size.width;
     final height = MediaQuery.of(context).size.height;
@@ -368,19 +392,27 @@ class WalletCard extends StatelessWidget {
                   width: width * 0.11,
                   height: width * 0.11,
                   decoration: BoxDecoration(
-                    color: outgoing
-                        ? const Color(0xFFFFCDD2)
-                        : const Color(0xFFD5F2E5),
+                    color: outgoing == ""
+                        ? Colors.grey.shade300
+                        : outgoing == "deducted"
+                            ? const Color(0xFFFFCDD2)
+                            : const Color(0xFFD5F2E5),
                     shape: BoxShape.circle,
                   ),
                   child: Center(
                     child: SvgPicture.asset(
-                      outgoing
-                          ? 'assets/icons/arrow_out.svg'
-                          : 'assets/icons/arrow_in.svg',
+                      outgoing == ""
+                          ? "assets/icons/faq.svg"
+                          : outgoing == "deducted"
+                              ? 'assets/icons/arrow_out.svg'
+                              : 'assets/icons/arrow_in.svg',
                       width: width * 0.04,
                       height: width * 0.04,
-                      color: outgoing ? Color(0xFFD32F2F) : Color(0xFF0B9061),
+                      color: outgoing == ""
+                          ? Colors.black
+                          : outgoing == "deducted"
+                              ? Color(0xFFD32F2F)
+                              : Color(0xFF0B9061),
                     ),
                   ),
                 ),
@@ -416,9 +448,17 @@ class WalletCard extends StatelessWidget {
           // Right Side Amount
           SizedBox(width: width * 0.02), // optional spacing
           Text(
-            !outgoing ? "+ $amount" : "- $amount",
+            outgoing == ""
+                ? "₹$amount"
+                : outgoing == "credited"
+                    ? "+ ₹$amount"
+                    : "- ₹$amount",
             style: TextStyle(
-              color: !outgoing ? Colors.green : Colors.red,
+              color: outgoing == ""
+                  ? Colors.black
+                  : outgoing == "credited"
+                      ? Colors.green
+                      : Colors.red,
               fontSize: width * 0.037,
               fontFamily: 'Inter',
               fontWeight: FontWeight.w600,
