@@ -224,11 +224,13 @@ class PauseSubscriptionPopup extends StatelessWidget {
 
       await docRef.update({
         'status': status,
+        'vacation_end': DateTime.now().millisecondsSinceEpoch.toString(),
+        "vacation_start": DateTime.now().millisecondsSinceEpoch.toString(),
         if (data != null) ...data,
       });
 
       Navigator.pop(context);
-      snackBarMsg(status == 'inactive'
+      snackBarMsg(status == 'paused Today'
           ? "Subscription Paused"
           : "Vacation set successfully");
     } catch (e) {
@@ -382,7 +384,7 @@ class PauseSubscriptionPopup extends StatelessWidget {
                 width: double.infinity,
                 height: height * 0.065,
                 child: OutlinedButton(
-                  onPressed: () => _updateStatus(context, 'inactive', null),
+                  onPressed: () => _updateStatus(context, 'Paused Today', null),
                   style: OutlinedButton.styleFrom(
                     side: const BorderSide(color: Color(0xFFB3B3B3), width: 1),
                     shape: RoundedRectangleBorder(
@@ -558,9 +560,14 @@ class SubscriptionCard2 extends StatelessWidget {
                                             style: GoogleFonts.ibmPlexSans(
                                                 fontWeight: FontWeight.w600,
                                                 fontSize: 13,
-                                                color: status == "vacation"
-                                                    ? Colors.amber.shade800
-                                                    : AppColors.primaryGreen),
+                                                color: status == "deleted"
+                                                    ? Colors.red
+                                                    : status == "vacation" ||
+                                                            status ==
+                                                                "Paused Today"
+                                                        ? Colors.amber.shade800
+                                                        : AppColors
+                                                            .primaryGreen),
                                           )
                                         ],
                                         text: "Status : ",
@@ -665,136 +672,158 @@ class SubscriptionCard2 extends StatelessWidget {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                TextButton(
-                                  style: TextButton.styleFrom(
-                                      minimumSize: Size(50, 20),
-                                      side: BorderSide(
-                                          color: const Color.fromARGB(
-                                              255, 195, 219, 205)),
-                                      foregroundColor: AppColors.primaryGreen,
-                                      backgroundColor: const Color.fromARGB(
-                                          255, 242, 255, 243)),
-                                  onPressed: () async {
-                                    print("hello");
-                                    try {
-                                      final snapshot = await FirebaseFirestore
-                                          .instance
-                                          .collection('wallets')
-                                          .doc(FirebaseAuth
-                                              .instance.currentUser!.uid)
-                                          .get();
-                                      final balance =
-                                          snapshot.data()!['balance'];
-                                      if (balance < int.parse(price)) {
-                                        snackBarMsg(
-                                            'Wallet balance is not enough please recharge');
-                                        return;
-                                      } else {
-                                        snackBarMsg(
-                                            "Current Balance : $balance");
-                                      }
-                                    } catch (e) {
-                                      // handle error if needed
-                                    }
-                                  },
-                                  child: Icon(
-                                    Ionicons.wallet_outline,
-                                  ),
-                                ),
-                                Row(
-                                  children: [
-                                    TextButton(
+                                status != "deleted"
+                                    ? TextButton(
                                         style: TextButton.styleFrom(
                                             minimumSize: Size(50, 20),
                                             side: BorderSide(
-                                                color: status == "vacation"
-                                                    ? AppColors.primaryGreen
-                                                    : const Color.fromARGB(
-                                                        255, 233, 169, 73)),
+                                                color: const Color.fromARGB(
+                                                    255, 195, 219, 205)),
                                             foregroundColor:
-                                                status == "vacation"
+                                                AppColors.primaryGreen,
+                                            backgroundColor:
+                                                const Color.fromARGB(
+                                                    255, 242, 255, 243)),
+                                        onPressed: () async {
+                                          print("hello");
+                                          try {
+                                            final snapshot =
+                                                await FirebaseFirestore
+                                                    .instance
+                                                    .collection('wallets')
+                                                    .doc(FirebaseAuth.instance
+                                                        .currentUser!.uid)
+                                                    .get();
+                                            final balance =
+                                                snapshot.data()!['balance'];
+                                            if (balance < int.parse(price)) {
+                                              snackBarMsg(
+                                                  'Wallet balance is not enough please recharge');
+                                              return;
+                                            } else {
+                                              snackBarMsg(
+                                                  "Current Balance : $balance");
+                                            }
+                                          } catch (e) {
+                                            // handle error if needed
+                                          }
+                                        },
+                                        child: Icon(
+                                          Ionicons.wallet_outline,
+                                        ),
+                                      )
+                                    : SizedBox.shrink(),
+                                Row(
+                                  children: [
+                                    status != "deleted"
+                                        ? TextButton(
+                                            style: TextButton.styleFrom(
+                                                minimumSize: Size(50, 20),
+                                                side: BorderSide(
+                                                    color: status == "vacation" || status == "Paused Today"
+                                                        ? AppColors.primaryGreen
+                                                        : const Color.fromARGB(
+                                                            255, 233, 169, 73)),
+                                                foregroundColor: status == "vacation" || status == "Paused Today"
                                                     ? AppColors.primaryGreen
                                                     : const Color.fromARGB(
                                                         255, 233, 169, 73),
-                                            backgroundColor:
-                                                status == "vacation"
+                                                backgroundColor: status == "vacation" ||
+                                                        status == "Paused Today"
                                                     ? const Color.fromARGB(
                                                         255, 200, 238, 202)
                                                     : const Color.fromARGB(
                                                         255, 255, 235, 205)),
-                                        onPressed: () async {
-                                          if (status != "vacation") {
-                                            showModalBottomSheet(
-                                              context: context,
-                                              isScrollControlled: true,
-                                              backgroundColor:
-                                                  Colors.transparent,
-                                              builder: (context) =>
-                                                  PauseSubscriptionPopup(
-                                                      subscriptionId:
-                                                          subscriptionId),
-                                            );
-                                          } else {
-                                            try {
-                                              final snapshot =
+                                            onPressed: () async {
+                                              if (status != "vacation" &&
+                                                  status != "Paused Today") {
+                                                showModalBottomSheet(
+                                                  context: context,
+                                                  isScrollControlled: true,
+                                                  backgroundColor:
+                                                      Colors.transparent,
+                                                  builder: (context) =>
+                                                      PauseSubscriptionPopup(
+                                                          subscriptionId:
+                                                              subscriptionId),
+                                                );
+                                              } else {
+                                                try {
+                                                  final snapshot =
+                                                      await FirebaseFirestore
+                                                          .instance
+                                                          .collection('wallets')
+                                                          .doc(FirebaseAuth
+                                                              .instance
+                                                              .currentUser!
+                                                              .uid)
+                                                          .get();
+
+                                                  final balance = snapshot
+                                                      .data()!['balance'];
+
+                                                  if (balance <
+                                                      int.parse(price)) {
+                                                    snackBarMsg(
+                                                        'Wallet balance is not enough please recharge');
+                                                    return;
+                                                  }
+
                                                   await FirebaseFirestore
                                                       .instance
-                                                      .collection('wallets')
-                                                      .doc(FirebaseAuth.instance
-                                                          .currentUser!.uid)
-                                                      .get();
+                                                      .collection(
+                                                          'p_subscriptions')
+                                                      .doc(subscriptionId)
+                                                      .update({
+                                                    'status': 'active',
+                                                    'vacation_start': '0',
+                                                    'vacation_end': '0',
+                                                  });
 
-                                              final balance =
-                                                  snapshot.data()!['balance'];
-
-                                              if (balance < int.parse(price)) {
-                                                snackBarMsg(
-                                                    'Wallet balance is not enough please recharge');
-                                                return;
+                                                  snackBarMsg(
+                                                      "Subscription Resumed");
+                                                } catch (e) {
+                                                  print(e);
+                                                  // optional: handle error
+                                                }
                                               }
-
-                                              await FirebaseFirestore.instance
-                                                  .collection('p_subscriptions')
-                                                  .doc(subscriptionId)
-                                                  .update({'status': 'active'});
-
-                                              snackBarMsg(
-                                                  "Subscription Resumed");
-                                            } catch (e) {
-                                              print(e);
-                                              // optional: handle error
-                                            }
-                                          }
-                                          ;
-                                        },
-                                        child: status != "vacation"
-                                            ? Icon(Icons.pause_circle_outlined)
-                                            : Icon(Icons.play_circle_outline)),
+                                              ;
+                                            },
+                                            child: status != "vacation" && status != "Paused Today"
+                                                ? Icon(Icons.pause_circle_outlined)
+                                                : Icon(Icons.play_circle_outline))
+                                        : SizedBox.shrink(),
                                     SizedBox(
                                       width: 12,
                                     ),
-                                    TextButton(
-                                      style: TextButton.styleFrom(
-                                          minimumSize: Size(50, 20),
-                                          side: BorderSide(
-                                              color: const Color.fromARGB(
-                                                  255, 221, 189, 186)),
-                                          foregroundColor: const Color.fromARGB(
-                                              255, 255, 116, 106),
-                                          backgroundColor: const Color.fromARGB(
-                                              255, 255, 233, 235)),
-                                      onPressed: () {
-                                        Get.to(() => DeleteSubscription(
-                                              productImage: productImage,
-                                              productTitle: productTitle,
-                                              productVariant: productVariant,
-                                              productPrice: price,
-                                              subscriptionid: subscriptionId,
-                                              type: type,
-                                            ));
-                                      },
-                                      child: Icon(Icons.delete),
-                                    ),
+                                    status != "deleted"
+                                        ? TextButton(
+                                            style: TextButton.styleFrom(
+                                                minimumSize: Size(50, 20),
+                                                side: BorderSide(
+                                                    color: const Color.fromARGB(
+                                                        255, 221, 189, 186)),
+                                                foregroundColor:
+                                                    const Color.fromARGB(
+                                                        255, 255, 116, 106),
+                                                backgroundColor:
+                                                    const Color.fromARGB(
+                                                        255, 255, 233, 235)),
+                                            onPressed: () {
+                                              Get.to(() => DeleteSubscription(
+                                                    productImage: productImage,
+                                                    productTitle: productTitle,
+                                                    productVariant:
+                                                        productVariant,
+                                                    productPrice: price,
+                                                    subscriptionid:
+                                                        subscriptionId,
+                                                    type: type,
+                                                  ));
+                                            },
+                                            child: Icon(Icons.delete),
+                                          )
+                                        : SizedBox.shrink(),
                                   ],
                                 ),
                               ],

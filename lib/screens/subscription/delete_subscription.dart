@@ -126,7 +126,7 @@ class CancelSubscriptionButton extends StatelessWidget {
                       await FirebaseFirestore.instance
                           .collection('p_subscriptions')
                           .doc(subscriptionid)
-                          .delete();
+                          .update({"status": "deleted"});
 
                       // Close loader
                       //    Navigator.of(context).pop();

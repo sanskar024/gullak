@@ -124,114 +124,130 @@ class _AddAdressScreenState extends State<AddAdressScreen> {
               ),
               _buildHeadings(
                   height, width, context, "Full Name ( first and last name)*"),
-              SizedBox(
-                height: height * 0.01,
-              ),
-              Container(
-                height: height * 0.08,
-                width: width * 0.9,
-                child: TextField(
-                  style: TextStyle(
-                    fontSize: height * 0.02,
-                  ),
-                  controller: addressController.nameController,
-                  decoration: InputDecoration(
-                    hintText: 'Enter name',
-                    hintStyle: TextStyle(color: Colors.grey),
+              SizedBox(height: height * 0.01),
+              Obx(() {
+                final hasError = addressController.nameError.value != null;
+                final borderColor = hasError ? Colors.red : Colors.grey;
 
-                    isDense: true, // Makes it more compact
-                    contentPadding:
-                        EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-
-                    enabledBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.grey, width: 0.8),
-                      borderRadius: BorderRadius.circular(3),
+                return SizedBox(
+                  height: height * 0.08,
+                  width: width * 0.9,
+                  child: TextField(
+                    controller: addressController.nameController,
+                    style: TextStyle(fontSize: height * 0.02),
+                    decoration: InputDecoration(
+                      hintText: 'Enter name',
+                      hintStyle: const TextStyle(color: Colors.grey),
+                      errorText: addressController.nameError.value,
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 10),
+                      enabledBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: borderColor, width: 0.8),
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: borderColor, width: 1.2),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      errorBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: Colors.red, width: 1.2),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      focusedErrorBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: Colors.red, width: 1.2),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
-
-                    focusedBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.grey, width: 1.2),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
+                    onChanged: (_) => addressController.nameError.value = null,
                   ),
-                ),
-              ),
+                );
+              }),
               _buildHeadings(height, width, context, "Mobile Number*"),
-              SizedBox(
-                height: height * 0.01,
-              ),
-              Container(
-                height: height * 0.08,
-                width: width * 0.9,
-                child: TextField(
-                  style: TextStyle(
-                    fontSize: height * 0.02,
-                  ),
-                  controller: addressController.phoneController,
-                  decoration: InputDecoration(
-                    hintText: 'Enter',
-                    hintStyle: TextStyle(color: Colors.grey),
-                    labelStyle: TextStyle(
-                      color: Colors.grey,
-                    ),
-                    floatingLabelStyle: TextStyle(
-                      color: Colors.grey,
-                    ),
-                    isDense: true, // Makes it more compact
-                    contentPadding:
-                        EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              SizedBox(height: height * 0.01),
+              Obx(() {
+                final hasError = addressController.phoneError.value != null;
+                final borderColor = hasError ? Colors.red : Colors.grey;
 
-                    enabledBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.grey, width: 0.8),
-                      borderRadius: BorderRadius.circular(3),
+                return SizedBox(
+                  height: height * 0.08,
+                  width: width * 0.9,
+                  child: TextField(
+                    controller: addressController.phoneController,
+                    keyboardType: TextInputType.phone,
+                    style: TextStyle(fontSize: height * 0.02),
+                    decoration: InputDecoration(
+                      hintText: 'Enter',
+                      hintStyle: const TextStyle(color: Colors.grey),
+                      errorText: addressController.phoneError.value,
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 10),
+                      enabledBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: borderColor, width: 0.8),
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: borderColor, width: 1.2),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      errorBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: Colors.red, width: 1.2),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      focusedErrorBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: Colors.red, width: 1.2),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
-
-                    focusedBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.grey, width: 1.2),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
+                    onChanged: (_) => addressController.phoneError.value = null,
                   ),
-                ),
-              ),
+                );
+              }),
 
               _buildHeadings(
                   height, width, context, "Building name, Area, colony *"),
-              SizedBox(
-                height: height * 0.01,
-              ),
-              Container(
-                height: height * 0.08,
-                width: width * 0.9,
-                child: TextField(
-                  style: TextStyle(
-                    fontSize: height * 0.02,
-                  ),
-                  controller: addressController.streetController,
-                  decoration: InputDecoration(
-                    hintText: 'Enter',
-                    hintStyle: TextStyle(color: Colors.grey),
-                    labelStyle: TextStyle(
-                      color: Colors.grey,
-                    ),
-                    floatingLabelStyle: TextStyle(
-                      color: Colors.grey,
-                    ),
-                    isDense: true, // Makes it more compact
-                    contentPadding:
-                        EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              SizedBox(height: height * 0.01),
+              Obx(() {
+                final hasError = addressController.streetError.value != null;
+                final borderColor = hasError ? Colors.red : Colors.grey;
 
-                    enabledBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.grey, width: 0.8),
-                      borderRadius: BorderRadius.circular(3),
+                return SizedBox(
+                  height: height * 0.08,
+                  width: width * 0.9,
+                  child: TextField(
+                    controller: addressController.streetController,
+                    style: TextStyle(fontSize: height * 0.02),
+                    decoration: InputDecoration(
+                      hintText: 'Enter',
+                      hintStyle: const TextStyle(color: Colors.grey),
+                      errorText: addressController.streetError.value,
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 10),
+                      enabledBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: borderColor, width: 0.8),
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: borderColor, width: 1.2),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      errorBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: Colors.red, width: 1.2),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      focusedErrorBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: Colors.red, width: 1.2),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
-
-                    focusedBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.grey, width: 1.2),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
+                    onChanged: (_) =>
+                        addressController.streetError.value = null,
                   ),
-                ),
-              ),
-              // Building Name Input + Suggestions
+                );
+              }),
+// Building Name Input + Suggestions
               // DropdownButtonFormField<Map<String, dynamic>>(
               //   initialValue: selectedAddress,
               //   isExpanded: false,
@@ -284,94 +300,134 @@ class _AddAdressScreenState extends State<AddAdressScreen> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildHeadings(height, width, context, "House no "),
-                      SizedBox(
-                        height: height * 0.01,
-                      ),
-                      Container(
-                        height: height * 0.07,
-                        width: width * 0.44,
-                        child: TextField(
-                          style: TextStyle(
-                            fontSize: height * 0.02,
-                          ),
-                          controller: addressController.houseController,
-                          decoration: InputDecoration(
-                            hintText: 'Enter',
-                            hintStyle: TextStyle(color: Colors.grey),
-                            labelStyle: TextStyle(
-                              color: Colors.grey,
-                            ),
-                            floatingLabelStyle: TextStyle(
-                              color: Colors.grey,
-                            ),
-                            isDense: true, // Makes it more compact
-                            contentPadding: EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 10),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // House no
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _buildHeadings(
+                                  height, width, context, "House no "),
+                              SizedBox(height: height * 0.01),
+                              Obx(() {
+                                final hasError =
+                                    addressController.houseError.value != null;
+                                final borderColor =
+                                    hasError ? Colors.red : Colors.grey;
 
-                            enabledBorder: OutlineInputBorder(
-                              borderSide:
-                                  BorderSide(color: Colors.grey, width: 0.8),
-                              borderRadius: BorderRadius.circular(3),
-                            ),
-
-                            focusedBorder: OutlineInputBorder(
-                              borderSide:
-                                  BorderSide(color: Colors.grey, width: 1.2),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
+                                return SizedBox(
+                                  height: height * 0.07,
+                                  width: width * 0.44,
+                                  child: TextField(
+                                    controller:
+                                        addressController.houseController,
+                                    style: TextStyle(fontSize: height * 0.02),
+                                    decoration: InputDecoration(
+                                      hintText: 'Enter',
+                                      hintStyle:
+                                          const TextStyle(color: Colors.grey),
+                                      errorText:
+                                          addressController.houseError.value,
+                                      isDense: true,
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                              horizontal: 12, vertical: 10),
+                                      enabledBorder: OutlineInputBorder(
+                                        borderSide: BorderSide(
+                                            color: borderColor, width: 0.8),
+                                        borderRadius: BorderRadius.circular(3),
+                                      ),
+                                      focusedBorder: OutlineInputBorder(
+                                        borderSide: BorderSide(
+                                            color: borderColor, width: 1.2),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      errorBorder: OutlineInputBorder(
+                                        borderSide: BorderSide(
+                                            color: Colors.red, width: 1.2),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      focusedErrorBorder: OutlineInputBorder(
+                                        borderSide: BorderSide(
+                                            color: Colors.red, width: 1.2),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                    ),
+                                    onChanged: (_) => addressController
+                                        .houseError.value = null,
+                                  ),
+                                );
+                              }),
+                            ],
                           ),
-                        ),
+                          SizedBox(width: width * 0.02),
+                          // Pincode
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _buildHeadings(
+                                  height, width, context, "Pincode *"),
+                              SizedBox(height: height * 0.01),
+                              Obx(() {
+                                final hasError =
+                                    addressController.pincodeError.value !=
+                                        null;
+                                final borderColor =
+                                    hasError ? Colors.red : Colors.grey;
+
+                                return SizedBox(
+                                  height: height * 0.07,
+                                  width: width * 0.44,
+                                  child: TextField(
+                                    controller:
+                                        addressController.pincodeController,
+                                    keyboardType: TextInputType.number,
+                                    style: TextStyle(fontSize: height * 0.02),
+                                    decoration: InputDecoration(
+                                      hintText: 'Enter',
+                                      hintStyle:
+                                          const TextStyle(color: Colors.grey),
+                                      errorText:
+                                          addressController.pincodeError.value,
+                                      isDense: true,
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                              horizontal: 12, vertical: 10),
+                                      enabledBorder: OutlineInputBorder(
+                                        borderSide: BorderSide(
+                                            color: borderColor, width: 0.8),
+                                        borderRadius: BorderRadius.circular(3),
+                                      ),
+                                      focusedBorder: OutlineInputBorder(
+                                        borderSide: BorderSide(
+                                            color: borderColor, width: 1.2),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      errorBorder: OutlineInputBorder(
+                                        borderSide: BorderSide(
+                                            color: Colors.red, width: 1.2),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      focusedErrorBorder: OutlineInputBorder(
+                                        borderSide: BorderSide(
+                                            color: Colors.red, width: 1.2),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                    ),
+                                    onChanged: (_) => addressController
+                                        .pincodeError.value = null,
+                                  ),
+                                );
+                              }),
+                            ],
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                  SizedBox(
-                    width: width * 0.02,
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildHeadings(height, width, context, "Pincode *"),
-                      SizedBox(
-                        height: height * 0.01,
-                      ),
-                      Container(
-                        height: height * 0.07,
-                        width: width * 0.44,
-                        child: TextField(
-                          style: TextStyle(
-                            fontSize: height * 0.02,
-                          ),
-                          controller: addressController.pincodeController,
-                          decoration: InputDecoration(
-                            hintText: 'Enter',
-                            hintStyle: TextStyle(color: Colors.grey),
-                            labelStyle: TextStyle(
-                              color: Colors.grey,
-                            ),
-                            floatingLabelStyle: TextStyle(
-                              color: Colors.grey,
-                            ),
-                            isDense: true, // Makes it more compact
-                            contentPadding: EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 10),
 
-                            enabledBorder: OutlineInputBorder(
-                              borderSide:
-                                  BorderSide(color: Colors.grey, width: 0.8),
-                              borderRadius: BorderRadius.circular(3),
-                            ),
-
-                            focusedBorder: OutlineInputBorder(
-                              borderSide:
-                                  BorderSide(color: Colors.grey, width: 1.2),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
                   /*SizedBox(width: width*0.02,),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -425,91 +481,125 @@ class _AddAdressScreenState extends State<AddAdressScreen> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildHeadings(height, width, context, "State *"),
-                      SizedBox(
-                        height: height * 0.01,
-                      ),
-                      Container(
-                        height: height * 0.07,
-                        width: width * 0.44,
-                        child: TextField(
-                          style: TextStyle(
-                            fontSize: height * 0.02,
-                          ),
-                          controller: addressController.stateController,
-                          decoration: InputDecoration(
-                            hintText: 'Enter',
-                            hintStyle: TextStyle(color: Colors.grey),
-                            labelStyle: TextStyle(
-                              color: Colors.grey,
-                            ),
-                            floatingLabelStyle: TextStyle(
-                              color: Colors.grey,
-                            ),
-                            isDense: true, // Makes it more compact
-                            contentPadding: EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 10),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          // State
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _buildHeadings(height, width, context, "State *"),
+                              SizedBox(height: height * 0.01),
+                              Obx(() {
+                                final hasError =
+                                    addressController.stateError.value != null;
+                                final borderColor =
+                                    hasError ? Colors.red : Colors.grey;
 
-                            enabledBorder: OutlineInputBorder(
-                              borderSide:
-                                  BorderSide(color: Colors.grey, width: 0.8),
-                              borderRadius: BorderRadius.circular(3),
-                            ),
-
-                            focusedBorder: OutlineInputBorder(
-                              borderSide:
-                                  BorderSide(color: Colors.grey, width: 1.2),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
+                                return SizedBox(
+                                  height: height * 0.07,
+                                  width: width * 0.44,
+                                  child: TextField(
+                                    controller:
+                                        addressController.stateController,
+                                    style: TextStyle(fontSize: height * 0.02),
+                                    decoration: InputDecoration(
+                                      hintText: 'Enter',
+                                      hintStyle:
+                                          const TextStyle(color: Colors.grey),
+                                      errorText:
+                                          addressController.stateError.value,
+                                      isDense: true,
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                              horizontal: 12, vertical: 10),
+                                      enabledBorder: OutlineInputBorder(
+                                        borderSide: BorderSide(
+                                            color: borderColor, width: 0.8),
+                                        borderRadius: BorderRadius.circular(3),
+                                      ),
+                                      focusedBorder: OutlineInputBorder(
+                                        borderSide: BorderSide(
+                                            color: borderColor, width: 1.2),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      errorBorder: OutlineInputBorder(
+                                        borderSide: BorderSide(
+                                            color: Colors.red, width: 1.2),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      focusedErrorBorder: OutlineInputBorder(
+                                        borderSide: BorderSide(
+                                            color: Colors.red, width: 1.2),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                    ),
+                                    onChanged: (_) => addressController
+                                        .stateError.value = null,
+                                  ),
+                                );
+                              }),
+                            ],
                           ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(
-                    width: width * 0.02,
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildHeadings(height, width, context, "City *"),
-                      SizedBox(
-                        height: height * 0.01,
-                      ),
-                      Container(
-                        height: height * 0.07,
-                        width: width * 0.44,
-                        child: TextField(
-                          style: TextStyle(
-                            fontSize: height * 0.02,
-                          ),
-                          controller: addressController.cityController,
-                          decoration: InputDecoration(
-                            hintText: 'Enter',
-                            hintStyle: TextStyle(color: Colors.grey),
-                            labelStyle: TextStyle(
-                              color: Colors.grey,
-                            ),
-                            floatingLabelStyle: TextStyle(
-                              color: Colors.grey,
-                            ),
-                            isDense: true, // Makes it more compact
-                            contentPadding: EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 10),
+                          SizedBox(width: width * 0.02),
+                          // City
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _buildHeadings(height, width, context, "City *"),
+                              SizedBox(height: height * 0.01),
+                              Obx(() {
+                                final hasError =
+                                    addressController.cityError.value != null;
+                                final borderColor =
+                                    hasError ? Colors.red : Colors.grey;
 
-                            enabledBorder: OutlineInputBorder(
-                              borderSide:
-                                  BorderSide(color: Colors.grey, width: 0.8),
-                              borderRadius: BorderRadius.circular(3),
-                            ),
-
-                            focusedBorder: OutlineInputBorder(
-                              borderSide:
-                                  BorderSide(color: Colors.grey, width: 1.2),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
+                                return SizedBox(
+                                  height: height * 0.07,
+                                  width: width * 0.44,
+                                  child: TextField(
+                                    controller:
+                                        addressController.cityController,
+                                    style: TextStyle(fontSize: height * 0.02),
+                                    decoration: InputDecoration(
+                                      hintText: 'Enter',
+                                      hintStyle:
+                                          const TextStyle(color: Colors.grey),
+                                      errorText:
+                                          addressController.cityError.value,
+                                      isDense: true,
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                              horizontal: 12, vertical: 10),
+                                      enabledBorder: OutlineInputBorder(
+                                        borderSide: BorderSide(
+                                            color: borderColor, width: 0.8),
+                                        borderRadius: BorderRadius.circular(3),
+                                      ),
+                                      focusedBorder: OutlineInputBorder(
+                                        borderSide: BorderSide(
+                                            color: borderColor, width: 1.2),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      errorBorder: OutlineInputBorder(
+                                        borderSide: BorderSide(
+                                            color: Colors.red, width: 1.2),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      focusedErrorBorder: OutlineInputBorder(
+                                        borderSide: BorderSide(
+                                            color: Colors.red, width: 1.2),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                    ),
+                                    onChanged: (_) => addressController
+                                        .cityError.value = null,
+                                  ),
+                                );
+                              }),
+                            ],
                           ),
-                        ),
+                        ],
                       ),
                     ],
                   ),
@@ -708,7 +798,7 @@ class _AddAdressScreenState extends State<AddAdressScreen> {
                       Get.back();
                     }
                   } else {
-                    snackBarMsg("${validationResult}");
+                    // snackBarMsg("${validationResult}");
                   }
                 },
                 child: Container(
@@ -806,32 +896,50 @@ class _AddAdressScreenState extends State<AddAdressScreen> {
   }
 
   String? validateInputs() {
+    // clear old errors
+    addressController.nameError.value = null;
+    addressController.phoneError.value = null;
+    addressController.streetError.value = null;
+    addressController.houseError.value = null;
+    addressController.pincodeError.value = null;
+    addressController.stateError.value = null;
+    addressController.cityError.value = null;
+
     if (addressController.nameController.text.trim().length < 4) {
-      return "Name must be at least 4 characters long.";
+      addressController.nameError.value =
+          "Name must be at least 4 characters long.";
+      return "name";
     }
 
     String phone = addressController.phoneController.text.trim();
     if (phone.length != 10 || !RegExp(r'^\d{10}$').hasMatch(phone)) {
-      return "Phone number must be exactly 10 digits.";
+      addressController.phoneError.value =
+          "Phone number must be exactly 10 digits.";
+      return "phone";
     }
 
     String pincode = addressController.pincodeController.text.trim();
     if (pincode.length != 6 || !RegExp(r'^\d{6}$').hasMatch(pincode)) {
-      return "Pincode must be exactly 6 digits.";
+      addressController.pincodeError.value =
+          "Pincode must be exactly 6 digits.";
+      return "pincode";
     }
 
     if (addressController.stateController.text.trim().isEmpty) {
-      return "State cannot be empty.";
+      addressController.stateError.value = "State cannot be empty.";
+      return "state";
     }
 
     if (addressController.cityController.text.trim().isEmpty) {
-      return "City cannot be empty.";
+      addressController.cityError.value = "City cannot be empty.";
+      return "city";
     }
 
     if (addressController.streetController.text.trim().isEmpty) {
-      return "Area cannot be empty.";
+      addressController.streetError.value = "Area cannot be empty.";
+      return "street";
     }
 
-    return null; // All validations passed
+    return null; // all good
   }
 }

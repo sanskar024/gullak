@@ -132,102 +132,129 @@ class _LoginScreen3State extends State<LoginScreen3> {
                       SizedBox(height: height * 0.15),
 
                       // ✅ Mobile Field
-                      TextField(
-                        controller: _mobileController,
-                        focusNode: _mobileFocus,
-                        cursorColor: mobileColor,
-                        style: GoogleFonts.plusJakartaSans(
-                          color: mobileColor,
-                          fontSize: 15,
-                          height: 1.5,
-                        ),
-                        decoration: InputDecoration(
-                          labelText: 'Email',
-                          floatingLabelBehavior: FloatingLabelBehavior.auto,
-                          labelStyle: GoogleFonts.plusJakartaSans(
+                      Obx(() {
+                        final hasError =
+                            authController.emailError.value != null;
+                        final Color mobileColor = hasError
+                            ? Colors.red
+                            : _getColor(_isMobileValid, _mobileTouched);
+
+                        return TextField(
+                          controller: _mobileController,
+                          focusNode: _mobileFocus,
+                          cursorColor: mobileColor,
+                          style: GoogleFonts.plusJakartaSans(
                             color: mobileColor,
-                            fontSize: 13,
+                            fontSize: 15,
                             height: 1.5,
                           ),
-                          hintText: 'Enter email',
-                          hintStyle: const TextStyle(
-                            color: Colors.grey,
-                            fontSize: 15,
+                          decoration: InputDecoration(
+                            labelText: 'Email',
+                            errorText: authController
+                                .emailError.value, // null → no error
+                            errorStyle: TextStyle(color: Colors.red),
+                            floatingLabelBehavior: FloatingLabelBehavior.auto,
+                            labelStyle: GoogleFonts.plusJakartaSans(
+                              color: mobileColor,
+                              fontSize: 13,
+                              height: 1.5,
+                            ),
+                            hintText: 'Enter email',
+                            hintStyle: const TextStyle(
+                                color: Colors.grey, fontSize: 15),
+                            isDense: true,
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: width * 0.03,
+                              vertical: height * 0.02,
+                            ),
+                            enabledBorder: _getBorder(mobileColor),
+                            focusedBorder: _getBorder(mobileColor),
+                            errorBorder: _getBorder(Colors.red),
+                            focusedErrorBorder: _getBorder(Colors.red),
                           ),
-                          counterText: '',
-                          isDense: true,
-                          contentPadding: EdgeInsets.symmetric(
-                            horizontal: width * 0.03,
-                            vertical: height * 0.02,
-                          ),
-                          enabledBorder: _getBorder(mobileColor),
-                          focusedBorder: _getBorder(mobileColor),
-                          border: _getBorder(mobileColor),
-                        ),
-                        onChanged: (_) => setState(() {}),
-                      ),
+                          onChanged: (_) {
+                            setState(() {});
+                            authController.emailError.value =
+                                null; // clear on typing
+                          },
+                        );
+                      }),
+
                       SizedBox(height: height * 0.03),
 
                       // ✅ Password Field
-                      TextField(
-                        controller: _passwordController,
-                        focusNode: _passwordFocus,
-                        obscureText: _obscurePassword,
-                        maxLength: 20,
-                        cursorColor: passwordColor,
-                        style: TextStyle(
-                          color: passwordColor,
-                          fontFamily: 'Plus Jakarta Sans',
-                          fontSize: 15,
-                          height: 1.5,
-                        ),
-                        decoration: InputDecoration(
-                          labelText: 'Password',
-                          floatingLabelBehavior: FloatingLabelBehavior.auto,
-                          labelStyle: GoogleFonts.plusJakartaSans(
+
+                      Obx(() {
+                        final hasError =
+                            authController.passwordError.value != null;
+                        final Color passwordColor = hasError
+                            ? Colors.red
+                            : _getColor(_isPasswordValid, _passwordTouched);
+
+                        return TextField(
+                          controller: _passwordController,
+                          focusNode: _passwordFocus,
+                          obscureText: _obscurePassword,
+                          maxLength: 20,
+                          cursorColor: passwordColor,
+                          style: TextStyle(
                             color: passwordColor,
-                            fontSize: 13,
+                            fontFamily: 'Plus Jakarta Sans',
+                            fontSize: 15,
                             height: 1.5,
                           ),
-                          hintText: 'Enter password',
-                          hintStyle: const TextStyle(
-                            color: Colors.grey,
-                            fontSize: 15,
-                          ),
-                          counterText: '',
-                          isDense: true,
-                          contentPadding: EdgeInsets.symmetric(
-                            horizontal: width * 0.03,
-                            vertical: height * 0.02,
-                          ),
-                          enabledBorder: _getBorder(passwordColor),
-                          focusedBorder: _getBorder(passwordColor),
-                          border: _getBorder(passwordColor),
-                          suffixIconConstraints: BoxConstraints(
-                            minHeight: height * 0.03,
-                            minWidth: width * 0.05,
-                          ),
-                          suffixIcon: GestureDetector(
-                            onTap: () {
-                              setState(() {
-                                _obscurePassword = !_obscurePassword;
-                              });
-                            },
-                            child: Padding(
-                              padding: EdgeInsets.only(right: width * 0.02),
-                              child: SvgPicture.asset(
-                                _obscurePassword
-                                    ? 'assets/icons/eye.svg'
-                                    : 'assets/icons/eye.svg',
-                                width: width * 0.08,
-                                height: height * 0.035,
-                                color: Colors.grey,
+                          decoration: InputDecoration(
+                            labelText: 'Password',
+                            errorText: authController.passwordError.value,
+                            errorStyle: TextStyle(color: Colors.red),
+                            floatingLabelBehavior: FloatingLabelBehavior.auto,
+                            labelStyle: GoogleFonts.plusJakartaSans(
+                              color: passwordColor,
+                              fontSize: 13,
+                              height: 1.5,
+                            ),
+                            hintText: 'Enter password',
+                            hintStyle: const TextStyle(
+                                color: Colors.grey, fontSize: 15),
+                            counterText: '',
+                            isDense: true,
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: width * 0.03,
+                              vertical: height * 0.02,
+                            ),
+                            enabledBorder: _getBorder(passwordColor),
+                            focusedBorder: _getBorder(passwordColor),
+                            errorBorder: _getBorder(Colors.red),
+                            focusedErrorBorder: _getBorder(Colors.red),
+                            suffixIconConstraints: BoxConstraints(
+                              minHeight: height * 0.03,
+                              minWidth: width * 0.05,
+                            ),
+                            suffixIcon: GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  _obscurePassword = !_obscurePassword;
+                                });
+                              },
+                              child: Padding(
+                                padding: EdgeInsets.only(right: width * 0.02),
+                                child: SvgPicture.asset(
+                                  _obscurePassword
+                                      ? 'assets/icons/eye.svg'
+                                      : 'assets/icons/eye.svg',
+                                  width: width * 0.08,
+                                  height: height * 0.035,
+                                  color: Colors.grey,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        onChanged: (_) => setState(() {}),
-                      ),
+                          onChanged: (_) {
+                            setState(() {});
+                            authController.passwordError.value = null;
+                          },
+                        );
+                      }),
                       SizedBox(height: height * 0.015),
 
                       Row(

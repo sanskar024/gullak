@@ -126,7 +126,7 @@ class _ForgotPasswordState extends State<ForgotPassword> {
                     borderRadius: BorderRadius.circular(12),
                     color: (_isMobileValid)
                         ? AppColors.primaryOrange
-                        : Color(0xFFFCDDD2),
+                        : Color.fromARGB(255, 222, 222, 222),
                   ),
                   child: Center(
                     child: Text(

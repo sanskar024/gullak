@@ -88,149 +88,198 @@ class _SignUpScreen3EmailState extends State<SignUpScreen3Email> {
                   SizedBox(height: height * 0.05),
 
                   // Shop Name
-                  TextField(
-                    controller: nameController,
-                    cursorColor: inputColor,
-                    style: GoogleFonts.plusJakartaSans(
-                        color: inputColor, fontSize: 15),
-                    decoration: InputDecoration(
-                      labelText: 'Name',
-                      floatingLabelBehavior: FloatingLabelBehavior.auto,
-                      labelStyle: GoogleFonts.plusJakartaSans(
-                          color: inputColor, fontSize: 13),
-                      hintText: 'Enter name',
-                      hintStyle: TextStyle(color: Colors.grey, fontSize: 15),
-                      contentPadding: inputPadding,
-                      isDense: true,
-                      enabledBorder: _getBorder(inputColor),
-                      focusedBorder: _getBorder(inputColor),
-                      border: _getBorder(inputColor),
-                    ),
-                  ),
+                  Obx(() {
+                    final hasError = authController.nameError.value != null;
+                    final color = hasError ? Colors.red : inputColor;
+
+                    return TextField(
+                      controller: nameController,
+                      cursorColor: color,
+                      style: GoogleFonts.plusJakartaSans(
+                          color: color, fontSize: 15),
+                      decoration: InputDecoration(
+                        labelText: 'Name',
+                        errorText: authController.nameError.value,
+                        floatingLabelBehavior: FloatingLabelBehavior.auto,
+                        labelStyle: GoogleFonts.plusJakartaSans(
+                            color: color, fontSize: 13),
+                        hintText: 'Enter name',
+                        hintStyle:
+                            const TextStyle(color: Colors.grey, fontSize: 15),
+                        contentPadding: inputPadding,
+                        isDense: true,
+                        enabledBorder: _getBorder(color),
+                        focusedBorder: _getBorder(color),
+                        errorBorder: _getBorder(Colors.red),
+                        focusedErrorBorder: _getBorder(Colors.red),
+                      ),
+                      onChanged: (_) => authController.nameError.value = null,
+                    );
+                  }),
 
                   SizedBox(height: height * 0.03),
 
                   // Mobile
-                  TextField(
-                    controller: mobileController,
-                    keyboardType: TextInputType.phone,
-                    cursorColor: inputColor,
-                    style: GoogleFonts.plusJakartaSans(
-                        color: inputColor, fontSize: 15),
-                    decoration: InputDecoration(
-                      labelText: 'Mobile',
-                      floatingLabelBehavior: FloatingLabelBehavior.auto,
-                      labelStyle: GoogleFonts.plusJakartaSans(
-                          color: inputColor, fontSize: 13),
-                      hintText: 'Enter mobile number',
-                      hintStyle: TextStyle(color: Colors.grey, fontSize: 15),
-                      contentPadding: inputPadding,
-                      isDense: true,
-                      enabledBorder: _getBorder(inputColor),
-                      focusedBorder: _getBorder(inputColor),
-                      border: _getBorder(inputColor),
-                    ),
-                  ),
+                  Obx(() {
+                    final hasError = authController.mobileError.value != null;
+                    final color = hasError ? Colors.red : inputColor;
 
+                    return TextField(
+                      controller: mobileController,
+                      keyboardType: TextInputType.phone,
+                      cursorColor: color,
+                      style: GoogleFonts.plusJakartaSans(
+                          color: color, fontSize: 15),
+                      decoration: InputDecoration(
+                        labelText: 'Mobile',
+                        errorText: authController.mobileError.value,
+                        floatingLabelBehavior: FloatingLabelBehavior.auto,
+                        labelStyle: GoogleFonts.plusJakartaSans(
+                            color: color, fontSize: 13),
+                        hintText: 'Enter mobile number',
+                        hintStyle:
+                            const TextStyle(color: Colors.grey, fontSize: 15),
+                        contentPadding: inputPadding,
+                        isDense: true,
+                        enabledBorder: _getBorder(color),
+                        focusedBorder: _getBorder(color),
+                        errorBorder: _getBorder(Colors.red),
+                        focusedErrorBorder: _getBorder(Colors.red),
+                      ),
+                      onChanged: (_) => authController.mobileError.value = null,
+                    );
+                  }),
                   SizedBox(height: height * 0.03),
 
                   // Email
-                  TextField(
-                    controller: emailController,
-                    keyboardType: TextInputType.emailAddress,
-                    cursorColor: inputColor,
-                    style: GoogleFonts.plusJakartaSans(
-                        color: inputColor, fontSize: 15),
-                    decoration: InputDecoration(
-                      labelText: 'Email',
-                      floatingLabelBehavior: FloatingLabelBehavior.auto,
-                      labelStyle: GoogleFonts.plusJakartaSans(
-                          color: inputColor, fontSize: 13),
-                      hintText: 'Enter email',
-                      hintStyle: TextStyle(color: Colors.grey, fontSize: 15),
-                      contentPadding: inputPadding,
-                      isDense: true,
-                      enabledBorder: _getBorder(inputColor),
-                      focusedBorder: _getBorder(inputColor),
-                      border: _getBorder(inputColor),
-                    ),
-                  ),
+                  Obx(() {
+                    final hasError =
+                        authController.signupEmailError.value != null;
+                    final color = hasError ? Colors.red : inputColor;
+
+                    return TextField(
+                      controller: emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      cursorColor: color,
+                      style: GoogleFonts.plusJakartaSans(
+                          color: color, fontSize: 15),
+                      decoration: InputDecoration(
+                        labelText: 'Email',
+                        errorText: authController.signupEmailError.value,
+                        floatingLabelBehavior: FloatingLabelBehavior.auto,
+                        labelStyle: GoogleFonts.plusJakartaSans(
+                            color: color, fontSize: 13),
+                        hintText: 'Enter email',
+                        hintStyle:
+                            const TextStyle(color: Colors.grey, fontSize: 15),
+                        contentPadding: inputPadding,
+                        isDense: true,
+                        enabledBorder: _getBorder(color),
+                        focusedBorder: _getBorder(color),
+                        errorBorder: _getBorder(Colors.red),
+                        focusedErrorBorder: _getBorder(Colors.red),
+                      ),
+                      onChanged: (_) =>
+                          authController.signupEmailError.value = null,
+                    );
+                  }),
 
                   SizedBox(height: height * 0.03),
 
                   // Password
-                  TextField(
-                    controller: passwordController,
-                    obscureText: _obscurePassword,
-                    cursorColor: inputColor,
-                    style: GoogleFonts.plusJakartaSans(
-                        color: inputColor, fontSize: 15),
-                    decoration: InputDecoration(
-                      labelText: 'Password',
-                      floatingLabelBehavior: FloatingLabelBehavior.auto,
-                      labelStyle: GoogleFonts.plusJakartaSans(
-                          color: inputColor, fontSize: 13),
-                      hintText: 'Enter password',
-                      hintStyle: TextStyle(color: Colors.grey, fontSize: 15),
-                      contentPadding: inputPadding,
-                      isDense: true,
-                      enabledBorder: _getBorder(inputColor),
-                      focusedBorder: _getBorder(inputColor),
-                      border: _getBorder(inputColor),
-                      suffixIcon: GestureDetector(
-                        onTap: () {
-                          setState(() => _obscurePassword = !_obscurePassword);
-                        },
-                        child: Padding(
-                          padding: EdgeInsets.only(right: width * 0.02),
-                          child: Icon(
-                            _obscurePassword
-                                ? Icons.visibility_off
-                                : Icons.visibility,
-                            color: Colors.grey,
+                  Obx(() {
+                    final hasError =
+                        authController.signupPasswordError.value != null;
+                    final color = hasError ? Colors.red : inputColor;
+
+                    return TextField(
+                      controller: passwordController,
+                      obscureText: _obscurePassword,
+                      cursorColor: color,
+                      style: GoogleFonts.plusJakartaSans(
+                          color: color, fontSize: 15),
+                      decoration: InputDecoration(
+                        labelText: 'Password',
+                        errorText: authController.signupPasswordError.value,
+                        floatingLabelBehavior: FloatingLabelBehavior.auto,
+                        labelStyle: GoogleFonts.plusJakartaSans(
+                            color: color, fontSize: 13),
+                        hintText: 'Enter password',
+                        hintStyle:
+                            const TextStyle(color: Colors.grey, fontSize: 15),
+                        contentPadding: inputPadding,
+                        isDense: true,
+                        enabledBorder: _getBorder(color),
+                        focusedBorder: _getBorder(color),
+                        errorBorder: _getBorder(Colors.red),
+                        focusedErrorBorder: _getBorder(Colors.red),
+                        suffixIcon: GestureDetector(
+                          onTap: () => setState(
+                              () => _obscurePassword = !_obscurePassword),
+                          child: Padding(
+                            padding: EdgeInsets.only(right: width * 0.02),
+                            child: Icon(
+                              _obscurePassword
+                                  ? Icons.visibility_off
+                                  : Icons.visibility,
+                              color: Colors.grey,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
+                      onChanged: (_) =>
+                          authController.signupPasswordError.value = null,
+                    );
+                  }),
 
                   SizedBox(height: height * 0.03),
 
                   // Confirm Password
-                  TextField(
-                    controller: confirmpasswordController,
-                    obscureText: _obscurePassword,
-                    cursorColor: inputColor,
-                    style: GoogleFonts.plusJakartaSans(
-                        color: inputColor, fontSize: 15),
-                    decoration: InputDecoration(
-                      labelText: 'Confirm Password',
-                      floatingLabelBehavior: FloatingLabelBehavior.auto,
-                      labelStyle: GoogleFonts.plusJakartaSans(
-                          color: inputColor, fontSize: 13),
-                      hintText: 'Re-enter password',
-                      hintStyle: TextStyle(color: Colors.grey, fontSize: 15),
-                      contentPadding: inputPadding,
-                      isDense: true,
-                      enabledBorder: _getBorder(inputColor),
-                      focusedBorder: _getBorder(inputColor),
-                      border: _getBorder(inputColor),
-                      suffixIcon: GestureDetector(
-                        onTap: () {
-                          setState(() => _obscurePassword = !_obscurePassword);
-                        },
-                        child: Padding(
-                          padding: EdgeInsets.only(right: width * 0.02),
-                          child: Icon(
-                            _obscurePassword
-                                ? Icons.visibility_off
-                                : Icons.visibility,
-                            color: Colors.grey,
+                  Obx(() {
+                    final hasError =
+                        authController.signupConfirmPasswordError.value != null;
+                    final color = hasError ? Colors.red : inputColor;
+
+                    return TextField(
+                      controller: confirmpasswordController,
+                      obscureText: _obscurePassword,
+                      cursorColor: color,
+                      style: GoogleFonts.plusJakartaSans(
+                          color: color, fontSize: 15),
+                      decoration: InputDecoration(
+                        labelText: 'Confirm Password',
+                        errorText:
+                            authController.signupConfirmPasswordError.value,
+                        floatingLabelBehavior: FloatingLabelBehavior.auto,
+                        labelStyle: GoogleFonts.plusJakartaSans(
+                            color: color, fontSize: 13),
+                        hintText: 'Re-enter password',
+                        hintStyle:
+                            const TextStyle(color: Colors.grey, fontSize: 15),
+                        contentPadding: inputPadding,
+                        isDense: true,
+                        enabledBorder: _getBorder(color),
+                        focusedBorder: _getBorder(color),
+                        errorBorder: _getBorder(Colors.red),
+                        focusedErrorBorder: _getBorder(Colors.red),
+                        suffixIcon: GestureDetector(
+                          onTap: () => setState(
+                              () => _obscurePassword = !_obscurePassword),
+                          child: Padding(
+                            padding: EdgeInsets.only(right: width * 0.02),
+                            child: Icon(
+                              _obscurePassword
+                                  ? Icons.visibility_off
+                                  : Icons.visibility,
+                              color: Colors.grey,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
+                      onChanged: (_) => authController
+                          .signupConfirmPasswordError.value = null,
+                    );
+                  }),
 
                   SizedBox(height: height * 0.04),
 

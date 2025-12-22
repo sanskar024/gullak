@@ -23,6 +23,15 @@ class AuthController extends GetxController {
   var emailUser = "";
   var appontroller = Get.find<AppScreenController>();
   var cartcontroller = Get.find<CartController>();
+  final emailError = RxnString();
+  final passwordError = RxnString();
+  // SIGNUP field errors
+  final nameError = RxnString();
+  final mobileError = RxnString();
+  final signupEmailError = RxnString();
+  final signupPasswordError = RxnString();
+  final signupConfirmPasswordError = RxnString();
+
   /* Future<void> askLocationPermission() async {
     var status = await Permission.location.request();
     if (status.isGranted) {
@@ -135,44 +144,35 @@ class AuthController extends GetxController {
 
   Future<void> login(String email, String password, BuildContext context,
       String redirect) async {
+    // clear previous errors
+    emailError.value = null;
+    passwordError.value = null;
+
     if (!isValidEmail(email)) {
-      snackBarMsg("Invalid Email ,Please enter a valid email address");
+      emailError.value = "Enter a valid email address";
       return;
     }
 
     if (!isValidPassword(password)) {
-      snackBarMsg("Weak Password ,Password must be at least 6 characters long");
+      passwordError.value = "Password must be at least 6 characters";
       return;
     }
 
     try {
       isLoading.value = true;
-
-      isLoading.value = true;
-
       await _auth.signInWithEmailAndPassword(email: email, password: password);
-
-      //      bool allDetailsStored = await checkHaveUserDetails();
-
-      //   isLoading.value = false;
-      // if (!allDetailsStored) {
-      //     Get.to(MissingDetailsEntryPopup());
-      // }
       await mergeGuestCartToFirestore();
       await cartcontroller.fetchCartItems();
       saveUserFCMToken();
-      //   await askLocationPermission();
 
       if (redirect == "cart") {
-        // Navigate to CartScreen after login
         appontroller.selectedMenu.value = 3;
-
-        Get.offAll(() => HomeMenu());
-      } else {
-        Get.offAll(() => HomeMenu());
       }
-    } catch (e) {
-      snackBarMsg("User not Found");
+      Get.offAll(() => HomeMenu());
+    } on FirebaseAuthException catch (e) {
+      // generic auth error shown on both fields
+      emailError.value = "Invalid email";
+      passwordError.value = "Invalid Password";
     } finally {
       isLoading.value = false;
     }
@@ -186,36 +186,38 @@ class AuthController extends GetxController {
     required String password,
     required String confirmPassword,
   }) {
-    // Name validation
+    // clear previous
+    nameError.value = null;
+    mobileError.value = null;
+    signupEmailError.value = null;
+    signupPasswordError.value = null;
+    signupConfirmPasswordError.value = null;
+
     if (name.trim().length < 5) {
-      snackBarMsg("Name must be at least 5 characters");
+      nameError.value = "Name must be at least 5 characters";
       return false;
     }
 
-    // Mobile validation
     if (!RegExp(r'^[0-9]{10}$').hasMatch(mobile)) {
-      snackBarMsg("Mobile number must be 10 digits");
+      mobileError.value = "Mobile number must be 10 digits";
       return false;
     }
 
-    // Email validation
     if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w]{2,4}$').hasMatch(email)) {
-      snackBarMsg("Enter a valid email address");
+      signupEmailError.value = "Enter a valid email address";
       return false;
     }
 
-    // Password validation
     if (password.length < 6) {
-      snackBarMsg("Password must be at least 6 characters");
-
+      signupPasswordError.value = "Password must be at least 6 characters";
       return false;
     }
 
-    // Confirm password validation
     if (password != confirmPassword) {
-      snackBarMsg("Passwords do not match");
+      signupConfirmPasswordError.value = "Passwords do not match";
       return false;
     }
+
     return true;
   }
 

@@ -282,232 +282,239 @@ class _SubscriptionCalenderState extends State<SubscriptionCalender> {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      body: Column(
-        children: [
-          const SizedBox(
-            height: 30,
-          ),
-
-          _buildAppBar(),
-          const SizedBox(
-            height: 12,
-          ),
-          _buildDetailsSection(
-            vacationDates.length,
-            blueDates.length,
-            deliveredDates.length,
-          ),
-          const Divider(
-            height: 2,
-          ),
-          // ---------------- CALENDAR BOX ----------------
-          Container(
-            width: double.infinity,
-            height: 500,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Column(
-              children: [
-                // Month selector
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    IconButton(
-                        icon: Icon(Icons.arrow_back_ios, size: 16),
-                        onPressed: () {
-                          setState(() {
-                            _currentMonth = DateTime(
-                                _currentMonth.year, _currentMonth.month - 1, 1);
-                            regenerateForNewMonth();
-                          });
-                        }),
-                    Text(
-                      DateFormat("MMMM yyyy").format(_currentMonth),
-                      style:
-                          TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                    ),
-                    IconButton(
-                        icon: Icon(Icons.arrow_forward_ios, size: 16),
-                        onPressed: () {
-                          setState(() {
-                            _currentMonth = DateTime(
-                                _currentMonth.year, _currentMonth.month + 1, 1);
-                            regenerateForNewMonth();
-                          });
-                        }),
-                  ],
-                ),
-
-                const SizedBox(height: 8),
-
-                // Weekday row
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
-                      .map((d) => Expanded(
-                            child: Center(
-                              child: Text(
-                                d,
-                                style: TextStyle(fontWeight: FontWeight.bold),
-                              ),
-                            ),
-                          ))
-                      .toList(),
-                ),
-
-                // Calendar
-                Expanded(
-                  child: GridView.builder(
-                    itemCount: days.length,
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 7, childAspectRatio: 1),
-                    itemBuilder: (context, index) {
-                      final date = days[index];
-                      final isCurrentMonth = date.month == _currentMonth.month;
-                      final isToday = _isSameDate(date, _today);
-                      final isSelected = _isSameDate(date, _selectedDate);
-
-                      bool isVacation =
-                          vacationDates.any((d) => _isSameDate(d, date));
-
-                      bool isDelivered =
-                          deliveredDates.any((d) => _isSameDate(d, date));
-
-                      bool isUpcoming =
-                          blueDates.any((d) => _isSameDate(d, date));
-
-                      return GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            _selectedDate = date; // update selected
-                          });
-                        },
-                        child: AnimatedContainer(
-                          duration: Duration(milliseconds: 200),
-                          margin: EdgeInsets.all(3),
-                          decoration: (isSelected && isCurrentMonth)
-                              ? BoxDecoration(
-                                  color: Colors.grey.shade400,
-                                  borderRadius: BorderRadius.circular(8),
-                                )
-                              : null,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                "${date.day}",
-                                style: TextStyle(
-                                  color: isCurrentMonth
-                                      ? Colors.black
-                                      : Colors.grey,
-                                  fontWeight: isToday
-                                      ? FontWeight.bold
-                                      : FontWeight.normal,
-                                  decoration:
-                                      isToday ? TextDecoration.underline : null,
-                                ),
-                              ),
-                              SizedBox(height: 4),
-                              Container(
-                                width: 7,
-                                height: 7,
-                                decoration: BoxDecoration(
-                                  color: isVacation
-                                      ? Colors.amber
-                                      : isDelivered
-                                          ? Colors.green
-                                          : isUpcoming
-                                              ? Colors.blue
-                                              : Colors.transparent,
-                                  shape: BoxShape.circle,
-                                ),
-                              )
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-
-                // ----------------- LEGEND -------------------
-                // Row(
-                //   mainAxisAlignment: MainAxisAlignment.center,
-                //   children: const [
-                //     Legend(color: Colors.amber, label: "Vacation"),
-                //     SizedBox(width: 15),
-                //     Legend(color: Colors.green, label: "Delivered"),
-                //     SizedBox(width: 15),
-                //     Legend(color: Colors.blue, label: "Upcoming"),
-                //     SizedBox(width: 15),
-                //     Legend(color: Colors.red, label: "On Hold"),
-                //   ],
-                // ),
-              ],
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            const SizedBox(
+              height: 30,
             ),
-          ),
 
-          const Divider(
-            height: 2,
-          ),
-
-          const SizedBox(
-            height: 10,
-          ),
-
-          // ---------------- PRODUCT CARD ----------------
-          Container(
-            width: double.infinity,
-            margin: const EdgeInsets.symmetric(horizontal: 10),
-            child: Card(
-              elevation: 2,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12)),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Row(
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: Image.network(
-                        productData?["img"] ?? "https://picsum.photos/200",
-                        height: 60,
-                        width: 60,
-                        fit: BoxFit.cover,
+            _buildAppBar(),
+            const SizedBox(
+              height: 12,
+            ),
+            _buildDetailsSection(
+              vacationDates.length,
+              blueDates.length,
+              deliveredDates.length,
+            ),
+            const Divider(
+              height: 2,
+            ),
+            // ---------------- CALENDAR BOX ----------------
+            Container(
+              width: double.infinity,
+              height: 500,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Column(
+                children: [
+                  // Month selector
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      IconButton(
+                          icon: Icon(Icons.arrow_back_ios, size: 16),
+                          onPressed: () {
+                            setState(() {
+                              _currentMonth = DateTime(_currentMonth.year,
+                                  _currentMonth.month - 1, 1);
+                              regenerateForNewMonth();
+                            });
+                          }),
+                      Text(
+                        DateFormat("MMMM yyyy").format(_currentMonth),
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold),
                       ),
+                      IconButton(
+                          icon: Icon(Icons.arrow_forward_ios, size: 16),
+                          onPressed: () {
+                            setState(() {
+                              _currentMonth = DateTime(_currentMonth.year,
+                                  _currentMonth.month + 1, 1);
+                              regenerateForNewMonth();
+                            });
+                          }),
+                    ],
+                  ),
+
+                  const SizedBox(height: 8),
+
+                  // Weekday row
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+                        .map((d) => Expanded(
+                              child: Center(
+                                child: Text(
+                                  d,
+                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                            ))
+                        .toList(),
+                  ),
+
+                  // Calendar
+                  Expanded(
+                    child: GridView.builder(
+                      physics: NeverScrollableScrollPhysics(),
+                      itemCount: days.length,
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 7, childAspectRatio: 1),
+                      itemBuilder: (context, index) {
+                        final date = days[index];
+                        final isCurrentMonth =
+                            date.month == _currentMonth.month;
+                        final isToday = _isSameDate(date, _today);
+                        final isSelected = _isSameDate(date, _selectedDate);
+
+                        bool isVacation =
+                            vacationDates.any((d) => _isSameDate(d, date));
+
+                        bool isDelivered =
+                            deliveredDates.any((d) => _isSameDate(d, date));
+
+                        bool isUpcoming =
+                            blueDates.any((d) => _isSameDate(d, date));
+
+                        return GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              _selectedDate = date; // update selected
+                            });
+                          },
+                          child: AnimatedContainer(
+                            duration: Duration(milliseconds: 200),
+                            margin: EdgeInsets.all(3),
+                            decoration: (isSelected && isCurrentMonth)
+                                ? BoxDecoration(
+                                    color: Colors.grey.shade400,
+                                    borderRadius: BorderRadius.circular(8),
+                                  )
+                                : null,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  "${date.day}",
+                                  style: TextStyle(
+                                    color: isCurrentMonth
+                                        ? Colors.black
+                                        : Colors.grey,
+                                    fontWeight: isToday
+                                        ? FontWeight.bold
+                                        : FontWeight.normal,
+                                    decoration: isToday
+                                        ? TextDecoration.underline
+                                        : null,
+                                  ),
+                                ),
+                                SizedBox(height: 4),
+                                Container(
+                                  width: 7,
+                                  height: 7,
+                                  decoration: BoxDecoration(
+                                    color: isVacation
+                                        ? Colors.amber
+                                        : isDelivered
+                                            ? Colors.green
+                                            : isUpcoming
+                                                ? Colors.blue
+                                                : Colors.transparent,
+                                    shape: BoxShape.circle,
+                                  ),
+                                )
+                              ],
+                            ),
+                          ),
+                        );
+                      },
                     ),
-                    const SizedBox(width: 12),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          productData?["title"]['en'] ?? "Product Name",
-                          style: TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+
+                  // ----------------- LEGEND -------------------
+                  // Row(
+                  //   mainAxisAlignment: MainAxisAlignment.center,
+                  //   children: const [
+                  //     Legend(color: Colors.amber, label: "Vacation"),
+                  //     SizedBox(width: 15),
+                  //     Legend(color: Colors.green, label: "Delivered"),
+                  //     SizedBox(width: 15),
+                  //     Legend(color: Colors.blue, label: "Upcoming"),
+                  //     SizedBox(width: 15),
+                  //     Legend(color: Colors.red, label: "On Hold"),
+                  //   ],
+                  // ),
+                ],
+              ),
+            ),
+
+            const Divider(
+              height: 2,
+            ),
+
+            const SizedBox(
+              height: 10,
+            ),
+
+            // ---------------- PRODUCT CARD ----------------
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.symmetric(horizontal: 10),
+              child: Card(
+                color: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: Image.network(
+                          productData?["img"] ?? "https://picsum.photos/200",
+                          height: 60,
+                          width: 60,
+                          fit: BoxFit.cover,
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          productData?["description"] ?? "Product description",
-                          style: TextStyle(color: Colors.grey),
-                        ),
-                      ],
-                    ),
-                    Spacer(),
-                    Text(
-                      "₹${productData?["price"] ?? 120}",
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.green,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 12),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            productData?["title"]['en'] ?? "Product Name",
+                            style: TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.bold),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            productData?["description"] ??
+                                "Product description",
+                            style: TextStyle(color: Colors.grey),
+                          ),
+                        ],
+                      ),
+                      Spacer(),
+                      Text(
+                        "₹${productData?["price"] ?? 120}",
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.green,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
 
-          const SizedBox(height: 10),
-        ],
+            const SizedBox(height: 10),
+          ],
+        ),
       ),
     );
   }

@@ -219,6 +219,7 @@ class WalletCard extends StatelessWidget {
                 .collection('p_transactions')
                 .where('userid',
                     isEqualTo: FirebaseAuth.instance.currentUser!.uid)
+                .orderBy("perform_time", descending: true)
                 .snapshots(),
             builder: (context, snapshot) {
               // Loading state
@@ -230,6 +231,7 @@ class WalletCard extends StatelessWidget {
 
               // Error state
               if (snapshot.hasError) {
+                print(snapshot.error);
                 return Center(
                   child: Text('Error loading transactions'),
                 );
