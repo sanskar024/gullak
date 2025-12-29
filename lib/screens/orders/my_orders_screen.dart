@@ -119,7 +119,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 0, vertical: 14),
                                     decoration: BoxDecoration(
-                                      color: Color(0xFF0B9061),
+                                      color: Theme.of(context).primaryColor,
                                       borderRadius: BorderRadius.circular(
                                           8), // Rounded corners
                                     ),

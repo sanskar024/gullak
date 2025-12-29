@@ -6,6 +6,7 @@ import 'package:cluckandegg/screens/login/login_screen3.dart';
 import 'package:cluckandegg/screens/login/signup_screen_email.dart';
 import 'package:cluckandegg/screens/payment/wallet_screen.dart';
 import 'package:cluckandegg/utils/app_colors.dart';
+import 'package:cluckandegg/widgets/app_demo_dropdown.dart';
 import 'package:cluckandegg/widgets/profile_edit_popup.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -186,6 +187,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   _buildProfileHeader(),
                   const DividerLine(),
                   _buildAddressSection(),
+                  AppDemoDropdown(),
                   const DividerLine(),
                   _buildOrdersSection(),
                   /*   const DividerLine(),

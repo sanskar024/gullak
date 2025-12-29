@@ -121,73 +121,71 @@ class _ProductListingScreenState extends State<ProductListingScreen> {
   }
 
   SliverToBoxAdapter _buildFilterRow(Size screenSize) {
-  return SliverToBoxAdapter(
-    child: Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: screenSize.width * 0.03,
-        vertical: screenSize.height * 0.015,
-      ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            const CustomDropdown(
-              label: "Filters",
-              items: ["Filters", "All", "Electronics", "Kitchen"],
-            ),
-            const SizedBox(width: 8),
-            buildPriceDropdown(), // 👈 Special function
-            const SizedBox(width: 8),
-            const CustomDropdown(
-              label: "Sort by",
-              items: ["Sort by", "Popular", "Low", "High"],
-            ),
-            const SizedBox(width: 8),
-            const CustomDropdown(
-              label: "Custom",
-              items: ["Custom", "Popular", "Low", "High"],
-            ),
-          ],
+    return SliverToBoxAdapter(
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: screenSize.width * 0.03,
+          vertical: screenSize.height * 0.015,
+        ),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              const CustomDropdown(
+                label: "Filters",
+                items: ["Filters", "All", "Electronics", "Kitchen"],
+              ),
+              const SizedBox(width: 8),
+              buildPriceDropdown(), // 👈 Special function
+              const SizedBox(width: 8),
+              const CustomDropdown(
+                label: "Sort by",
+                items: ["Sort by", "Popular", "Low", "High"],
+              ),
+              const SizedBox(width: 8),
+              const CustomDropdown(
+                label: "Custom",
+                items: ["Custom", "Popular", "Low", "High"],
+              ),
+            ],
+          ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 
-Widget buildPriceDropdown() {
-  return GestureDetector(
-    onTap: () => showModalBottomSheet(
-      context: navigatorKey.currentContext!,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+  Widget buildPriceDropdown() {
+    return GestureDetector(
+      onTap: () => showModalBottomSheet(
+        context: navigatorKey.currentContext!,
+        isScrollControlled: true,
+        backgroundColor: Colors.white,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        ),
+        builder: (_) => const PriceFilterOverlay(),
       ),
-      builder: (_) => const PriceFilterOverlay(),
-    ),
-    child: Container(
-      height: 40,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey.shade400),
-        borderRadius: BorderRadius.circular(6),
-        color: Colors.white,
+      child: Container(
+        height: 40,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          border: Border.all(color: Colors.grey.shade400),
+          borderRadius: BorderRadius.circular(6),
+          color: Colors.white,
+        ),
+        child: const Center(child: Text("Price")),
       ),
-      child: const Center(child: Text("Price")),
-    ),
-  );
-}
-
+    );
+  }
 
   // Brand section as a SliverToBoxAdapter
   SliverToBoxAdapter _buildSponsoredSection(double screenWidth) {
-
     final screenSize = MediaQuery.of(context).size;
     return SliverToBoxAdapter(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-              Row(
+          Row(
             children: [
               Padding(
                 padding: EdgeInsets.all(16),
@@ -203,7 +201,6 @@ Widget buildPriceDropdown() {
             ],
           ),
           //ProductListItemWidget(screenSize: screenSize),
-          
         ],
       ),
     );
@@ -246,23 +243,24 @@ Widget buildPriceDropdown() {
               scrollDirection: Axis.horizontal,
               itemCount: 8,
               padding: EdgeInsets.symmetric(horizontal: 16),
-              itemBuilder:
-                  (context, index) => Container(
-                    width: 160,
-                    margin: EdgeInsets.only(right: 16),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(8),
-                      image: DecorationImage(
-                        image: AssetImage(
-                          "assets/brand_deal.png",
-                        ), // ✅ Fixed here
-                        fit: BoxFit.cover,
-                      ),
-                    ),
+              itemBuilder: (context, index) => Container(
+                width: 160,
+                margin: EdgeInsets.only(right: 16),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  image: DecorationImage(
+                    image: AssetImage(
+                      "assets/brand_deal.png",
+                    ), // ✅ Fixed here
+                    fit: BoxFit.cover,
                   ),
+                ),
+              ),
             ),
           ),
-          SizedBox(height: 30,)
+          SizedBox(
+            height: 30,
+          )
         ],
       ),
     );
@@ -394,7 +392,6 @@ class ProductCard extends StatelessWidget {
                             ],
                           ),
                           SizedBox(height: 8),
-
                           SizedBox(height: 4),
                           Row(
                             children: [
@@ -437,23 +434,23 @@ class ProductCard extends StatelessWidget {
                           ),
                           SizedBox(height: 8),
                           ElevatedButton(
-  onPressed: () {},
-  style: ElevatedButton.styleFrom(
-    minimumSize: Size(double.infinity, 36),
-    backgroundColor: Colors.green,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(10), // ⬅️ Customize the roundness
-    ),
-  ),
-  child: Text(
-    'Add to Cart',
-    style: TextStyle(
-      fontSize: screenWidth * 0.035,
-      color: Colors.white,
-    ),
-  ),
-),
-
+                            onPressed: () {},
+                            style: ElevatedButton.styleFrom(
+                              minimumSize: Size(double.infinity, 36),
+                              backgroundColor: Colors.green,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                    10), // ⬅️ Customize the roundness
+                              ),
+                            ),
+                            child: Text(
+                              'Add to Cart',
+                              style: TextStyle(
+                                fontSize: screenWidth * 0.035,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     ),

@@ -1,7 +1,10 @@
+import 'package:cluckandegg/kalki/home_screen.dart';
 import 'package:cluckandegg/screens/home/home_page2.dart';
+import 'package:cluckandegg/screens/home/new_home_screen.dart';
 import 'package:cluckandegg/screens/login/signup_screen_email.dart';
 import 'package:cluckandegg/screens/payment/checkoutscreen.dart';
 import 'package:cluckandegg/services/notification_services.dart';
+import 'package:cluckandegg/utils/app_theme_controller.dart';
 import 'package:cluckandegg/widgets/missing_details_entry_popup.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -22,7 +25,7 @@ import 'package:cluckandegg/constants.dart';
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await dotenv.load(fileName: ".env.prod");
+  await dotenv.load(fileName: ".env.dev");
 
   // Hide status & navigation bars (immersive mode)
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
@@ -53,25 +56,23 @@ class App extends StatelessWidget {
     Get.put(CartController());
     Get.put(AppScreenController());
     Get.put(AuthController());
-
     Get.put(HomePageController());
     Get.put(MyOrdersController());
-    final paymentController = Get.put<PaymentController>(PaymentController());
+    Get.put<PaymentController>(PaymentController());
+
+    // NEW: theme controller
+    final themeController = Get.put<AppThemeController>(AppThemeController());
 
     bool isLoggedIn = FirebaseAuth.instance.currentUser != null;
-    return GetMaterialApp(
+
+    return Obx(
+      () => GetMaterialApp(
         navigatorKey: navigatorKey,
         debugShowCheckedModeBanner: false,
         title: 'Cluck And Egg',
-        theme: ThemeData(
-          fontFamily: "HostGrotesk",
-        ),
-        home: (isLoggedIn)
-            // ? CheckoutScreen() : CheckoutScreen()
-            ? HomeMenu()
-            : SignUpScreen3Email() // Set your desired starting screen
-
-        //SplashScreen(),
-        );
+        theme: themeController.currentTheme.value, // 🔥 use active theme
+        home: isLoggedIn ? HomeMenu() : SignUpScreen3Email(),
+      ),
+    );
   }
 }

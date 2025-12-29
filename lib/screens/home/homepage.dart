@@ -81,6 +81,21 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  String get _sliverBackgroundImage {
+    final value = appcontroller.selectedCategoryText.value;
+
+    if (value == 'Fashion and apparel') {
+      return 'assets/header image 01.png';
+    } else if (value == 'Food and beverages (specialty/food gifts)') {
+      return 'assets/header image 02.png';
+    } else if (value == 'Electronics and tech accessories') {
+      return 'assets/header image 03.png';
+    }
+
+    // default fallback
+    return 'assets/app_bar.png';
+  }
+
   @override
   Widget build(BuildContext context) {
     /*  AppUpdateChecker.checkForUpdate(
@@ -121,7 +136,7 @@ class _HomePageState extends State<HomePage> {
                 backgroundColor: Colors.white,
                 elevation: 10,
                 pinned: true,
-                expandedHeight: 120,
+                expandedHeight: 180,
                 title: RichText(
                   text: TextSpan(
                       style: Theme.of(context)
@@ -161,17 +176,20 @@ class _HomePageState extends State<HomePage> {
                     },
                     icon: Padding(
                       padding: const EdgeInsets.all(2.0),
-                      child: Icon(Ionicons.person),
+                      child: Icon(
+                        Ionicons.person,
+                        color: Colors.black45,
+                      ),
                     ),
                     style: IconButton.styleFrom(
-                      backgroundColor: const Color.fromARGB(255, 231, 231, 231),
+                      backgroundColor: const Color.fromARGB(255, 255, 255, 255),
                     ),
                   )
                 ],
                 flexibleSpace: FlexibleSpaceBar(
                   background: LayoutBuilder(
                     builder: (context, constraints) {
-                      final maxHeight = 120.0;
+                      final maxHeight = 180.0;
                       final collapsedHeight =
                           MediaQuery.of(context).padding.top + kToolbarHeight;
                       final currentHeight = constraints.biggest.height;
@@ -190,64 +208,65 @@ class _HomePageState extends State<HomePage> {
                       }
                       if (collapsed) opacity = 0;
 
-                      return Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          // Image.network(
-                          //     fit: BoxFit.fill,
-                          //     "https://lh3.googleusercontent.com/gg/AIJ2gl9hH5Nu3Fpa-jKpFJBaTqIwqmwJDaUPWr2dTRfa6wN2s1lI0-J-mTl20dJujd8j6InY4seo0_-3YNNaKQ9mP0N5tJHist-vc5t0-Bn4fmS5S5kmzX5PFOjOFANtVsrfgOgbo9e5Cc5incWcEJMSMFhPtj0smY_eRdmeHOrSfP5e22qL7KUc=s1024-rj-mp2"),
-                          if (_isCollapsed)
-                            ClipRect(
-                              child: BackdropFilter(
-                                filter: ImageFilter.blur(
-                                  sigmaX: 8,
-                                  sigmaY: 8,
-                                ),
-                                child: Container(
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-                          Align(
-                            alignment: Alignment.bottomCenter,
-                            child: Opacity(
-                              opacity: opacity,
-                              child: Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 12),
-                                child: TextField(
-                                  onChanged: (value) {
-                                    homecontroller.searchText.value =
-                                        value.toLowerCase().trim();
-                                  },
-                                  decoration: InputDecoration(
-                                    filled: true,
-                                    fillColor: const Color.fromARGB(
-                                        255, 233, 233, 233),
-                                    contentPadding: EdgeInsets.all(0),
-                                    focusedBorder: OutlineInputBorder(
-                                        borderSide: BorderSide(
-                                            width: 0,
-                                            color: Colors.transparent),
-                                        borderRadius:
-                                            BorderRadius.circular(25)),
-                                    enabledBorder: OutlineInputBorder(
-                                        borderSide: BorderSide(
-                                            width: 0,
-                                            color: Colors.transparent),
-                                        borderRadius:
-                                            BorderRadius.circular(25)),
-                                    hintText: 'Search',
-                                    hintStyle:
-                                        Theme.of(context).textTheme.bodyLarge,
-                                    prefixIcon: Icon(Icons.search),
+                      return Obx(() {
+                        return Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            Image.asset(
+                                fit: BoxFit.fill, _sliverBackgroundImage),
+                            if (_isCollapsed)
+                              ClipRect(
+                                child: BackdropFilter(
+                                  filter: ImageFilter.blur(
+                                    sigmaX: 8,
+                                    sigmaY: 8,
+                                  ),
+                                  child: Container(
+                                    color: Colors.white,
                                   ),
                                 ),
                               ),
-                            ),
-                          )
-                        ],
-                      );
+                            Align(
+                              alignment: Alignment.bottomCenter,
+                              child: Opacity(
+                                opacity: opacity,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 20),
+                                  child: TextField(
+                                    onChanged: (value) {
+                                      homecontroller.searchText.value =
+                                          value.toLowerCase().trim();
+                                    },
+                                    decoration: InputDecoration(
+                                      filled: true,
+                                      fillColor: const Color.fromARGB(
+                                          255, 255, 255, 255),
+                                      contentPadding: EdgeInsets.all(0),
+                                      focusedBorder: OutlineInputBorder(
+                                          borderSide: BorderSide(
+                                              width: 0,
+                                              color: Colors.transparent),
+                                          borderRadius:
+                                              BorderRadius.circular(25)),
+                                      enabledBorder: OutlineInputBorder(
+                                          borderSide: BorderSide(
+                                              width: 0,
+                                              color: Colors.transparent),
+                                          borderRadius:
+                                              BorderRadius.circular(25)),
+                                      hintText: 'Search',
+                                      hintStyle:
+                                          Theme.of(context).textTheme.bodyLarge,
+                                      prefixIcon: Icon(Icons.search),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            )
+                          ],
+                        );
+                      });
                     },
                   ),
                 ),
@@ -2450,6 +2469,21 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  String get _selectAllItemImage {
+    final value = appcontroller.selectedCategoryText.value;
+
+    if (value == 'Fashion and apparel') {
+      return 'assets/icons/all_items.png';
+    } else if (value == 'Food and beverages (specialty/food gifts)') {
+      return 'assets/icons/all_items3.png';
+    } else if (value == 'Electronics and tech accessories') {
+      return 'assets/icons/all_items2.png';
+    }
+
+    // default fallback
+    return 'assets/icons/all_items4.png';
+  }
+
   Widget _buildmainthings(BuildContext context, var height, var width) {
     return Obx(() {
       // +1 for "All"
@@ -2491,7 +2525,7 @@ class _HomePageState extends State<HomePage> {
                       ? "all"
                       : homecontroller.categoryList[index - 1].category_id;
                   String imgUrl = isAll
-                      ? "assets/icons/all_items.png" // ✅ Local asset for "All"
+                      ? _selectAllItemImage // ✅ Local asset for "All"
                       : homecontroller.categoryList[index - 1].img;
 
                   bool isSelected = appcontroller.selCategoryKey.value ==
@@ -2513,11 +2547,13 @@ class _HomePageState extends State<HomePage> {
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: isSelected
-                                  ? AppColors.primaryGreen.withOpacity(0.15)
+                                  ? Theme.of(context)
+                                      .primaryColor
+                                      .withValues(alpha: 0.2)
                                   : Colors.white,
                               border: Border.all(
                                 color: isSelected
-                                    ? AppColors.primaryGreen
+                                    ? Theme.of(context).primaryColor
                                     : Colors.transparent,
                                 width: 2,
                               ),

@@ -1,4 +1,6 @@
+import 'package:cluckandegg/kalki/home_screen.dart';
 import 'package:cluckandegg/screens/carts/cart_screen.dart';
+import 'package:cluckandegg/screens/home/new_home_screen.dart';
 import 'package:cluckandegg/screens/orders/my_orders_screen.dart';
 import 'package:cluckandegg/screens/subscription/mysubscriptions.dart';
 import 'package:cluckandegg/widgets/subscription_calender.dart';
@@ -87,6 +89,7 @@ class HomeMenu extends StatelessWidget {
                     },
                     destinations: [
                       buildCustomDestination(
+                        context,
                         'assets/icons/bottombar/home.svg',
                         'assets/icons/bottombar/home_selected.svg',
                         'Home',
@@ -94,6 +97,7 @@ class HomeMenu extends StatelessWidget {
                         controller,
                       ),
                       buildCustomDestination(
+                        context,
                         'assets/icons/bottombar/myorders.svg',
                         'assets/icons/bottombar/myorders_selected.svg',
                         'My Orders',
@@ -101,6 +105,7 @@ class HomeMenu extends StatelessWidget {
                         controller,
                       ),
                       buildCustomDestination(
+                        context,
                         'assets/icons/bottombar/subscription.svg',
                         'assets/icons/bottombar/subscription_selected.svg',
                         'Subscription',
@@ -108,6 +113,7 @@ class HomeMenu extends StatelessWidget {
                         controller,
                       ),
                       buildCustomDestination(
+                        context,
                         'assets/icons/bottombar/category.svg',
                         'assets/icons/bottombar/category_selected.svg',
                         'Profile',
@@ -115,6 +121,7 @@ class HomeMenu extends StatelessWidget {
                         controller,
                       ),
                       buildCustomDestination(
+                        context,
                         'assets/icons/bottombar/cart.svg',
                         'assets/icons/bottombar/cart_selected.svg',
                         'Cart',
@@ -126,11 +133,12 @@ class HomeMenu extends StatelessWidget {
                 ),
               ),
       ),
-      body: Obx(() => controller.screens[controller.selectedMenu.value]),
+      body: Obx(() => controller.currentScreen),
     );
   }
 
   NavigationDestination buildCustomDestination(
+    BuildContext context,
     String icon,
     String selectedIcon,
     String label,
@@ -151,7 +159,9 @@ class HomeMenu extends StatelessWidget {
               height: 4,
               width: 46,
               decoration: BoxDecoration(
-                color: isSelected ? Color(0xFF0D7600) : Colors.transparent,
+                color: isSelected
+                    ? Theme.of(context).primaryColor
+                    : Colors.transparent,
                 borderRadius: BorderRadius.only(
                   bottomLeft: Radius.circular(4),
                   bottomRight: Radius.circular(4),
@@ -161,6 +171,7 @@ class HomeMenu extends StatelessWidget {
             const SizedBox(height: 4),
             Stack(children: [
               SvgPicture.asset(
+                color: Theme.of(context).primaryColor,
                 isSelected ? selectedIcon : icon,
                 height: (label == "'My Orders" && isSelected == true) ? 40 : 25,
               ),
@@ -172,7 +183,7 @@ class HomeMenu extends StatelessWidget {
                           width: 12,
                           height: 12,
                           decoration: BoxDecoration(
-                            color: Color.fromRGBO(13, 118, 0, 1),
+                            color: Theme.of(context).primaryColor,
                             shape: BoxShape.circle,
                           ),
                           alignment: Alignment.center,
@@ -207,14 +218,50 @@ class AppScreenController extends GetxController {
   final Rx<int> selectedMenu = 0.obs;
   RxInt passedIndex = 0.obs;
 
+  // Category that decides which home widget to show
+  RxString selectedCategoryText = 'Fashion and apparel'.obs;
   RxString selCategoryKey = 'all'.obs;
-  final screens = [
-    HomePage(),
-    MyOrdersScreen(
-      isComingFromSubscribe: false,
-    ),
-    MySubscriptions(),
-    ProfileScreen(),
-    CartScreen(),
-  ];
+
+  // Fixed screens
+  final ordersScreen = MyOrdersScreen(isComingFromSubscribe: false);
+  final subscriptionsScreen = MySubscriptions();
+  final profileScreen = ProfileScreen();
+  final cartScreen = CartScreen();
+
+  // ONLY home screen changes based on selectedCategoryText
+  Widget get homeScreen {
+    switch (selectedCategoryText.value) {
+      case 'Fashion and apparel':
+        return HomePage(); // your existing home
+
+      case 'Food and beverages (specialty/food gifts)':
+        // return EggsHomeWidget(); // create this widget or replace
+        return AjioHomeScreen(); // TEMP: use HomePage until you create EggsHomeWidget
+
+      case 'Electronics and tech accessories':
+        // return ChickenHomeWidget(); // create this widget or replace
+        return FashionHome(); // TEMP
+
+      default:
+        return HomePage();
+    }
+  }
+
+  // Current screen for bottom navigation
+  Widget get currentScreen {
+    switch (selectedMenu.value) {
+      case 0:
+        return homeScreen; // dynamic home
+      case 1:
+        return ordersScreen;
+      case 2:
+        return subscriptionsScreen;
+      case 3:
+        return profileScreen;
+      case 4:
+        return cartScreen;
+      default:
+        return homeScreen;
+    }
+  }
 }

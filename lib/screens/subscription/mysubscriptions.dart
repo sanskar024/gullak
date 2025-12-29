@@ -184,7 +184,7 @@ class _MySubscriptionsState extends State<MySubscriptions> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
                 decoration: ShapeDecoration(
-                  color: const Color(0xFF0B9061),
+                  color: Theme.of(context).primaryColor,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),

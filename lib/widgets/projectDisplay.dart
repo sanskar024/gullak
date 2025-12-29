@@ -475,8 +475,8 @@ class _ProductCard2State extends State<ProductCard2> {
 
                                     return Text(
                                       deliveryMessage ?? "",
-                                      style: const TextStyle(
-                                        color: Color.fromARGB(255, 11, 104, 71),
+                                      style: TextStyle(
+                                        color: Theme.of(context).primaryColor,
                                         fontSize: 10,
                                         fontWeight: FontWeight.w400,
                                       ),
@@ -538,8 +538,8 @@ class _ProductCard2State extends State<ProductCard2> {
                                   decoration: BoxDecoration(
                                     gradient: LinearGradient(
                                       colors: [
-                                        AppColors.primaryGreen,
-                                        AppColors.primaryGreen,
+                                        Theme.of(context).primaryColor,
+                                        Theme.of(context).primaryColor,
                                       ],
                                       begin: Alignment.centerRight,
                                       end: Alignment.centerLeft,
@@ -606,12 +606,16 @@ class _ProductCard2State extends State<ProductCard2> {
                               height: 30,
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
-                                border:
-                                    Border.all(color: AppColors.primaryGreen),
+                                border: Border.all(
+                                    color: Theme.of(context).primaryColor),
                                 gradient: LinearGradient(
                                   colors: [
-                                    AppColors.secondaryGreen,
-                                    AppColors.secondaryGreen,
+                                    Theme.of(context)
+                                        .primaryColor
+                                        .withValues(alpha: 0.1),
+                                    Theme.of(context)
+                                        .primaryColor
+                                        .withValues(alpha: 0.1),
                                   ],
                                   begin: Alignment.centerRight,
                                   end: Alignment.centerLeft,
@@ -624,8 +628,8 @@ class _ProductCard2State extends State<ProductCard2> {
                                   fontFamily: 'Inter',
                                   fontSize: 10,
                                   fontWeight: FontWeight.w600,
-                                  color: AppColors
-                                      .primaryGreen, // or AppColors.primaryGreen for outlined style
+                                  color: Theme.of(context)
+                                      .primaryColor, // or AppColors.primaryGreen for outlined style
                                   letterSpacing: 0.3,
                                 ),
                               ),
