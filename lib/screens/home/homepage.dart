@@ -90,6 +90,8 @@ class _HomePageState extends State<HomePage> {
       return 'assets/header image 02.png';
     } else if (value == 'Electronics and tech accessories') {
       return 'assets/header image 03.png';
+    } else if (value == 'Jewellery and gold') {
+      return 'assets/header image 04.png';
     }
 
     // default fallback

@@ -5,6 +5,7 @@ class AppThemeController extends GetxController {
   late ThemeData fashionTheme;
   late ThemeData foodTheme;
   late ThemeData electronicsTheme;
+  late ThemeData jewelleryTheme;
 
   // Active theme for the whole app
   Rx<ThemeData> currentTheme = ThemeData.light().obs;
@@ -65,6 +66,28 @@ class AppThemeController extends GetxController {
       ),
     );
 
+    jewelleryTheme = ThemeData(
+      fontFamily: 'HostGrotesk',
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: const Color(0xFF832729), // Tanishq Maroon
+        primary: const Color(0xFF832729),
+        secondary: const Color(0xFFD4AF37), // Gold
+      ),
+      primaryColor: const Color(0xFF832729), // Tanishq Maroon
+      scaffoldBackgroundColor: Colors.white,
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Colors.white,
+        foregroundColor: Color(0xFF832729), // Maroon Text/Icons
+        elevation: 0,
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: const Color(0xFF832729),
+          foregroundColor: Colors.white,
+        ),
+      ),
+    );
+
     // default theme
     currentTheme.value = foodTheme;
   }
@@ -82,5 +105,10 @@ class AppThemeController extends GetxController {
   void applyElectronics() {
     currentTheme.value = electronicsTheme;
     Get.changeTheme(electronicsTheme);
+  }
+
+  void applyJewellery() {
+    currentTheme.value = jewelleryTheme;
+    Get.changeTheme(jewelleryTheme);
   }
 }

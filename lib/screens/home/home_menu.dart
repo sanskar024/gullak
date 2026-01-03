@@ -1,6 +1,7 @@
 import 'package:cluckandegg/kalki/home_screen.dart';
 import 'package:cluckandegg/screens/carts/cart_screen.dart';
 import 'package:cluckandegg/screens/home/new_home_screen.dart';
+import 'package:cluckandegg/screens/home/jewellery_home_screen.dart';
 import 'package:cluckandegg/screens/orders/my_orders_screen.dart';
 import 'package:cluckandegg/screens/subscription/mysubscriptions.dart';
 import 'package:cluckandegg/widgets/subscription_calender.dart';
@@ -241,6 +242,9 @@ class AppScreenController extends GetxController {
       case 'Electronics and tech accessories':
         // return ChickenHomeWidget(); // create this widget or replace
         return FashionHome(); // TEMP
+
+      case 'Jewellery and gold':
+        return JewelleryHomeScreen();
 
       default:
         return HomePage();
