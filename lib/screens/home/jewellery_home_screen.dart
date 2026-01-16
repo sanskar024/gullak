@@ -4,7 +4,10 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ionicons/ionicons.dart';
 import '../home/home_menu.dart';
+import '../products/product_details_screen/category_product.dart';
+import '../products/product_details_screen/category_product_modal.dart';
 import 'jewellery_schemes_screen.dart';
+import '../../controllers/store_name_controller.dart';
 
 class JewelleryHomeScreen extends StatefulWidget {
   const JewelleryHomeScreen({super.key});
@@ -15,6 +18,7 @@ class JewelleryHomeScreen extends StatefulWidget {
 
 class _JewelleryHomeScreenState extends State<JewelleryHomeScreen> {
   final appController = Get.find<AppScreenController>();
+  final storeNameController = Get.put(StoreNameController());
 
   // Tanishq Brown/Maroon Color Scheme
   final Color _brownColor = const Color(0xFF7D4F38); // Brown for text/icons
@@ -51,15 +55,15 @@ class _JewelleryHomeScreenState extends State<JewelleryHomeScreen> {
           splashRadius: 20,
           onPressed: () {},
         ),
-        title: Text(
-          'TANISHQ',
-          style: GoogleFonts.cinzel(
-            fontSize: 22,
-            fontWeight: FontWeight.w400,
-            letterSpacing: 2.0,
-            color: _maroonColor,
-          ),
-        ),
+        title: Obx(() => Text(
+              Get.find<StoreNameController>().storeName.value.toUpperCase(),
+              style: GoogleFonts.cinzel(
+                fontSize: 22,
+                fontWeight: FontWeight.w400,
+                letterSpacing: 2.0,
+                color: _maroonColor,
+              ),
+            )),
         centerTitle: false, // Left aligned
         actions: [
           Row(
@@ -117,31 +121,33 @@ class _JewelleryHomeScreenState extends State<JewelleryHomeScreen> {
                       offset: const Offset(0, 2),
                     )
                   ]),
-              child: TextField(
-                textAlignVertical: TextAlignVertical.center,
-                decoration: InputDecoration(
-                  hintText: 'Search for jewellery on Tanishq',
-                  hintStyle: GoogleFonts.inter(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w300,
-                    color: Colors.grey[500],
-                  ),
-                  prefixIcon: Icon(Ionicons.search_outline,
-                      color: _maroonColor, size: 20),
-                  suffixIcon: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Ionicons.camera_outline,
-                          color: _maroonColor, size: 22),
-                      const SizedBox(width: 12),
-                      Icon(Ionicons.mic_outline, color: _maroonColor, size: 22),
-                      const SizedBox(width: 16),
-                    ],
-                  ),
-                  border: InputBorder.none,
-                  contentPadding: EdgeInsets.zero,
-                ),
-              ),
+              child: Obx(() => TextField(
+                    textAlignVertical: TextAlignVertical.center,
+                    decoration: InputDecoration(
+                      hintText:
+                          'Search for jewellery on ${storeNameController.storeName.value}',
+                      hintStyle: GoogleFonts.inter(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w300,
+                        color: Colors.grey[500],
+                      ),
+                      prefixIcon: Icon(Ionicons.search_outline,
+                          color: _maroonColor, size: 20),
+                      suffixIcon: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Ionicons.camera_outline,
+                              color: _maroonColor, size: 22),
+                          const SizedBox(width: 12),
+                          Icon(Ionicons.mic_outline,
+                              color: _maroonColor, size: 22),
+                          const SizedBox(width: 16),
+                        ],
+                      ),
+                      border: InputBorder.none,
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  )),
             ),
           ),
         ),
@@ -225,15 +231,16 @@ class _JewelleryHomeScreenState extends State<JewelleryHomeScreen> {
                         // Logo Section (No Box)
                         Column(
                           children: [
-                            Text(
-                              'TANISHQ',
-                              style: GoogleFonts.cinzel(
-                                fontSize: 28,
-                                fontWeight: FontWeight.w400,
-                                color: _maroonColor, // Maroon color
-                                letterSpacing: 1.5,
-                              ),
-                            ),
+                            Obx(() => Text(
+                                  storeNameController.storeName.value
+                                      .toUpperCase(),
+                                  style: GoogleFonts.cinzel(
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.w400,
+                                    color: _maroonColor, // Maroon color
+                                    letterSpacing: 1.5,
+                                  ),
+                                )),
                             const SizedBox(height: 4),
                             Text(
                               'A TATA PRODUCT',
@@ -340,14 +347,14 @@ class _JewelleryHomeScreenState extends State<JewelleryHomeScreen> {
             Center(
               child: Column(
                 children: [
-                  Text(
-                    'Tanishq Special',
-                    style: GoogleFonts.playfairDisplay(
-                      fontSize: 26,
-                      fontWeight: FontWeight.bold,
-                      color: _maroonColor,
-                    ),
-                  ),
+                  Obx(() => Text(
+                        '${storeNameController.storeName.value} Special',
+                        style: GoogleFonts.playfairDisplay(
+                          fontSize: 26,
+                          fontWeight: FontWeight.bold,
+                          color: _maroonColor,
+                        ),
+                      )),
                   const SizedBox(height: 4),
                   Text(
                     'Our top picks, just for you !',
@@ -564,15 +571,16 @@ class _JewelleryHomeScreenState extends State<JewelleryHomeScreen> {
                                   color: Color(0xFF2C4A42), // Darker Teal/Green
                                 ),
                               ),
-                              Text(
-                                'TANISHQ',
-                                style: GoogleFonts.cinzel(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 2.0,
-                                  color: Color(0xFF2C4A42),
-                                ),
-                              ),
+                              Obx(() => Text(
+                                    storeNameController.storeName.value
+                                        .toUpperCase(),
+                                    style: GoogleFonts.cinzel(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.bold,
+                                      letterSpacing: 2.0,
+                                      color: Color(0xFF2C4A42),
+                                    ),
+                                  )),
                               const SizedBox(height: 4),
                               Text(
                                 '***', // Decorative dots
@@ -879,59 +887,94 @@ class _JewelleryHomeScreenState extends State<JewelleryHomeScreen> {
   }
 
   Widget _buildCategoryItem(String title, String imageUrl) {
-    return Container(
-      margin: const EdgeInsets.only(right: 12, bottom: 4),
-      width: 105, // Reduced width for compact look
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.06),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-            spreadRadius: 0,
-          ),
-        ],
-        border: Border.all(color: Colors.grey.withOpacity(0.1), width: 0.5),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start, // Left aligned text
-        children: [
-          // Image Section
-          Expanded(
-            child: ClipRRect(
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(12)),
-              child: Image.network(
-                imageUrl,
-                width: double.infinity,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => Container(
-                  color: Colors.grey[100],
-                  child: Center(
-                      child: Icon(Icons.image_not_supported,
-                          size: 20, color: Colors.grey[300])),
+    // Map category titles to their IDs from the database
+    final Map<String, String> categoryMap = {
+      'Earrings': '4dfe6e10-5f9e-42f4-8946-24e121018628',
+      'Pendants': '', // Add ID when known
+      'Gold Coins': '', // Add ID when known
+      'Auspicious': '', // Add ID when known
+      'Mangalsutras': '', // Add ID when known
+    };
+
+    return GestureDetector(
+      onTap: () {
+        final categoryId = categoryMap[title];
+        if (categoryId != null && categoryId.isNotEmpty) {
+          appController.selCategoryKey.value = categoryId;
+
+          // Show as Modal Bottom Sheet below the header
+          // Calculate top offset: StatusBar + AppBar Height (60) + Bottom Widget Height (60)
+          double topOffset = MediaQuery.of(context).padding.top + 60 + 60;
+
+          Get.bottomSheet(
+            Container(
+              margin: EdgeInsets.only(top: topOffset), // Dynamic positioning
+              child: CategoryProductModal(
+                categoryName: title,
+                categoryId: categoryId,
+              ),
+            ),
+            isScrollControlled: true,
+            backgroundColor: Colors.transparent,
+            barrierColor: Colors.transparent, // Removed fade as requested
+            enterBottomSheetDuration: const Duration(milliseconds: 300),
+          );
+        }
+      },
+      child: Container(
+        margin: const EdgeInsets.only(right: 12, bottom: 4),
+        width: 105, // Reduced width for compact look
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.06),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+              spreadRadius: 0,
+            ),
+          ],
+          border: Border.all(color: Colors.grey.withOpacity(0.1), width: 0.5),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start, // Left aligned text
+          children: [
+            // Image Section
+            Expanded(
+              child: ClipRRect(
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(12)),
+                child: Image.network(
+                  imageUrl,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) => Container(
+                    color: Colors.grey[100],
+                    child: Center(
+                        child: Icon(Icons.image_not_supported,
+                            size: 20, color: Colors.grey[300])),
+                  ),
                 ),
               ),
             ),
-          ),
-          // Text Section
-          Padding(
-            padding: const EdgeInsets.fromLTRB(10, 8, 8, 10),
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.inter(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: _maroonColor,
-                height: 1.0,
+            // Text Section
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 8, 8, 10),
+              child: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.inter(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: _maroonColor,
+                  height: 1.0,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

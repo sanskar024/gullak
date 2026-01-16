@@ -19,7 +19,7 @@ class DefaultFirebaseOptions {
     if (kIsWeb) {
       throw UnsupportedError(
         'DefaultFirebaseOptions have not been configured for web - '
-            'you can reconfigure this by running the FlutterFire CLI again.',
+        'you can reconfigure this by running the FlutterFire CLI again.',
       );
     }
     // ignore: missing_enum_constant_in_switch
@@ -29,21 +29,21 @@ class DefaultFirebaseOptions {
       case TargetPlatform.iOS:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for ios - '
-              'you can reconfigure this by running the FlutterFire CLI again.',
+          'you can reconfigure this by running the FlutterFire CLI again.',
         );
       case TargetPlatform.macOS:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for macos - '
-              'you can reconfigure this by running the FlutterFire CLI again.',
+          'you can reconfigure this by running the FlutterFire CLI again.',
         );
       case TargetPlatform.fuchsia:
-      // TODO: Handle this case.
+        // TODO: Handle this case.
         throw UnimplementedError();
       case TargetPlatform.linux:
-      // TODO: Handle this case.
+        // TODO: Handle this case.
         throw UnimplementedError();
       case TargetPlatform.windows:
-      // TODO: Handle this case.
+        // TODO: Handle this case.
         throw UnimplementedError();
     }
 
@@ -53,10 +53,10 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyCfee-Mdo-rFHx1JWQXf7gQ164IScmLY0I',
-    appId: '1:805525655781:android:fdce843a2a4a9f0ddc840c',
-    messagingSenderId: '805525655781',
-    projectId: 'redefine-erp',
-    storageBucket: 'redefine-erp.appspot.com',
+    apiKey: 'AIzaSyCSa9rsVOX8tnj0qguc8QTh33S1ur_DkwE',
+    appId: '1:158530064456:android:856f6d2a07bf6971d8487d',
+    messagingSenderId: '158530064456',
+    projectId: 'hellostores-860e8',
+    storageBucket: 'hellostores-860e8.firebasestorage.app',
   );
 }

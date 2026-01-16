@@ -21,10 +21,12 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'controllers/payment_controller.dart';
 import 'package:cluckandegg/constants.dart';
+import 'package:get_storage/get_storage.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await GetStorage.init();
   await dotenv.load(fileName: ".env.dev");
 
   // Hide status & navigation bars (immersive mode)

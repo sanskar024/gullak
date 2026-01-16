@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../controllers/store_name_controller.dart';
 
 class JewellerySchemesScreen extends StatefulWidget {
   const JewellerySchemesScreen({super.key});
@@ -11,7 +12,8 @@ class JewellerySchemesScreen extends StatefulWidget {
 }
 
 class _JewellerySchemesScreenState extends State<JewellerySchemesScreen> {
-  // Tanishq Brand Colors
+  final storeNameController = Get.put(StoreNameController());
+  // Brand Colors
   final Color _maroonColor = const Color(0xFF832729);
   final Color _goldColor = const Color(0xFFD4AF37);
 
@@ -135,12 +137,12 @@ class _JewellerySchemesScreenState extends State<JewellerySchemesScreen> {
             const SizedBox(height: 16),
 
             // Active Plan Card
-            _buildPlanCard(
-                'Tanishq Golden Harvest',
+            Obx(() => _buildPlanCard(
+                '${storeNameController.storeName.value} Golden Harvest',
                 'Monthly Installment: \$2,000',
                 'Matures on: Dec 2025',
                 0.6,
-                '6/10 Months Paid'),
+                '6/10 Months Paid')),
             const SizedBox(height: 16),
             _buildPlanCard('Swarnanidhi Scheme', 'Monthly Installment: \$5,000',
                 'Matures on: Oct 2025', 0.8, '8/10 Months Paid'),

@@ -12,6 +12,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:cluckandegg/screens/products/product_details_screen/product_options_cart.dart';
 import 'package:cluckandegg/screens/products/product_details_screen/product_details.dart';
 import 'package:intl/intl.dart';
 

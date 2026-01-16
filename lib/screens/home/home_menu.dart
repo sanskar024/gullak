@@ -268,4 +268,20 @@ class AppScreenController extends GetxController {
         return homeScreen;
     }
   }
+
+  // Get current theme keyword for filtering
+  String get currentTheme {
+    switch (selectedCategoryText.value) {
+      case 'Jewellery and gold':
+        return 'jewellery';
+      case 'Fashion and apparel':
+        return 'fashion';
+      case 'Food and beverages (specialty/food gifts)':
+        return 'food';
+      case 'Electronics and tech accessories':
+        return 'electronics';
+      default:
+        return 'all';
+    }
+  }
 }

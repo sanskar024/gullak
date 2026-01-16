@@ -19,6 +19,10 @@ import '../../home/home_menu.dart';
 import '../../home/homepage.dart';
 
 class CategoryProductScreen extends StatefulWidget {
+  final String? categoryName;
+
+  const CategoryProductScreen({Key? key, this.categoryName}) : super(key: key);
+
   @override
   State<CategoryProductScreen> createState() => _CategoryProductScreenState();
 }
@@ -55,7 +59,7 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'All Categories',
+              widget.categoryName ?? 'All Categories',
               textAlign: TextAlign.left,
               style: GoogleFonts.inter(
                 color: Color.fromRGBO(25, 25, 25, 1),
@@ -101,7 +105,9 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,),
-              _buildmainthings(context, height, width),
+              // Hide category list if we are in a specific theme (like Jewellery)
+              if (appcontroller.currentTheme == 'all')
+                _buildmainthings(context, height, width),
               //   Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,),
               _buildProducts(context, height, width),
               //_buildFreeDelivery(context, height, width)
@@ -335,8 +341,12 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
           // ),),
           // SizedBox(height: height*0.015,),
           StreamBuilder<List<Map<String, dynamic>>>(
-            stream: homecontroller
-                .fetchProductsByCategory(appcontroller.selCategoryKey.value),
+            stream: appcontroller.currentTheme == 'all'
+                ? homecontroller
+                    .fetchProductsByCategory(appcontroller.selCategoryKey.value)
+                : homecontroller.fetchProductsByCategoryAndTheme(
+                    appcontroller.selCategoryKey.value,
+                    appcontroller.currentTheme),
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return Center(child: CircularProgressIndicator());
@@ -399,7 +409,32 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
                                   ),
                                   child: Stack(
                                     children: [
-                                      Center(child: Image.network(item['img'])),
+                                      Center(
+                                          child: (item['img'] != null &&
+                                                  item['img']
+                                                      .toString()
+                                                      .isNotEmpty)
+                                              ? Image.network(
+                                                  item['img'],
+                                                  fit: BoxFit.cover,
+                                                  cacheWidth:
+                                                      300, // Optimize memory usage
+                                                  errorBuilder: (context, error,
+                                                      stackTrace) {
+                                                    return Container(
+                                                        color: Colors.grey[200],
+                                                        child: Icon(
+                                                            Icons
+                                                                .image_not_supported,
+                                                            color:
+                                                                Colors.grey));
+                                                  },
+                                                )
+                                              : Container(
+                                                  color: Colors.grey[200],
+                                                  child: Icon(
+                                                      Icons.image_not_supported,
+                                                      color: Colors.grey))),
                                       item['discount_percent'] != null &&
                                               item['discount_percent'] >= 1
                                           ? Positioned(
@@ -433,13 +468,13 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
                                         child: Obx(
                                           () => Center(
                                             child: homecontroller
-                                                    .isInCart(item['sku'])
+                                                    .isInCart(item['sku'] ?? '')
                                                 ? QuantitySelector2(
                                                     index,
                                                     item,
-                                                    item['sku'],
+                                                    item['sku'] ?? '',
                                                     homecontroller.getQuantity(
-                                                        item['sku']))
+                                                        item['sku'] ?? ''))
                                                 : InkWell(
                                                     onTap: () {
                                                       productcontroller
@@ -449,10 +484,9 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
                                                           .getProductIdsFromCart();
                                                     },
                                                     child: Container(
+                                                      width: width * 0.15,
                                                       padding:
-                                                          EdgeInsets.symmetric(
-                                                              horizontal: 12,
-                                                              vertical: 4),
+                                                          EdgeInsets.all(4),
                                                       decoration: BoxDecoration(
                                                         color: Colors.white,
                                                         border: Border.all(
@@ -483,7 +517,9 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
                                 ),
                                 SizedBox(height: height * 0.01),
                                 Text(
-                                  '${item['title']['en'] ?? "No Name"}',
+                                  (item['title'] is Map)
+                                      ? '${item['title']['en'] ?? "No Name"}'
+                                      : '${item['title'] ?? "No Name"}',
                                   textAlign: TextAlign.left,
                                   style: GoogleFonts.inter(
                                     color: Color.fromRGBO(25, 25, 25, 1),

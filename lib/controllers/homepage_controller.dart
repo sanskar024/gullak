@@ -442,11 +442,39 @@ class HomePageController extends GetxController {
 
   Stream<List<Map<String, dynamic>>> fetchProductsByCategory(
       String categoryId) {
+    print('🔍 Fetching products for category_id: $categoryId');
     return FirebaseFirestore.instance
         .collection('T_products')
         .where('category_id', isEqualTo: categoryId)
         .snapshots()
-        .map((snapshot) => snapshot.docs.map((doc) => doc.data()).toList());
+        .map((snapshot) {
+      print(
+          '📦 Found ${snapshot.docs.length} products for category: $categoryId');
+      final products = snapshot.docs.map((doc) => doc.data()).toList();
+      if (products.isNotEmpty) {
+        print('✅ First product: ${products[0]['title']}');
+      }
+      return products;
+    });
+  }
+
+  // New method: Fetch products filtered by BOTH theme and category
+  Stream<List<Map<String, dynamic>>> fetchProductsByCategoryAndTheme(
+      String categoryId, String theme) {
+    print('🔍 Fetching products for category: $categoryId, theme: $theme');
+    return FirebaseFirestore.instance
+        .collection('T_products')
+        .where('category_id', isEqualTo: categoryId)
+        .where('theme', isEqualTo: theme)
+        .snapshots()
+        .map((snapshot) {
+      print('📦 Found ${snapshot.docs.length} products');
+      final products = snapshot.docs.map((doc) => doc.data()).toList();
+      if (products.isNotEmpty) {
+        print('✅ First product: ${products[0]['title']}');
+      }
+      return products;
+    });
   }
 
   Stream<List<Map<String, dynamic>>> getAllProductsStream() {
