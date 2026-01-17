@@ -63,11 +63,7 @@ class _ProfileEditPopupState extends State<ProfileEditPopup> {
   }
 
   _onSave(String name, String email, String phone) async {
-    if(
-      widget.name==name&&
-      widget.email==email&&
-      widget.phone==phone
-    ){
+    if (widget.name == name && widget.email == email && widget.phone == phone) {
       print("same");
       return;
     }
@@ -97,14 +93,12 @@ class _ProfileEditPopupState extends State<ProfileEditPopup> {
       content: SingleChildScrollView(
         child: Column(
           children: [
-
             CircleAvatar(
-                radius: 25,
-                backgroundColor: Colors.grey,
-                // ignoring profile pic as requested
-                child: SvgPicture.asset(widget.profile,
-                    height: 45, width: 45),
-              ),
+              radius: 25,
+              backgroundColor: Colors.grey,
+              // ignoring profile pic as requested
+              child: SvgPicture.asset(widget.profile, height: 45, width: 45),
+            ),
 
             const SizedBox(height: 20),
 
@@ -114,8 +108,8 @@ class _ProfileEditPopupState extends State<ProfileEditPopup> {
               decoration: InputDecoration(
                 labelText: "Name",
                 errorText: nameError,
-                border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12)),
+                border:
+                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
             ),
 
@@ -128,8 +122,8 @@ class _ProfileEditPopupState extends State<ProfileEditPopup> {
               decoration: InputDecoration(
                 labelText: "Email",
                 errorText: emailError,
-                border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12)),
+                border:
+                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
             ),
 
@@ -142,8 +136,8 @@ class _ProfileEditPopupState extends State<ProfileEditPopup> {
               decoration: InputDecoration(
                 labelText: "Phone Number",
                 errorText: phoneError,
-                border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12)),
+                border:
+                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
             ),
 
@@ -163,7 +157,6 @@ class _ProfileEditPopupState extends State<ProfileEditPopup> {
                   },
                   child: const Text("Reset"),
                 ),
-
                 ElevatedButton(
                   onPressed: () async {
                     await _onSave(
@@ -178,7 +171,7 @@ class _ProfileEditPopupState extends State<ProfileEditPopup> {
                     }
                   },
                   style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.green,
+                      backgroundColor: Theme.of(context).primaryColor,
                       foregroundColor: Colors.white),
                   child: const Text("Save"),
                 ),

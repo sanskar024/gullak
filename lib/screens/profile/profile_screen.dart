@@ -381,7 +381,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Row(
                 children: [
                   IconButton(
-                    icon: Icon(Icons.edit, color: Colors.green),
+                    icon:
+                        Icon(Icons.edit, color: Theme.of(context).primaryColor),
                     onPressed: () {
                       Get.to(() => AddAdressScreen(
                             addressModel: address,
@@ -404,13 +405,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
               margin: EdgeInsets.only(top: 4),
               padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: Colors.green.shade100,
+                color: Theme.of(context).primaryColor.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
                 "Default Address",
                 style: TextStyle(
-                  color: Colors.green,
+                  color: Theme.of(context).primaryColor,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                 ),
@@ -482,7 +483,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       arguments: {"redirect": "profile"});
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0B9061),
+                  backgroundColor: Theme.of(context).primaryColor,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -507,19 +508,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       arguments: {"redirect": "profile"});
                 },
                 style: OutlinedButton.styleFrom(
-                  side: const BorderSide(
-                      color: const Color(0xFF0B9061), width: 2),
+                  side: BorderSide(
+                      color: Theme.of(context).primaryColor, width: 2),
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                child: const Text(
+                child: Text(
                   "Login",
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.primaryGreen,
+                    color: Theme.of(context).primaryColor,
                   ),
                 ),
               ),
@@ -832,10 +833,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       leading: Container(
                         padding: EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: Color(0xFF832729).withOpacity(0.1),
+                          color:
+                              Theme.of(context).primaryColor.withOpacity(0.1),
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(Icons.store, color: Color(0xFF832729)),
+                        child: Icon(Icons.store,
+                            color: Theme.of(context).primaryColor),
                       ),
                       title: Text(
                         "Store Name",
@@ -896,13 +899,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     "Success",
                     "Store name updated to ${_nameController.text}",
                     snackPosition: SnackPosition.BOTTOM,
-                    backgroundColor: Colors.green,
+                    backgroundColor: Theme.of(context).primaryColor,
                     colorText: Colors.white,
                   );
                 }
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: Color(0xFF832729),
+                backgroundColor: Theme.of(context).primaryColor,
               ),
               child: Text("Save"),
             ),
@@ -923,20 +926,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
         },
         icon: Icon(
           Icons.logout,
-          color: AppColors.primaryGreen,
+          color: Theme.of(context).primaryColor,
           size: 25,
         ),
         label: Text(
           'Log out',
           style: GoogleFonts.inter(
-            color: AppColors.primaryGreen /* Primary */,
+            color: Theme.of(context).primaryColor /* Primary */,
             fontSize: 16,
             fontWeight: FontWeight.w500,
           ),
         ),
         style: OutlinedButton.styleFrom(
           minimumSize: Size(double.infinity, 50),
-          side: BorderSide(color: AppColors.primaryGreen),
+          side: BorderSide(color: Theme.of(context).primaryColor),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
           ),
@@ -969,7 +972,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
       child: Center(
         child: ListTile(
-          leading: SvgPicture.asset("assets/icons/$path.svg"),
+          leading: SvgPicture.asset(
+            "assets/icons/$path.svg",
+            colorFilter: (path == "wallet")
+                ? null
+                : ColorFilter.mode(
+                    Theme.of(context).primaryColor, BlendMode.srcIn),
+          ),
           title: Text(
             text,
             style: GoogleFonts.inter(
@@ -991,7 +1000,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   BottomNavigationBar _buildBottomNavBar() {
     return BottomNavigationBar(
       currentIndex: _currentIndex,
-      selectedItemColor: Colors.green,
+      selectedItemColor: Theme.of(context).primaryColor,
       unselectedItemColor: Colors.grey,
       type: BottomNavigationBarType.fixed,
       items: [
