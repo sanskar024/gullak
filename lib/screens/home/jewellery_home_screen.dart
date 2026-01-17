@@ -8,6 +8,8 @@ import '../products/product_details_screen/category_product.dart';
 import '../products/product_details_screen/category_product_modal.dart';
 import 'jewellery_schemes_screen.dart';
 import '../../controllers/store_name_controller.dart';
+import '../../controllers/homepage_controller.dart';
+import '../../models/category_model.dart';
 
 class JewelleryHomeScreen extends StatefulWidget {
   const JewelleryHomeScreen({super.key});
@@ -887,39 +889,35 @@ class _JewelleryHomeScreenState extends State<JewelleryHomeScreen> {
   }
 
   Widget _buildCategoryItem(String title, String imageUrl) {
-    // Map category titles to their IDs from the database
-    final Map<String, String> categoryMap = {
-      'Earrings': '4dfe6e10-5f9e-42f4-8946-24e121018628',
-      'Pendants': '', // Add ID when known
-      'Gold Coins': '', // Add ID when known
-      'Auspicious': '', // Add ID when known
-      'Mangalsutras': '', // Add ID when known
-    };
+    // Dynamic lookup from the controller's fetched categories
+    final homeController = Get.find<HomePageController>();
 
     return GestureDetector(
       onTap: () {
-        final categoryId = categoryMap[title];
-        if (categoryId != null && categoryId.isNotEmpty) {
-          appController.selCategoryKey.value = categoryId;
+        // Find the category object that matches the title
+        final category = homeController.categoryList.firstWhereOrNull(
+          (cat) => cat.title.toLowerCase() == title.toLowerCase(),
+        );
 
-          // Show as Modal Bottom Sheet below the header
-          // Calculate top offset: StatusBar + AppBar Height (60) + Bottom Widget Height (60)
-          double topOffset = MediaQuery.of(context).padding.top + 60 + 60;
+        final String categoryId = category?.category_id ?? '';
 
-          Get.bottomSheet(
-            Container(
-              margin: EdgeInsets.only(top: topOffset), // Dynamic positioning
-              child: CategoryProductModal(
-                categoryName: title,
-                categoryId: categoryId,
-              ),
-            ),
-            isScrollControlled: true,
-            backgroundColor: Colors.transparent,
-            barrierColor: Colors.transparent, // Removed fade as requested
-            enterBottomSheetDuration: const Duration(milliseconds: 300),
-          );
-        }
+        // Even if ID is empty for now, we show the splash and modal for consistency
+        appController.selCategoryKey.value = categoryId;
+
+        // Calculate top offset: StatusBar + AppBar Height (60) + Bottom Widget Height (60)
+        double topOffset = MediaQuery.of(context).padding.top + 60 + 60;
+
+        Get.bottomSheet(
+          CategoryProductModal(
+            categoryName: title,
+            categoryId: categoryId,
+            topOffset: topOffset,
+          ),
+          isScrollControlled: true,
+          backgroundColor: Colors.transparent,
+          barrierColor: Colors.transparent,
+          enterBottomSheetDuration: const Duration(milliseconds: 300),
+        );
       },
       child: Container(
         margin: const EdgeInsets.only(right: 12, bottom: 4),

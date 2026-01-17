@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cluckandegg/controllers/homepage_controller.dart';
 import 'package:cluckandegg/screens/products/product_details_screen/product_details.dart';
@@ -5,6 +6,7 @@ import 'package:cluckandegg/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../widgets/jewellery_splash_loader.dart';
 import '../../home/home_menu.dart';
 import '../../home/homepage.dart';
 import 'package:cluckandegg/controllers/product_details_cotroller.dart';
@@ -12,11 +14,13 @@ import 'package:cluckandegg/controllers/product_details_cotroller.dart';
 class CategoryProductModal extends StatefulWidget {
   final String categoryName;
   final String categoryId;
+  final double topOffset;
 
   const CategoryProductModal({
     Key? key,
     required this.categoryName,
     required this.categoryId,
+    required this.topOffset,
   }) : super(key: key);
 
   @override
@@ -31,12 +35,37 @@ class _CategoryProductModalState extends State<CategoryProductModal> {
   // Tanishq-style Maroon Color
   final Color _themeColor = const Color(0xFF7D2A2F);
 
+  bool _showSplash = true;
+
+  @override
+  void initState() {
+    super.initState();
+    // Show splash for 2-3 seconds as requested
+    Timer(const Duration(milliseconds: 2500), () {
+      if (mounted) {
+        setState(() {
+          _showSplash = false;
+        });
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
+    if (_showSplash) {
+      return Container(
+        height: height,
+        width: width,
+        color: Colors.white,
+        child: const JewellerySplashLoader(),
+      );
+    }
+
     return Container(
+      margin: EdgeInsets.only(top: widget.topOffset),
       decoration: const BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.only(
