@@ -243,16 +243,6 @@ class _JewelleryHomeScreenState extends State<JewelleryHomeScreen> {
                                     letterSpacing: 1.5,
                                   ),
                                 )),
-                            const SizedBox(height: 4),
-                            Text(
-                              'A TATA PRODUCT',
-                              style: GoogleFonts.inter(
-                                fontSize: 10,
-                                color: const Color(0xFFC78D63), // Goldish color
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 1.0,
-                              ),
-                            ),
                           ],
                         ),
 
@@ -457,19 +447,6 @@ class _JewelleryHomeScreenState extends State<JewelleryHomeScreen> {
                                 style: TextStyle(color: Colors.grey[400])),
                           ],
                         ),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    top: 16,
-                    left: 16,
-                    child: Text(
-                      'A TATA PRODUCT',
-                      style: GoogleFonts.inter(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                        letterSpacing: 0.8,
                       ),
                     ),
                   ),

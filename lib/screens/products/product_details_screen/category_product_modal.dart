@@ -37,6 +37,14 @@ class _CategoryProductModalState extends State<CategoryProductModal> {
 
   bool _showSplash = true;
 
+  // Filter and Sort state
+  String _selectedSort =
+      'Default'; // Default, Price: Low to High, Price: High to Low, Name: A-Z
+  String?
+      _selectedPriceRange; // null, '<25000', '25000-50000', '50000-100000', '>100000'
+
+  List<Map<String, dynamic>> _filteredProducts = [];
+
   @override
   void initState() {
     super.initState();
@@ -48,6 +56,64 @@ class _CategoryProductModalState extends State<CategoryProductModal> {
         });
       }
     });
+  }
+
+  // Apply filters and sorting to products
+  List<Map<String, dynamic>> _applyFiltersAndSort(
+      List<Map<String, dynamic>> products) {
+    List<Map<String, dynamic>> filtered = List.from(products);
+
+    // Apply price range filter
+    if (_selectedPriceRange != null) {
+      filtered = filtered.where((product) {
+        final price = double.tryParse(product['price'].toString()) ?? 0;
+
+        switch (_selectedPriceRange) {
+          case '<25000':
+            return price < 25000;
+          case '25000-50000':
+            return price >= 25000 && price < 50000;
+          case '50000-100000':
+            return price >= 50000 && price < 100000;
+          case '>100000':
+            return price >= 100000;
+          default:
+            return true;
+        }
+      }).toList();
+    }
+
+    // Apply sorting
+    switch (_selectedSort) {
+      case 'Price: Low to High':
+        filtered.sort((a, b) {
+          final priceA = double.tryParse(a['price'].toString()) ?? 0;
+          final priceB = double.tryParse(b['price'].toString()) ?? 0;
+          return priceA.compareTo(priceB);
+        });
+        break;
+      case 'Price: High to Low':
+        filtered.sort((a, b) {
+          final priceA = double.tryParse(a['price'].toString()) ?? 0;
+          final priceB = double.tryParse(b['price'].toString()) ?? 0;
+          return priceB.compareTo(priceA);
+        });
+        break;
+      case 'Name: A-Z':
+        filtered.sort((a, b) {
+          final nameA =
+              (a['title'] is Map ? a['title']['en'] : a['title']) ?? '';
+          final nameB =
+              (b['title'] is Map ? b['title']['en'] : b['title']) ?? '';
+          return nameA
+              .toString()
+              .toLowerCase()
+              .compareTo(nameB.toString().toLowerCase());
+        });
+        break;
+    }
+
+    return filtered;
   }
 
   @override
@@ -170,13 +236,23 @@ class _CategoryProductModalState extends State<CategoryProductModal> {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         children: [
-          _filterChip(Icons.filter_list, null),
+          GestureDetector(
+            onTap: _showFilterBottomSheet,
+            child: _filterChip(Icons.filter_list, null),
+          ),
           const SizedBox(width: 8),
-          _filterChip(Icons.swap_vert, null),
+          GestureDetector(
+            onTap: _showSortBottomSheet,
+            child: _filterChip(Icons.swap_vert, null),
+          ),
           const SizedBox(width: 8),
-          _textFilterChip("< ₹25,000"),
+          _textFilterChip("< ₹25,000", '<25000'),
           const SizedBox(width: 8),
-          _textFilterChip("₹25,000 - ₹50,000"),
+          _textFilterChip("₹25,000 - ₹50,000", '25000-50000'),
+          const SizedBox(width: 8),
+          _textFilterChip("₹50,000 - ₹1,00,000", '50000-100000'),
+          const SizedBox(width: 8),
+          _textFilterChip("> ₹1,00,000", '>100000'),
         ],
       ),
     );
@@ -195,21 +271,32 @@ class _CategoryProductModalState extends State<CategoryProductModal> {
     );
   }
 
-  Widget _textFilterChip(String label) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.grey.shade300),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-            color: Colors.grey.shade800,
+  Widget _textFilterChip(String label, String value) {
+    final isSelected = _selectedPriceRange == value;
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          _selectedPriceRange = isSelected ? null : value;
+        });
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: isSelected ? _themeColor : Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isSelected ? _themeColor : Colors.grey.shade300,
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: isSelected ? Colors.white : Colors.grey.shade800,
             fontSize: 13,
-            fontWeight: FontWeight.w500),
+            fontWeight: FontWeight.w500,
+          ),
+        ),
       ),
     );
   }
@@ -220,53 +307,12 @@ class _CategoryProductModalState extends State<CategoryProductModal> {
       height: 180,
       width: double.infinity,
       decoration: BoxDecoration(
-          color: const Color(0xFFC89C65), // Gold-ish bg
-          borderRadius: BorderRadius.circular(8),
-          image: DecorationImage(
-            image: NetworkImage(
-                "https://dummyimage.com/600x400/7d2a2f/fff"), // Replace with asset
-            fit: BoxFit.cover,
-          )),
-      child: Stack(
-        children: [
-          Container(
-            decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                gradient: LinearGradient(
-                    colors: [Colors.black.withOpacity(0.6), Colors.transparent],
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight)),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(20.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  "This season's best-selling\nfestive Earrings",
-                  style: GoogleFonts.merriweather(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w300,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  color: const Color(0xFFE2C49A),
-                  child: Text("SHOP NOW",
-                      style: TextStyle(
-                          color: Colors.black,
-                          fontSize: 10,
-                          letterSpacing: 1.5,
-                          fontWeight: FontWeight.bold)),
-                )
-              ],
-            ),
-          )
-        ],
+        color: const Color(0xFFC89C65), // Gold-ish bg
+        borderRadius: BorderRadius.circular(8),
+        image: const DecorationImage(
+          image: AssetImage("assets/EarringsCategoryBanner.png"),
+          fit: BoxFit.cover,
+        ),
       ),
     );
   }
@@ -284,27 +330,91 @@ class _CategoryProductModalState extends State<CategoryProductModal> {
                   child: CircularProgressIndicator()));
         }
 
-        final products = snapshot.data ?? [];
+        final allProducts = snapshot.data ?? [];
+        final products = _applyFiltersAndSort(allProducts);
 
         if (products.isEmpty) {
-          return const Center(child: Text("No products found"));
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(40.0),
+              child: Column(
+                children: [
+                  Icon(Icons.search_off, size: 64, color: Colors.grey.shade400),
+                  const SizedBox(height: 16),
+                  Text(
+                    "No products found",
+                    style: GoogleFonts.inter(
+                      fontSize: 16,
+                      color: Colors.grey.shade600,
+                    ),
+                  ),
+                  if (_selectedPriceRange != null)
+                    TextButton(
+                      onPressed: () {
+                        setState(() {
+                          _selectedPriceRange = null;
+                        });
+                      },
+                      child: const Text("Clear filters"),
+                    ),
+                ],
+              ),
+            ),
+          );
         }
 
-        return GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            childAspectRatio: 0.52, // Adjusted for decoupled layout
-            crossAxisSpacing: 16,
-            mainAxisSpacing: 16,
-          ),
-          itemCount: products.length,
-          itemBuilder: (context, index) {
-            final product = products[index];
-            return _buildProductCard(product, context, height);
-          },
+        return Column(
+          children: [
+            // Results count
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    "${products.length} ${products.length == 1 ? 'Product' : 'Products'}",
+                    style: GoogleFonts.inter(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: _themeColor,
+                    ),
+                  ),
+                  if (_selectedPriceRange != null || _selectedSort != 'Default')
+                    TextButton.icon(
+                      onPressed: () {
+                        setState(() {
+                          _selectedPriceRange = null;
+                          _selectedSort = 'Default';
+                        });
+                      },
+                      icon: const Icon(Icons.clear, size: 16),
+                      label: const Text("Clear all"),
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(0, 0),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                childAspectRatio: 0.52,
+                crossAxisSpacing: 16,
+                mainAxisSpacing: 16,
+              ),
+              itemCount: products.length,
+              itemBuilder: (context, index) {
+                final product = products[index];
+                return _buildProductCard(product, context, height);
+              },
+            ),
+          ],
         );
       },
     );
@@ -479,7 +589,7 @@ class _CategoryProductModalState extends State<CategoryProductModal> {
         children: [
           Expanded(
             child: TextButton.icon(
-              onPressed: () {},
+              onPressed: _showFilterBottomSheet,
               icon: Icon(Icons.filter_list, color: _themeColor),
               label: Text("Filter", style: TextStyle(color: Colors.black87)),
             ),
@@ -487,13 +597,191 @@ class _CategoryProductModalState extends State<CategoryProductModal> {
           VerticalDivider(width: 1),
           Expanded(
             child: TextButton.icon(
-              onPressed: () {},
+              onPressed: _showSortBottomSheet,
               icon: Icon(Icons.swap_vert, color: _themeColor),
               label: Text("Sort By", style: TextStyle(color: Colors.black87)),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  void _showFilterBottomSheet() {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            return Container(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Filter by Price',
+                        style: GoogleFonts.playfairDisplay(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: _themeColor,
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => Navigator.pop(context),
+                        icon: const Icon(Icons.close),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  _buildFilterOption(
+                    'Under ₹25,000',
+                    '<25000',
+                    setModalState,
+                  ),
+                  _buildFilterOption(
+                    '₹25,000 - ₹50,000',
+                    '25000-50000',
+                    setModalState,
+                  ),
+                  _buildFilterOption(
+                    '₹50,000 - ₹1,00,000',
+                    '50000-100000',
+                    setModalState,
+                  ),
+                  _buildFilterOption(
+                    'Above ₹1,00,000',
+                    '>100000',
+                    setModalState,
+                  ),
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () {
+                            setState(() {
+                              _selectedPriceRange = null;
+                            });
+                            setModalState(() {});
+                          },
+                          child: const Text('Clear'),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () => Navigator.pop(context),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _themeColor,
+                          ),
+                          child: const Text('Apply'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildFilterOption(
+      String label, String value, StateSetter setModalState) {
+    final isSelected = _selectedPriceRange == value;
+    return RadioListTile<String>(
+      title: Text(label),
+      value: value,
+      groupValue: _selectedPriceRange,
+      activeColor: _themeColor,
+      onChanged: (val) {
+        setState(() {
+          _selectedPriceRange = val;
+        });
+        setModalState(() {});
+      },
+    );
+  }
+
+  void _showSortBottomSheet() {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            return Container(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Sort By',
+                        style: GoogleFonts.playfairDisplay(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: _themeColor,
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => Navigator.pop(context),
+                        icon: const Icon(Icons.close),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  _buildSortOption('Default', setModalState),
+                  _buildSortOption('Price: Low to High', setModalState),
+                  _buildSortOption('Price: High to Low', setModalState),
+                  _buildSortOption('Name: A-Z', setModalState),
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () => Navigator.pop(context),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: _themeColor,
+                      ),
+                      child: const Text('Apply'),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildSortOption(String label, StateSetter setModalState) {
+    final isSelected = _selectedSort == label;
+    return RadioListTile<String>(
+      title: Text(label),
+      value: label,
+      groupValue: _selectedSort,
+      activeColor: _themeColor,
+      onChanged: (val) {
+        setState(() {
+          _selectedSort = val ?? 'Default';
+        });
+        setModalState(() {});
+      },
     );
   }
 }

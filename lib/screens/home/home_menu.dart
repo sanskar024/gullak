@@ -22,6 +22,7 @@ import 'package:cluckandegg/screens/profile/profile_screen2.dart';
 import 'package:cluckandegg/utils/app_colors.dart';
 import '../../controllers/product_details_cotroller.dart';
 import '../products/product_details_screen/category_product.dart';
+import 'package:cluckandegg/screens/jewellery/schemes/jewellery_schemes_dashboard.dart';
 
 var cartsize = 0.obs;
 var guestcartsize = 0.obs;
@@ -259,6 +260,9 @@ class AppScreenController extends GetxController {
       case 1:
         return ordersScreen;
       case 2:
+        if (selectedCategoryText.value == 'Jewellery and gold') {
+          return const JewellerySchemesDashboard();
+        }
         return subscriptionsScreen;
       case 3:
         return profileScreen;

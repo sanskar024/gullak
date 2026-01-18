@@ -11,7 +11,7 @@ class ExpandableItemCard extends StatefulWidget {
 
 class _ExpandableItemCardState extends State<ExpandableItemCard> {
   bool isExpanded = false;
-  final cartController=Get.find<CartController>();
+  final cartController = Get.find<CartController>();
 
   @override
   Widget build(BuildContext context) {
@@ -35,18 +35,16 @@ class _ExpandableItemCardState extends State<ExpandableItemCard> {
                     Positioned(
                       left: 0,
                       child: CircleAvatar(
-                        radius: size / 2,
-                        backgroundImage:
-                        NetworkImage(cartController.cartItems[0]['image'] )
-                      ),
+                          radius: size / 2,
+                          backgroundImage: NetworkImage(
+                              cartController.cartItems[0]['image'])),
                     ),
                     Positioned(
                       left: size * 0.3,
                       child: CircleAvatar(
-                        radius: size / 2,
-                        backgroundImage:
-                        NetworkImage(cartController.cartItems[0]['image'])
-                      ),
+                          radius: size / 2,
+                          backgroundImage: NetworkImage(
+                              cartController.cartItems[0]['image'])),
                     ),
                     Positioned(
                       left: size * 0.6,
@@ -57,7 +55,7 @@ class _ExpandableItemCardState extends State<ExpandableItemCard> {
                           shape: BoxShape.circle,
                           color: Colors.grey[200],
                           border: Border.all(
-                            color: Color.fromRGBO(11, 144, 97, 1),
+                            color: Theme.of(context).primaryColor,
                             width: 2,
                           ),
                         ),
@@ -65,7 +63,7 @@ class _ExpandableItemCardState extends State<ExpandableItemCard> {
                           child: Text(
                             '+${cartController.cartItems.length}',
                             style: TextStyle(
-                              color: Color.fromRGBO(11, 144, 97, 1),
+                              color: Theme.of(context).primaryColor,
                               fontWeight: FontWeight.bold,
                               fontSize: size * 0.3,
                             ),
@@ -84,9 +82,8 @@ class _ExpandableItemCardState extends State<ExpandableItemCard> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                '${cartController.cartItems.length} ${cartController.cartItems.length == 1 ? "item" : "items"} in list'
-,
-                style: TextStyle(
+                      '${cartController.cartItems.length} ${cartController.cartItems.length == 1 ? "item" : "items"} in list',
+                      style: TextStyle(
                         color: Color.fromRGBO(102, 102, 102, 1),
                         fontFamily: 'Inter',
                         fontSize: height * 0.016,
@@ -95,17 +92,18 @@ class _ExpandableItemCardState extends State<ExpandableItemCard> {
                       ),
                     ),
                     SizedBox(height: height * 0.005),
-                    (cartController.cartitemslength.value>=2)?
-                    Text(
-                      'Multiple Delivery Expected',
-                      style: TextStyle(
-                        color: Color.fromRGBO(13, 118, 0, 1),
-                        fontFamily: 'Inter',
-                        fontSize: height * 0.015,
-                        fontWeight: FontWeight.normal,
-                        height: 1,
-                      ),
-                    ):SizedBox.shrink(),
+                    (cartController.cartitemslength.value >= 2)
+                        ? Text(
+                            'Multiple Delivery Expected',
+                            style: TextStyle(
+                              color: Theme.of(context).primaryColor,
+                              fontFamily: 'Inter',
+                              fontSize: height * 0.015,
+                              fontWeight: FontWeight.normal,
+                              height: 1,
+                            ),
+                          )
+                        : SizedBox.shrink(),
                     SizedBox(height: height * 0.005),
                     Text(
                       '₹ ${cartController.finaltotalPrice}',
@@ -132,9 +130,7 @@ class _ExpandableItemCardState extends State<ExpandableItemCard> {
                     });
                   },
                   child: Icon(
-                    isExpanded
-                        ? Icons.keyboard_arrow_up
-                        : Icons.chevron_right,
+                    isExpanded ? Icons.keyboard_arrow_up : Icons.chevron_right,
                     size: height * 0.035,
                     color: Colors.black38,
                   ),
@@ -146,51 +142,57 @@ class _ExpandableItemCardState extends State<ExpandableItemCard> {
           // The expandable list
           if (isExpanded)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16),
+              padding:
+                  const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16),
               child: SizedBox(
-              //  height: height * 0.2, // or any height depending on how many items to show
+                //  height: height * 0.2, // or any height depending on how many items to show
                 child: ListView.builder(
                   shrinkWrap: true,
                   physics: ScrollPhysics(),
                   itemCount: cartController.cartItems.length,
-                  itemBuilder: (context, index) { 
-                    var item=cartController.cartItems[index];
+                  itemBuilder: (context, index) {
+                    var item = cartController.cartItems[index];
                     print(item);
                     return Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          CircleAvatar(
-                            radius: size / 2,
-                           backgroundImage:
-                            NetworkImage(item['image'])
-                          ),
-                          SizedBox(width: 12,),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(item['title']??" ", textAlign: TextAlign.left, style: TextStyle(
-                                  color: Color.fromRGBO(25, 25, 25, 1),
-                                  fontFamily: 'Inter',
-                                  fontSize: 11,
-                                  letterSpacing: 0 /*percentages not used in flutter. defaulting to zero*/,
-                                  fontWeight: FontWeight.normal,
-                                  height: 1
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                              ),
-                              SizedBox(height: 6,),
-                              Row(
-                                children: [
-                                  Text(
-                                    "₹${item['price'] * item['count']?? '189'}",
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.bold,
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            CircleAvatar(
+                                radius: size / 2,
+                                backgroundImage: NetworkImage(item['image'])),
+                            SizedBox(
+                              width: 12,
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  item['title'] ?? " ",
+                                  textAlign: TextAlign.left,
+                                  style: TextStyle(
+                                      color: Color.fromRGBO(25, 25, 25, 1),
+                                      fontFamily: 'Inter',
+                                      fontSize: 11,
+                                      letterSpacing:
+                                          0 /*percentages not used in flutter. defaulting to zero*/,
+                                      fontWeight: FontWeight.normal,
+                                      height: 1),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                SizedBox(
+                                  height: 6,
+                                ),
+                                Row(
+                                  children: [
+                                    Text(
+                                      "₹${item['price'] * item['count'] ?? '189'}",
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
-                                  ),
-                               /*   SizedBox(width:  10),
+                                    /*   SizedBox(width:  10),
                                   Text(
                                     "₹${item['old_price'] ?? '199'}",
                                     style: TextStyle(
@@ -199,19 +201,16 @@ class _ExpandableItemCardState extends State<ExpandableItemCard> {
                                       decoration: TextDecoration.lineThrough,
                                     ),
                                   ),*/
-                                ],
-                              ),
-
-                            ],
-                          )
-                        ],
-                      )
-                    );
+                                  ],
+                                ),
+                              ],
+                            )
+                          ],
+                        ));
                   },
                 ),
               ),
             )
-
         ],
       ),
     );

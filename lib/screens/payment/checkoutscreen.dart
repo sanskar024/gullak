@@ -76,12 +76,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         title: Text(
           'Check out',
           textAlign: TextAlign.left,
-          style: GoogleFonts.inter(
+          style: GoogleFonts.playfairDisplay(
               color: Color.fromRGBO(25, 25, 25, 1),
-              fontSize: 19,
+              fontSize: 24,
               letterSpacing:
                   0 /*percentages not used in flutter. defaulting to zero*/,
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.bold,
               height: 1),
         ),
         centerTitle: false,
@@ -206,7 +206,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           paymentController.paymentType = selectedOption;
                         });
                       },
-                      activeColor: AppColors.primaryGreen,
+                      activeColor: Theme.of(context).primaryColor,
                       title: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -310,7 +310,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                 child: Text(
                                   'Add Money',
                                   style: GoogleFonts.nunitoSans(
-                                    color: const Color(0xFF00BF62),
+                                    color: Theme.of(context).primaryColor,
                                     fontSize: width * 0.032,
                                     fontWeight: FontWeight.w600,
                                     decoration: TextDecoration.underline,
@@ -336,7 +336,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           paymentController.paymentType = selectedOption;
                         });
                       },
-                      activeColor: AppColors.primaryGreen,
+                      activeColor: Theme.of(context).primaryColor,
                       title: Text(
                         'Pay Online',
                         style: GoogleFonts.inter(
@@ -361,7 +361,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             paymentController.paymentType = selectedOption;
                           });
                         },
-                        activeColor: AppColors.primaryGreen,
+                        activeColor: Theme.of(context).primaryColor,
                         title: Text(
                           'Cash On Delivery',
                           style: GoogleFonts.inter(
@@ -438,7 +438,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           padding: EdgeInsets.symmetric(
                               vertical: 12, horizontal: 20),
                           decoration: BoxDecoration(
-                            color: AppColors.primaryGreen,
+                            color: Theme.of(context).primaryColor,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Center(
@@ -1031,7 +1031,7 @@ class _ProceedToBuySection2State extends State<ProceedToBuySection2> {
                           vertical: 12,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.primaryGreen,
+                          color: Theme.of(context).primaryColor,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
@@ -1484,7 +1484,7 @@ void showBottomPopup(BuildContext context, var height, var width) {
                         'Add address',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                            color: Color.fromRGBO(11, 144, 97, 1),
+                            color: Theme.of(context).primaryColor,
                             fontFamily: 'Inter',
                             fontSize: 14,
                             letterSpacing:

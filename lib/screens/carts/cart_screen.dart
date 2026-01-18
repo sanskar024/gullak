@@ -47,7 +47,7 @@ class _CartScreenState extends State<CartScreen> {
     final screenHeight = MediaQuery.of(context).size.height;
 
     return PopScope(
-      canPop: false, // blocks the back button
+      canPop: true, // blocks the back button
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop) {
           appcontroller.selectedMenu.value = 0;
@@ -1434,7 +1434,7 @@ class ProceedToBuySection extends StatelessWidget {
                         vertical: 12,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.primaryGreen,
+                        color: Theme.of(context).primaryColor,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
