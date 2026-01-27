@@ -1,4 +1,4 @@
-package com.femicozy
+package com.hellstores.customer.demo
 
 import io.flutter.embedding.android.FlutterActivity
 

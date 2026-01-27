@@ -5,6 +5,7 @@ import 'package:cluckandegg/screens/home/jewellery_home_screen.dart';
 import 'package:cluckandegg/screens/home/jewellery2_home_screen.dart';
 import 'package:cluckandegg/screens/orders/my_orders_screen.dart';
 import 'package:cluckandegg/screens/subscription/mysubscriptions.dart';
+import 'package:cluckandegg/services/notification_services.dart';
 import 'package:cluckandegg/widgets/subscription_calender.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -30,10 +31,22 @@ import 'package:cluckandegg/screens/gold_sip/gold_schemes_screen.dart';
 var cartsize = 0.obs;
 var guestcartsize = 0.obs;
 
-class HomeMenu extends StatelessWidget {
+class HomeMenu extends StatefulWidget {
   const HomeMenu({super.key});
 
   @override
+  State<HomeMenu> createState() => _HomeMenuState();
+}
+
+class _HomeMenuState extends State<HomeMenu> {
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await NotificationService.initializeNotification();
+    });
+  }
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;

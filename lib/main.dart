@@ -38,7 +38,7 @@ Future<void> main() async {
   // ));
   //await NotificationService.initialize();
   await Firebase.initializeApp();
-  await NotificationService.initializeNotification();
+  // await NotificationService.initializeNotification();
   await Supabase.initialize(
       url: 'https://fteuqpjrypixwlmwkixb.supabase.co',
       anonKey:
