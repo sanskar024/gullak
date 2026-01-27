@@ -2,6 +2,7 @@ import 'package:cluckandegg/kalki/home_screen.dart';
 import 'package:cluckandegg/screens/carts/cart_screen.dart';
 import 'package:cluckandegg/screens/home/new_home_screen.dart';
 import 'package:cluckandegg/screens/home/jewellery_home_screen.dart';
+import 'package:cluckandegg/screens/home/jewellery2_home_screen.dart';
 import 'package:cluckandegg/screens/orders/my_orders_screen.dart';
 import 'package:cluckandegg/screens/subscription/mysubscriptions.dart';
 import 'package:cluckandegg/widgets/subscription_calender.dart';
@@ -17,12 +18,14 @@ import 'package:cluckandegg/screens/products/product_details_screen/category_scr
 import 'package:cluckandegg/screens/products/product_details_screen/product_details.dart';
 import 'package:cluckandegg/screens/products/product_details_screen/product_details_screen.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:ionicons/ionicons.dart';
 import 'package:cluckandegg/screens/profile/profile_screen.dart';
 import 'package:cluckandegg/screens/profile/profile_screen2.dart';
 import 'package:cluckandegg/utils/app_colors.dart';
 import '../../controllers/product_details_cotroller.dart';
-import '../products/product_details_screen/category_product.dart';
+import 'package:cluckandegg/screens/products/product_details_screen/category_product.dart';
 import 'package:cluckandegg/screens/jewellery/schemes/jewellery_schemes_dashboard.dart';
+import 'package:cluckandegg/screens/gold_sip/gold_schemes_screen.dart';
 
 var cartsize = 0.obs;
 var guestcartsize = 0.obs;
@@ -43,100 +46,265 @@ class HomeMenu extends StatelessWidget {
       bottomNavigationBar: Obx(
         () => controller.selectedMenu.value == 5
             ? const SizedBox.shrink()
-            : Container(
-                decoration: BoxDecoration(
-                  color:
-                      //THelperFunctions.isDarkMode(context)
-                      // ? TColors.black
-                      //    :
-                      Colors.white,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
-                      spreadRadius: 2,
-                      blurRadius: 8,
-                      offset: const Offset(0, -2), // Shadow at the top
-                    ),
-                  ],
-                ),
-                child: NavigationBarTheme(
-                  data: NavigationBarThemeData(
-                    labelTextStyle: WidgetStateProperty.resolveWith<TextStyle>(
-                      (states) {
-                        final isSelected =
-                            states.contains(WidgetState.selected);
-                        return TextStyle(
-                            fontWeight: isSelected
-                                ? FontWeight.w600
-                                : FontWeight.normal,
-                            //color: isSelected ? Colors.green : Colors.grey,
-                            fontFamily: 'regular',
-                            fontSize: 10);
-                      },
-                    ),
-                  ),
-                  child: NavigationBar(
-                    height: height * 0.08,
-                    selectedIndex: controller.selectedMenu.value,
-                    backgroundColor: Colors.transparent,
-                    elevation: 0,
-                    indicatorColor: Colors.transparent,
-                    onDestinationSelected: (index) {
-                      if (index == 0) {
-                        homecontroller.searchText.value = '';
-                        FocusManager.instance.primaryFocus?.unfocus();
-                      }
-
-                      controller.selectedMenu.value = index;
-                    },
-                    destinations: [
-                      buildCustomDestination(
-                        context,
-                        'assets/icons/bottombar/home.svg',
-                        'assets/icons/bottombar/home_selected.svg',
-                        'Home',
-                        0,
-                        controller,
-                      ),
-                      buildCustomDestination(
-                        context,
-                        'assets/icons/bottombar/myorders.svg',
-                        'assets/icons/bottombar/myorders_selected.svg',
-                        'My Orders',
-                        1,
-                        controller,
-                      ),
-                      buildCustomDestination(
-                        context,
-                        'assets/icons/bottombar/subscription.svg',
-                        'assets/icons/bottombar/subscription_selected.svg',
-                        'Subscription',
-                        2,
-                        controller,
-                      ),
-                      buildCustomDestination(
-                        context,
-                        'assets/icons/bottombar/category.svg',
-                        'assets/icons/bottombar/category_selected.svg',
-                        'Profile',
-                        3,
-                        controller,
-                      ),
-                      buildCustomDestination(
-                        context,
-                        'assets/icons/bottombar/cart.svg',
-                        'assets/icons/bottombar/cart_selected.svg',
-                        'Cart',
-                        4,
-                        controller,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+            : _buildModernBottomNav(context, controller, cartcontroller),
       ),
       body: Obx(() => controller.currentScreen),
     );
+  }
+
+  // Modern Bottom Navigation Bar for Gold and Jewellery 2
+  Widget _buildModernBottomNav(
+    BuildContext context,
+    AppScreenController controller,
+    CartController cartController,
+  ) {
+    final height = MediaQuery.of(context).size.height;
+    final user = FirebaseAuth.instance.currentUser;
+    final primaryColor = Theme.of(context).primaryColor;
+
+    // Use modern design only for Gold and Jewellery 2
+    if (controller.selectedCategoryText.value == 'Gold and Jewellery 2') {
+      return Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.04),
+              blurRadius: 8,
+              offset: const Offset(0, -2),
+            ),
+          ],
+        ),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _buildModernNavItem(
+                  icon: Ionicons.home_outline,
+                  activeIcon: Ionicons.home,
+                  label: 'Home',
+                  index: 0,
+                  controller: controller,
+                  primaryColor: primaryColor,
+                ),
+                _buildModernNavItem(
+                  icon: Ionicons.receipt_outline,
+                  activeIcon: Ionicons.receipt,
+                  label: 'Orders',
+                  index: 1,
+                  controller: controller,
+                  primaryColor: primaryColor,
+                ),
+                _buildModernNavItem(
+                  icon: Ionicons.diamond_outline,
+                  activeIcon: Ionicons.diamond,
+                  label: 'Schemes',
+                  index: 2,
+                  controller: controller,
+                  primaryColor: primaryColor,
+                ),
+                _buildModernNavItem(
+                  icon: Ionicons.person_outline,
+                  activeIcon: Ionicons.person,
+                  label: 'Profile',
+                  index: 3,
+                  controller: controller,
+                  primaryColor: primaryColor,
+                ),
+                _buildModernNavItem(
+                  icon: Ionicons.bag_handle_outline,
+                  activeIcon: Ionicons.bag_handle,
+                  label: 'Cart',
+                  index: 4,
+                  controller: controller,
+                  primaryColor: primaryColor,
+                  badgeCount: user == null
+                      ? guestcartsize.value
+                      : cartController.cartItems.length,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    // Fallback to old design for other stores
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            spreadRadius: 2,
+            blurRadius: 8,
+            offset: const Offset(0, -2),
+          ),
+        ],
+      ),
+      child: NavigationBarTheme(
+        data: NavigationBarThemeData(
+          labelTextStyle: WidgetStateProperty.resolveWith<TextStyle>(
+            (states) {
+              final isSelected = states.contains(WidgetState.selected);
+              return TextStyle(
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                fontFamily: 'regular',
+                fontSize: 10,
+              );
+            },
+          ),
+        ),
+        child: NavigationBar(
+          height: height * 0.08,
+          selectedIndex: controller.selectedMenu.value,
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          indicatorColor: Colors.transparent,
+          onDestinationSelected: (index) {
+            if (index == 0) {
+              Get.find<HomePageController>().searchText.value = '';
+              FocusManager.instance.primaryFocus?.unfocus();
+            }
+            controller.selectedMenu.value = index;
+          },
+          destinations: [
+            buildCustomDestination(
+              context,
+              'assets/icons/bottombar/home.svg',
+              'assets/icons/bottombar/home_selected.svg',
+              'Home',
+              0,
+              controller,
+            ),
+            buildCustomDestination(
+              context,
+              'assets/icons/bottombar/myorders.svg',
+              'assets/icons/bottombar/myorders_selected.svg',
+              'My Orders',
+              1,
+              controller,
+            ),
+            buildCustomDestination(
+              context,
+              'assets/icons/bottombar/subscription.svg',
+              'assets/icons/bottombar/subscription_selected.svg',
+              'Subscription',
+              2,
+              controller,
+            ),
+            buildCustomDestination(
+              context,
+              'assets/icons/bottombar/category.svg',
+              'assets/icons/bottombar/category_selected.svg',
+              'Profile',
+              3,
+              controller,
+            ),
+            buildCustomDestination(
+              context,
+              'assets/icons/bottombar/cart.svg',
+              'assets/icons/bottombar/cart_selected.svg',
+              'Cart',
+              4,
+              controller,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Modern Navigation Item
+  Widget _buildModernNavItem({
+    required IconData icon,
+    required IconData activeIcon,
+    required String label,
+    required int index,
+    required AppScreenController controller,
+    required Color primaryColor,
+    int badgeCount = 0,
+  }) {
+    return Obx(() {
+      final isSelected = controller.selectedMenu.value == index;
+      final color = isSelected ? const Color(0xFF1A1A1A) : Colors.grey[400]!;
+
+      return GestureDetector(
+        onTap: () {
+          if (index == 0) {
+            Get.find<HomePageController>().searchText.value = '';
+            FocusManager.instance.primaryFocus?.unfocus();
+          }
+          controller.selectedMenu.value = index;
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: EdgeInsets.symmetric(
+            horizontal: isSelected ? 16 : 12,
+            vertical: 8,
+          ),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? const Color(0xFF1A1A1A).withOpacity(0.05)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Icon(
+                    isSelected ? activeIcon : icon,
+                    color: color,
+                    size: 24,
+                  ),
+                  if (badgeCount > 0)
+                    Positioned(
+                      right: -6,
+                      top: -6,
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: const BoxDecoration(
+                          color: Color(0xFF1A1A1A),
+                          shape: BoxShape.circle,
+                        ),
+                        constraints: const BoxConstraints(
+                          minWidth: 16,
+                          minHeight: 16,
+                        ),
+                        child: Text(
+                          badgeCount > 9 ? '9+' : badgeCount.toString(),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 9,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              AnimatedDefaultTextStyle(
+                duration: const Duration(milliseconds: 200),
+                style: TextStyle(
+                  fontSize: isSelected ? 11 : 10,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                  color: color,
+                  fontFamily: 'Inter',
+                ),
+                child: Text(label),
+              ),
+            ],
+          ),
+        ),
+      );
+    });
   }
 
   NavigationDestination buildCustomDestination(
@@ -247,6 +415,9 @@ class AppScreenController extends GetxController {
       case 'Jewellery and gold':
         return JewelleryHomeScreen();
 
+      case 'Gold and Jewellery 2':
+        return Jewellery2HomeScreen();
+
       default:
         return HomePage();
     }
@@ -262,6 +433,8 @@ class AppScreenController extends GetxController {
       case 2:
         if (selectedCategoryText.value == 'Jewellery and gold') {
           return const JewellerySchemesDashboard();
+        } else if (selectedCategoryText.value == 'Gold and Jewellery 2') {
+          return const GoldSchemesScreen();
         }
         return subscriptionsScreen;
       case 3:
@@ -278,6 +451,8 @@ class AppScreenController extends GetxController {
     switch (selectedCategoryText.value) {
       case 'Jewellery and gold':
         return 'jewellery';
+      case 'Gold and Jewellery 2':
+        return 'jewellery'; // Reuse jewellery data for now
       case 'Fashion and apparel':
         return 'fashion';
       case 'Food and beverages (specialty/food gifts)':

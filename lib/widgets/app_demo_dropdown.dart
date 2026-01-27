@@ -13,6 +13,7 @@ class AppDemoDropdown extends StatelessWidget {
     'Food and beverages (specialty/food gifts)',
     'Electronics and tech accessories',
     'Jewellery and gold',
+    'Gold and Jewellery 2',
   ];
 
   final RxString selectedValue = 'Fashion and apparel'.obs;
@@ -26,6 +27,8 @@ class AppDemoDropdown extends StatelessWidget {
       themeController.applyElectronics();
     } else if (value == 'Jewellery and gold') {
       themeController.applyJewellery();
+    } else if (value == 'Gold and Jewellery 2') {
+      themeController.applyGoldAndJewellery2();
     }
   }
 
@@ -36,6 +39,7 @@ class AppDemoDropdown extends StatelessWidget {
     'Food and beverages (specialty/food gifts)',
     'Electronics and tech accessories',
     'Jewellery and gold',
+    'Gold and Jewellery 2',
   ];
 
   @override

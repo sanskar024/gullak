@@ -6,6 +6,7 @@ class AppThemeController extends GetxController {
   late ThemeData foodTheme;
   late ThemeData electronicsTheme;
   late ThemeData jewelleryTheme;
+  late ThemeData goldJewellery2Theme;
 
   // Active theme for the whole app
   Rx<ThemeData> currentTheme = ThemeData.light().obs;
@@ -88,6 +89,41 @@ class AppThemeController extends GetxController {
       ),
     );
 
+    goldJewellery2Theme = ThemeData(
+      // Modern elegant theme
+      fontFamily:
+          'Inter', // Or standard serif if available, but Inter is in project
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: const Color(0xFF000000), // Black primary
+        primary: const Color(0xFF000000),
+        secondary: const Color(0xFFD4AF37), // Gold accents
+        surface: const Color(0xFFFFFFFF),
+      ),
+      primaryColor: const Color(0xFF000000),
+      scaffoldBackgroundColor: Colors.white,
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Colors.white,
+        foregroundColor: Colors.black,
+        elevation: 0,
+        centerTitle: true,
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.black,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          textStyle:
+              const TextStyle(fontWeight: FontWeight.w600, letterSpacing: 1),
+          shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.zero), // Square buttons
+        ),
+      ),
+      textTheme: const TextTheme(
+        bodyMedium: TextStyle(color: Colors.black),
+        titleLarge: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+      ),
+    );
+
     // default theme
     currentTheme.value = foodTheme;
   }
@@ -110,5 +146,10 @@ class AppThemeController extends GetxController {
   void applyJewellery() {
     currentTheme.value = jewelleryTheme;
     Get.changeTheme(jewelleryTheme);
+  }
+
+  void applyGoldAndJewellery2() {
+    currentTheme.value = goldJewellery2Theme;
+    Get.changeTheme(goldJewellery2Theme);
   }
 }
