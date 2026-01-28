@@ -1,4 +1,4 @@
-import 'package:cluckandegg/components/network_image_withloader.dart';
+import 'package:HSCustomerDemo/components/network_image_withloader.dart';
 import 'package:flutter/material.dart';
 
 // import '../../network_image_with_loader.dart';

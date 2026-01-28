@@ -2,8 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:cluckandegg/models/address_model.dart';
-import 'package:cluckandegg/utils/snackbar.dart';
+import 'package:HSCustomerDemo/models/address_model.dart';
+import 'package:HSCustomerDemo/utils/snackbar.dart';
 
 import '../../controllers/address_controller.dart';
 
@@ -259,7 +259,7 @@ class _AddAdressScreenState extends State<AddAdressScreen> {
               //     return DropdownMenuItem<Map<String, dynamic>>(
               //       value: addr,
               //       child: Text(
-              //         // 👈 only apartment name shown
+              //         // ðŸ‘ˆ only apartment name shown
               //         addr["deliveryLocation"],
               //         style: const TextStyle(fontSize: 14),
               //       ),

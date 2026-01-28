@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cluckandegg/utils/snackbar.dart';
+import 'package:HSCustomerDemo/utils/snackbar.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -89,7 +89,7 @@ class _AddMoneyPopup2State extends State<AddMoneyPopup2> {
         'type': 'add',
         'method': 'Razorpay',
         'paymentId': response.paymentId ?? '',
-        'createdAt': Timestamp.now(), // ✅ USE THIS INSTEAD
+        'createdAt': Timestamp.now(), // âœ… USE THIS INSTEAD
       };
 
       currentTransactions.add(newTransaction);
@@ -99,7 +99,7 @@ class _AddMoneyPopup2State extends State<AddMoneyPopup2> {
         'balance': currentBalance + topUpAmount!,
         'lastTransactionId': nextTransactionId,
         'updatedAt':
-            FieldValue.serverTimestamp(), // ✅ This is fine at root level
+            FieldValue.serverTimestamp(), // âœ… This is fine at root level
         'transactions': currentTransactions,
       }, SetOptions(merge: true));
 
@@ -108,7 +108,7 @@ class _AddMoneyPopup2State extends State<AddMoneyPopup2> {
       Navigator.of(context).pop();
       snackBarMsg("Wallet Updated Sucessfully");
     } catch (e, st) {
-      debugPrint('🔥 Wallet update failed: $e');
+      debugPrint('ðŸ”¥ Wallet update failed: $e');
       debugPrintStack(stackTrace: st);
 
       if (!mounted) return;
@@ -172,7 +172,7 @@ class _AddMoneyPopup2State extends State<AddMoneyPopup2> {
             ),
             SizedBox(height: height * 0.025),
 
-            // ✅ Editable Amount Box
+            // âœ… Editable Amount Box
             Container(
               padding: EdgeInsets.symmetric(
                   horizontal: width * 0.04, vertical: height * 0.01),
@@ -191,7 +191,7 @@ class _AddMoneyPopup2State extends State<AddMoneyPopup2> {
               child: Row(
                 children: [
                   Text(
-                    '₹',
+                    'â‚¹',
                     style: GoogleFonts.inter(
                       color: const Color(0xFF111111),
                       fontSize: width * 0.06,
@@ -239,7 +239,7 @@ class _AddMoneyPopup2State extends State<AddMoneyPopup2> {
 
             SizedBox(height: height * 0.04),
 
-            // ✅ Continue button
+            // âœ… Continue button
             Container(
               width: double.infinity,
               padding: EdgeInsets.only(
@@ -263,13 +263,13 @@ class _AddMoneyPopup2State extends State<AddMoneyPopup2> {
                   final enteredAmount = double.tryParse(enteredText) ?? 0;
 
                   if (enteredAmount >= 500) {
-                    print("✅ Entered Amount: ₹$enteredAmount");
+                    print("âœ… Entered Amount: â‚¹$enteredAmount");
                     topUpAmount = enteredAmount;
                     openCheckout(enteredAmount);
                   } else {
-                    snackBarMsg('Minimum amount is ₹500');
+                    snackBarMsg('Minimum amount is â‚¹500');
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Minimum amount is ₹500')),
+                      const SnackBar(content: Text('Minimum amount is â‚¹500')),
                     );
                   }
                 },

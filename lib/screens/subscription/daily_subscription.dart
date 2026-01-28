@@ -1,8 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cluckandegg/screens/carts/cart_wallet.dart';
-import 'package:cluckandegg/screens/payment/checkoutscreen.dart';
-import 'package:cluckandegg/screens/subscription/weekly_twice_subsrciption.dart';
-import 'package:cluckandegg/utils/snackbar.dart';
+import 'package:HSCustomerDemo/screens/carts/cart_wallet.dart';
+import 'package:HSCustomerDemo/screens/payment/checkoutscreen.dart';
+import 'package:HSCustomerDemo/screens/subscription/weekly_twice_subsrciption.dart';
+import 'package:HSCustomerDemo/utils/snackbar.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart'; // Ensure this is imported
 
@@ -12,8 +12,8 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:cluckandegg/screens/products/product_details_screen/product_options_cart.dart';
-import 'package:cluckandegg/screens/products/product_details_screen/product_details.dart';
+import 'package:HSCustomerDemo/screens/products/product_details_screen/product_options_cart.dart';
+import 'package:HSCustomerDemo/screens/products/product_details_screen/product_details.dart';
 import 'package:intl/intl.dart';
 
 import '../../controllers/payment_controller.dart';
@@ -81,7 +81,7 @@ class _DailySubscriptionState extends State<DailySubscription> {
         children: [
           const Divider(thickness: 0.3, height: 1),
 
-          // 🔹 Scrollable content
+          // ðŸ”¹ Scrollable content
           Expanded(
             child: SingleChildScrollView(
               child: Column(
@@ -125,7 +125,7 @@ class _DailySubscriptionState extends State<DailySubscription> {
             ),
           ),
 
-          // 🔹 Fixed bottom summary
+          // ðŸ”¹ Fixed bottom summary
           DeliverySummaryWidget(
             product: widget.product,
             productprice: widget.productprice,
@@ -142,7 +142,7 @@ class _DailySubscriptionState extends State<DailySubscription> {
     );
   }
 
-  // 🔹 Sticky bottom Delivery Summary
+  // ðŸ”¹ Sticky bottom Delivery Summary
   /*   bottomNavigationBar: Container(
         decoration: BoxDecoration(
           boxShadow: [
@@ -309,11 +309,11 @@ class DeliveryScheduleText extends StatelessWidget {
 
         if (!hasStart || !hasEnd) return const SizedBox.shrink();
 
-        // 🟩 Raw times (08:00, 13:00)
+        // ðŸŸ© Raw times (08:00, 13:00)
         final rawStart = data['delivery_time_start'];
         final rawEnd = data['delivery_time_end'];
 
-        // 🟩 Send raw times back to parent & RxStrings
+        // ðŸŸ© Send raw times back to parent & RxStrings
         startTime.value = rawStart;
         endTime.value = rawEnd;
 
@@ -323,7 +323,7 @@ class DeliveryScheduleText extends StatelessWidget {
         if (onStartTimeFetched != null) onStartTimeFetched!(rawStart);
         if (onEndTimeFetched != null) onEndTimeFetched!(rawEnd);
 
-        // 🕐 Display formatted text
+        // ðŸ• Display formatted text
         final formattedStart = formatTime(rawStart);
         final formattedEnd = formatTime(rawEnd);
         final message =
@@ -531,7 +531,7 @@ class BuildDates extends StatefulWidget {
   final RxString startDate;
   final RxString time;
   final RxString endDate;
-  final RxString type; // 🟢 Add this
+  final RxString type; // ðŸŸ¢ Add this
   final Map<String, dynamic> product;
 
   const BuildDates({
@@ -541,7 +541,7 @@ class BuildDates extends StatefulWidget {
     required this.startDate,
     required this.time,
     required this.endDate,
-    required this.type, // 🟢 Add this
+    required this.type, // ðŸŸ¢ Add this
     required this.product,
   });
 
@@ -567,7 +567,7 @@ class _BuildDatesState extends State<BuildDates> {
         initialDate = DateTime.now().add(Duration(days: 1));
       }
     } else {
-      // No date chosen yet → use tomorrow
+      // No date chosen yet â†’ use tomorrow
       initialDate = DateTime.now().add(Duration(days: 1));
     }
 
@@ -750,7 +750,7 @@ class _BuildDatesState extends State<BuildDates> {
                           const BorderSide(color: Color(0xFFE8E8E8), width: 1),
                     ),
 
-                    // When focused (change color here 👇)
+                    // When focused (change color here ðŸ‘‡)
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide:
@@ -842,7 +842,7 @@ class _BuildDatesState extends State<BuildDates> {
                       borderSide: const BorderSide(color: Color(0xFFE8E8E8), width: 1),
                     ),
 
-                    // When focused (change color here 👇)
+                    // When focused (change color here ðŸ‘‡)
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide:  BorderSide(color: AppColors.primaryGreen, width: 2),
@@ -911,7 +911,7 @@ class _BuildDatesState extends State<BuildDates> {
           //             borderSide: const BorderSide(color: Color(0xFFE8E8E8), width: 1),
           //           ),
 
-          //           // When focused (change color here 👇)
+          //           // When focused (change color here ðŸ‘‡)
           //           focusedBorder: OutlineInputBorder(
           //             borderRadius: BorderRadius.circular(12),
           //             borderSide:  BorderSide(color: AppColors.primaryGreen, width: 2),
@@ -968,7 +968,7 @@ class DeliverySummaryWidget extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // 🔹 Top Section: Delivery Info
+          // ðŸ”¹ Top Section: Delivery Info
           Container(
             width: double.infinity,
             padding: EdgeInsets.symmetric(
@@ -998,7 +998,7 @@ class DeliverySummaryWidget extends StatelessWidget {
                   ),
                   child: Center(
                     child: SvgPicture.asset(
-                      'assets/icons/van.svg', // 🔸 dummy SVG path
+                      'assets/icons/van.svg', // ðŸ”¸ dummy SVG path
                       width: width * 0.05,
                       height: width * 0.05,
                       color: const Color(0xFF0B9061),
@@ -1065,7 +1065,7 @@ class DeliverySummaryWidget extends StatelessWidget {
             ),
           ),
 
-          // 🔹 Bottom Section: Price + Subscribe
+          // ðŸ”¹ Bottom Section: Price + Subscribe
           Container(
             width: double.infinity,
             padding: EdgeInsets.symmetric(
@@ -1081,7 +1081,7 @@ class DeliverySummaryWidget extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Text(
-                      '₹${productprice}',
+                      'â‚¹${productprice}',
                       //  product['price'].toString(),
                       style: GoogleFonts.inter(
                         color: Colors.white,
@@ -1314,7 +1314,7 @@ class _SubscriptionProductState extends State<SubscriptionProduct> {
 
                   // Price
                   Text(
-                    '₹${widget.productprice ?? ' '}/pack',
+                    'â‚¹${widget.productprice ?? ' '}/pack',
                     style: TextStyle(
                       color: const Color.fromRGBO(25, 25, 25, 1),
                       fontFamily: 'Inter',
@@ -1341,7 +1341,7 @@ class _SubscriptionProductState extends State<SubscriptionProduct> {
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              '₹${widget.productstrikedprice}',
+                              'â‚¹${widget.productstrikedprice}',
                               style: TextStyle(
                                 color: const Color.fromRGBO(102, 102, 102, 1),
                                 fontFamily: 'Inter',
@@ -1376,7 +1376,7 @@ class CustomCalendar extends StatelessWidget {
     required this.subscriptionType,
   }) : super(key: key);
 
-  // 🔹 Helper to determine if a specific day should be highlighted
+  // ðŸ”¹ Helper to determine if a specific day should be highlighted
   bool _shouldHighlight(DateTime date) {
     if (startDate == null) return false;
 
@@ -1389,12 +1389,12 @@ class CustomCalendar extends StatelessWidget {
 
     final type = subscriptionType.toLowerCase();
 
-    // 1) Daily – highlight every day from start date
+    // 1) Daily â€“ highlight every day from start date
     if (type.contains('daily')) {
       return true;
     }
 
-    // 2) Every 2 days – 0, 2, 4, 6...
+    // 2) Every 2 days â€“ 0, 2, 4, 6...
     if (type.contains('every 2') ||
         type.contains('2 days') ||
         type.contains('alternate')) {
@@ -1402,7 +1402,7 @@ class CustomCalendar extends StatelessWidget {
       return diff % 2 == 0;
     }
 
-    // 3) Every 3 days – 0, 3, 6, 9...
+    // 3) Every 3 days â€“ 0, 3, 6, 9...
     if (type.contains('every 3') || type.contains('3 days')) {
       final diff = justDate.difference(justStart).inDays;
       return diff % 3 == 0;

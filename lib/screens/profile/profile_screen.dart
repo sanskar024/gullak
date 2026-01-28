@@ -1,14 +1,14 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cluckandegg/controllers/address_controller.dart';
-import 'package:cluckandegg/controllers/store_name_controller.dart';
-import 'package:cluckandegg/models/address_model.dart';
-import 'package:cluckandegg/screens/addressing/add_new_address.dart';
-import 'package:cluckandegg/screens/login/login_screen3.dart';
-import 'package:cluckandegg/screens/login/signup_screen_email.dart';
-import 'package:cluckandegg/screens/payment/wallet_screen.dart';
-import 'package:cluckandegg/utils/app_colors.dart';
-import 'package:cluckandegg/widgets/app_demo_dropdown.dart';
-import 'package:cluckandegg/widgets/profile_edit_popup.dart';
+import 'package:HSCustomerDemo/controllers/address_controller.dart';
+import 'package:HSCustomerDemo/controllers/store_name_controller.dart';
+import 'package:HSCustomerDemo/models/address_model.dart';
+import 'package:HSCustomerDemo/screens/addressing/add_new_address.dart';
+import 'package:HSCustomerDemo/screens/login/login_screen3.dart';
+import 'package:HSCustomerDemo/screens/login/signup_screen_email.dart';
+import 'package:HSCustomerDemo/screens/payment/wallet_screen.dart';
+import 'package:HSCustomerDemo/utils/app_colors.dart';
+import 'package:HSCustomerDemo/widgets/app_demo_dropdown.dart';
+import 'package:HSCustomerDemo/widgets/profile_edit_popup.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -280,7 +280,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
           SizedBox(height: 12),
 
-          // 🔥 SHOW ONLY DEFAULT ADDRESS
+          // ðŸ”¥ SHOW ONLY DEFAULT ADDRESS
           StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
             stream: FirebaseFirestore.instance
                 .collection('address')

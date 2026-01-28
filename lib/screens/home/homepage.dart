@@ -3,9 +3,9 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cluckandegg/components/offers_carousel.dart';
-import 'package:cluckandegg/screens/carts/cart_screen.dart';
-import 'package:cluckandegg/screens/products/product_details_screen/product_details.dart';
+import 'package:HSCustomerDemo/components/offers_carousel.dart';
+import 'package:HSCustomerDemo/screens/carts/cart_screen.dart';
+import 'package:HSCustomerDemo/screens/products/product_details_screen/product_details.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/cupertino.dart';
@@ -16,19 +16,19 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:cluckandegg/controllers/auth_controller.dart';
-import 'package:cluckandegg/controllers/homepage_controller.dart';
-import 'package:cluckandegg/controllers/product_details_cotroller.dart';
+import 'package:HSCustomerDemo/controllers/auth_controller.dart';
+import 'package:HSCustomerDemo/controllers/homepage_controller.dart';
+import 'package:HSCustomerDemo/controllers/product_details_cotroller.dart';
 
-import 'package:cluckandegg/screens/products/product_details_screen/category_product.dart';
-import 'package:cluckandegg/screens/products/product_details_screen/category_screen.dart';
-// import 'package:cluckandegg/screens/login_screen2.dart';
+import 'package:HSCustomerDemo/screens/products/product_details_screen/category_product.dart';
+import 'package:HSCustomerDemo/screens/products/product_details_screen/category_screen.dart';
+// import 'package:HSCustomerDemo/screens/login_screen2.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
-import 'package:cluckandegg/screens/products/product_details_screen/product_details_screen.dart';
-import 'package:cluckandegg/screens/profile/profile_screen.dart';
-import 'package:cluckandegg/screens/profile/profile_screen2.dart';
-import 'package:cluckandegg/widgets/projectDisplay.dart';
+import 'package:HSCustomerDemo/screens/products/product_details_screen/product_details_screen.dart';
+import 'package:HSCustomerDemo/screens/profile/profile_screen.dart';
+import 'package:HSCustomerDemo/screens/profile/profile_screen2.dart';
+import 'package:HSCustomerDemo/widgets/projectDisplay.dart';
 import 'package:ionicons/ionicons.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -40,7 +40,8 @@ import '../../models/category_model.dart';
 import '../../utils/app_colors.dart';
 import 'home_menu.dart';
 
-import 'package:cluckandegg/screens/login/login_screen.dart';
+import '../../widgets/quantity_selector_2.dart';
+import 'package:HSCustomerDemo/screens/login/login_screen.dart';
 
 var cartitems = 0.obs;
 
@@ -313,11 +314,11 @@ class _HomePageState extends State<HomePage> {
                 final search = homecontroller.searchText.value;
 
                 if (search.isEmpty) {
-                  // 🔹 User is NOT searching → return category blocks as a SliverList
+                  // ðŸ”¹ User is NOT searching â†’ return category blocks as a SliverList
                   return SliverToBoxAdapter(
                       child: _buildTodaysOffers(context, height, width));
                 } else {
-                  // 🔹 User IS searching → return single SliverToBoxAdapter with search results
+                  // ðŸ”¹ User IS searching â†’ return single SliverToBoxAdapter with search results
                   return SliverToBoxAdapter(
                       child: _buildSearchResults(context, height, width));
                 }
@@ -328,7 +329,7 @@ class _HomePageState extends State<HomePage> {
                 final search = homecontroller.searchText.value;
           
                 if (search.isEmpty) {
-                  // 🔹 User is NOT searching → return category blocks as a SliverList
+                  // ðŸ”¹ User is NOT searching â†’ return category blocks as a SliverList
                   return SliverList(
                     delegate: SliverChildListDelegate(
                       [
@@ -344,7 +345,7 @@ class _HomePageState extends State<HomePage> {
                     ),
                   );
                 } else {
-                  // 🔹 User IS searching → return single SliverToBoxAdapter with search results
+                  // ðŸ”¹ User IS searching â†’ return single SliverToBoxAdapter with search results
                   return SliverToBoxAdapter(child: _buildSearchResults(context, height, width));
                 }
               }),*/
@@ -576,7 +577,7 @@ class _HomePageState extends State<HomePage> {
         ),
         child: SafeArea(
           bottom: false,
-          // 👇 Use this trick to slightly pull content upward
+          // ðŸ‘‡ Use this trick to slightly pull content upward
           minimum: EdgeInsets.only(top: height * 0.005),
           child: Padding(
             padding: EdgeInsets.only(
@@ -894,7 +895,7 @@ class _HomePageState extends State<HomePage> {
                       Row(
                         children: [
                           Text(
-                            "₹3189",
+                            "â‚¹3189",
                             style: TextStyle(
                               fontSize: height * 0.017,
                               fontWeight: FontWeight.bold,
@@ -902,7 +903,7 @@ class _HomePageState extends State<HomePage> {
                           ),
                           SizedBox(width: width * 0.02),
                           Text(
-                            "₹4199",
+                            "â‚¹4199",
                             style: TextStyle(
                               fontSize: height * 0.014,
                               color: Colors.grey,
@@ -1084,7 +1085,7 @@ class _HomePageState extends State<HomePage> {
                       Row(
                         children: [
                           Text(
-                            "₹3189",
+                            "â‚¹3189",
                             style: TextStyle(
                               fontSize: height * 0.017,
                               fontWeight: FontWeight.bold,
@@ -1092,7 +1093,7 @@ class _HomePageState extends State<HomePage> {
                           ),
                           SizedBox(width: width * 0.02),
                           Text(
-                            "₹4199",
+                            "â‚¹4199",
                             style: TextStyle(
                               fontSize: height * 0.014,
                               color: Colors.grey,
@@ -1281,7 +1282,7 @@ class _HomePageState extends State<HomePage> {
                       Row(
                         children: [
                           Text(
-                            "₹3189",
+                            "â‚¹3189",
                             style: TextStyle(
                               fontSize: height * 0.017,
                               fontWeight: FontWeight.bold,
@@ -1289,7 +1290,7 @@ class _HomePageState extends State<HomePage> {
                           ),
                           SizedBox(width: width * 0.02),
                           Text(
-                            "₹4199",
+                            "â‚¹4199",
                             style: TextStyle(
                               fontSize: height * 0.014,
                               color: Colors.grey,
@@ -1471,7 +1472,7 @@ class _HomePageState extends State<HomePage> {
                       Row(
                         children: [
                           Text(
-                            "₹3189",
+                            "â‚¹3189",
                             style: TextStyle(
                               fontSize: height * 0.017,
                               fontWeight: FontWeight.bold,
@@ -1479,7 +1480,7 @@ class _HomePageState extends State<HomePage> {
                           ),
                           SizedBox(width: width * 0.02),
                           Text(
-                            "₹4199",
+                            "â‚¹4199",
                             style: TextStyle(
                               fontSize: height * 0.014,
                               color: Colors.grey,
@@ -1668,7 +1669,7 @@ class _HomePageState extends State<HomePage> {
                       Row(
                         children: [
                           Text(
-                            "₹3189",
+                            "â‚¹3189",
                             style: TextStyle(
                               fontSize: height * 0.017,
                               fontWeight: FontWeight.bold,
@@ -1676,7 +1677,7 @@ class _HomePageState extends State<HomePage> {
                           ),
                           SizedBox(width: width * 0.02),
                           Text(
-                            "₹4199",
+                            "â‚¹4199",
                             style: TextStyle(
                               fontSize: height * 0.014,
                               color: Colors.grey,
@@ -1858,7 +1859,7 @@ class _HomePageState extends State<HomePage> {
                       Row(
                         children: [
                           Text(
-                            "₹3189",
+                            "â‚¹3189",
                             style: TextStyle(
                               fontSize: height * 0.017,
                               fontWeight: FontWeight.bold,
@@ -1866,7 +1867,7 @@ class _HomePageState extends State<HomePage> {
                           ),
                           SizedBox(width: width * 0.02),
                           Text(
-                            "₹4199",
+                            "â‚¹4199",
                             style: TextStyle(
                               fontSize: height * 0.014,
                               color: Colors.grey,
@@ -2147,7 +2148,7 @@ class _HomePageState extends State<HomePage> {
                               final productPrice = product['price'];
                               final stocks = (product['stocks'] as List?) ?? [];
 
-                              // 🔍 Find the stock entry matching product['price']
+                              // ðŸ” Find the stock entry matching product['price']
                               final matchingStock = stocks.firstWhere(
                                 (s) =>
                                     (s as Map<String, dynamic>)['price'] ==
@@ -2172,7 +2173,7 @@ class _HomePageState extends State<HomePage> {
                               }
 */
 
-                              // ✅ Stock available → show delivery info
+                              // âœ… Stock available â†’ show delivery info
                               return StreamBuilder<QuerySnapshot>(
                                 stream: FirebaseFirestore.instance
                                     .collection('delivery_schedules')
@@ -2342,7 +2343,7 @@ class _HomePageState extends State<HomePage> {
                           Row(
                             children: [
                               Text(
-                                "₹ ${product['price'] ?? ''}",
+                                "â‚¹ ${product['price'] ?? ''}",
                                 style: TextStyle(
                                   fontSize: height * 0.018,
                                   //  fontFamily: 'Gilroy',
@@ -2354,7 +2355,7 @@ class _HomePageState extends State<HomePage> {
                               if (product['strike_price'] != null &&
                                   product['strike_price'] > product['price'])
                                 Text(
-                                  "₹${product['strike_price']}",
+                                  "â‚¹${product['strike_price']}",
                                   style: TextStyle(
                                     fontSize: height * 0.015,
                                     color: Colors.grey,
@@ -2391,7 +2392,7 @@ class _HomePageState extends State<HomePage> {
 
         final allProducts = snapshot.data ?? [];
 
-        // No products → no padding, no gap
+        // No products â†’ no padding, no gap
         if (allProducts.isEmpty) {
           return SizedBox.shrink();
         }
@@ -2527,7 +2528,7 @@ class _HomePageState extends State<HomePage> {
                       ? "all"
                       : homecontroller.categoryList[index - 1].category_id;
                   String imgUrl = isAll
-                      ? _selectAllItemImage // ✅ Local asset for "All"
+                      ? _selectAllItemImage // âœ… Local asset for "All"
                       : homecontroller.categoryList[index - 1].img;
 
                   bool isSelected = appcontroller.selCategoryKey.value ==
@@ -2569,7 +2570,7 @@ class _HomePageState extends State<HomePage> {
                             child: ClipOval(
                               child: isAll
                                   ? Image.asset(
-                                      // ✅ Local image for first category
+                                      // âœ… Local image for first category
                                       imgUrl,
                                       fit: BoxFit.cover,
                                     )
@@ -2622,8 +2623,8 @@ class _HomePageState extends State<HomePage> {
         "img": "assets/images/home/frame4.png",
         "brand": "HAPPY CULTURES",
         "name": "great sleep awaits",
-        "currentPrice": "₹189",
-        "originalPrice": "₹199",
+        "currentPrice": "â‚¹189",
+        "originalPrice": "â‚¹199",
         "discount": "53% off",
         "purchaseCount": "20+ bought in past month",
         "rating": "4.3",
@@ -2632,8 +2633,8 @@ class _HomePageState extends State<HomePage> {
         "img": "assets/images/home/stove.png",
         "brand": "HAPPY CULTURES",
         "name": "great sleep awaits",
-        "currentPrice": "₹189",
-        "originalPrice": "₹199",
+        "currentPrice": "â‚¹189",
+        "originalPrice": "â‚¹199",
         "discount": "53% off",
         "purchaseCount": "20+ bought in past month",
         "rating": "4.3",
@@ -2642,8 +2643,8 @@ class _HomePageState extends State<HomePage> {
         "img": "assets/images/home/frame4.png",
         "brand": "HAPPY CULTURES",
         "name": "great sleep awaits",
-        "currentPrice": "₹189",
-        "originalPrice": "₹199",
+        "currentPrice": "â‚¹189",
+        "originalPrice": "â‚¹199",
         "discount": "53% off",
         "purchaseCount": "20+ bought in past month",
         "rating": "4.3",
@@ -2652,8 +2653,8 @@ class _HomePageState extends State<HomePage> {
         "img": "assets/images/home/stove.png",
         "brand": "HAPPY CULTURES",
         "name": "great sleep awaits",
-        "currentPrice": "₹189",
-        "originalPrice": "₹199",
+        "currentPrice": "â‚¹189",
+        "originalPrice": "â‚¹199",
         "discount": "53% off",
         "purchaseCount": "20+ bought in past month",
         "rating": "4.3",
@@ -2987,7 +2988,7 @@ class _HomePageState extends State<HomePage> {
         }
 
         if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-          // No banners → return nothing
+          // No banners â†’ return nothing
           return const SizedBox.shrink();
         }
 
@@ -3550,8 +3551,8 @@ class _HomePageState extends State<HomePage> {
                         'assets/images/home/pink2.png', // Background image
                     title: 'HAPPY CULTURES',
                     description: 'great sleep awaits',
-                    price: '₹189',
-                    originalPrice: '₹199',
+                    price: 'â‚¹189',
+                    originalPrice: 'â‚¹199',
                     discount: '5% off',
                   ),
                   SizedBox(width: 12), // Gap between cards
@@ -3562,8 +3563,8 @@ class _HomePageState extends State<HomePage> {
                         'assets/images/home/pink2.png', // Background image
                     title: 'HAPPY CULTURES',
                     description: 'great sleep awaits',
-                    price: '₹189',
-                    originalPrice: '₹199',
+                    price: 'â‚¹189',
+                    originalPrice: 'â‚¹199',
                     discount: '5% off',
                   ),
                   SizedBox(width: 12),
@@ -3574,8 +3575,8 @@ class _HomePageState extends State<HomePage> {
                         'assets/images/home/pink2.png', // Background image
                     title: 'HAPPY CULTURES',
                     description: 'great sleep awaits',
-                    price: '₹189',
-                    originalPrice: '₹199',
+                    price: 'â‚¹189',
+                    originalPrice: 'â‚¹199',
                     discount: '5% off',
                   ),
                 ],
@@ -3833,7 +3834,7 @@ class _HomePageState extends State<HomePage> {
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
           child: Text(
-            "TODAY’S EDIT: EXCLUSIVE DEALS UNLOCKED",
+            "TODAYâ€™S EDIT: EXCLUSIVE DEALS UNLOCKED",
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           ),
         ),
@@ -3878,10 +3879,11 @@ class _HomePageState extends State<HomePage> {
                 SizedBox(height: 4),
                 Row(
                   children: [
-                    Text("₹189", style: TextStyle(fontWeight: FontWeight.bold)),
+                    Text("â‚¹189",
+                        style: TextStyle(fontWeight: FontWeight.bold)),
                     SizedBox(width: 4),
                     Text(
-                      "₹199",
+                      "â‚¹199",
                       style: TextStyle(
                         decoration: TextDecoration.lineThrough,
                         fontSize: 10,
@@ -3988,8 +3990,8 @@ class _HomePageState extends State<HomePage> {
                         'assets/images/home/blue.png', // Background image
                     title: 'HAPPY CULTURES',
                     description: 'great sleep awaits',
-                    price: '₹189',
-                    originalPrice: '₹199',
+                    price: 'â‚¹189',
+                    originalPrice: 'â‚¹199',
                     discount: '5% off',
                   ),
                   SizedBox(width: 12), // Gap between cards
@@ -4000,8 +4002,8 @@ class _HomePageState extends State<HomePage> {
                         'assets/images/home/blue2.png', // Background image
                     title: 'HAPPY CULTURES',
                     description: 'great sleep awaits',
-                    price: '₹189',
-                    originalPrice: '₹199',
+                    price: 'â‚¹189',
+                    originalPrice: 'â‚¹199',
                     discount: '5% off',
                   ),
                   SizedBox(width: 12),
@@ -4012,8 +4014,8 @@ class _HomePageState extends State<HomePage> {
                         'assets/images/home/blue.png', // Background image
                     title: 'HAPPY CULTURES',
                     description: 'great sleep awaits',
-                    price: '₹189',
-                    originalPrice: '₹199',
+                    price: 'â‚¹189',
+                    originalPrice: 'â‚¹199',
                     discount: '5% off',
                   ),
                 ],
@@ -4222,8 +4224,8 @@ class _HomePageState extends State<HomePage> {
                         'assets/images/home/blue.png', // Background image
                     title: 'HAPPY CULTURES',
                     description: 'great sleep awaits',
-                    price: '₹189',
-                    originalPrice: '₹199',
+                    price: 'â‚¹189',
+                    originalPrice: 'â‚¹199',
                     discount: '5% off',
                   ),
                   SizedBox(width: 12), // Gap between cards
@@ -4234,8 +4236,8 @@ class _HomePageState extends State<HomePage> {
                         'assets/images/home/blue2.png', // Background image
                     title: 'HAPPY CULTURES',
                     description: 'great sleep awaits',
-                    price: '₹189',
-                    originalPrice: '₹199',
+                    price: 'â‚¹189',
+                    originalPrice: 'â‚¹199',
                     discount: '5% off',
                   ),
                   SizedBox(width: 12),
@@ -4246,8 +4248,8 @@ class _HomePageState extends State<HomePage> {
                         'assets/images/home/blue.png', // Background image
                     title: 'HAPPY CULTURES',
                     description: 'great sleep awaits',
-                    price: '₹189',
-                    originalPrice: '₹199',
+                    price: 'â‚¹189',
+                    originalPrice: 'â‚¹199',
                     discount: '5% off',
                   ),
                 ],
@@ -4545,7 +4547,7 @@ class _HomePageState extends State<HomePage> {
                   Row(
                     children: [
                       Text(
-                        '₹189',
+                        'â‚¹189',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
@@ -4553,7 +4555,7 @@ class _HomePageState extends State<HomePage> {
                       ),
                       SizedBox(width: 4),
                       Text(
-                        '₹399',
+                        'â‚¹399',
                         style: TextStyle(
                           fontSize: 11,
                           color: Colors.grey,
@@ -4660,7 +4662,7 @@ class _HomePageState extends State<HomePage> {
                   Row(
                     children: [
                       Text(
-                        '₹189',
+                        'â‚¹189',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
@@ -4668,7 +4670,7 @@ class _HomePageState extends State<HomePage> {
                       ),
                       SizedBox(width: 4),
                       Text(
-                        '₹399',
+                        'â‚¹399',
                         style: TextStyle(
                           fontSize: 11,
                           color: Colors.grey,
@@ -4804,7 +4806,7 @@ class AppUpdateChecker {
     return false;
   }
 
-  // 🔹 Force update dialog — cannot be dismissed
+  // ðŸ”¹ Force update dialog â€” cannot be dismissed
   static void _showForceUpdateDialog(
       BuildContext context, String storeUrl, String latestVersion) {
     showDialog(
@@ -4836,7 +4838,7 @@ class AppUpdateChecker {
     );
   }
 
-  // 🔹 Optional update dialog — can be dismissed
+  // ðŸ”¹ Optional update dialog â€” can be dismissed
   static void _showOptionalUpdateDialog(
       BuildContext context, String storeUrl, String latestVersion) {
     showDialog(
@@ -4895,243 +4897,6 @@ class _StickyHeaderDelegate extends SliverPersistentHeaderDelegate {
   @override
   bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) =>
       false;
-}
-
-class QuantitySelector2 extends StatefulWidget {
-  final int index;
-  final dynamic item;
-  final int count;
-  final String sku;
-
-  const QuantitySelector2(this.index, this.item, this.sku, this.count,
-      {Key? key})
-      : super(key: key);
-
-  @override
-  QuantitySelectorState2 createState() => QuantitySelectorState2();
-}
-
-class QuantitySelectorState2 extends State<QuantitySelector2> {
-  int _quantity = 1;
-  final homecontroller = Get.find<HomePageController>();
-
-  void _increment() => setState(() => _quantity++);
-  void _decrement() =>
-      setState(() => _quantity = _quantity > 1 ? _quantity - 1 : 1);
-
-  @override
-  Widget build(BuildContext context) {
-    print(
-        '🔵 Building QuantitySelector2 for item ${widget.item['id']}... product ${widget.sku} with count ${widget.count}');
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: AppColors.primaryGreen,
-        border: Border.all(color: AppColors.primaryGreen),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        children: [
-          GestureDetector(
-            onTap: () async {
-              if (widget.count >= 2) {
-                final sku = widget.sku;
-                _decrement();
-                await _updateQuantity(widget.sku, -1);
-              } else {
-                final sku = widget.sku;
-                _decrement();
-                await _removeItem(widget.sku);
-              }
-              await controller.fetchCartItems();
-              await controller.fetchFees();
-              await controller.fetchCartItems();
-              await homecontroller.getProductIdsFromCart();
-            },
-            child: const Icon(Icons.remove, color: Colors.white, size: 20),
-          ),
-          const SizedBox(width: 12),
-          Text(
-            '${widget.count}',
-            style: const TextStyle(
-                fontWeight: FontWeight.bold, color: Colors.white),
-          ),
-          const SizedBox(width: 12),
-          GestureDetector(
-            onTap: () async {
-              final sku = widget.sku;
-              _increment();
-              await _updateQuantity(widget.sku, 1);
-              await controller.fetchCartItems();
-              await controller.fetchFees();
-              await controller.fetchCartItems();
-              await homecontroller.getProductIdsFromCart();
-            },
-            child: const Icon(Icons.add, color: Colors.white, size: 20),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// 🔹 Helper: update quantity (+1 or -1)
-  Future<void> _updateQuantity(String productId, int change) async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid == null) {
-      // Guest → update SharedPreferences
-      final prefs = await SharedPreferences.getInstance();
-      final cartData = prefs.getStringList('guest_cart') ?? [];
-      List items = cartData.map((e) => jsonDecode(e)).toList();
-
-      for (var item in items) {
-        if (item['sku'] == productId) {
-          item['count'] = (item['count'] ?? 1) + change;
-          if (item['count'] < 1) item['count'] = 1;
-        }
-      }
-
-      await prefs.setStringList(
-          'guest_cart', items.map((e) => jsonEncode(e)).toList());
-    } else {
-      // Logged-in → update Firestore
-      if (change > 0) {
-        await homecontroller.incrementCountForHome(productId);
-      } else {
-        await homecontroller.decrementCountForHome(productId);
-      }
-    }
-  }
-
-  /// 🔹 Helper: remove item completely
-  Future<void> _removeItem(String productId) async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
-
-    if (uid == null) {
-      // 🧭 Guest → remove from SharedPreferences
-      final prefs = await SharedPreferences.getInstance();
-      final cartData = prefs.getStringList('guest_cart') ?? [];
-      List items = cartData.map((e) => jsonDecode(e)).toList();
-
-      print('🟡 Removing item (guest) => $productId');
-      items.removeWhere((item) => item['sku'] == productId);
-      guestcartsize.value -= 1;
-      if (guestcartsize.value < 0) guestcartsize.value = 0;
-
-      // ✅ Save updated cart
-      await prefs.setStringList(
-          'guest_cart', items.map((e) => jsonEncode(e)).toList());
-
-      // 🔍 Now check for linked free products
-      print('🔍 Checking for free offers after removing $productId (guest)...');
-      await _removeLinkedFreeOffersGuest(items, prefs);
-    } else {
-      // 🧭 Logged-in → remove from Firestore
-      print('🟡 Removing item (logged-in) => $productId');
-      await homecontroller.deleteItemFromCartById(productId);
-
-      // 🔍 Now check for linked free products in Firestore cart
-      print(
-          '🔍 Checking for free offers after removing $productId (logged-in)...');
-      await _removeLinkedFreeOffersFirestore(uid);
-    }
-  }
-
-  /// 🧩 For guest carts (SharedPreferences)
-  Future<void> _removeLinkedFreeOffersGuest(
-      List currentItems, SharedPreferences prefs) async {
-    try {
-      for (var item in currentItems) {
-        if (item['is_free'] == true && item['free_offer_id'] != null) {
-          final offerId = item['free_offer_id'];
-          print('🟠 Checking free item linked to offer $offerId (guest)...');
-
-          final offerSnap = await FirebaseFirestore.instance
-              .collection('P_FreeOffers')
-              .doc(offerId)
-              .get();
-
-          if (!offerSnap.exists) continue;
-
-          final offer = offerSnap.data()!;
-          final targetType = offer['target_type'];
-          final targetProducts =
-              (offer['target_product_ids'] ?? []).cast<String>();
-
-          bool shouldRemove = false;
-
-          if (targetType == 'all') {
-            shouldRemove = true;
-          } else {
-            // Remove if no main eligible product remains
-            final stillHasMain = currentItems.any((ci) =>
-                ci['is_free'] != true && targetProducts.contains(ci['uuid']));
-            shouldRemove = !stillHasMain;
-          }
-
-          if (shouldRemove) {
-            print('🟥 Removing free product (guest) for offer $offerId');
-            currentItems.removeWhere((ci) =>
-                ci['is_free'] == true && ci['free_offer_id'] == offerId);
-            await prefs.setStringList(
-                'guest_cart', currentItems.map((e) => jsonEncode(e)).toList());
-          }
-        }
-      }
-    } catch (e) {
-      print('⚠️ Error while checking guest free offers: $e');
-    }
-  }
-
-  /// 🧩 For logged-in Firestore carts
-  /// 🧩 For logged-in Firestore carts (array version)
-  Future<void> _removeLinkedFreeOffersFirestore(String uid) async {
-    try {
-      final cartRef = FirebaseFirestore.instance.collection('cart').doc(uid);
-      final snapshot = await cartRef.get();
-
-      if (!snapshot.exists) return;
-      List<dynamic> cartItems = snapshot.data()?['cart_items'] ?? [];
-
-      // Step 1️⃣: Fetch all active free offers
-      final offerSnap = await FirebaseFirestore.instance
-          .collection('P_FreeOffers')
-          .where('active', isEqualTo: true)
-          .get();
-
-      print('📦 Checking ${offerSnap.docs.length} active free offers...');
-
-      for (var doc in offerSnap.docs) {
-        final offer = doc.data();
-        final offerId = offer['id'];
-        final targetType = offer['target_type'];
-        final targetProducts =
-            (offer['target_product_ids'] ?? []).cast<String>();
-
-        bool shouldRemove = false;
-
-        if (targetType == 'all') {
-          shouldRemove = true;
-        } else {
-          // Check if any eligible main product still remains
-          final stillHasMain = cartItems.any((ci) =>
-              ci['is_free'] != true && targetProducts.contains(ci['id']));
-          shouldRemove = !stillHasMain;
-        }
-
-        if (shouldRemove) {
-          print('🟥 Removing free product(s) linked to offer: $offerId');
-          cartItems.removeWhere(
-              (ci) => ci['is_free'] == true && ci['free_offer_id'] == offerId);
-        }
-      }
-
-      // ✅ Update Firestore after all removals
-      await cartRef.update({'cart_items': cartItems});
-    } catch (e) {
-      print(
-          '⚠️ Error while checking Firestore free offers (array version): $e');
-    }
-  }
 }
 
 class ProductCard extends StatelessWidget {
@@ -5255,7 +5020,7 @@ class ProductCard extends StatelessWidget {
               Row(
                 children: [
                   Text(
-                    "₹${product['price'] ?? ''}",
+                    "â‚¹${product['price'] ?? ''}",
                     style: TextStyle(
                       fontSize: height * 0.017,
                       fontWeight: FontWeight.bold,
@@ -5264,7 +5029,7 @@ class ProductCard extends StatelessWidget {
                   SizedBox(width: width * 0.02),
                   product['strike_price'] != null
                       ? Text(
-                          "₹${product['strike_price']}",
+                          "â‚¹${product['strike_price']}",
                           style: TextStyle(
                             fontSize: height * 0.017,
                             color: Colors.grey,

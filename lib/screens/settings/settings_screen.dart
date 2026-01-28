@@ -1,4 +1,4 @@
-import 'package:cluckandegg/screens/login/signup_screen_email.dart';
+import 'package:HSCustomerDemo/screens/login/signup_screen_email.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -98,7 +98,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 const SizedBox(height: 12),
                 const Text(
-                  "Are you sure you want to delete your account?\n\n⚠️ You cannot recover it later.",
+                  "Are you sure you want to delete your account?\n\nâš ï¸ You cannot recover it later.",
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 16, color: Colors.black87),
                 ),

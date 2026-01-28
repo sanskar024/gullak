@@ -507,6 +507,42 @@
     },
     {
       "client_info": {
+        "mobilesdk_app_id": "1:158530064456:android:3aadd0174d40122dd8487d",
+        "android_client_info": {
+          "package_name": "com.hellstores.customer.demo"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "158530064456-c7dknhk1l6g6omak0ubns43ld3i5sg4p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCSa9rsVOX8tnj0qguc8QTh33S1ur_DkwE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "158530064456-c7dknhk1l6g6omak0ubns43ld3i5sg4p.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "158530064456-0rce898hp0j1n8ik2u394r4hvmss4608.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.helloStore"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:158530064456:android:91e7a8fad02e9492d8487d",
         "android_client_info": {
           "package_name": "com.meato.app"

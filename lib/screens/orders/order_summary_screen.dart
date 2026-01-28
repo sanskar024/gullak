@@ -1,9 +1,9 @@
-import 'package:cluckandegg/screens/orders/track_order_screen.dart';
+import 'package:HSCustomerDemo/screens/orders/track_order_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
-import 'package:cluckandegg/controllers/payment_controller.dart';
-import 'package:cluckandegg/screens/home/home_menu.dart';
+import 'package:HSCustomerDemo/controllers/payment_controller.dart';
+import 'package:HSCustomerDemo/screens/home/home_menu.dart';
 import 'package:intl/intl.dart';
 
 class OrderSummaryScreen extends StatefulWidget {
@@ -378,7 +378,7 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
               width: width * 0.15,
             ),
             Text(
-              'you’ll receive the confirmation text with your\norder number.',
+              'youâ€™ll receive the confirmation text with your\norder number.',
               textAlign: TextAlign.left,
               style: TextStyle(
                   color: Color.fromRGBO(0, 0, 0, 1),
@@ -605,7 +605,7 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
                             Text(
-                              '₹189',
+                              'â‚¹189',
                               style: TextStyle(
                                 fontSize: height * 0.016,
                                 //    fontFamily: 'regular'
@@ -615,7 +615,7 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
                               width: width * 0.02,
                             ),
                             Text(
-                              '₹199',
+                              'â‚¹199',
                               style: TextStyle(
                                 color: Colors.black.withOpacity(0.5),
                                 fontSize: height * 0.016,
@@ -739,7 +739,7 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
                             Text(
-                              '₹189',
+                              'â‚¹189',
                               style: TextStyle(
                                 fontSize: height * 0.016,
                                 //    fontFamily: 'regular'
@@ -749,7 +749,7 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
                               width: width * 0.02,
                             ),
                             Text(
-                              '₹199',
+                              'â‚¹199',
                               style: TextStyle(
                                 color: Colors.black.withOpacity(0.5),
                                 fontSize: height * 0.016,
@@ -873,7 +873,7 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
                             Text(
-                              '₹189',
+                              'â‚¹189',
                               style: TextStyle(
                                 fontSize: height * 0.016,
                                 //    fontFamily: 'regular'
@@ -883,7 +883,7 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
                               width: width * 0.02,
                             ),
                             Text(
-                              '₹199',
+                              'â‚¹199',
                               style: TextStyle(
                                 color: Colors.black.withOpacity(0.5),
                                 fontSize: height * 0.016,
@@ -1037,7 +1037,7 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
                             Text(
-                              '₹189',
+                              'â‚¹189',
                               style: TextStyle(
                                 fontSize: height * 0.016,
                                 //    fontFamily: 'regular'
@@ -1047,7 +1047,7 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
                               width: width * 0.02,
                             ),
                             Text(
-                              '₹199',
+                              'â‚¹199',
                               style: TextStyle(
                                 color: Colors.black.withOpacity(0.5),
                                 fontSize: height * 0.016,
@@ -1171,7 +1171,7 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
                             Text(
-                              '₹189',
+                              'â‚¹189',
                               style: TextStyle(
                                 fontSize: height * 0.016,
                                 //    fontFamily: 'regular'
@@ -1181,7 +1181,7 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
                               width: width * 0.02,
                             ),
                             Text(
-                              '₹199',
+                              'â‚¹199',
                               style: TextStyle(
                                 color: Colors.black.withOpacity(0.5),
                                 fontSize: height * 0.016,
@@ -1305,7 +1305,7 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
                             Text(
-                              '₹189',
+                              'â‚¹189',
                               style: TextStyle(
                                 fontSize: height * 0.016,
                                 //    fontFamily: 'regular'
@@ -1315,7 +1315,7 @@ class _OrderSummaryScreenState extends State<OrderSummaryScreen> {
                               width: width * 0.02,
                             ),
                             Text(
-                              '₹199',
+                              'â‚¹199',
                               style: TextStyle(
                                 color: Colors.black.withOpacity(0.5),
                                 fontSize: height * 0.016,

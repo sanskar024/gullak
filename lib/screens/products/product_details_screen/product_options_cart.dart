@@ -1,14 +1,14 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cluckandegg/screens/home/homepage.dart';
-import 'package:cluckandegg/screens/uitls/horizontal_option_selector.dart';
+import 'package:HSCustomerDemo/screens/home/homepage.dart';
+import 'package:HSCustomerDemo/screens/uitls/horizontal_option_selector.dart';
 
-import 'package:cluckandegg/widgets/projectDisplay.dart';
+import 'package:HSCustomerDemo/widgets/projectDisplay.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
-import 'package:cluckandegg/controllers/homepage_controller.dart';
-import 'package:cluckandegg/controllers/product_details_cotroller.dart';
-import 'package:cluckandegg/utils/app_colors.dart';
+import 'package:HSCustomerDemo/controllers/homepage_controller.dart';
+import 'package:HSCustomerDemo/controllers/product_details_cotroller.dart';
+import 'package:HSCustomerDemo/utils/app_colors.dart';
 
 class ProductOptionsCart extends StatefulWidget {
   final Map<String, dynamic> product;
@@ -66,9 +66,9 @@ class _ProductOptionsCartState extends State<ProductOptionsCart> {
         /*AddToCartButtonSection(
                   height: MediaQuery.of(context).size.height,
                   width: MediaQuery.of(context).size.width,
-                  price: '₹${widget.product['price']}',
+                  price: 'â‚¹${widget.product['price']}',
                   mrp: (widget.product['strike_price']!=null) ?
-                  '₹${widget.product['strike_price']}' : 'null',
+                  'â‚¹${widget.product['strike_price']}' : 'null',
                   buttonText: 'Confirm Order',
                   onTap: () {
                     // Add to cart logic here
@@ -113,8 +113,8 @@ class _ProductOptionsCartState extends State<ProductOptionsCart> {
                 fontSize: height * 0.015,
                 height: 1.5,
               ),
-              // maxLines: 2,          // ✅ Only show 2 lines
-              //overflow: TextOverflow.ellipsis, // ✅ Add "..." at the end if text is longer
+              // maxLines: 2,          // âœ… Only show 2 lines
+              //overflow: TextOverflow.ellipsis, // âœ… Add "..." at the end if text is longer
             )
 
             /*  Text('Nutritional Information: (Approx Values per 100 g)', textAlign: TextAlign.left, style: TextStyle(
@@ -175,7 +175,7 @@ class _ProductOptionsCartState extends State<ProductOptionsCart> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '• ',
+            'â€¢ ',
             style: TextStyle(
               fontSize: 15,
               height: 1.5,
@@ -295,7 +295,7 @@ class _ProductOptionsCartState extends State<ProductOptionsCart> {
                 style: TextStyle(
                     fontSize: height * 0.016, fontWeight: FontWeight.w700)),
             SizedBox(height: height * 0.01),
-            Text('₹${widget.product['price'] ?? ''}',
+            Text('â‚¹${widget.product['price'] ?? ''}',
                 style: TextStyle(
                     fontSize: height * 0.022, fontWeight: FontWeight.bold)),
           ],
@@ -442,7 +442,7 @@ class _ProductOptionsCartState extends State<ProductOptionsCart> {
                   // Price Row
                   SizedBox(height: height * 0.01),
 
-                  // ← REPLACED DROPDOWN: Horizontal chips for variants
+                  // â† REPLACED DROPDOWN: Horizontal chips for variants
                 ],
               ),
             ),

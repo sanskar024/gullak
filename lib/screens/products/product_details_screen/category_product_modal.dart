@@ -1,15 +1,15 @@
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cluckandegg/controllers/homepage_controller.dart';
-import 'package:cluckandegg/screens/products/product_details_screen/product_details.dart';
-import 'package:cluckandegg/utils/app_colors.dart';
+import 'package:HSCustomerDemo/controllers/homepage_controller.dart';
+import 'package:HSCustomerDemo/screens/products/product_details_screen/product_details.dart';
+import 'package:HSCustomerDemo/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../widgets/jewellery_splash_loader.dart';
 import '../../home/home_menu.dart';
 import '../../home/homepage.dart';
-import 'package:cluckandegg/controllers/product_details_cotroller.dart';
+import 'package:HSCustomerDemo/controllers/product_details_cotroller.dart';
 
 class CategoryProductModal extends StatefulWidget {
   final String categoryName;
@@ -246,13 +246,13 @@ class _CategoryProductModalState extends State<CategoryProductModal> {
             child: _filterChip(Icons.swap_vert, null),
           ),
           const SizedBox(width: 8),
-          _textFilterChip("< ₹25,000", '<25000'),
+          _textFilterChip("< â‚¹25,000", '<25000'),
           const SizedBox(width: 8),
-          _textFilterChip("₹25,000 - ₹50,000", '25000-50000'),
+          _textFilterChip("â‚¹25,000 - â‚¹50,000", '25000-50000'),
           const SizedBox(width: 8),
-          _textFilterChip("₹50,000 - ₹1,00,000", '50000-100000'),
+          _textFilterChip("â‚¹50,000 - â‚¹1,00,000", '50000-100000'),
           const SizedBox(width: 8),
-          _textFilterChip("> ₹1,00,000", '>100000'),
+          _textFilterChip("> â‚¹1,00,000", '>100000'),
         ],
       ),
     );
@@ -492,7 +492,7 @@ class _CategoryProductModalState extends State<CategoryProductModal> {
                 Row(
                   children: [
                     Text(
-                      "₹${product['price']}",
+                      "â‚¹${product['price']}",
                       style: GoogleFonts.inter(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
@@ -502,7 +502,7 @@ class _CategoryProductModalState extends State<CategoryProductModal> {
                     const SizedBox(width: 6),
                     if (product['strike_price'] != null)
                       Text(
-                        "₹${product['strike_price']}",
+                        "â‚¹${product['strike_price']}",
                         style: GoogleFonts.inter(
                           fontSize: 12,
                           decoration: TextDecoration.lineThrough,
@@ -641,22 +641,22 @@ class _CategoryProductModalState extends State<CategoryProductModal> {
                   ),
                   const SizedBox(height: 20),
                   _buildFilterOption(
-                    'Under ₹25,000',
+                    'Under â‚¹25,000',
                     '<25000',
                     setModalState,
                   ),
                   _buildFilterOption(
-                    '₹25,000 - ₹50,000',
+                    'â‚¹25,000 - â‚¹50,000',
                     '25000-50000',
                     setModalState,
                   ),
                   _buildFilterOption(
-                    '₹50,000 - ₹1,00,000',
+                    'â‚¹50,000 - â‚¹1,00,000',
                     '50000-100000',
                     setModalState,
                   ),
                   _buildFilterOption(
-                    'Above ₹1,00,000',
+                    'Above â‚¹1,00,000',
                     '>100000',
                     setModalState,
                   ),

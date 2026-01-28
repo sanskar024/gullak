@@ -4,7 +4,7 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ionicons/ionicons.dart';
 import 'package:intl/intl.dart';
-import 'package:cluckandegg/screens/home/home_menu.dart';
+import 'package:HSCustomerDemo/screens/home/home_menu.dart';
 
 /// Gold Schemes - Main Landing Screen
 /// Showcases available gold saving schemes with premium UI/UX
@@ -108,7 +108,7 @@ class _GoldSchemesScreenState extends State<GoldSchemesScreen> {
         'name': 'Golden Harvest',
         'subtitle': '10-Month Savings Plan',
         'tenure': '10 Months',
-        'minAmount': '₹2,000/month',
+        'minAmount': 'â‚¹2,000/month',
         'benefit': '75% Discount',
         'benefitDesc': 'On 1st installment value',
         'icon': Ionicons.leaf_outline,
@@ -119,7 +119,7 @@ class _GoldSchemesScreenState extends State<GoldSchemesScreen> {
         'name': 'Golden Bloom',
         'subtitle': '11-Month Advance Plan',
         'tenure': '11 Months',
-        'minAmount': '₹1,000/month',
+        'minAmount': 'â‚¹1,000/month',
         'benefit': '50% Off',
         'benefitDesc': 'On making charges',
         'icon': Ionicons.flower_outline,
@@ -130,7 +130,7 @@ class _GoldSchemesScreenState extends State<GoldSchemesScreen> {
         'name': 'Swarnanidhi',
         'subtitle': 'Gold Booking Scheme',
         'tenure': '8 Months',
-        'minAmount': '₹3,000/month',
+        'minAmount': 'â‚¹3,000/month',
         'benefit': 'Price Lock',
         'benefitDesc': 'Against rising rates',
         'icon': Ionicons.lock_closed_outline,
@@ -141,7 +141,7 @@ class _GoldSchemesScreenState extends State<GoldSchemesScreen> {
         'name': 'Wedding Advance',
         'subtitle': 'Special Occasion Plan',
         'tenure': 'Flexible',
-        'minAmount': '₹5,000/month',
+        'minAmount': 'â‚¹5,000/month',
         'benefit': 'Best Rate',
         'benefitDesc': 'Guaranteed lowest price',
         'icon': Ionicons.heart_outline,
@@ -824,7 +824,7 @@ class _GoldSchemeDetailsScreenState extends State<GoldSchemeDetailsScreen> {
           ),
           const SizedBox(height: 16),
           Text(
-            "Invest ₹5,000/month for 10 months",
+            "Invest â‚¹5,000/month for 10 months",
             style: GoogleFonts.inter(
               fontSize: 14,
               fontWeight: FontWeight.w600,
@@ -845,7 +845,7 @@ class _GoldSchemeDetailsScreenState extends State<GoldSchemeDetailsScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    "₹50,000",
+                    "â‚¹50,000",
                     style: GoogleFonts.inter(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
@@ -865,7 +865,7 @@ class _GoldSchemeDetailsScreenState extends State<GoldSchemeDetailsScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    "₹3,750",
+                    "â‚¹3,750",
                     style: GoogleFonts.inter(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
@@ -891,7 +891,7 @@ class _GoldSchemeDetailsScreenState extends State<GoldSchemeDetailsScreen> {
                 ),
               ),
               Text(
-                "₹53,750",
+                "â‚¹53,750",
                 style: GoogleFonts.inter(
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
@@ -1162,7 +1162,7 @@ class _GoldSchemeEnrollmentFlowState extends State<GoldSchemeEnrollmentFlow> {
             child: Column(
               children: [
                 Text(
-                  "₹${NumberFormat("#,##,###").format(_monthlyAmount)}",
+                  "â‚¹${NumberFormat("#,##,###").format(_monthlyAmount)}",
                   style: GoogleFonts.inter(
                     fontSize: 48,
                     fontWeight: FontWeight.w300,
@@ -1202,10 +1202,10 @@ class _GoldSchemeEnrollmentFlowState extends State<GoldSchemeEnrollmentFlow> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text("₹1,000",
+              Text("â‚¹1,000",
                   style:
                       GoogleFonts.inter(fontSize: 12, color: Colors.grey[500])),
-              Text("₹50,000",
+              Text("â‚¹50,000",
                   style:
                       GoogleFonts.inter(fontSize: 12, color: Colors.grey[500])),
             ],
@@ -1237,7 +1237,7 @@ class _GoldSchemeEnrollmentFlowState extends State<GoldSchemeEnrollmentFlow> {
                         style: GoogleFonts.inter(
                             fontSize: 13, color: Colors.grey[700])),
                     Text(
-                      "₹${NumberFormat("#,##,###").format(_monthlyAmount * 10)}",
+                      "â‚¹${NumberFormat("#,##,###").format(_monthlyAmount * 10)}",
                       style: GoogleFonts.inter(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -1253,7 +1253,7 @@ class _GoldSchemeEnrollmentFlowState extends State<GoldSchemeEnrollmentFlow> {
                         style: GoogleFonts.inter(
                             fontSize: 13, color: Colors.grey[700])),
                     Text(
-                      "₹${NumberFormat("#,##,###").format(_monthlyAmount * 0.75)}",
+                      "â‚¹${NumberFormat("#,##,###").format(_monthlyAmount * 0.75)}",
                       style: GoogleFonts.inter(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -1273,7 +1273,7 @@ class _GoldSchemeEnrollmentFlowState extends State<GoldSchemeEnrollmentFlow> {
                             fontWeight: FontWeight.w600,
                             color: _primaryBlack)),
                     Text(
-                      "₹${NumberFormat("#,##,###").format((_monthlyAmount * 10) + (_monthlyAmount * 0.75))}",
+                      "â‚¹${NumberFormat("#,##,###").format((_monthlyAmount * 10) + (_monthlyAmount * 0.75))}",
                       style: GoogleFonts.inter(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
@@ -1582,7 +1582,7 @@ class _GoldSchemeEnrollmentFlowState extends State<GoldSchemeEnrollmentFlow> {
                 _buildSummaryRow("Scheme", widget.scheme['name'] as String),
                 const SizedBox(height: 16),
                 _buildSummaryRow("Monthly Amount",
-                    "₹${NumberFormat("#,##,###").format(_monthlyAmount)}"),
+                    "â‚¹${NumberFormat("#,##,###").format(_monthlyAmount)}"),
                 const SizedBox(height: 16),
                 _buildSummaryRow("Payment Method", _paymentMethod),
                 const SizedBox(height: 16),

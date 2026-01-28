@@ -1,10 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cluckandegg/controllers/auth_controller.dart';
-import 'package:cluckandegg/screens/subscription/subscribe_sucess.dart';
-import 'package:cluckandegg/screens/payment/wallet_screen.dart';
-import 'package:cluckandegg/utils/snackbar.dart';
-import 'package:cluckandegg/widgets/add_money_wallet.dart';
-import 'package:cluckandegg/widgets/missing_details_entry_popup.dart';
+import 'package:HSCustomerDemo/controllers/auth_controller.dart';
+import 'package:HSCustomerDemo/screens/subscription/subscribe_sucess.dart';
+import 'package:HSCustomerDemo/screens/payment/wallet_screen.dart';
+import 'package:HSCustomerDemo/utils/snackbar.dart';
+import 'package:HSCustomerDemo/widgets/add_money_wallet.dart';
+import 'package:HSCustomerDemo/widgets/missing_details_entry_popup.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -77,7 +77,7 @@ class _CartWalletState extends State<CartWallet> {
         ),
       ),
 
-      // 🔹 Keep scrollable content
+      // ðŸ”¹ Keep scrollable content
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -147,7 +147,7 @@ class ProductItemWidget extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // 🟩 Product Image
+          // ðŸŸ© Product Image
           Container(
             width: width * 0.13,
             height: height * 0.07,
@@ -162,7 +162,7 @@ class ProductItemWidget extends StatelessWidget {
           ),
           SizedBox(width: width * 0.04),
 
-          // 🟩 Product Name + Quantity
+          // ðŸŸ© Product Name + Quantity
           Expanded(
             flex: 2,
             child: Column(
@@ -193,12 +193,12 @@ class ProductItemWidget extends StatelessWidget {
 
           SizedBox(width: width * 0.03),
 
-          // 🟩 Price + Weekday Plan
+          // ðŸŸ© Price + Weekday Plan
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                '₹${productprice}/pack',
+                'â‚¹${productprice}/pack',
                 style: GoogleFonts.inter(
                   color: const Color(0xFF191919),
                   fontSize: width * 0.037,
@@ -209,7 +209,7 @@ class ProductItemWidget extends StatelessWidget {
               Row(
                 children: [
                   SvgPicture.asset(
-                    'assets/icons/wallet.svg', // ⚠️ your SVG path here
+                    'assets/icons/wallet.svg', // âš ï¸ your SVG path here
                     width: width * 0.035,
                     height: width * 0.035,
                     color: const Color(0xFF626262),
@@ -256,7 +256,7 @@ class _WalletTileWidgetState extends State<WalletTileWidget> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 🟩 SVG Icon
+          // ðŸŸ© SVG Icon
           Container(
             width: width * 0.08,
             height: width * 0.08,
@@ -266,7 +266,7 @@ class _WalletTileWidgetState extends State<WalletTileWidget> {
             ),
             child: Center(
               child: SvgPicture.asset(
-                'assets/icons/wallet.svg', // ⚠️ Replace with your icon
+                'assets/icons/wallet.svg', // âš ï¸ Replace with your icon
                 width: width * 0.07,
                 height: width * 0.07,
                 //color: Colors.white,
@@ -275,7 +275,7 @@ class _WalletTileWidgetState extends State<WalletTileWidget> {
           ),
           SizedBox(width: width * 0.03),
 
-          // 🟩 Texts: Store Wallet + ₹100.00
+          // ðŸŸ© Texts: Store Wallet + â‚¹100.00
           Expanded(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -303,7 +303,7 @@ class _WalletTileWidgetState extends State<WalletTileWidget> {
                         builder: (context, snapshot) {
                           if (!snapshot.hasData || !snapshot.data!.exists) {
                             return Text(
-                              '₹0.00',
+                              'â‚¹0.00',
                               style: GoogleFonts.nunitoSans(
                                 color: const Color(0xFF111111),
                                 fontSize: width * 0.04,
@@ -317,7 +317,7 @@ class _WalletTileWidgetState extends State<WalletTileWidget> {
                           final balance = (data?['balance'] ?? 0).toDouble();
 
                           return Text(
-                            '₹${balance.toStringAsFixed(2)}',
+                            'â‚¹${balance.toStringAsFixed(2)}',
                             style: GoogleFonts.nunitoSans(
                               color: const Color(0xFF111111),
                               fontSize: width * 0.04,
@@ -333,7 +333,7 @@ class _WalletTileWidgetState extends State<WalletTileWidget> {
                 // Spacer
                 const Spacer(),
 
-                // 🟩 Right Text: Add Money
+                // ðŸŸ© Right Text: Add Money
                 InkWell(
                   onTap: () {
                     showModalBottomSheet(
@@ -384,15 +384,15 @@ class IconTextRowWidget extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // 🟩 SVG Icon
+          // ðŸŸ© SVG Icon
           SvgPicture.asset(
-            'assets/icons/warning.svg', // ⚠️ Replace with your SVG path
+            'assets/icons/warning.svg', // âš ï¸ Replace with your SVG path
             width: width * 0.05,
             height: width * 0.05,
           ),
           SizedBox(width: width * 0.03),
 
-          // 🟩 Text beside icon (wrapped)
+          // ðŸŸ© Text beside icon (wrapped)
           Expanded(
             child: Text(
               'Your Store Wallet will be used to pay for each order. The wallet balance will be automatically deducted for every delivery. Please keep your wallet recharged to ensure uninterrupted orders',
@@ -443,7 +443,7 @@ class SubscribeButtonWidget extends StatelessWidget {
       return 'SUB1000000001';
     } else {
       final lastId =
-          querySnapshot.docs.first.get('subscription_id'); // ✅ use field value
+          querySnapshot.docs.first.get('subscription_id'); // âœ… use field value
       final lastNum = int.tryParse(lastId.replaceAll('SUB', '')) ?? 1000000000;
       final nextNum = lastNum + 1;
       return 'SUB$nextNum';
@@ -459,29 +459,29 @@ class SubscribeButtonWidget extends StatelessWidget {
 
       final uid = user.uid;
 
-      // 🔹 Step 1: Fetch current wallet balance
+      // ðŸ”¹ Step 1: Fetch current wallet balance
       final walletDoc =
           await FirebaseFirestore.instance.collection('wallets').doc(uid).get();
 
       final walletData = walletDoc.data();
       final double walletBalance = (walletData?['balance'] ?? 0).toDouble();
 
-      // 🔹 Step 2: Compare with price
+      // ðŸ”¹ Step 2: Compare with price
       if (walletBalance < productprice.value) {
         snackBarMsg("Insufficient balance");
         return;
       }
 
-      // 🔹 Step 3: Deduct price from wallet (will add later)
+      // ðŸ”¹ Step 3: Deduct price from wallet (will add later)
 
-      // 🔹 Step 4: Generate subscription ID
+      // ðŸ”¹ Step 4: Generate subscription ID
       String subscriptionid = await _generateNextSubId();
 
-      // 🔹 Step 5: Compute start timestamp in milliseconds (then to String)
+      // ðŸ”¹ Step 5: Compute start timestamp in milliseconds (then to String)
       int startTimestampInt;
 
       if (startdate.trim().isEmpty) {
-        // If startdate is empty → tomorrow’s date at 00:00:00
+        // If startdate is empty â†’ tomorrowâ€™s date at 00:00:00
         DateTime now = DateTime.now();
         DateTime tomorrow = DateTime(now.year, now.month, now.day + 1);
         startTimestampInt = tomorrow.millisecondsSinceEpoch;
@@ -506,13 +506,13 @@ class SubscribeButtonWidget extends StatelessWidget {
       // convert to string
       String startTimestamp = startTimestampInt.toString();
 
-      // 🔹 Step 6: Create subscription_days array
+      // ðŸ”¹ Step 6: Create subscription_days array
       List<String> subscriptionDays = [startTimestamp];
 
-      // print("🕒 Final Start Timestamp (string): $startTimestamp");
-      //  print("📅 subscription_days: $subscriptionDays");
+      // print("ðŸ•’ Final Start Timestamp (string): $startTimestamp");
+      //  print("ðŸ“… subscription_days: $subscriptionDays");
 
-      // 🔹 Step 7: Save subscription (test mode)
+      // ðŸ”¹ Step 7: Save subscription (test mode)
 
       final docRef = FirebaseFirestore.instance
           .collection('p_subscriptions')
@@ -535,10 +535,10 @@ class SubscribeButtonWidget extends StatelessWidget {
         'createdAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
 
-      debugPrint('✅ Subscription saved successfully for $uid');
+      debugPrint('âœ… Subscription saved successfully for $uid');
       Get.to(() => SubScribeSucess(startdate: startdate, type: type));
     } catch (e) {
-      debugPrint('❌ Error saving subscription: $e');
+      debugPrint('âŒ Error saving subscription: $e');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Error: $e'),

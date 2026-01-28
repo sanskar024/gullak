@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:cluckandegg/screens/login/login_screen.dart';
+import 'package:HSCustomerDemo/screens/login/login_screen.dart';
 
 import '../../utils/app_colors.dart';
 
@@ -139,7 +139,7 @@ Widget _buildThreeImages(double screenWidth, double screenHeight) {
       Padding(
         padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.03),
         child: Text(
-          "Discover everyday fresh and healthy groceries at prices cheaper than your local supermarket — with great discounts and cashbacks too!",
+          "Discover everyday fresh and healthy groceries at prices cheaper than your local supermarket â€” with great discounts and cashbacks too!",
           textAlign: TextAlign.center,
           style: GoogleFonts.inter(
             fontSize: screenWidth * 0.032,

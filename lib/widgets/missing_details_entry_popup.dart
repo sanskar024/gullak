@@ -4,7 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:cluckandegg/utils/constants.dart';
+import 'package:HSCustomerDemo/utils/constants.dart';
 
 import '../controllers/auth_controller.dart';
 import '../utils/app_colors.dart';
@@ -134,7 +134,7 @@ class _MissingDetailsEntryPopupState extends State<MissingDetailsEntryPopup> {
                       ),
                       SizedBox(height: height * 0.03),
 
-                      // ✅ Password Field
+                      // âœ… Password Field
                       TextField(
                         controller: _phoneController,
                         focusNode: _phoneFocus,

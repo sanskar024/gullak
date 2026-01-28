@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:get/get.dart';
-import 'package:cluckandegg/screens/jewellery/schemes/plan_details_screen.dart';
-import 'package:cluckandegg/controllers/user_schemes_controller.dart';
-import 'package:cluckandegg/screens/jewellery/schemes/scheme_confirmation_screen.dart';
+import 'package:HSCustomerDemo/screens/jewellery/schemes/plan_details_screen.dart';
+import 'package:HSCustomerDemo/controllers/user_schemes_controller.dart';
+import 'package:HSCustomerDemo/screens/jewellery/schemes/scheme_confirmation_screen.dart';
 import 'dart:math';
 
 class SchemeEnrollmentScreen extends StatefulWidget {
@@ -191,7 +191,7 @@ class _SchemeEnrollmentScreenState extends State<SchemeEnrollmentScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                "₹ ${widget.monthlyAmount.toInt()}",
+                "â‚¹ ${widget.monthlyAmount.toInt()}",
                 style: GoogleFonts.inter(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -218,7 +218,7 @@ class _SchemeEnrollmentScreenState extends State<SchemeEnrollmentScreen> {
         Padding(
           padding: const EdgeInsets.only(top: 8, left: 4),
           child: Text(
-            "Multiples of ₹1,000",
+            "Multiples of â‚¹1,000",
             style: GoogleFonts.inter(fontSize: 10, color: Colors.grey),
           ),
         ),
@@ -294,7 +294,7 @@ class _SchemeEnrollmentScreenState extends State<SchemeEnrollmentScreen> {
               const SizedBox(height: 20),
               _buildBenefitRow(
                   "Total You Pay",
-                  "₹${(widget.planType == PlanType.lumpSum ? widget.monthlyAmount : widget.monthlyAmount * 11).toInt()}",
+                  "â‚¹${(widget.planType == PlanType.lumpSum ? widget.monthlyAmount : widget.monthlyAmount * 11).toInt()}",
                   false),
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 12),
@@ -306,7 +306,7 @@ class _SchemeEnrollmentScreenState extends State<SchemeEnrollmentScreen> {
                       : "MATURITY BONUS",
                   widget.planType == PlanType.flexiWeight
                       ? "18% OFF"
-                      : "₹${(widget.planType == PlanType.lumpSum ? widget.monthlyAmount * 0.08 : widget.monthlyAmount).toInt()}",
+                      : "â‚¹${(widget.planType == PlanType.lumpSum ? widget.monthlyAmount * 0.08 : widget.monthlyAmount).toInt()}",
                   true),
             ],
           ),
@@ -439,7 +439,7 @@ class _SchemeEnrollmentScreenState extends State<SchemeEnrollmentScreen> {
                         widget.planType == PlanType.lumpSum
                             ? "Investment Amount"
                             : "Monthly Amount",
-                        "₹${widget.monthlyAmount.toInt()}"),
+                        "â‚¹${widget.monthlyAmount.toInt()}"),
                     const SizedBox(height: 16),
                     _buildReviewRow(
                         "Duration",
@@ -448,7 +448,7 @@ class _SchemeEnrollmentScreenState extends State<SchemeEnrollmentScreen> {
                             : "11 Months"),
                     const SizedBox(height: 16),
                     _buildReviewRow("Total Contribution",
-                        "₹${(widget.planType == PlanType.lumpSum ? widget.monthlyAmount : widget.monthlyAmount * 11).toInt()}"),
+                        "â‚¹${(widget.planType == PlanType.lumpSum ? widget.monthlyAmount : widget.monthlyAmount * 11).toInt()}"),
                     const SizedBox(height: 16),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -504,7 +504,7 @@ class _SchemeEnrollmentScreenState extends State<SchemeEnrollmentScreen> {
                           Text(
                             widget.planType == PlanType.flexiWeight
                                 ? "18% OFF"
-                                : "₹${(widget.planType == PlanType.lumpSum ? widget.monthlyAmount * 0.08 : widget.monthlyAmount).toInt()}", // Bonus amount
+                                : "â‚¹${(widget.planType == PlanType.lumpSum ? widget.monthlyAmount * 0.08 : widget.monthlyAmount).toInt()}", // Bonus amount
                             style: GoogleFonts.inter(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
@@ -561,7 +561,7 @@ class _SchemeEnrollmentScreenState extends State<SchemeEnrollmentScreen> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            "• I understand the 11-month lock-in period.\n• Premature closure will result in bonus deduction.",
+                            "â€¢ I understand the 11-month lock-in period.\nâ€¢ Premature closure will result in bonus deduction.",
                             style: GoogleFonts.inter(
                                 fontSize: 11,
                                 color: Colors.grey[600],
@@ -817,10 +817,10 @@ class _SchemeEnrollmentScreenState extends State<SchemeEnrollmentScreen> {
                 children: [
                   Text(
                     currentStep == 3
-                        ? "Pay ₹${widget.monthlyAmount.toInt()}"
+                        ? "Pay â‚¹${widget.monthlyAmount.toInt()}"
                         : (currentStep == 2
                             ? "Confirm Details"
-                            : "Proceed to Pay ₹${widget.monthlyAmount.toInt()}"),
+                            : "Proceed to Pay â‚¹${widget.monthlyAmount.toInt()}"),
                     style: GoogleFonts.inter(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,

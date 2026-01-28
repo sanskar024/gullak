@@ -1,10 +1,10 @@
 import 'dart:async';
-import 'package:cluckandegg/controllers/store_name_controller.dart';
-import 'package:cluckandegg/controllers/homepage_controller.dart';
-import 'package:cluckandegg/screens/home/jewellery2_product_details.dart';
-import 'package:cluckandegg/screens/home/jewellery2_category_screen.dart';
-import 'package:cluckandegg/screens/gold_sip/gold_sip_home_screen.dart';
-import 'package:cluckandegg/screens/gold_sip/gold_schemes_screen.dart';
+import 'package:HSCustomerDemo/controllers/store_name_controller.dart';
+import 'package:HSCustomerDemo/controllers/homepage_controller.dart';
+import 'package:HSCustomerDemo/screens/home/jewellery2_product_details.dart';
+import 'package:HSCustomerDemo/screens/home/jewellery2_category_screen.dart';
+import 'package:HSCustomerDemo/screens/gold_sip/gold_sip_home_screen.dart';
+import 'package:HSCustomerDemo/screens/gold_sip/gold_schemes_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -297,7 +297,7 @@ class _Jewellery2HomeScreenState extends State<Jewellery2HomeScreen> {
             ? (product['title']['en'] ?? '')
             : (product['title'] ?? ''))
         .toString();
-    final price = "₹${product['price'] ?? '0'}";
+    final price = "â‚¹${product['price'] ?? '0'}";
     final imageUrl = product['img'] ?? '';
     final subtitle = product['desc'] ?? 'Jewellery'; // Simplified subtitle
 

@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
-import 'package:cluckandegg/screens/home/home_menu.dart';
+import 'package:HSCustomerDemo/screens/home/home_menu.dart';
 
 class VerifyEmailScreen extends StatefulWidget {
   const VerifyEmailScreen({Key? key}) : super(key: key);
@@ -19,7 +19,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
   void initState() {
     super.initState();
 
-    // ✅ Start polling to check email verification status
+    // âœ… Start polling to check email verification status
     _startEmailCheckTimer();
   }
 
@@ -31,7 +31,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
         timer.cancel(); // Stop checking
         setState(() => isEmailVerified = true);
 
-        // ✅ Navigate to home screen automatically
+        // âœ… Navigate to home screen automatically
         if (mounted) {
          Get.offAll(()=>HomeMenu());
         }

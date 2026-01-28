@@ -1,12 +1,12 @@
-import 'package:cluckandegg/utils/app_colors.dart';
+import 'package:HSCustomerDemo/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:cluckandegg/screens/subscription/daily_subscription.dart';
+import 'package:HSCustomerDemo/screens/subscription/daily_subscription.dart';
 
 class HorizontalOptionSelector extends StatelessWidget {
   final List<String> options;
   final Map<String, dynamic> product;
-  final RxString type; // ✅ Changed to RxString for reactivity
+  final RxString type; // âœ… Changed to RxString for reactivity
   final RxString productvariant;
   final RxInt productprice;
   final RxInt productstrikedprice;
@@ -16,7 +16,7 @@ class HorizontalOptionSelector extends StatelessWidget {
     Key? key,
     required this.options,
     required this.product,
-    required this.type, // ✅ Now RxString
+    required this.type, // âœ… Now RxString
     required this.productvariant,
     required this.productprice,
     required this.productstrikedprice,
@@ -30,17 +30,17 @@ class HorizontalOptionSelector extends StatelessWidget {
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      child: Obx(() => Row( // ✅ Wrapped in Obx for reactivity
+      child: Obx(() => Row( // âœ… Wrapped in Obx for reactivity
         children: options.map((item) {
           return GestureDetector(
             onTap: () {
               print('Selected type: $item');
 
               if (isInSubscriptionScreen) {
-                // ✅ If already in DailySubscription screen, just update the type
+                // âœ… If already in DailySubscription screen, just update the type
                 type.value = item;
               } else {
-                // ✅ If in initial screen, navigate to DailySubscription
+                // âœ… If in initial screen, navigate to DailySubscription
                 Get.to(() => DailySubscription(
                   product: product,
                   type: RxString(item), // Pass as RxString
@@ -80,10 +80,10 @@ class HorizontalOptionSelector extends StatelessWidget {
   }
 }
 
-// ✅ In DailySubscription screen, create this controller or variable:
+// âœ… In DailySubscription screen, create this controller or variable:
 // class DailySubscription extends StatelessWidget {
 //   final Map<String, dynamic> product;
-//   final RxString selectedType; // ✅ Changed from String to RxString
+//   final RxString selectedType; // âœ… Changed from String to RxString
 //   final RxString productvariant;
 //   final RxInt productprice;
 //   final RxInt productstrikedprice;
@@ -110,7 +110,7 @@ class HorizontalOptionSelector extends StatelessWidget {
 //             productstrikedprice: productstrikedprice,
 //             isInSubscriptionScreen: true,
 //           ),
-//           // ✅ Use Obx to rebuild UI when selectedType changes
+//           // âœ… Use Obx to rebuild UI when selectedType changes
 //           Obx(() => Text('Current type: ${selectedType.value}')),
 //         ],
 //       ),

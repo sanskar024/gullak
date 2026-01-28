@@ -1,5 +1,5 @@
-import 'package:cluckandegg/screens/login/login_screen3.dart';
-import 'package:cluckandegg/screens/login/signup_screen2.dart';
+import 'package:HSCustomerDemo/screens/login/login_screen3.dart';
+import 'package:HSCustomerDemo/screens/login/signup_screen2.dart';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -75,7 +75,7 @@ class _ForgotPasswordState extends State<ForgotPassword> {
           children: [
             WelcomeHeader2(),
             SizedBox(height: 60),
-            // ✅ Mobile Field
+            // âœ… Mobile Field
             TextField(
               controller: _mobileController,
               focusNode: _mobileFocus,

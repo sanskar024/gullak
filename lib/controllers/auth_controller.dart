@@ -1,15 +1,15 @@
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cluckandegg/controllers/cart_controller.dart';
+import 'package:HSCustomerDemo/controllers/cart_controller.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:cluckandegg/screens/home/home_menu.dart';
-import 'package:cluckandegg/screens/login/login_screen3.dart';
-import 'package:cluckandegg/screens/addressing/otp_screen_signup.dart';
-import 'package:cluckandegg/utils/snackbar.dart';
+import 'package:HSCustomerDemo/screens/home/home_menu.dart';
+import 'package:HSCustomerDemo/screens/login/login_screen3.dart';
+import 'package:HSCustomerDemo/screens/addressing/otp_screen_signup.dart';
+import 'package:HSCustomerDemo/utils/snackbar.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -66,7 +66,7 @@ class AuthController extends GetxController {
         isOtpSent.value = true;
         isLoading.value = false;
 
-        // ✅ Navigate to OTP screen after code is sent
+        // âœ… Navigate to OTP screen after code is sent
        // Get.to(() => OtpScreenSignup());
 
       },
@@ -101,7 +101,7 @@ class AuthController extends GetxController {
             .get();
 
         if (!userDoc.exists) {
-          // First-time signup → store user details
+          // First-time signup â†’ store user details
           await storeUserDetails(
             name: nameUser,
             email: emailUser,
@@ -276,9 +276,9 @@ class AuthController extends GetxController {
         'fcmToken': token.toString()
       });
 
-      print("✅ User details stored successfully.");
+      print("âœ… User details stored successfully.");
     } catch (e) {
-      print("❌ Error storing user details: $e");
+      print("âŒ Error storing user details: $e");
     }
   }
 
@@ -378,7 +378,7 @@ class AuthController extends GetxController {
         password: password,
       );
 
-      print("✅ Email account created: ${emailUser.user?.uid}");
+      print("âœ… Email account created: ${emailUser.user?.uid}");
       await storeUserDetails(name: name, email: email, mobile: phoneNumber);
       await mergeGuestCartToFirestore();
       await cartcontroller.fetchCartItems();
@@ -401,8 +401,8 @@ class AuthController extends GetxController {
       //  await sendOTP(phoneNumber, isLogin: false, emailUser: emailUser);
     }
     //catch (e) {
-    //snackBarMsg("❌ Error in email sign up: ${e.}");
-    //print("❌ Error in email sign up: $e");
+    //snackBarMsg("âŒ Error in email sign up: ${e.}");
+    //print("âŒ Error in email sign up: $e");
     //}
     on FirebaseAuthException catch (e) {
       snackBarMsg("${e.message ?? ''}");
@@ -452,7 +452,7 @@ class AuthController extends GetxController {
       isLoading.value = true;
       await sendOTP(phoneNumber, isLogin: true);
     } catch (e) {
-      print("❌ Error sending OTP for login: $e");
+      print("âŒ Error sending OTP for login: $e");
     } finally {
       isLoading.value = false;
     }
@@ -468,13 +468,13 @@ class AuthController extends GetxController {
         await handleVerification(credential, isLogin, emailUser);
       },
       verificationFailed: (FirebaseAuthException e) {
-        print("❌ Phone verification failed: ${e.message}");
+        print("âŒ Phone verification failed: ${e.message}");
         if (FirebaseAuth.instance.currentUser != null) {
           Get.offAll(() => HomeMenu());
         }
       },
       codeSent: (String verificationId, int? resendToken) {
-        print("📩 OTP sent to $phoneNumber");
+        print("ðŸ“© OTP sent to $phoneNumber");
         // Pass isLogin and emailUser to OTP screen
         Get.to(() => OtpScreenSignUp(
               verificationId: verificationId,
@@ -483,7 +483,7 @@ class AuthController extends GetxController {
             ));
       },
       codeAutoRetrievalTimeout: (String verificationId) {
-        print("⌛ Auto retrieval timeout");
+        print("âŒ› Auto retrieval timeout");
       },
     );
   }
@@ -498,7 +498,7 @@ class AuthController extends GetxController {
       );
       await handleVerification(phoneCredential, isLogin, emailUser);
     } catch (e) {
-      print("❌ Error verifying OTP: $e");
+      print("âŒ Error verifying OTP: $e");
     }
   }
 
@@ -509,20 +509,20 @@ class AuthController extends GetxController {
       if (isLogin) {
         // LOGIN FLOW
         await _auth.signInWithCredential(phoneCredential);
-        print("✅ Logged in with phone");
+        print("âœ… Logged in with phone");
       } else {
         // SIGN-UP FLOW: Link phone to email account
         User? currentUser = _auth.currentUser;
         if (currentUser != null) {
           await currentUser.linkWithCredential(phoneCredential);
-          print("✅ Phone linked to: ${currentUser.uid}");
+          print("âœ… Phone linked to: ${currentUser.uid}");
         } else {
-          print("⚠ No user signed in to link");
+          print("âš  No user signed in to link");
         }
       }
       Get.offAll(() => HomeMenu());
     } catch (e) {
-      print("❌ Error in handleVerification: $e");
+      print("âŒ Error in handleVerification: $e");
     }
   }
 }

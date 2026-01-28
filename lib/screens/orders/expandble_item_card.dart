@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:cluckandegg/controllers/cart_controller.dart';
+import 'package:HSCustomerDemo/controllers/cart_controller.dart';
 
 class ExpandableItemCard extends StatefulWidget {
   const ExpandableItemCard({super.key});
@@ -106,7 +106,7 @@ class _ExpandableItemCardState extends State<ExpandableItemCard> {
                         : SizedBox.shrink(),
                     SizedBox(height: height * 0.005),
                     Text(
-                      '₹ ${cartController.finaltotalPrice}',
+                      'â‚¹ ${cartController.finaltotalPrice}',
                       style: TextStyle(
                         color: Color.fromRGBO(25, 25, 25, 1),
                         fontFamily: 'Inter',
@@ -186,7 +186,7 @@ class _ExpandableItemCardState extends State<ExpandableItemCard> {
                                 Row(
                                   children: [
                                     Text(
-                                      "₹${item['price'] * item['count'] ?? '189'}",
+                                      "â‚¹${item['price'] * item['count'] ?? '189'}",
                                       style: TextStyle(
                                         fontSize: 10,
                                         fontWeight: FontWeight.bold,
@@ -194,7 +194,7 @@ class _ExpandableItemCardState extends State<ExpandableItemCard> {
                                     ),
                                     /*   SizedBox(width:  10),
                                   Text(
-                                    "₹${item['old_price'] ?? '199'}",
+                                    "â‚¹${item['old_price'] ?? '199'}",
                                     style: TextStyle(
                                       fontSize: 10,
                                       color: Colors.grey,

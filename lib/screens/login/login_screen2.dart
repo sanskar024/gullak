@@ -1,7 +1,7 @@
-import 'package:cluckandegg/screens/login/signup_screen2.dart';
+import 'package:HSCustomerDemo/screens/login/signup_screen2.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:cluckandegg/screens/login/reset_password.dart';
+import 'package:HSCustomerDemo/screens/login/reset_password.dart';
 
 import '../../controllers/auth_controller.dart';
 import 'login_screen3.dart';

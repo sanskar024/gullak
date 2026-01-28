@@ -1,4 +1,4 @@
-import 'package:cluckandegg/screens/orders/order_summary_screen.dart';
+import 'package:HSCustomerDemo/screens/orders/order_summary_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

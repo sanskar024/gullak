@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:cluckandegg/screens/login/signup_screen_email.dart';
+import 'package:HSCustomerDemo/screens/login/signup_screen_email.dart';
 
 import '../../controllers/auth_controller.dart';
 import '../../utils/app_colors.dart';
@@ -99,7 +99,7 @@ class _LoginScreen3MobileState extends State<LoginScreen3Mobile> {
                       const WelcomeHeader(str: 'Login with your credentials',),
                       SizedBox(height: height * 0.15),
 
-                      // ✅ Mobile Field
+                      // âœ… Mobile Field
                       TextField(
                         controller: _mobileController,
                         focusNode: _mobileFocus,
@@ -136,7 +136,7 @@ class _LoginScreen3MobileState extends State<LoginScreen3Mobile> {
                       ),
                     //  SizedBox(height: height * 0.03),
 
-                      // ✅ Password Field
+                      // âœ… Password Field
                       /*TextField(
                         controller: _passwordController,
                         focusNode: _passwordFocus,

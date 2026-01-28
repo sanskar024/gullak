@@ -1,22 +1,22 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cluckandegg/models/cart_item.dart';
-import 'package:cluckandegg/screens/home/home_menu.dart';
-import 'package:cluckandegg/screens/login/login_screen3.dart';
-import 'package:cluckandegg/screens/payment/checkoutscreen.dart';
-import 'package:cluckandegg/screens/login/signup_screen_email.dart';
-import 'package:cluckandegg/utils/app_colors.dart';
+import 'package:HSCustomerDemo/models/cart_item.dart';
+import 'package:HSCustomerDemo/screens/home/home_menu.dart';
+import 'package:HSCustomerDemo/screens/login/login_screen3.dart';
+import 'package:HSCustomerDemo/screens/payment/checkoutscreen.dart';
+import 'package:HSCustomerDemo/screens/login/signup_screen_email.dart';
+import 'package:HSCustomerDemo/utils/app_colors.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:cluckandegg/controllers/cart_controller.dart';
-import 'package:cluckandegg/controllers/homepage_controller.dart';
-import 'package:cluckandegg/controllers/payment_controller.dart';
-import 'package:cluckandegg/screens/payment/coupon_screen.dart';
-import 'package:cluckandegg/screens/home/homepage.dart';
-import 'package:cluckandegg/utils/snackbar.dart';
+import 'package:HSCustomerDemo/controllers/cart_controller.dart';
+import 'package:HSCustomerDemo/controllers/homepage_controller.dart';
+import 'package:HSCustomerDemo/controllers/payment_controller.dart';
+import 'package:HSCustomerDemo/screens/payment/coupon_screen.dart';
+import 'package:HSCustomerDemo/screens/home/homepage.dart';
+import 'package:HSCustomerDemo/utils/snackbar.dart';
 
 final CartController controller = Get.put<CartController>(CartController());
 
@@ -75,7 +75,7 @@ class _CartScreenState extends State<CartScreen> {
         ),
         body: user == null
             ? _buildLoginPrompt(
-                context) // 🔹 Guest → show login/register prompt
+                context) // ðŸ”¹ Guest â†’ show login/register prompt
             : Obx(
                 () => SafeArea(
                   child: (controller.cartItems.isEmpty)
@@ -403,7 +403,7 @@ class _CartScreenState extends State<CartScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Save ₹50 on  this order  ',
+                        'Save â‚¹50 on  this order  ',
                         textAlign: TextAlign.left,
                         style: TextStyle(
                             color: Color.fromRGBO(13, 13, 13, 1),
@@ -434,7 +434,7 @@ class _CartScreenState extends State<CartScreen> {
                       if (!controller.isfirstCoupnApplied.value) {
                         if (controller.totalPrice.value < 500) {
                           snackBarMsg(
-                              "Coupon Applicable for ₹500 or more orders");
+                              "Coupon Applicable for â‚¹500 or more orders");
                         } else {
                           controller.isfirstCoupnApplied.value = true;
                           controller.firstcouponvalue.value = 50;
@@ -613,7 +613,7 @@ class ProductCard extends StatelessWidget {
                 children: [
                   /*_DeliveryInfo(
                     info: 'Delivers on ',
-                  //  originalPrice: "₹600",
+                  //  originalPrice: "â‚¹600",
                     originalPrice: '',
                     productId: item['id'],
                   ),*/
@@ -712,7 +712,7 @@ class _PriceDisplay extends StatelessWidget {
     return Row(
       children: [
         Text(
-          (price == "0") ? "Free" : "₹${price}",
+          (price == "0") ? "Free" : "â‚¹${price}",
           style: AppTextStyles.price(context),
         ),
         const SizedBox(width: 8),
@@ -899,7 +899,7 @@ class DeliveryInfo extends StatelessWidget {
         final data = activeDoc.data() as Map<String, dynamic>;
         final offset = data['delivery_day_offset'] ?? 0;
 
-        // 🟩 NEW: handle delivery_time_start & delivery_time_end if present
+        // ðŸŸ© NEW: handle delivery_time_start & delivery_time_end if present
         String formattedTime;
         if (data.containsKey('delivery_time_start') &&
             data.containsKey('delivery_time_end') &&
@@ -1107,7 +1107,7 @@ class _CouponSection extends StatelessWidget {
                         text: 'SAVE10',
                         style: TextStyle(color: AppColors.primaryGreen),
                       ),
-                      const TextSpan(text: ' & save ₹599'),
+                      const TextSpan(text: ' & save â‚¹599'),
                     ],
                   ),
                 ),
@@ -1160,12 +1160,12 @@ class PriceSummary extends StatelessWidget {
         //   return const Center(child: CircularProgressIndicator());
         // }
         // if (!snapshot.hasData || !snapshot.data!.exists) {
-        //   return const Center(child: Text("⚠️ No pricing details found"));
+        //   return const Center(child: Text("âš ï¸ No pricing details found"));
         // }
 
         // var data = snapshot.data!.data() as Map<String, dynamic>;
 
-        // // Platform fee (commented intentionally — don’t remove)
+        // // Platform fee (commented intentionally â€” donâ€™t remove)
         // var platformFee = data["platform_fee"]["fee"] ?? 0;
         // var platformStatus = data["platform_fee"]["status"] ?? false;
         // platformFee = 0;
@@ -1182,7 +1182,7 @@ class PriceSummary extends StatelessWidget {
 
             // if (!shippingSnapshot.hasData ||
             //     shippingSnapshot.data!.docs.isEmpty) {
-            //   return const Center(child: Text("⚠️ No shipping rules found"));
+            //   return const Center(child: Text("âš ï¸ No shipping rules found"));
             // }
 
             // Determine applicable rule
@@ -1202,7 +1202,7 @@ class PriceSummary extends StatelessWidget {
               }
             }
 
-            // If no rule matched → Free
+            // If no rule matched â†’ Free
             final isFree = shippingFee == 0;
 
             return Padding(
@@ -1239,11 +1239,11 @@ class PriceSummary extends StatelessWidget {
 
                             _buildPriceRow(
                               'Price (${controller.cartItems.length} items)',
-                              '₹${controller.totalPrice}',
+                              'â‚¹${controller.totalPrice}',
                               null,
                             ),
 
-                            // ✅ Promo Discount
+                            // âœ… Promo Discount
                             (controller.isfirstCoupnApplied.value ||
                                     controller.issecondCouponApplied.value)
                                 ? Column(
@@ -1274,10 +1274,10 @@ class PriceSummary extends StatelessWidget {
 
                             const SizedBox(height: 8),
 
-                            // ✅ Dynamic Shipping Fee from shipping_rules
+                            // âœ… Dynamic Shipping Fee from shipping_rules
                             _buildPriceRow(
                               'Shipping fee',
-                              isFree ? '' : '₹$shippingFee',
+                              isFree ? '' : 'â‚¹$shippingFee',
                               isFree ? 'Free' : null,
                               isUnderlined: false,
                             ),
@@ -1287,7 +1287,7 @@ class PriceSummary extends StatelessWidget {
                             const SizedBox(height: 12),
                             _buildPriceRow(
                               'TOTAL AMOUNT',
-                              '₹${controller.finaltotalPrice}',
+                              'â‚¹${controller.finaltotalPrice}',
                               null,
                               isTotal: true,
                             ),
@@ -1402,7 +1402,7 @@ class ProceedToBuySection extends StatelessWidget {
                         ),
                       ),
                       /* Text(
-                        '₹${controller.totalwithDiscount}',
+                        'â‚¹${controller.totalwithDiscount}',
                         style: TextStyle(
                           color: AppColors.mediumText,
                           decoration: TextDecoration.lineThrough,
@@ -1413,7 +1413,7 @@ class ProceedToBuySection extends StatelessWidget {
                       Row(
                         children: [
                           Text(
-                            '₹${controller.finaltotalPrice}',
+                            'â‚¹${controller.finaltotalPrice}',
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,

@@ -1,4 +1,4 @@
-import 'package:cluckandegg/screens/home/home_menu.dart';
+import 'package:HSCustomerDemo/screens/home/home_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
@@ -57,7 +57,7 @@ class _SubScribeSucessState extends State<SubScribeSucess> {
           ),
         ),
 
-        // 🔹 Keep scrollable content
+        // ðŸ”¹ Keep scrollable content
         body: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -101,7 +101,7 @@ class _SubscriptionSuccessScreenState extends State<SubscriptionSuccessScreen> {
           children: [
             SizedBox(height: height * 0.01),
 
-            // 🟩 First Section: Success Image + Message
+            // ðŸŸ© First Section: Success Image + Message
             Container(
               width: double.infinity,
               padding: EdgeInsets.all(width * 0.04),
@@ -136,7 +136,7 @@ class _SubscriptionSuccessScreenState extends State<SubscriptionSuccessScreen> {
 
             SizedBox(height: height * 0.015),
 
-            // 🟩 Second Section: Subscription Info
+            // ðŸŸ© Second Section: Subscription Info
             Container(
               width: double.infinity,
               padding: EdgeInsets.all(width * 0.04),
@@ -148,7 +148,7 @@ class _SubscriptionSuccessScreenState extends State<SubscriptionSuccessScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       SvgPicture.asset(
-                        'assets/icons/calendar.svg', // ⚠️ Replace with actual SVG
+                        'assets/icons/calendar.svg', // âš ï¸ Replace with actual SVG
                         width: width * 0.05,
                         height: width * 0.05,
                       ),
@@ -179,7 +179,7 @@ class _SubscriptionSuccessScreenState extends State<SubscriptionSuccessScreen> {
 
             SizedBox(height: height * 0.015),
 
-            // 🟩 Third Section: Alert Box
+            // ðŸŸ© Third Section: Alert Box
             Container(
               width: double.infinity,
               padding: EdgeInsets.all(width * 0.04),
@@ -214,7 +214,7 @@ class _SubscriptionSuccessScreenState extends State<SubscriptionSuccessScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               SvgPicture.asset(
-                                'assets/icons/whatsapp.svg', // ⚠️ Replace
+                                'assets/icons/whatsapp.svg', // âš ï¸ Replace
                                 width: width * 0.08,
                                 height: width * 0.08,
                               ),

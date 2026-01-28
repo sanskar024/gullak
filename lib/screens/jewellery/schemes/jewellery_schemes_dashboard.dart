@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:get/get.dart';
-import 'package:cluckandegg/screens/jewellery/schemes/plan_details_screen.dart';
-import 'package:cluckandegg/controllers/user_schemes_controller.dart';
-import 'package:cluckandegg/screens/jewellery/schemes/scheme_confirmation_screen.dart';
+import 'package:HSCustomerDemo/screens/jewellery/schemes/plan_details_screen.dart';
+import 'package:HSCustomerDemo/controllers/user_schemes_controller.dart';
+import 'package:HSCustomerDemo/screens/jewellery/schemes/scheme_confirmation_screen.dart';
 
 class JewellerySchemesDashboard extends StatelessWidget {
   const JewellerySchemesDashboard({super.key});
@@ -302,7 +302,7 @@ class JewellerySchemesDashboard extends StatelessWidget {
                           style: GoogleFonts.inter(
                               fontSize: 12, color: Colors.white70)),
                       const SizedBox(height: 8),
-                      Text("₹0",
+                      Text("â‚¹0",
                           style: GoogleFonts.inter(
                               fontSize: 22,
                               fontWeight: FontWeight.bold,
@@ -377,7 +377,7 @@ class JewellerySchemesDashboard extends StatelessWidget {
                 letterSpacing: 0.5),
           ),
           Text(
-            "22k: ₹5,450/g  |  24k: ₹5,950/g",
+            "22k: â‚¹5,450/g  |  24k: â‚¹5,950/g",
             style: GoogleFonts.inter(
                 fontSize: 13,
                 fontWeight: FontWeight.bold,

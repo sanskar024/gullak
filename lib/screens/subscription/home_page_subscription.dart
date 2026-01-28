@@ -11,26 +11,26 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:cluckandegg/controllers/auth_controller.dart';
-import 'package:cluckandegg/controllers/homepage_controller.dart';
-import 'package:cluckandegg/controllers/product_details_cotroller.dart';
+import 'package:HSCustomerDemo/controllers/auth_controller.dart';
+import 'package:HSCustomerDemo/controllers/homepage_controller.dart';
+import 'package:HSCustomerDemo/controllers/product_details_cotroller.dart';
 
-import 'package:cluckandegg/screens/products/product_details_screen/category_product.dart';
-import 'package:cluckandegg/screens/products/product_details_screen/category_screen.dart';
-// import 'package:cluckandegg/screens/login_screen2.dart';
+import 'package:HSCustomerDemo/screens/products/product_details_screen/category_product.dart';
+import 'package:HSCustomerDemo/screens/products/product_details_screen/category_screen.dart';
+// import 'package:HSCustomerDemo/screens/login_screen2.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
-import 'package:cluckandegg/screens/products/product_details_screen/product_details_screen.dart';
-import 'package:cluckandegg/screens/profile/profile_screen.dart';
-import 'package:cluckandegg/screens/profile/profile_screen2.dart';
-import 'package:cluckandegg/widgets/projectDisplay.dart';
+import 'package:HSCustomerDemo/screens/products/product_details_screen/product_details_screen.dart';
+import 'package:HSCustomerDemo/screens/profile/profile_screen.dart';
+import 'package:HSCustomerDemo/screens/profile/profile_screen2.dart';
+import 'package:HSCustomerDemo/widgets/projectDisplay.dart';
 
 import '../../controllers/cart_controller.dart';
 import '../../models/category_model.dart';
 import '../../utils/app_colors.dart';
 import '../home/home_menu.dart';
 
-import 'package:cluckandegg/screens/login/login_screen.dart';
+import 'package:HSCustomerDemo/screens/login/login_screen.dart';
 
 import '../home/homepage.dart';
 
@@ -283,7 +283,7 @@ class _HomePageSubscriptionState extends State<HomePageSubscription> {
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
                 Text(
-                  'Today’s offer',
+                  'Todayâ€™s offer',
                   textAlign: TextAlign.left,
                   style: GoogleFonts.inter(
                       color: Color.fromRGBO(51, 51, 51, 1),

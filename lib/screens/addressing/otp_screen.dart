@@ -1,10 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:cluckandegg/controllers/payment_controller.dart';
-import 'package:cluckandegg/screens/payment/payment_sucess_screen.dart';
-import 'package:cluckandegg/utils/app_colors.dart';
-import 'package:cluckandegg/utils/snackbar.dart';
+import 'package:HSCustomerDemo/controllers/payment_controller.dart';
+import 'package:HSCustomerDemo/screens/payment/payment_sucess_screen.dart';
+import 'package:HSCustomerDemo/utils/app_colors.dart';
+import 'package:HSCustomerDemo/utils/snackbar.dart';
 
 class OtpController extends GetxController {
   final TextEditingController otpController = TextEditingController();

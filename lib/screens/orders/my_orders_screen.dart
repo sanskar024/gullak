@@ -1,13 +1,13 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cluckandegg/main.dart';
-import 'package:cluckandegg/screens/home/home_menu.dart';
-import 'package:cluckandegg/screens/orders/track_order_screen.dart';
-import 'package:cluckandegg/utils/app_colors.dart';
+import 'package:HSCustomerDemo/main.dart';
+import 'package:HSCustomerDemo/screens/home/home_menu.dart';
+import 'package:HSCustomerDemo/screens/orders/track_order_screen.dart';
+import 'package:HSCustomerDemo/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:cluckandegg/controllers/myorders_controller.dart';
-import 'package:cluckandegg/screens/orders/expandable_item_card2.dart';
+import 'package:HSCustomerDemo/controllers/myorders_controller.dart';
+import 'package:HSCustomerDemo/screens/orders/expandable_item_card2.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:intl/number_symbols.dart';
@@ -371,7 +371,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                       height: height * 0.005,
                     ),
                     Text(
-                      '₹ 3,389',
+                      'â‚¹ 3,389',
                       textAlign: TextAlign.left,
                       style: TextStyle(
                           color: Color.fromRGBO(25, 25, 25, 1),
@@ -502,7 +502,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
 
     Map<String, dynamic>? deliveryInfo;
 
-    // ✅ If exactly one element exists, take that directly (as you intended)
+    // âœ… If exactly one element exists, take that directly (as you intended)
     if (deliveryDates.length == 1) {
       deliveryInfo = deliveryDates[0];
     } else if (deliveryDates.isNotEmpty) {
@@ -527,7 +527,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
     final deliveryTimeStart = deliveryInfo?['delivery_time_start'];
     final deliveryTimeEnd = deliveryInfo?['delivery_time_end'];
 
-    // ✅ Proper formatting logic
+    // âœ… Proper formatting logic
     String formattedDelivery = 'Arriving soon';
     if (deliveryDate != null &&
         (deliveryTimeStart != null || deliveryTimeEnd != null)) {
@@ -600,7 +600,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                       ),
                       SizedBox(height: height * 0.005),
                       Text(
-                        '₹${order['total_price']}',
+                        'â‚¹${order['total_price']}',
                         textAlign: TextAlign.left,
                         style: TextStyle(
                           color: const Color.fromRGBO(25, 25, 25, 1),
@@ -661,7 +661,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
 
     Map<String, dynamic>? deliveryInfo;
 
-    // ✅ If exactly one element exists, take that directly (as you intended)
+    // âœ… If exactly one element exists, take that directly (as you intended)
     if (deliveryDates.length == 1) {
       deliveryInfo = deliveryDates[0];
     } else if (deliveryDates.isNotEmpty) {
@@ -686,7 +686,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
     final deliveryTimeStart = deliveryInfo?['delivery_time_start'];
     final deliveryTimeEnd = deliveryInfo?['delivery_time_end'];
 
-    // ✅ Proper formatting logic
+    // âœ… Proper formatting logic
     String formattedDelivery = 'Arriving soon';
     if (deliveryDate != null &&
         (deliveryTimeStart != null || deliveryTimeEnd != null)) {
@@ -883,7 +883,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                               ),
                               children: [
                                 TextSpan(
-                                  text: "₹${order["total_price"]}",
+                                  text: "â‚¹${order["total_price"]}",
                                   style: TextStyle(
                                       color: const Color.fromARGB(
                                           255, 56, 130, 59),
@@ -914,7 +914,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
 
     Map<String, dynamic>? deliveryInfo;
 
-    // ✅ If exactly one element exists, take that directly (as you intended)
+    // âœ… If exactly one element exists, take that directly (as you intended)
     if (deliveryDates.length == 1) {
       deliveryInfo = deliveryDates[0];
     } else if (deliveryDates.isNotEmpty) {
@@ -939,7 +939,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
     final deliveryTimeStart = deliveryInfo?['delivery_time_start'];
     final deliveryTimeEnd = deliveryInfo?['delivery_time_end'];
 
-    // ✅ Proper formatting logic
+    // âœ… Proper formatting logic
     String formattedDelivery = 'Arriving soon';
     if (deliveryDate != null &&
         (deliveryTimeStart != null || deliveryTimeEnd != null)) {
@@ -1071,7 +1071,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                                   children: [
                                     Text(
                                       textAlign: TextAlign.center,
-                                      "₹${order["total_price"]}",
+                                      "â‚¹${order["total_price"]}",
                                       style: GoogleFonts.ibmPlexSans(
                                           fontWeight: FontWeight.w500,
                                           fontSize: 17),

@@ -1,4 +1,4 @@
-import 'package:cluckandegg/kalki/widgets/catergory_display_widget.dart';
+import 'package:HSCustomerDemo/kalki/widgets/catergory_display_widget.dart';
 import 'package:flutter/material.dart';
 
 class CategoryTab extends StatefulWidget {

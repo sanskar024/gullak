@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:cluckandegg/components/Banner/M/banner_m_style_1.dart';
-import 'package:cluckandegg/components/dot_indicators.dart';
+import 'package:HSCustomerDemo/components/Banner/M/banner_m_style_1.dart';
+import 'package:HSCustomerDemo/components/dot_indicators.dart';
 import 'package:flutter/material.dart';
 // import 'package:shop/components/Banner/M/banner_m_style_1.dart';
 // import 'package:shop/components/Banner/M/banner_m_style_2.dart';

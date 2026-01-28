@@ -1,5 +1,5 @@
-import 'package:cluckandegg/screens/home/home_menu.dart';
-import 'package:cluckandegg/utils/app_theme_controller.dart';
+import 'package:HSCustomerDemo/screens/home/home_menu.dart';
+import 'package:HSCustomerDemo/utils/app_theme_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -81,7 +81,7 @@ class AppDemoDropdown extends StatelessWidget {
                 if (value == null) return;
                 appcontroller.selectedCategoryText.value = value;
                 selectedValue.value = value;
-                _applyTheme(value); // 🔥 change theme for entire app
+                _applyTheme(value); // ðŸ”¥ change theme for entire app
               },
             ),
           ),

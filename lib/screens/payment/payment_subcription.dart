@@ -1,5 +1,6 @@
-import 'package:cluckandegg/screens/payment/checkoutscreen.dart';
-import 'package:cluckandegg/screens/subscription/weekly_twice_subsrciption.dart';
+import 'package:HSCustomerDemo/screens/payment/checkoutscreen.dart';
+import '../../widgets/price_summary_2.dart';
+import 'package:HSCustomerDemo/screens/subscription/weekly_twice_subsrciption.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
@@ -347,7 +348,7 @@ class SubscriptionItemCard extends StatelessWidget {
             child: Row(
               children: [
                 Text(
-                  '₹120',
+                  'â‚¹120',
                   style: TextStyle(
                     color: const Color.fromRGBO(25, 25, 25, 1),
                     fontSize: width * 0.03,
@@ -356,7 +357,7 @@ class SubscriptionItemCard extends StatelessWidget {
                 ),
                 SizedBox(width: width * 0.02),
                 Text(
-                  '₹12,499',
+                  'â‚¹12,499',
                   style: TextStyle(
                     color: const Color.fromRGBO(102, 102, 102, 1),
                     fontSize: width * 0.03,

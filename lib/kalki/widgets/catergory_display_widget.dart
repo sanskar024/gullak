@@ -1,4 +1,4 @@
-import 'package:cluckandegg/kalki/widgets/display_carousal_widget.dart';
+import 'package:HSCustomerDemo/kalki/widgets/display_carousal_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 

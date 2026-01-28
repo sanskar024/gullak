@@ -1,7 +1,7 @@
-import 'package:cluckandegg/kalki/base_screen.dart';
-import 'package:cluckandegg/kalki/cart/cart_screen.dart';
-import 'package:cluckandegg/kalki/cart/widgets/top_text_widget.dart';
-import 'package:cluckandegg/utils/app_colors.dart';
+import 'package:HSCustomerDemo/kalki/base_screen.dart';
+import 'package:HSCustomerDemo/kalki/cart/cart_screen.dart';
+import 'package:HSCustomerDemo/kalki/cart/widgets/top_text_widget.dart';
+import 'package:HSCustomerDemo/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 

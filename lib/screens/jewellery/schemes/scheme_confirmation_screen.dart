@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import 'package:cluckandegg/controllers/user_schemes_controller.dart';
-import 'package:cluckandegg/screens/jewellery/schemes/jewellery_schemes_dashboard.dart';
+import 'package:HSCustomerDemo/controllers/user_schemes_controller.dart';
+import 'package:HSCustomerDemo/screens/jewellery/schemes/jewellery_schemes_dashboard.dart';
 
 class SchemeConfirmationScreen extends StatelessWidget {
   final EnrolledScheme scheme;
@@ -72,7 +72,7 @@ class SchemeConfirmationScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              "₹ ${NumberFormat('#,##,###').format(scheme.monthlyAmount)}",
+              "â‚¹ ${NumberFormat('#,##,###').format(scheme.monthlyAmount)}",
               style: GoogleFonts.playfairDisplay(
                 fontSize: 32,
                 fontWeight: FontWeight.bold,
@@ -229,7 +229,7 @@ class SchemeConfirmationScreen extends StatelessWidget {
                               style: GoogleFonts.inter(
                                   fontSize: 10, color: Colors.grey)),
                           Text(
-                            "₹ ${NumberFormat('#,##,###').format(scheme.monthlyAmount)}", // Only 1st installment paid
+                            "â‚¹ ${NumberFormat('#,##,###').format(scheme.monthlyAmount)}", // Only 1st installment paid
                             style: GoogleFonts.inter(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,

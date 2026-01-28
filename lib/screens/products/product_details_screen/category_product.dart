@@ -1,4 +1,4 @@
-import 'package:cluckandegg/screens/carts/cart_screen.dart';
+import 'package:HSCustomerDemo/screens/carts/cart_screen.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -6,17 +6,18 @@ import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:cluckandegg/controllers/cart_controller.dart';
-import 'package:cluckandegg/controllers/homepage_controller.dart';
-import 'package:cluckandegg/controllers/product_details_cotroller.dart';
-import 'package:cluckandegg/screens/products/product_details_screen/product_details.dart';
-import 'package:cluckandegg/screens/products/product_details_screen/product_details_screen.dart';
-import 'package:cluckandegg/widgets/projectDisplay.dart';
+import 'package:HSCustomerDemo/controllers/cart_controller.dart';
+import 'package:HSCustomerDemo/controllers/homepage_controller.dart';
+import 'package:HSCustomerDemo/controllers/product_details_cotroller.dart';
+import 'package:HSCustomerDemo/screens/products/product_details_screen/product_details.dart';
+import 'package:HSCustomerDemo/screens/products/product_details_screen/product_details_screen.dart';
+import 'package:HSCustomerDemo/widgets/projectDisplay.dart';
 
 import '../../../controllers/category.dart';
 import '../../../utils/app_colors.dart';
 import '../../home/home_menu.dart';
 import '../../home/homepage.dart';
+import '../../../widgets/quantity_selector_2.dart';
 
 class CategoryProductScreen extends StatefulWidget {
   final String? categoryName;
@@ -273,7 +274,7 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Get free delivery (save ₹200 )',
+                  'Get free delivery (save â‚¹200 )',
                   style: TextStyle(
                     fontSize: 12,
                     color: Color.fromRGBO(11, 144, 97, 1),
@@ -281,7 +282,7 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
                   ),
                 ),
                 Text(
-                  'Add item worth ₹200 more',
+                  'Add item worth â‚¹200 more',
                   style: TextStyle(
                     fontSize: 11,
                     color: Color.fromRGBO(76, 76, 76, 1),
@@ -532,7 +533,7 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
                                 Row(
                                   children: [
                                     Text(
-                                      "₹${item['price'] ?? '0'}",
+                                      "â‚¹${item['price'] ?? '0'}",
                                       style: TextStyle(
                                         fontSize: height * 0.016,
                                         fontWeight: FontWeight.bold,
@@ -542,7 +543,7 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
                                     item['strike_price'] != null &&
                                             item['strike_price'] > item['price']
                                         ? Text(
-                                            "₹${((item['strike_price'] ?? 0) + 10)}",
+                                            "â‚¹${((item['strike_price'] ?? 0) + 10)}",
                                             style: TextStyle(
                                               fontSize: height * 0.016,
                                               color:
@@ -601,7 +602,7 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
                         height: height * 0.07,
                         width: height * 0.07,
                         padding: EdgeInsets.all(
-                            2), // 👈 This adds gap between border and image
+                            2), // ðŸ‘ˆ This adds gap between border and image
                         decoration: BoxDecoration(
                           border: Border.all(
                             color: isSelected

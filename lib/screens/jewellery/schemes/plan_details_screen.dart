@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:get/get.dart';
-import 'package:cluckandegg/screens/jewellery/schemes/scheme_enrollment_screen.dart';
+import 'package:HSCustomerDemo/screens/jewellery/schemes/scheme_enrollment_screen.dart';
 
 enum PlanType { goldenHarvest, flexiWeight, lumpSum }
 
@@ -226,7 +226,7 @@ class _PlanDetailsScreenState extends State<PlanDetailsScreen> {
                   ),
                 ),
                 Obx(() => Text(
-                      "₹ ${selectedAmount.value.toStringAsFixed(0)}",
+                      "â‚¹ ${selectedAmount.value.toStringAsFixed(0)}",
                       style: GoogleFonts.playfairDisplay(
                         color: maroon,
                         fontSize: 24,
@@ -262,10 +262,10 @@ class _PlanDetailsScreenState extends State<PlanDetailsScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text("₹${(minAmount / 1000).toStringAsFixed(0)}K",
+                  Text("â‚¹${(minAmount / 1000).toStringAsFixed(0)}K",
                       style:
                           GoogleFonts.inter(fontSize: 10, color: Colors.grey)),
-                  Text("₹${(maxAmount / 1000).toStringAsFixed(0)}K",
+                  Text("â‚¹${(maxAmount / 1000).toStringAsFixed(0)}K",
                       style:
                           GoogleFonts.inter(fontSize: 10, color: Colors.grey)),
                 ],
@@ -310,7 +310,7 @@ class _PlanDetailsScreenState extends State<PlanDetailsScreen> {
                           }
 
                           return Text(
-                            "₹ ${totalPaid.toStringAsFixed(0)}",
+                            "â‚¹ ${totalPaid.toStringAsFixed(0)}",
                             style: GoogleFonts.inter(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
@@ -348,7 +348,7 @@ class _PlanDetailsScreenState extends State<PlanDetailsScreen> {
                         Builder(builder: (context) {
                           if (widget.planType == PlanType.goldenHarvest) {
                             return Obx(() => Text(
-                                  "+ ₹ ${selectedAmount.value.toStringAsFixed(0)}",
+                                  "+ â‚¹ ${selectedAmount.value.toStringAsFixed(0)}",
                                   style: GoogleFonts.inter(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
@@ -430,7 +430,7 @@ class _PlanDetailsScreenState extends State<PlanDetailsScreen> {
                           maturity = selectedAmount.value * 1.08;
 
                         return Text(
-                          "₹ ${maturity.toStringAsFixed(0)}",
+                          "â‚¹ ${maturity.toStringAsFixed(0)}",
                           style: GoogleFonts.playfairDisplay(
                             color: const Color(0xFFD4AF37),
                             fontSize: 24,

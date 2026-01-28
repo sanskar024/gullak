@@ -3,8 +3,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:cluckandegg/controllers/payment_controller.dart';
-import 'package:cluckandegg/screens/payment/checkoutscreen.dart';
+import 'package:HSCustomerDemo/controllers/payment_controller.dart';
+import 'package:HSCustomerDemo/screens/payment/checkoutscreen.dart';
 
 import '../models/address_model.dart';
 import '../utils/snackbar.dart';
@@ -59,11 +59,11 @@ class AddressController extends GetxController {
       if (docSnapshot.exists) {
         return docSnapshot.data(); // Returns Map<String, dynamic>
       } else {
-        print("⚠️ User document does not exist.");
+        print("âš ï¸ User document does not exist.");
         return null;
       }
     } catch (e) {
-      print("❌ Error retrieving user details: $e");
+      print("âŒ Error retrieving user details: $e");
       return null;
     }
   }
@@ -74,11 +74,11 @@ class AddressController extends GetxController {
     if (userData != null) {
       nameController.text = userData['name'] ?? "";
       phoneController.text = userData['mobile'] ?? "";
-      print("👤 Name: ${userData['name']}");
-      print("📧 Email: ${userData['email']}");
-      print("📱 Mobile: ${userData['mobile']}");
+      print("ðŸ‘¤ Name: ${userData['name']}");
+      print("ðŸ“§ Email: ${userData['email']}");
+      print("ðŸ“± Mobile: ${userData['mobile']}");
     } else {
-      print("⚠️ Failed to fetch user details.");
+      print("âš ï¸ Failed to fetch user details.");
     }
   }
 

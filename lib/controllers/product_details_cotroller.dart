@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cluckandegg/screens/home/home_menu.dart';
+import 'package:HSCustomerDemo/screens/home/home_menu.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -32,7 +32,7 @@ class ProductDetailsCotroller {
     };
 
     if (uid == null) {
-      // 🔹 Guest user → save in SharedPreferences
+      // ðŸ”¹ Guest user â†’ save in SharedPreferences
       final prefs = await SharedPreferences.getInstance();
       final cartData = prefs.getStringList('guest_cart') ?? [];
 
@@ -56,7 +56,7 @@ class ProductDetailsCotroller {
         ),
       );
     } else {
-      // 🔹 Logged in user → save in Firestore
+      // ðŸ”¹ Logged in user â†’ save in Firestore
       final cartRef = FirebaseFirestore.instance.collection('cart').doc(uid);
 
       try {
@@ -93,9 +93,9 @@ class ProductDetailsCotroller {
       }
     }
 
-    // ------------------ 🎁 Free Offer Logic ------------------
+    // ------------------ ðŸŽ Free Offer Logic ------------------
     try {
-      print('🎁 [FREE OFFER] → Checking for free offers...');
+      print('ðŸŽ [FREE OFFER] â†’ Checking for free offers...');
       final now = DateTime.now().millisecondsSinceEpoch;
 
       final offerSnap = await FirebaseFirestore.instance
@@ -103,7 +103,7 @@ class ProductDetailsCotroller {
           .where('active', isEqualTo: true)
           .get();
 
-      print('📊 [FREE OFFER] Active offers found: ${offerSnap.docs.length}');
+      print('ðŸ“Š [FREE OFFER] Active offers found: ${offerSnap.docs.length}');
 
       for (final offer in offerSnap.docs) {
         final data = offer.data();
@@ -113,44 +113,44 @@ class ProductDetailsCotroller {
         final maxOrders = (data['max_orders'] ?? 0) as num;
         final targetType = (data['target_type'] ?? 'multiple') as String;
 
-        print('🔍 [FREE OFFER] Checking offer ID: ${offer.id}');
+        print('ðŸ” [FREE OFFER] Checking offer ID: ${offer.id}');
 
         if (now < start || now > end) {
-          print('⏰ [FREE OFFER] Offer not in valid date range');
+          print('â° [FREE OFFER] Offer not in valid date range');
           continue;
         }
         if (usedOrders.length >= maxOrders) {
-          print('🚫 [FREE OFFER] Offer usage limit reached');
+          print('ðŸš« [FREE OFFER] Offer usage limit reached');
           continue;
         }
 
         bool isApplicable = false;
 
         if (targetType == 'all') {
-          print('🌍 [FREE OFFER] Offer applies to ALL products.');
+          print('ðŸŒ [FREE OFFER] Offer applies to ALL products.');
           isApplicable = true;
         } else if (targetType == 'multiple') {
           final targetProducts =
               (data['target_product_ids'] ?? []).cast<String>();
           if (targetProducts.contains(item['uuid'])) {
-            print('🎯 [FREE OFFER] Product is in target list → offer applies.');
+            print('ðŸŽ¯ [FREE OFFER] Product is in target list â†’ offer applies.');
             isApplicable = true;
           } else {
-            print('❌ [FREE OFFER] Product not eligible for this offer.');
+            print('âŒ [FREE OFFER] Product not eligible for this offer.');
           }
         } else if (targetType == 'single') {
           final targetProductId = data['target_product_id'];
           if (targetProductId == item['uuid']) {
-            print('🎯 [FREE OFFER] Single target matched → odffer applies.');
+            print('ðŸŽ¯ [FREE OFFER] Single target matched â†’ odffer applies.');
             isApplicable = true;
           } else {
-            print('❌ [FREE OFFER] Single target did not match → skipping.');
+            print('âŒ [FREE OFFER] Single target did not match â†’ skipping.');
           }
         }
 
         if (!isApplicable) continue;
 
-        print('🎉 [FREE OFFER] Offer applicable! Fetching free product...');
+        print('ðŸŽ‰ [FREE OFFER] Offer applicable! Fetching free product...');
 
         final freeProductId = data['free_product_id'];
         final freeVariantId = data['free_variant_id'];
@@ -162,7 +162,7 @@ class ProductDetailsCotroller {
             .get();
 
         if (!freeProductSnap.exists) {
-          print('⚠️ [FREE OFFER] Free product not found: $freeProductId');
+          print('âš ï¸ [FREE OFFER] Free product not found: $freeProductId');
           continue;
         }
 
@@ -171,10 +171,10 @@ class ProductDetailsCotroller {
         String freeImage = freeProduct['img'] ?? '';
         String freeVariantName = freeProduct['default'] ?? '';
 
-        print('📦 [FREE OFFER] Free product fetched: $freeTitle');
+        print('ðŸ“¦ [FREE OFFER] Free product fetched: $freeTitle');
 
         if (freeVariantId != null) {
-          print('🧩 [FREE OFFER] Checking free variant: $freeVariantId');
+          print('ðŸ§© [FREE OFFER] Checking free variant: $freeVariantId');
           final variantSnap = await FirebaseFirestore.instance
               .collection('T_stocks')
               .doc(freeVariantId)
@@ -182,10 +182,10 @@ class ProductDetailsCotroller {
           if (variantSnap.exists) {
             final vdata = variantSnap.data()!;
             freeVariantName = vdata['sku'] ?? freeVariantName;
-            print('✅ [FREE OFFER] Free variant resolved: $freeVariantName');
+            print('âœ… [FREE OFFER] Free variant resolved: $freeVariantName');
           } else {
             print(
-                '⚠️ [FREE OFFER] Variant document missing for $freeVariantId');
+                'âš ï¸ [FREE OFFER] Variant document missing for $freeVariantId');
           }
         }
 
@@ -200,12 +200,12 @@ class ProductDetailsCotroller {
           'is_free': true,
         };
 
-        print('🎁 [FREE OFFER] Prepared free item object: $freeItem');
+        print('ðŸŽ [FREE OFFER] Prepared free item object: $freeItem');
 
         // ---------------- Add Free Item ----------------
         if (uid == null) {
           print(
-              '👤 [FREE OFFER] Guest user → Adding free item to SharedPreferences cart');
+              'ðŸ‘¤ [FREE OFFER] Guest user â†’ Adding free item to SharedPreferences cart');
           final prefs = await SharedPreferences.getInstance();
           final cartData = prefs.getStringList('guest_cart') ?? [];
           List<Map<String, dynamic>> decodedCart = cartData
@@ -218,19 +218,19 @@ class ProductDetailsCotroller {
           if (index >= 0) {
             decodedCart[index]['count'] += freeQuantity;
             print(
-                '🟡 [FREE OFFER] Free item already exists → increased count to ${decodedCart[index]['count']}');
+                'ðŸŸ¡ [FREE OFFER] Free item already exists â†’ increased count to ${decodedCart[index]['count']}');
           } else {
             decodedCart.add(freeItem);
             guestcartsize.value += 1;
-            print('🟢 [FREE OFFER] Added new free item to guest cart.');
+            print('ðŸŸ¢ [FREE OFFER] Added new free item to guest cart.');
           }
 
           await prefs.setStringList(
               'guest_cart', decodedCart.map((e) => jsonEncode(e)).toList());
-          print('✅ [FREE OFFER] Guest cart updated successfully.');
+          print('âœ… [FREE OFFER] Guest cart updated successfully.');
         } else {
           print(
-              '👤 [FREE OFFER] Logged-in user → Adding free item to Firestore cart');
+              'ðŸ‘¤ [FREE OFFER] Logged-in user â†’ Adding free item to Firestore cart');
           final cartRef =
               FirebaseFirestore.instance.collection('cart').doc(uid);
           final cartSnap = await cartRef.get();
@@ -243,22 +243,22 @@ class ProductDetailsCotroller {
           if (index >= 0) {
             existing[index]['count'] += freeQuantity;
             print(
-                '🟡 [FREE OFFER] Free item already exists → increased count to ${existing[index]['count']}');
+                'ðŸŸ¡ [FREE OFFER] Free item already exists â†’ increased count to ${existing[index]['count']}');
           } else {
             existing.add(freeItem);
-            print('🟢 [FREE OFFER] Added new free item to Firestore cart.');
+            print('ðŸŸ¢ [FREE OFFER] Added new free item to Firestore cart.');
           }
 
           await cartRef.set({'cart_items': existing}, SetOptions(merge: true));
-          print('✅ [FREE OFFER] Firestore cart updated successfully.');
+          print('âœ… [FREE OFFER] Firestore cart updated successfully.');
           cartcontroller.fetchCartItems();
-          print('📲 [FREE OFFER] cartcontroller.fetchCartItems() called');
+          print('ðŸ“² [FREE OFFER] cartcontroller.fetchCartItems() called');
         }
       }
 
-      print('🏁 [FREE OFFER] Offer loop finished.');
+      print('ðŸ [FREE OFFER] Offer loop finished.');
     } catch (e) {
-      print('❌ [FREE OFFER] Exception: $e');
+      print('âŒ [FREE OFFER] Exception: $e');
     }
   }
 }

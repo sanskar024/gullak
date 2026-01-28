@@ -1,5 +1,5 @@
-import 'package:cluckandegg/screens/gold_sip/gold_sip_controller.dart';
-import 'package:cluckandegg/screens/gold_sip/gold_sip_setup_flow.dart';
+import 'package:HSCustomerDemo/screens/gold_sip/gold_sip_controller.dart';
+import 'package:HSCustomerDemo/screens/gold_sip/gold_sip_setup_flow.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -149,7 +149,7 @@ class _GoldSipHomeScreenState extends State<GoldSipHomeScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Obx(() => Text(
-                    "₹${NumberFormat("#,##0.00").format(controller.liveGoldRate.value)}/g",
+                    "â‚¹${NumberFormat("#,##0.00").format(controller.liveGoldRate.value)}/g",
                     style: GoogleFonts.inter(
                       color: Colors.white,
                       fontSize: 14,
@@ -163,7 +163,7 @@ class _GoldSipHomeScreenState extends State<GoldSipHomeScreen> {
                       width: 20,
                       child: LinearProgressIndicator(color: Colors.white24))
                   : Text(
-                      "24K Pure Gold • Updated ${controller.lastUpdatedTime}",
+                      "24K Pure Gold â€¢ Updated ${controller.lastUpdatedTime}",
                       style: GoogleFonts.inter(
                         color: Colors.white54,
                         fontSize: 9,
@@ -218,7 +218,7 @@ class _GoldSipHomeScreenState extends State<GoldSipHomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Obx(() => Text(
-                      "₹${NumberFormat("#,##,###").format(controller.currentValuation.value)}",
+                      "â‚¹${NumberFormat("#,##,###").format(controller.currentValuation.value)}",
                       style: GoogleFonts.inter(
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
@@ -296,7 +296,7 @@ class _GoldSipHomeScreenState extends State<GoldSipHomeScreen> {
             min: 500,
             max: 20000,
             divisions: 39,
-            format: (v) => "₹${NumberFormat("#,##0").format(v)}",
+            format: (v) => "â‚¹${NumberFormat("#,##0").format(v)}",
             onChanged: (v) => controller.updateCalcAmount(v),
           ),
 
@@ -409,7 +409,7 @@ class _GoldSipHomeScreenState extends State<GoldSipHomeScreen> {
         ),
         const SizedBox(height: 4),
         Obx(() => Text(
-              "₹${NumberFormat.compact().format(value.value)}", // Compact format e.g. 1.2M or 50k
+              "â‚¹${NumberFormat.compact().format(value.value)}", // Compact format e.g. 1.2M or 50k
               style: GoogleFonts.inter(
                 fontSize: isPrimary ? 18 : 14,
                 fontWeight: isPrimary ? FontWeight.w700 : FontWeight.w600,

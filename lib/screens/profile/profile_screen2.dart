@@ -1,5 +1,5 @@
-import 'package:cluckandegg/screens/settings/settings_screen.dart';
-import 'package:cluckandegg/screens/login/signup_screen_email.dart';
+import 'package:HSCustomerDemo/screens/settings/settings_screen.dart';
+import 'package:HSCustomerDemo/screens/login/signup_screen_email.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -49,7 +49,7 @@ class _ProfileScreenState2 extends State<ProfileScreen2> {
         }
       },
       child:user == null
-          ? _buildProfileLoginPrompt(context) // 🔹 Guest → show login/register prompt
+          ? _buildProfileLoginPrompt(context) // ðŸ”¹ Guest â†’ show login/register prompt
           :  Obx(
           ()=> Scaffold(
           backgroundColor: (profileController.isLightMode==true)? Colors.white :

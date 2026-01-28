@@ -1,18 +1,19 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cluckandegg/components/custom_modal_bottom_sheet.dart';
-import 'package:cluckandegg/screens/subscription/daily_subscription.dart';
-import 'package:cluckandegg/screens/products/add_to_cart_product_options.dart';
+import 'package:HSCustomerDemo/components/custom_modal_bottom_sheet.dart';
+import 'package:HSCustomerDemo/screens/subscription/daily_subscription.dart';
+import 'package:HSCustomerDemo/screens/products/add_to_cart_product_options.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:cluckandegg/screens/home/homepage.dart';
-import 'package:cluckandegg/screens/products/product_details_screen/product_details.dart';
-import 'package:cluckandegg/utils/app_colors.dart';
+import 'package:HSCustomerDemo/screens/home/homepage.dart';
+import 'package:HSCustomerDemo/screens/products/product_details_screen/product_details.dart';
+import 'package:HSCustomerDemo/utils/app_colors.dart';
 
 import '../controllers/cart_controller.dart';
 import '../controllers/homepage_controller.dart';
 import '../controllers/product_details_cotroller.dart';
+import 'quantity_selector_2.dart';
 
 class HorizontalProductList extends StatefulWidget {
   final List<dynamic> products;
@@ -50,7 +51,7 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
   @override
   void didUpdateWidget(covariant HorizontalProductList oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // 🔥 When category changes, update list
+    // ðŸ”¥ When category changes, update list
     if (oldWidget.products != widget.products) {
       _updateDisplayProducts();
     }
@@ -65,7 +66,7 @@ class _HorizontalProductListState extends State<HorizontalProductList> {
         displayProducts.add(copy);
       }*/
     }
-    setState(() {}); // ✅ Refresh UI with new data
+    setState(() {}); // âœ… Refresh UI with new data
   }
 
   @override
@@ -122,14 +123,13 @@ class _ProductCard2State extends State<ProductCard2> {
   final homecontroller = Get.find<HomePageController>();
 
   final CartController cartcontroller = Get.find<CartController>();
-  final ProductDetailsCotroller controller =
-      Get.find<ProductDetailsCotroller>();
+  final ProductDetailsCotroller controller = Get.put(ProductDetailsCotroller());
 
   bool checkIsOutOfStock(product) {
     final stocks = (product['stocks'] as List?) ?? [];
     final productPrice = widget.product['price'];
 
-    // 🔍 Find the stock entry matching product['price']
+    // ðŸ” Find the stock entry matching product['price']
     final matchingStock = stocks.firstWhere(
       (s) => (s as Map<String, dynamic>)['price'] == productPrice,
       orElse: () => {},
@@ -186,7 +186,7 @@ class _ProductCard2State extends State<ProductCard2> {
               clipBehavior: Clip.hardEdge,
               child: CachedNetworkImage(
                 imageUrl: widget.product['img'] ?? '',
-                fit: BoxFit.contain, // ✅ shows full image without cropping
+                fit: BoxFit.contain, // âœ… shows full image without cropping
                 errorWidget: (context, error, stackTrace) => Container(
                   color: Colors.grey[300],
                   alignment: Alignment.center,
@@ -256,7 +256,7 @@ class _ProductCard2State extends State<ProductCard2> {
                                     widget.product['strike_price'] >
                                         widget.product['price'])
                                   Text(
-                                    '₹${widget.product['strike_price']}',
+                                    'â‚¹${widget.product['strike_price']}',
                                     style: GoogleFonts.lexendDeca(
                                       fontSize: 12,
                                       color: Color(0xFF999999),
@@ -267,7 +267,7 @@ class _ProductCard2State extends State<ProductCard2> {
                                     widget.product['strike_price'] >
                                         widget.product['price'])
                                   const SizedBox(width: 4),
-                                Text('₹${widget.product['price'] ?? ''}',
+                                Text('â‚¹${widget.product['price'] ?? ''}',
                                     style: Theme.of(context)
                                         .textTheme
                                         .bodyMedium!
@@ -288,7 +288,7 @@ class _ProductCard2State extends State<ProductCard2> {
                                   );
                                 }
 
-                                // ✅ Stock available → show delivery info
+                                // âœ… Stock available â†’ show delivery info
                                 return StreamBuilder<QuerySnapshot>(
                                   stream: FirebaseFirestore.instance
                                       .collection('delivery_schedules')
@@ -342,7 +342,7 @@ class _ProductCard2State extends State<ProductCard2> {
                                           now.isBefore(endTime);
                                     }
 
-                                    // filter by today’s day
+                                    // filter by todayâ€™s day
                                     List<DocumentSnapshot> todayDocs = snapshot
                                         .data!.docs
                                         .where((doc) =>
@@ -395,7 +395,7 @@ class _ProductCard2State extends State<ProductCard2> {
                                     final offset =
                                         data['delivery_day_offset'] ?? 0;
 
-                                    // 🟩 NEW: handle delivery_time_start & delivery_time_end if present
+                                    // ðŸŸ© NEW: handle delivery_time_start & delivery_time_end if present
                                     String formattedTime;
                                     if (data.containsKey(
                                             'delivery_time_start') &&
@@ -786,7 +786,7 @@ class _ProductCard2State extends State<ProductCard2> {
                       final productPrice = product['price'];
                       final stocks = (product['stocks'] as List?) ?? [];
 
-                      // 🔍 Find the stock entry matching product['price']
+                      // ðŸ” Find the stock entry matching product['price']
                       final matchingStock = stocks.firstWhere(
                             (s) => (s as Map<String, dynamic>)['price'] == productPrice,
                         orElse: () => {},
@@ -810,7 +810,7 @@ class _ProductCard2State extends State<ProductCard2> {
 
 
 
-                      // ✅ Stock available → show delivery info
+                      // âœ… Stock available â†’ show delivery info
                       return StreamBuilder<QuerySnapshot>(
                         stream: FirebaseFirestore.instance
                             .collection('delivery_schedules')
@@ -850,7 +850,7 @@ class _ProductCard2State extends State<ProductCard2> {
                             return now.isAfter(startTime) && now.isBefore(endTime);
                           }
 
-                          // filter by today’s day
+                          // filter by todayâ€™s day
                           List<DocumentSnapshot> todayDocs = snapshot.data!.docs
                               .where((doc) => (doc['order_day'] ?? -99) == currentDay)
                               .where((doc) {
@@ -948,7 +948,7 @@ class _ProductCard2State extends State<ProductCard2> {
                   Row(
                     children: [
                       Text(
-                        "₹ ${product['price'] ?? ''}",
+                        "â‚¹ ${product['price'] ?? ''}",
                         style: TextStyle(
                           fontSize: widget.height * 0.018,
                         //  fontFamily: 'Gilroy',
@@ -960,7 +960,7 @@ class _ProductCard2State extends State<ProductCard2> {
                       if (product['strike_price'] != null &&
                           product['strike_price'] > product['price'])
                         Text(
-                          "₹${product['strike_price']}",
+                          "â‚¹${product['strike_price']}",
                           style: TextStyle(
                             fontSize: widget.height * 0.015,
                             color: Colors.grey,

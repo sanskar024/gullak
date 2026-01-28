@@ -2,7 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
-import 'package:cluckandegg/controllers/homepage_controller.dart';
+import 'package:HSCustomerDemo/controllers/homepage_controller.dart';
 import '../../../controllers/category_controller.dart';
 import '../../../widgets/category_product_widget.dart';
 import '../../../widgets/custom_dropdown.dart';
@@ -165,7 +165,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
           children: const [
             CustomDropdown(label: "Department", items: ["Departments", "All", "Electronics", "Kitchen"]),
             SizedBox(width: 8),
-            CustomDropdown(label: "Reviews", items: ["Reviews", "4★", "3★"]),
+            CustomDropdown(label: "Reviews", items: ["Reviews", "4â˜…", "3â˜…"]),
             SizedBox(width: 8),
             CustomDropdown(label: "Sort by", items: ["Sort by", "Popular", "Low", "High"]),
           ],
@@ -433,7 +433,7 @@ class DealCardWidget extends StatelessWidget {
     return Row(
       children: [
         Text(
-          "₹${deal['originalPrice']}",
+          "â‚¹${deal['originalPrice']}",
           style: TextStyle(
             decoration: TextDecoration.lineThrough,
             color: Colors.black,
@@ -442,7 +442,7 @@ class DealCardWidget extends StatelessWidget {
         ),
         SizedBox(width: screenSize.width * 0.02),
         Text(
-          "₹${deal['discountPrice']}",
+          "â‚¹${deal['discountPrice']}",
           style: TextStyle(
             color: Colors.grey.shade800,
             fontWeight: FontWeight.bold,

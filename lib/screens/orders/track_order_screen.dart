@@ -2,8 +2,8 @@ import 'dart:core';
 import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cluckandegg/screens/orders/expandable_item_card2.dart';
-import 'package:cluckandegg/utils/app_colors.dart';
+import 'package:HSCustomerDemo/screens/orders/expandable_item_card2.dart';
+import 'package:HSCustomerDemo/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -186,7 +186,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
     final green700 = PdfColor.fromHex('#15803d');
     final now = DateTime.now();
     var order = widget.order ?? {};
-    final random = Random().nextInt(9999); // 0–9999 random code
+    final random = Random().nextInt(9999); // 0â€“9999 random code
 
 // Invoice number
     String datePart =
@@ -1246,21 +1246,21 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                 width: 2,
                 height: height * 0.045, // controls spacing between steps
                 margin: const EdgeInsets.only(
-                    top: 0), // ← pulls line up into circle
+                    top: 0), // â† pulls line up into circle
                 color: index < currentStep ? activeColor : inactiveColor,
               ),
           ],
         ),
 
-        SizedBox(width: width * 0.035), // ↓ slightly less horizontal gap
+        SizedBox(width: width * 0.035), // â†“ slightly less horizontal gap
         // label
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.only(top: 2), // ↓ smaller top padding
+            padding: const EdgeInsets.only(top: 2), // â†“ smaller top padding
             child: Text(
               label,
               style: TextStyle(
-                fontSize: height * 0.016, // ↓ slightly smaller font
+                fontSize: height * 0.016, // â†“ slightly smaller font
                 fontWeight: FontWeight.w500,
                 color: isCompleted ? const Color(0xFF222222) : inactiveColor,
                 height: 1.2,
@@ -1604,7 +1604,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    /*Text('₹1599',
+                    /*Text('â‚¹1599',
                       style: TextStyle(
                         color: Colors.black.withOpacity(0.5),
                         fontSize: height*0.016,
@@ -1616,7 +1616,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                       width: width * 0.02,
                     ),
                     Text(
-                      '₹${widget.order['products_price'] ?? ' '}',
+                      'â‚¹${widget.order['products_price'] ?? ' '}',
                       style: TextStyle(
                           fontSize: height * 0.016,
                           fontWeight: FontWeight.bold),
@@ -1641,7 +1641,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                     height: 1
                 ),),
                 Spacer(),
-                Text('-₹300', textAlign: TextAlign.left, style: TextStyle(
+                Text('-â‚¹300', textAlign: TextAlign.left, style: TextStyle(
                     color: Color.fromRGBO(25, 25, 25, 1),
                     fontFamily: 'Inter',
                     fontSize: height*0.016,
@@ -1670,7 +1670,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
               Padding(
                 padding: const EdgeInsets.only(right: 13),
                 child: Text(
-                  '₹${widget.order['other_charges'] ?? ''}',
+                  'â‚¹${widget.order['other_charges'] ?? ''}',
                   textAlign: TextAlign.left,
                   style: TextStyle(
                       color: Color.fromRGBO(25, 25, 25, 1),
@@ -1703,7 +1703,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                 padding: const EdgeInsets.only(right: 13),
                 child: Row(
                   children: [
-                    Text('-40₹', textAlign: TextAlign.left, style: TextStyle(
+                    Text('-40â‚¹', textAlign: TextAlign.left, style: TextStyle(
                         color: Color.fromRGBO(25, 25, 25, 1),
                         fontFamily: 'Inter',
                         fontSize: height*0.016,
@@ -1765,7 +1765,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                 ),
                 Spacer(),
                 Text(
-                  '₹${widget.order['total_price']}',
+                  'â‚¹${widget.order['total_price']}',
                   style: TextStyle(
                       fontSize: height * 0.023, fontWeight: FontWeight.bold),
                 ),
@@ -1794,7 +1794,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                   color : Color.fromRGBO(228, 237, 226, 1),
                   child: Padding(
                     padding: const EdgeInsets.all(8.0),
-                    child: Text('Saved ₹12,000', textAlign: TextAlign.center, style: TextStyle(
+                    child: Text('Saved â‚¹12,000', textAlign: TextAlign.center, style: TextStyle(
                         color: Color.fromRGBO(76, 175, 80, 1),
                         fontFamily: 'Inter',
                         fontSize: height*0.015,
@@ -1867,7 +1867,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                 Padding(
                   padding: const EdgeInsets.only(right: 13),
                   child: Text(
-                    '₹${widget.order['products_price'] ?? ''}',
+                    'â‚¹${widget.order['products_price'] ?? ''}',
                     textAlign: TextAlign.left,
                     style: GoogleFonts.ibmPlexSans(
                       color: valueColor,
@@ -1900,7 +1900,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                 Padding(
                   padding: const EdgeInsets.only(right: 13),
                   child: Text(
-                    '₹${widget.order['other_charges'] ?? ''}',
+                    'â‚¹${widget.order['other_charges'] ?? ''}',
                     textAlign: TextAlign.left,
                     style: GoogleFonts.ibmPlexSans(
                       color: valueColor,
@@ -1969,7 +1969,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                   ),
                   const Spacer(),
                   Text(
-                    '₹${widget.order['total_price']}',
+                    'â‚¹${widget.order['total_price']}',
                     textAlign: TextAlign.left,
                     style: GoogleFonts.ibmPlexSans(
                       color: valueColor,
@@ -2156,7 +2156,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
                             Text(
-                              '₹189',
+                              'â‚¹189',
                               style: TextStyle(
                                 fontSize: height * 0.016,
                                 //    fontFamily: 'regular'
@@ -2166,7 +2166,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                               width: width * 0.02,
                             ),
                             Text(
-                              '₹199',
+                              'â‚¹199',
                               style: TextStyle(
                                 color: Colors.black.withOpacity(0.5),
                                 fontSize: height * 0.016,
@@ -2290,7 +2290,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
                             Text(
-                              '₹189',
+                              'â‚¹189',
                               style: TextStyle(
                                 fontSize: height * 0.016,
                                 //    fontFamily: 'regular'
@@ -2300,7 +2300,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                               width: width * 0.02,
                             ),
                             Text(
-                              '₹199',
+                              'â‚¹199',
                               style: TextStyle(
                                 color: Colors.black.withOpacity(0.5),
                                 fontSize: height * 0.016,
@@ -2424,7 +2424,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
                             Text(
-                              '₹189',
+                              'â‚¹189',
                               style: TextStyle(
                                 fontSize: height * 0.016,
                                 //    fontFamily: 'regular'
@@ -2434,7 +2434,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                               width: width * 0.02,
                             ),
                             Text(
-                              '₹199',
+                              'â‚¹199',
                               style: TextStyle(
                                 color: Colors.black.withOpacity(0.5),
                                 fontSize: height * 0.016,
@@ -2699,7 +2699,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                   orElse: () => {},
                 );
 
-                // ✅ UPDATED LOGIC
+                // âœ… UPDATED LOGIC
                 if (matchingDelivery.isNotEmpty &&
                     matchingDelivery['delivery_date'] != null &&
                     (matchingDelivery['delivery_time_start'] != null ||
@@ -2808,7 +2808,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    (price == '0') ? 'Free' : '₹$price',
+                                    (price == '0') ? 'Free' : 'â‚¹$price',
                                     style: GoogleFonts.ibmPlexSans(
                                       color: Color(0xFF191919),
                                       fontSize: 14,
@@ -2839,7 +2839,7 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
     );
   }
 
-  /// ✅ Helper: formats date + start-end time
+  /// âœ… Helper: formats date + start-end time
   String formatDeliveryDateRange(int deliveryDate, String? start, String? end) {
     final date = DateTime.fromMillisecondsSinceEpoch(deliveryDate);
     final dayWithSuffix = getDayWithSuffix(date.day);

@@ -1,10 +1,10 @@
-import 'package:cluckandegg/screens/uitls/horizontal_option_selector.dart';
+import 'package:HSCustomerDemo/screens/uitls/horizontal_option_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:cluckandegg/screens/products/product_details_screen/product_details.dart';
-import 'package:cluckandegg/screens/products/product_details_screen/product_options_cart.dart';
+import 'package:HSCustomerDemo/screens/products/product_details_screen/product_details.dart';
+import 'package:HSCustomerDemo/screens/products/product_details_screen/product_options_cart.dart';
 
 class WeeklyTwiceSubscription extends StatefulWidget {
   final Map<String, dynamic> product;
@@ -86,9 +86,9 @@ class _WeeklyTwiceSubscriptionState extends State<WeeklyTwiceSubscription> {
           AddToCartButtonSection(
             height: MediaQuery.of(context).size.height,
             width: MediaQuery.of(context).size.width,
-            price: '₹${widget.product['price']}',
+            price: 'â‚¹${widget.product['price']}',
             mrp: (widget.product['strike_price'] != null)
-                ? '₹${widget.product['strike_price']}'
+                ? 'â‚¹${widget.product['strike_price']}'
                 : 'null',
             buttonText: 'Confirm Order',
             onTap: () {

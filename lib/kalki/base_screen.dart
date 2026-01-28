@@ -1,4 +1,4 @@
-import 'package:cluckandegg/kalki/widgets/category_tab.dart';
+import 'package:HSCustomerDemo/kalki/widgets/category_tab.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 

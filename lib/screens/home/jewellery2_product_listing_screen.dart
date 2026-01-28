@@ -1,5 +1,5 @@
-import 'package:cluckandegg/controllers/homepage_controller.dart';
-import 'package:cluckandegg/screens/home/jewellery2_product_details.dart';
+import 'package:HSCustomerDemo/controllers/homepage_controller.dart';
+import 'package:HSCustomerDemo/screens/home/jewellery2_product_details.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -128,7 +128,7 @@ class Jewellery2ProductListingScreen extends StatelessWidget {
             ? (product['title']['en'] ?? '')
             : (product['title'] ?? ''))
         .toString();
-    final price = "₹${product['price'] ?? '0'}";
+    final price = "â‚¹${product['price'] ?? '0'}";
     final imageUrl = product['img'] ?? '';
     final subtitle = product['desc'] ?? 'Jewellery';
 

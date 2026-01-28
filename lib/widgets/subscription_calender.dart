@@ -1,4 +1,4 @@
-import 'package:cluckandegg/utils/snackbar.dart';
+import 'package:HSCustomerDemo/utils/snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -58,7 +58,7 @@ class _SubscriptionCalenderState extends State<SubscriptionCalender> {
       await loadSubscriptionAndProduct();
       snackBarMsg("Vacation set successfully");
     } catch (e) {
-      debugPrint('❌ Error updating Vaction: $e');
+      debugPrint('âŒ Error updating Vaction: $e');
     }
   }
 
@@ -66,7 +66,7 @@ class _SubscriptionCalenderState extends State<SubscriptionCalender> {
     final DateTime now = DateTime.now();
     final DateTime nextYear = DateTime(now.year + 1);
 
-    // 🌴 Show Date Range Picker (single month view only)
+    // ðŸŒ´ Show Date Range Picker (single month view only)
     final DateTimeRange? picked = await showDateRangePicker(
       context: context,
       firstDate: now,
@@ -83,7 +83,7 @@ class _SubscriptionCalenderState extends State<SubscriptionCalender> {
             ),
           ),
           child: MediaQuery(
-            // 👇 Forces single month display
+            // ðŸ‘‡ Forces single month display
             data: MediaQuery.of(context).copyWith(
               size: const Size(400, 600),
             ),
@@ -93,7 +93,7 @@ class _SubscriptionCalenderState extends State<SubscriptionCalender> {
       },
     );
 
-    // ✅ Directly update after selection (no confirmation popup)
+    // âœ… Directly update after selection (no confirmation popup)
     if (picked != null) {
       final startMs = DateTime(
         picked.start.year,
@@ -157,7 +157,7 @@ class _SubscriptionCalenderState extends State<SubscriptionCalender> {
 
       setState(() {});
     } catch (e) {
-      print("🔥 Error loading subscription/product: $e");
+      print("ðŸ”¥ Error loading subscription/product: $e");
     }
   }
 
@@ -172,7 +172,7 @@ class _SubscriptionCalenderState extends State<SubscriptionCalender> {
     DateTime monthStart = DateTime(_currentMonth.year, _currentMonth.month, 1);
     DateTime monthEnd =
         DateTime(_currentMonth.year, _currentMonth.month + 1, 0);
-    // ------------------------------------------- // 1️⃣ VACATION STATIC VALUES (AMBER) // -------------------------------------------
+    // ------------------------------------------- // 1ï¸âƒ£ VACATION STATIC VALUES (AMBER) // -------------------------------------------
     int vacationStart = int.parse(subscriptionData!['vacation_start']);
     int vacationEnd = int.parse(subscriptionData!['vacation_end']);
     DateTime vacStart = DateTime.fromMillisecondsSinceEpoch(vacationStart);
@@ -182,12 +182,12 @@ class _SubscriptionCalenderState extends State<SubscriptionCalender> {
       vacationDates.add(curr);
       curr = curr.add(Duration(days: 1));
     }
-    // ------------------------------------------- // 2️⃣ NEXT DELIVERY DATE (GREEN LOGIC) // -------------------------------------------
+    // ------------------------------------------- // 2ï¸âƒ£ NEXT DELIVERY DATE (GREEN LOGIC) // -------------------------------------------
     int nextDeliveryMillis =
         int.parse(subscriptionData!["next_delivery_date"].toString());
     DateTime nextDeliveryDate =
         DateTime.fromMillisecondsSinceEpoch(nextDeliveryMillis);
-    // ------------------------------------------- // 3️⃣ GENERATE DELIVERY PATTERN BASED ON TYPE // -------------------------------------------
+    // ------------------------------------------- // 3ï¸âƒ£ GENERATE DELIVERY PATTERN BASED ON TYPE // -------------------------------------------
     DateTime current = startDate;
     while (current.isBefore(monthEnd) || _isSameDate(current, monthEnd)) {
       if (current.isBefore(monthStart)) {
@@ -499,7 +499,7 @@ class _SubscriptionCalenderState extends State<SubscriptionCalender> {
                       ),
                       Spacer(),
                       Text(
-                        "₹${productData?["price"] ?? 120}",
+                        "â‚¹${productData?["price"] ?? 120}",
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,

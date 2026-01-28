@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:cluckandegg/utils/app_colors.dart';
+import 'package:HSCustomerDemo/utils/app_colors.dart';
 
 import '../../controllers/cart_controller.dart';
 import '../../utils/snackbar.dart';
@@ -130,8 +130,8 @@ class BankOffersList extends StatelessWidget {
   final List<Map<String, dynamic>> offers = [
     {
       'code': 'HSW0123',
-      'description': 'Upto ₹50 cashback',
-      'details': 'Valid on orders above ₹299 using HDFC Bank cards',
+      'description': 'Upto â‚¹50 cashback',
+      'details': 'Valid on orders above â‚¹299 using HDFC Bank cards',
     },
     {
       'code': 'SBI2023',
@@ -316,7 +316,7 @@ class _BestCouponCardState extends State<BestCouponCard> {
                 ),
                 SizedBox(height: screenHeight * 0.01),
                 Text(
-                  'You saved ₹${discount}\nwith this promo code',
+                  'You saved â‚¹${discount}\nwith this promo code',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: screenWidth * 0.035,
@@ -383,7 +383,7 @@ class _BestCouponCardState extends State<BestCouponCard> {
                     children: [
                       Text(
                         (widget.type=='price')?
-                        'Flat ₹${widget.priceorpercent} off':
+                        'Flat â‚¹${widget.priceorpercent} off':
                        'Flat ${widget.priceorpercent}% off',
                         style: TextStyle(
                           fontSize: screenWidth * 0.04,
@@ -419,7 +419,7 @@ class _BestCouponCardState extends State<BestCouponCard> {
 
                     if(controller.totalPrice.value<500)
                     {
-                      snackBarMsg("Coupon Applicable for ₹500 or more orders");
+                      snackBarMsg("Coupon Applicable for â‚¹500 or more orders");
                     }
                     else
                     {
@@ -464,7 +464,7 @@ class _BestCouponCardState extends State<BestCouponCard> {
             SizedBox(height: screenHeight * 0.01),
             Divider(),
             SizedBox(height: screenHeight * 0.015),
-            CouponDetailText('All orders above ₹499'),
+            CouponDetailText('All orders above â‚¹499'),
             CouponDetailText(
               'Select grocery categories Fruits, Vegetables, Dairy and Bakery',
             ),

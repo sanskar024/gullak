@@ -1,7 +1,7 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cluckandegg/screens/orders/track_order_screen.dart';
-import 'package:cluckandegg/utils/app_colors.dart';
+import 'package:HSCustomerDemo/screens/orders/track_order_screen.dart';
+import 'package:HSCustomerDemo/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -66,7 +66,7 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                             color: const Color(0xFFF5F5F5),
                             child: Image.network(
                               widget.products[0]['img'],
-                              fit: BoxFit.contain, // ✅ Show full image inside the circle
+                              fit: BoxFit.contain, // âœ… Show full image inside the circle
                               errorBuilder: (context, error, stackTrace) => const Icon(
                                 Icons.broken_image,
                                 color: Colors.grey,
@@ -87,7 +87,7 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                             color: const Color(0xFFF5F5F5),
                             child: Image.network(
                               widget.products[1]['img'],
-                              fit: BoxFit.contain, // ✅ Show full image inside the circle
+                              fit: BoxFit.contain, // âœ… Show full image inside the circle
                               errorBuilder: (context, error, stackTrace) => const Icon(
                                 Icons.broken_image,
                                 color: Colors.grey,
@@ -153,7 +153,7 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                           final dayWithSuffix = getDayWithSuffix(deliveryDate.day);
                           final month = DateFormat('MMM').format(deliveryDate);
 
-                          // ✅ Handle start and end time
+                          // âœ… Handle start and end time
                           String startTimeRaw = d['delivery_time_start'] ?? "";
                           String endTimeRaw = d['delivery_time_end'] ?? "";
 
@@ -168,7 +168,7 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                           final startFormatted = formatTime(startTimeRaw);
                           final endFormatted = formatTime(endTimeRaw);
 
-                          // ✅ Construct range properly
+                          // âœ… Construct range properly
                           String timeRange = "";
                           if (startFormatted.isNotEmpty && endFormatted.isNotEmpty) {
                             timeRange = "$startFormatted - $endFormatted";
@@ -218,7 +218,7 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                           ),
                           SizedBox(height: height * 0.005),
                           Text(
-                            '₹${widget.order['total_price']}',
+                            'â‚¹${widget.order['total_price']}',
                             style: TextStyle(
                               color: const Color.fromRGBO(25, 25, 25, 1),
                               fontFamily: 'Inter',
@@ -312,7 +312,7 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                                 color: const Color(0xFFF5F5F5),
                                 child: Image.network(
                                   item['img'],
-                                  fit: BoxFit.contain, // ✅ Show full image inside the circle
+                                  fit: BoxFit.contain, // âœ… Show full image inside the circle
                                   errorBuilder: (context, error, stackTrace) => const Icon(
                                     Icons.broken_image,
                                     color: Colors.grey,
@@ -345,7 +345,7 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                                 Row(
                                   children: [
                                     Text(
-                                      "₹${item['price'] * item['quantity']?? '189'}",
+                                      "â‚¹${item['price'] * item['quantity']?? '189'}",
                                       style: TextStyle(
                                         fontSize: 10,
                                         fontWeight: FontWeight.bold,
@@ -353,7 +353,7 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                                     ),
                                     SizedBox(width:  10),
                                     /*Text(
-                                      "₹${item['price'] * item['quantity'] + 200?? '189'}",
+                                      "â‚¹${item['price'] * item['quantity'] + 200?? '189'}",
                                       style: TextStyle(
                                         fontSize: 10,
                                         color: Colors.grey,

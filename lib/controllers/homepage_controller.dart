@@ -5,8 +5,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 
 import 'package:get/get.dart';
-import 'package:cluckandegg/models/category_model.dart';
-import 'package:cluckandegg/models/product_model.dart';
+import 'package:HSCustomerDemo/models/category_model.dart';
+import 'package:HSCustomerDemo/models/product_model.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -117,15 +117,15 @@ class HomePageController extends GetxController {
   //       }
   //     }
 
-  //     print('🏠 House/Flat No: $houseNumber');
-  //     print('🛣️ Street: $street');
-  //     print('📍 Area: $area');
-  //     print('🏙️ City: $city');
-  //     print('🌆 State: $state');
-  //     print('📮 Pincode: $postalCode');
-  //     print('🌍 Country: $country');
+  //     print('ðŸ  House/Flat No: $houseNumber');
+  //     print('ðŸ›£ï¸ Street: $street');
+  //     print('ðŸ“ Area: $area');
+  //     print('ðŸ™ï¸ City: $city');
+  //     print('ðŸŒ† State: $state');
+  //     print('ðŸ“® Pincode: $postalCode');
+  //     print('ðŸŒ Country: $country');
   //   } else {
-  //     print('❌ Failed to get address details ${response.body}');
+  //     print('âŒ Failed to get address details ${response.body}');
   //   }
 
   //     print("Coordinates: ${position.latitude}, ${position.longitude}");
@@ -140,7 +140,7 @@ class HomePageController extends GetxController {
     // Check if location services are enabled
     bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
-      print("❌ Location services are disabled.");
+      print("âŒ Location services are disabled.");
       return;
     }
 
@@ -150,13 +150,13 @@ class HomePageController extends GetxController {
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
       if (permission == LocationPermission.denied) {
-        print("❌ Location permission denied by user.");
+        print("âŒ Location permission denied by user.");
         return;
       }
     }
 
     if (permission == LocationPermission.deniedForever) {
-      print("🚫 Location permissions are permanently denied. "
+      print("ðŸš« Location permissions are permanently denied. "
           "Ask user to enable from Settings.");
       return;
     }
@@ -169,7 +169,7 @@ class HomePageController extends GetxController {
     double lat = position.latitude;
     double lng = position.longitude;
 
-    print("📍 Coordinates: $lat, $lng");
+    print("ðŸ“ Coordinates: $lat, $lng");
 
     // Call Google Geocoding API
     const apiKey = 'AIzaSyD7uO6L6we2bXx8zJgdUgXxHcKqwFvW-hE'; // put in secure storage / env
@@ -210,18 +210,18 @@ class HomePageController extends GetxController {
         }
       }
 
-      print('🏠 House/Flat No: $houseNumber');
-      print('🛣️ Street: $street');
-      print('📍 Area: $area');
-      print('🏙️ City: $city');
-      print('🌆 State: $state');
-      print('📮 Pincode: $postalCode');
-      print('🌍 Country: $country');
+      print('ðŸ  House/Flat No: $houseNumber');
+      print('ðŸ›£ï¸ Street: $street');
+      print('ðŸ“ Area: $area');
+      print('ðŸ™ï¸ City: $city');
+      print('ðŸŒ† State: $state');
+      print('ðŸ“® Pincode: $postalCode');
+      print('ðŸŒ Country: $country');
     } else {
-      print('❌ Failed to get address: ${data['status']} - ${response.body}');
+      print('âŒ Failed to get address: ${data['status']} - ${response.body}');
     }
   } catch (e) {
-    print("⚠️ Error fetching location/address: $e");
+    print("âš ï¸ Error fetching location/address: $e");
   }
 }*/
 
@@ -310,7 +310,7 @@ class HomePageController extends GetxController {
     String? uid = FirebaseAuth.instance.currentUser?.uid;
 
     if (uid == null) {
-      // 🔹 Guest user → fetch from SharedPreferences
+      // ðŸ”¹ Guest user â†’ fetch from SharedPreferences
       final prefs = await SharedPreferences.getInstance();
       final cartData = prefs.getStringList('guest_cart') ?? [];
 
@@ -327,7 +327,7 @@ class HomePageController extends GetxController {
       return;
     }
 
-    // 🔹 Logged-in user → fetch from Firestore
+    // ðŸ”¹ Logged-in user â†’ fetch from Firestore
     DocumentSnapshot doc =
         await FirebaseFirestore.instance.collection('cart').doc(uid).get();
 
@@ -442,17 +442,17 @@ class HomePageController extends GetxController {
 
   Stream<List<Map<String, dynamic>>> fetchProductsByCategory(
       String categoryId) {
-    print('🔍 Fetching products for category_id: $categoryId');
+    print('ðŸ” Fetching products for category_id: $categoryId');
     return FirebaseFirestore.instance
         .collection('T_products')
         .where('category_id', isEqualTo: categoryId)
         .snapshots()
         .map((snapshot) {
       print(
-          '📦 Found ${snapshot.docs.length} products for category: $categoryId');
+          'ðŸ“¦ Found ${snapshot.docs.length} products for category: $categoryId');
       final products = snapshot.docs.map((doc) => doc.data()).toList();
       if (products.isNotEmpty) {
-        print('✅ First product: ${products[0]['title']}');
+        print('âœ… First product: ${products[0]['title']}');
       }
       return products;
     });
@@ -461,17 +461,17 @@ class HomePageController extends GetxController {
   // New method: Fetch products filtered by BOTH theme and category
   Stream<List<Map<String, dynamic>>> fetchProductsByCategoryAndTheme(
       String categoryId, String theme) {
-    print('🔍 Fetching products for category: $categoryId, theme: $theme');
+    print('ðŸ” Fetching products for category: $categoryId, theme: $theme');
     return FirebaseFirestore.instance
         .collection('T_products')
         .where('category_id', isEqualTo: categoryId)
         .where('theme', isEqualTo: theme)
         .snapshots()
         .map((snapshot) {
-      print('📦 Found ${snapshot.docs.length} products');
+      print('ðŸ“¦ Found ${snapshot.docs.length} products');
       final products = snapshot.docs.map((doc) => doc.data()).toList();
       if (products.isNotEmpty) {
-        print('✅ First product: ${products[0]['title']}');
+        print('âœ… First product: ${products[0]['title']}');
       }
       return products;
     });

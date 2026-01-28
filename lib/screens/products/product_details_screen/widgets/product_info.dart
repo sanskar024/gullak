@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:cluckandegg/controllers/product_details_cotroller.dart';
-import 'package:cluckandegg/screens/home/home_menu.dart';
-import 'package:cluckandegg/screens/home/homepage.dart';
+import 'package:HSCustomerDemo/controllers/product_details_cotroller.dart';
+import 'package:HSCustomerDemo/screens/home/home_menu.dart';
+import 'package:HSCustomerDemo/screens/home/homepage.dart';
 
 class ProductInfo extends StatefulWidget {
   final dynamic item;
@@ -138,7 +138,7 @@ class _ProductInfoState extends State<ProductInfo> {
                 ),
               ),
               Text(
-                " ₹ 15,099",
+                " â‚¹ 15,099",
                 style: TextStyle(
                   fontSize: 14,
                   color: Color(0xff4D4D4D),
@@ -154,7 +154,7 @@ class _ProductInfoState extends State<ProductInfo> {
               Padding(
                 padding: EdgeInsets.only(left: 8.0),
                 child: Text(
-                  "EMI from ₹543. No Cost EMI availabe. ",
+                  "EMI from â‚¹543. No Cost EMI availabe. ",
                   style: TextStyle(
                     fontSize: 13,
                     color: Color(0xff4D4D4D),

@@ -1,7 +1,7 @@
-import 'package:cluckandegg/screens/payment/payment_screen.dart';
+import 'package:HSCustomerDemo/screens/payment/payment_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:cluckandegg/screens/addressing/add_new_address.dart';
+import 'package:HSCustomerDemo/screens/addressing/add_new_address.dart';
 
 class AddressScreen extends StatefulWidget {
   @override

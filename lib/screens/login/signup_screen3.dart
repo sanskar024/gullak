@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:cluckandegg/screens/login/login_screen3.dart';
-import 'package:cluckandegg/screens/login/signup_screen_email.dart';
+import 'package:HSCustomerDemo/screens/login/login_screen3.dart';
+import 'package:HSCustomerDemo/screens/login/signup_screen_email.dart';
 
 import '../../controllers/auth_controller.dart';
 

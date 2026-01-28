@@ -1,10 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cluckandegg/controllers/payment_controller.dart';
-import 'package:cluckandegg/screens/home/home_menu.dart';
-import 'package:cluckandegg/screens/subscription/delete_subscription.dart';
-import 'package:cluckandegg/utils/app_colors.dart';
-import 'package:cluckandegg/utils/snackbar.dart';
-import 'package:cluckandegg/widgets/subscription_calender.dart';
+import 'package:HSCustomerDemo/controllers/payment_controller.dart';
+import 'package:HSCustomerDemo/screens/home/home_menu.dart';
+import 'package:HSCustomerDemo/screens/subscription/delete_subscription.dart';
+import 'package:HSCustomerDemo/utils/app_colors.dart';
+import 'package:HSCustomerDemo/utils/snackbar.dart';
+import 'package:HSCustomerDemo/widgets/subscription_calender.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -153,7 +153,7 @@ class _MySubscriptionsState extends State<MySubscriptions> {
           SvgPicture.asset("assets/icons/empty.svg"),
           const SizedBox(height: 10),
           Text(
-            'You don’t have any active subscription',
+            'You donâ€™t have any active subscription',
             textAlign: TextAlign.center,
             style: GoogleFonts.inter(
               color: const Color(0xFF090A0A),
@@ -235,7 +235,7 @@ class PauseSubscriptionPopup extends StatelessWidget {
           : "Vacation set successfully");
     } catch (e) {
       Navigator.pop(context);
-      debugPrint('❌ Error updating subscription: $e');
+      debugPrint('âŒ Error updating subscription: $e');
     }
   }
 
@@ -243,7 +243,7 @@ class PauseSubscriptionPopup extends StatelessWidget {
     final DateTime now = DateTime.now();
     final DateTime nextYear = DateTime(now.year + 1);
 
-    // 🌴 Show Date Range Picker (single month view only)
+    // ðŸŒ´ Show Date Range Picker (single month view only)
     final DateTimeRange? picked = await showDateRangePicker(
       context: context,
       firstDate: now,
@@ -260,7 +260,7 @@ class PauseSubscriptionPopup extends StatelessWidget {
             ),
           ),
           child: MediaQuery(
-            // 👇 Forces single month display
+            // ðŸ‘‡ Forces single month display
             data: MediaQuery.of(context).copyWith(
               size: const Size(400, 600),
             ),
@@ -270,7 +270,7 @@ class PauseSubscriptionPopup extends StatelessWidget {
       },
     );
 
-    // ✅ Directly update after selection (no confirmation popup)
+    // âœ… Directly update after selection (no confirmation popup)
     if (picked != null) {
       final startMs = DateTime(
         picked.start.year,
@@ -354,7 +354,7 @@ class PauseSubscriptionPopup extends StatelessWidget {
           SizedBox(height: height * 0.03),
           Column(
             children: [
-              // 🌴 Vacation Mode
+              // ðŸŒ´ Vacation Mode
               SizedBox(
                 width: double.infinity,
                 height: height * 0.065,
@@ -594,7 +594,7 @@ class SubscriptionCard2 extends StatelessWidget {
                                   children: [
                                     Text(
                                       textAlign: TextAlign.center,
-                                      "₹$price",
+                                      "â‚¹$price",
                                       style: GoogleFonts.ibmPlexSans(
                                           fontWeight: FontWeight.w500,
                                           fontSize: 17),
@@ -933,7 +933,7 @@ class SubscriptionCard extends StatelessWidget {
                       ),
                       SizedBox(width: width * 0.02),
                       Text(
-                        type.isNotEmpty ? type.capitalizeFirst! : '—',
+                        type.isNotEmpty ? type.capitalizeFirst! : 'â€”',
                         style: GoogleFonts.inter(
                           color: Colors.black,
                           fontSize: width * 0.032,
@@ -1011,7 +1011,7 @@ class SubscriptionCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              '₹${price}',
+                              'â‚¹${price}',
                               style: GoogleFonts.inter(
                                 color: const Color(0xFF191919),
                                 fontSize: width * 0.040,
@@ -1029,7 +1029,7 @@ class SubscriptionCard extends StatelessWidget {
                                 ),
                                 SizedBox(width: width * 0.02),
                                 Text(
-                                  '₹${int.tryParse(price) != null ? int.parse(price) + 10 : price}',
+                                  'â‚¹${int.tryParse(price) != null ? int.parse(price) + 10 : price}',
                                   style: GoogleFonts.inter(
                                     color: const Color(0xFF666666),
                                     fontSize: width * 0.030,

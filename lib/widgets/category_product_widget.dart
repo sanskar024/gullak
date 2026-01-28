@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:cluckandegg/screens/products/product_details_screen/product_details_screen.dart';
+import 'package:HSCustomerDemo/screens/products/product_details_screen/product_details_screen.dart';
 
 
 class ProductListItemWidget extends StatelessWidget {
@@ -141,7 +141,7 @@ class ProductListItemWidget extends StatelessWidget {
                               ),
                               SizedBox(width: screenSize.width * 0.015),
                               Text(
-                                "₹199",
+                                "â‚¹199",
                                 style: TextStyle(
                                   fontSize: screenSize.width * 0.03,
                                   color: Colors.grey,

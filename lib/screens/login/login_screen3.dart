@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:cluckandegg/screens/login/signup_screen_email.dart';
-import 'package:cluckandegg/utils/constants.dart';
+import 'package:HSCustomerDemo/screens/login/signup_screen_email.dart';
+import 'package:HSCustomerDemo/utils/constants.dart';
 import 'package:ionicons/ionicons.dart';
 
 import '../../controllers/auth_controller.dart';
@@ -131,7 +131,7 @@ class _LoginScreen3State extends State<LoginScreen3> {
                       ),
                       SizedBox(height: height * 0.15),
 
-                      // ✅ Mobile Field
+                      // âœ… Mobile Field
                       Obx(() {
                         final hasError =
                             authController.emailError.value != null;
@@ -151,7 +151,7 @@ class _LoginScreen3State extends State<LoginScreen3> {
                           decoration: InputDecoration(
                             labelText: 'Email',
                             errorText: authController
-                                .emailError.value, // null → no error
+                                .emailError.value, // null â†’ no error
                             errorStyle: TextStyle(color: Colors.red),
                             floatingLabelBehavior: FloatingLabelBehavior.auto,
                             labelStyle: GoogleFonts.plusJakartaSans(
@@ -182,7 +182,7 @@ class _LoginScreen3State extends State<LoginScreen3> {
 
                       SizedBox(height: height * 0.03),
 
-                      // ✅ Password Field
+                      // âœ… Password Field
 
                       Obx(() {
                         final hasError =

@@ -1,10 +1,10 @@
 import 'dart:developer';
 
-import 'package:cluckandegg/screens/home/home_menu.dart';
+import 'package:HSCustomerDemo/screens/home/home_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:cluckandegg/screens/login/login_screen3.dart';
+import 'package:HSCustomerDemo/screens/login/login_screen3.dart';
 
 import '../../controllers/auth_controller.dart';
 

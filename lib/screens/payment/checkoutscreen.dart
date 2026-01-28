@@ -1,14 +1,14 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cluckandegg/controllers/auth_controller.dart';
-import 'package:cluckandegg/screens/addressing/add_new_address.dart';
-import 'package:cluckandegg/screens/carts/cart_wallet.dart';
-import 'package:cluckandegg/screens/carts/cart_screen.dart';
-import 'package:cluckandegg/screens/orders/expandble_item_card.dart';
-import 'package:cluckandegg/screens/payment/payment_sucess_screen.dart';
-import 'package:cluckandegg/widgets/add_money_wallet.dart';
-import 'package:cluckandegg/widgets/missing_details_entry_popup.dart';
+import 'package:HSCustomerDemo/controllers/auth_controller.dart';
+import 'package:HSCustomerDemo/screens/addressing/add_new_address.dart';
+import 'package:HSCustomerDemo/screens/carts/cart_wallet.dart';
+import 'package:HSCustomerDemo/screens/carts/cart_screen.dart';
+import 'package:HSCustomerDemo/screens/orders/expandble_item_card.dart';
+import 'package:HSCustomerDemo/screens/payment/payment_sucess_screen.dart';
+import 'package:HSCustomerDemo/widgets/add_money_wallet.dart';
+import 'package:HSCustomerDemo/widgets/missing_details_entry_popup.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cluckandegg/screens/login/signup_screen_email.dart';
+import 'package:HSCustomerDemo/screens/login/signup_screen_email.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -20,6 +20,7 @@ import '../../controllers/cart_controller.dart';
 import '../../controllers/payment_controller.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/snackbar.dart';
+import '../../widgets/price_summary_2.dart';
 
 import 'package:lottie/lottie.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
@@ -234,7 +235,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                     if (snapshot.connectionState ==
                                         ConnectionState.waiting) {
                                       return Text(
-                                        '₹0',
+                                        'â‚¹0',
                                         textAlign: TextAlign.center,
                                         style: GoogleFonts.inter(
                                           color: const Color(0xFF111111),
@@ -247,7 +248,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                     // Error state
                                     if (snapshot.hasError) {
                                       return Text(
-                                        '₹0',
+                                        'â‚¹0',
                                         textAlign: TextAlign.center,
                                         style: GoogleFonts.inter(
                                           color: const Color(0xFF111111),
@@ -274,7 +275,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                     }
 
                                     return Text(
-                                      '₹${balance.toStringAsFixed(0)}',
+                                      'â‚¹${balance.toStringAsFixed(0)}',
                                       style: GoogleFonts.nunitoSans(
                                         color: const Color(0xFF111111),
                                         fontSize: width * 0.03,
@@ -288,7 +289,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           ),
                           const Spacer(),
 
-                          // 🟩 Right Text: Add Money
+                          // ðŸŸ© Right Text: Add Money
                           Expanded(
                             child: InkWell(
                               onTap: () {
@@ -349,7 +350,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       ),
                     ),
 
-                    // ✅ Show COD only if enabled or missing
+                    // âœ… Show COD only if enabled or missing
                     if (showCOD)
                       RadioListTile<String>(
                         value: 'Cash On Delivery',
@@ -973,7 +974,7 @@ class _ProceedToBuySection2State extends State<ProceedToBuySection2> {
                           ),
                         ),
                         /* Text(
-                        '₹${controller.totalwithDiscount}',
+                        'â‚¹${controller.totalwithDiscount}',
                         style: TextStyle(
                           color: AppColors.mediumText,
                           decoration: TextDecoration.lineThrough,
@@ -984,7 +985,7 @@ class _ProceedToBuySection2State extends State<ProceedToBuySection2> {
                         Row(
                           children: [
                             Text(
-                              '₹${controller.finaltotalPrice}',
+                              'â‚¹${controller.finaltotalPrice}',
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
@@ -1085,7 +1086,7 @@ class _ProceedToBuySection2State extends State<ProceedToBuySection2> {
     }
 
     try {
-      // 🔹 Show loading popup with Lottie animation
+      // ðŸ”¹ Show loading popup with Lottie animation
       Get.dialog(
         Dialog(
           backgroundColor: Colors.white,
@@ -1136,12 +1137,12 @@ class _ProceedToBuySection2State extends State<ProceedToBuySection2> {
         transaction.update(walletRef, {'balance': newBalance});
       });
 
-      // ✅ Place order after wallet deduction
+      // âœ… Place order after wallet deduction
       final order = await paymentController.placeOrder(context);
       final realorder =
           await paymentController.getOrderWithProducts(order?['id']);
 
-      // // 🔹 Stop loading popup
+      // // ðŸ”¹ Stop loading popup
       Get.back();
 
       if (realorder != null) {
@@ -1150,7 +1151,7 @@ class _ProceedToBuySection2State extends State<ProceedToBuySection2> {
         snackBarMsg("Something went wrong, please try again.");
       }
     } catch (e) {
-      // 🔹 Ensure popup is closed on error
+      // ðŸ”¹ Ensure popup is closed on error
       if (Get.isDialogOpen ?? false) Get.back();
       snackBarMsg("Wallet payment failed: ${e.toString()}");
     }
@@ -1227,213 +1228,6 @@ class _ProceedToBuySection2State extends State<ProceedToBuySection2> {
     } catch (e) {
       debugPrint(e.toString());
     }
-  }
-}
-
-class PriceSummary2 extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return StreamBuilder<DocumentSnapshot>(
-      stream: FirebaseFirestore.instance
-          .collection("pricing_details")
-          .doc("pricing")
-          .snapshots(),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        if (!snapshot.hasData || !snapshot.data!.exists) {
-          return const Center(child: Text("⚠️ No pricing details found"));
-        }
-
-        var data = snapshot.data!.data() as Map<String, dynamic>;
-
-        // Platform fee (commented intentionally — don’t remove)
-        var platformFee = data["platform_fee"]["fee"] ?? 0;
-        var platformStatus = data["platform_fee"]["status"] ?? false;
-        platformFee = 0;
-
-        return StreamBuilder<QuerySnapshot>(
-          stream: FirebaseFirestore.instance
-              .collection('shipping_rules')
-              .where('is_active', isEqualTo: true)
-              .snapshots(),
-          builder: (context, shippingSnapshot) {
-            if (shippingSnapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            }
-
-            if (!shippingSnapshot.hasData ||
-                shippingSnapshot.data!.docs.isEmpty) {
-              return const Center(child: Text(""));
-            }
-
-            // Determine applicable rule
-            final totalPrice = controller.totalPrice;
-            num shippingFee = 0;
-            num? strikedFee;
-
-            for (var doc in shippingSnapshot.data!.docs) {
-              final rule = doc.data() as Map<String, dynamic>;
-              final min = rule['min_price'] ?? 0;
-              final max = rule['max_price'] ?? 0;
-              final charge = rule['shipping_charge'] ?? 0;
-
-              if (totalPrice >= min && totalPrice <= max) {
-                shippingFee = charge;
-                break;
-              }
-            }
-
-            // If no rule matched → Free
-            final isFree = shippingFee == 0;
-
-            return Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  border: Border.all(
-                    color: Colors.black.withOpacity(0.2),
-                    width: 1,
-                  ),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                padding: const EdgeInsets.fromLTRB(1, 16, 1, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Obx(
-                      () => Padding(
-                        padding: const EdgeInsets.only(left: 16, right: 16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Price Details',
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            DashedDivider(),
-                            const SizedBox(height: 12),
-
-                            _buildPriceRow(
-                              'Price (${controller.cartItems.length} items)',
-                              '₹${controller.totalPrice}',
-                              null,
-                            ),
-
-                            // ✅ Promo Discount
-                            (controller.isfirstCoupnApplied.value ||
-                                    controller.issecondCouponApplied.value)
-                                ? Column(
-                                    children: [
-                                      const SizedBox(height: 4),
-                                      Row(
-                                        children: [
-                                          const Text(
-                                            'Promo Discount',
-                                            style: TextStyle(
-                                              color: Colors.green,
-                                              fontSize: 11,
-                                            ),
-                                          ),
-                                          const Spacer(),
-                                          Text(
-                                            controller.totalcouponvalue.value
-                                                .toString(),
-                                            style: const TextStyle(
-                                              color: Colors.green,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  )
-                                : const SizedBox.shrink(),
-
-                            const SizedBox(height: 8),
-
-                            // ✅ Dynamic Shipping Fee from shipping_rules
-                            _buildPriceRow(
-                              'Shipping fee',
-                              isFree ? '' : '₹$shippingFee',
-                              isFree ? 'Free' : null,
-                              isUnderlined: false,
-                            ),
-
-                            const SizedBox(height: 12),
-                            DashedDivider(),
-                            const SizedBox(height: 12),
-                            _buildPriceRow(
-                              'TOTAL AMOUNT',
-                              '₹${controller.finaltotalPrice}',
-                              null,
-                              isTotal: true,
-                            ),
-                            const SizedBox(height: 12),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  Widget _buildPriceRow(
-    String label,
-    String value1,
-    String? value2, {
-    bool isUnderlined = false,
-    bool isTotal = false,
-  }) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontWeight: isTotal ? FontWeight.bold : null,
-            fontSize: isTotal ? 14 : 12,
-          ),
-        ),
-        Row(
-          children: [
-            if (value1.isNotEmpty)
-              Text(
-                value1,
-                style: TextStyle(
-                  decoration: (label == "Shipping fee") ? null : null,
-                  fontWeight: isTotal ? FontWeight.bold : null,
-                  fontSize: isTotal ? 16 : 14,
-                  color: (label == "Discount" || label == "TOTAL AMOUNT")
-                      ? const Color.fromRGBO(11, 144, 97, 1)
-                      : Colors.black,
-                ),
-              ),
-            if (value2 != null) ...[
-              const SizedBox(width: 8),
-              Text(
-                value2,
-                style: const TextStyle(
-                  color: Colors.green,
-                  fontSize: 14,
-                ),
-              ),
-            ],
-          ],
-        ),
-      ],
-    );
   }
 }
 
