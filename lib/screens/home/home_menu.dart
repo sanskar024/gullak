@@ -20,6 +20,9 @@ import 'package:HSCustomerDemo/screens/products/product_details_screen/product_d
 import 'package:HSCustomerDemo/screens/products/product_details_screen/product_details_screen.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:ionicons/ionicons.dart';
+import 'package:material_symbols_icons/material_symbols_icons.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:HSCustomerDemo/screens/profile/profile_screen.dart';
 import 'package:HSCustomerDemo/screens/profile/profile_screen2.dart';
 import 'package:HSCustomerDemo/utils/app_colors.dart';
@@ -27,6 +30,7 @@ import '../../controllers/product_details_cotroller.dart';
 import 'package:HSCustomerDemo/screens/products/product_details_screen/category_product.dart';
 import 'package:HSCustomerDemo/screens/jewellery/schemes/jewellery_schemes_dashboard.dart';
 import 'package:HSCustomerDemo/screens/gold_sip/gold_schemes_screen.dart';
+import 'package:HSCustomerDemo/screens/home/accessories_home_screen.dart';
 
 var cartsize = 0.obs;
 var guestcartsize = 0.obs;
@@ -47,6 +51,7 @@ class _HomeMenuState extends State<HomeMenu> {
       await NotificationService.initializeNotification();
     });
   }
+
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -133,6 +138,61 @@ class _HomeMenuState extends State<HomeMenu> {
                   index: 4,
                   controller: controller,
                   primaryColor: primaryColor,
+                  badgeCount: user == null
+                      ? guestcartsize.value
+                      : cartController.cartItems.length,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    // Ultra-modern design for Accessories Store
+    if (controller.selectedCategoryText.value == 'Accessories store') {
+      return Container(
+        decoration: BoxDecoration(
+          color: Colors
+              .white, // Changed from black to white for better integration
+          border: Border(
+              top: BorderSide(color: Colors.black.withOpacity(0.05), width: 1)),
+        ),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _buildAccessoriesNavItem(
+                  icon: FontAwesomeIcons.house,
+                  label: "Home",
+                  index: 0,
+                  controller: controller,
+                ),
+                _buildAccessoriesNavItem(
+                  icon: FontAwesomeIcons.receipt,
+                  label: "Orders",
+                  index: 1,
+                  controller: controller,
+                ),
+                _buildAccessoriesNavItem(
+                  icon: FontAwesomeIcons.bolt, // Symbolizing "Energized"
+                  label: "Energized",
+                  index: 2,
+                  controller: controller,
+                ),
+                _buildAccessoriesNavItem(
+                  icon: FontAwesomeIcons.user,
+                  label: "Profile",
+                  index: 3,
+                  controller: controller,
+                ),
+                _buildAccessoriesNavItem(
+                  icon: FontAwesomeIcons.bagShopping,
+                  label: "Cart",
+                  index: 4,
+                  controller: controller,
                   badgeCount: user == null
                       ? guestcartsize.value
                       : cartController.cartItems.length,
@@ -320,6 +380,90 @@ class _HomeMenuState extends State<HomeMenu> {
     });
   }
 
+  // Ultra-modern Accessories Nav Item
+  Widget _buildAccessoriesNavItem({
+    required IconData icon,
+    required String label,
+    required int index,
+    required AppScreenController controller,
+    int badgeCount = 0,
+  }) {
+    return Obx(() {
+      final isSelected = controller.selectedMenu.value == index;
+      final color = isSelected ? Colors.black : Colors.black.withOpacity(0.3);
+
+      return GestureDetector(
+        onTap: () {
+          if (index == 0) {
+            Get.find<HomePageController>().searchText.value = '';
+            FocusManager.instance.primaryFocus?.unfocus();
+          }
+          controller.selectedMenu.value = index;
+        },
+        child: Container(
+          color: Colors.transparent,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Icon(
+                    icon,
+                    color: color,
+                    size: 20,
+                  ),
+                  if (badgeCount > 0)
+                    Positioned(
+                      right: -10,
+                      top: -5,
+                      child: Container(
+                        padding: const EdgeInsets.all(2),
+                        decoration: const BoxDecoration(
+                          color: Color(0xFF967241), // Tan accent
+                          shape: BoxShape.circle,
+                        ),
+                        constraints: const BoxConstraints(
+                          minWidth: 16,
+                          minHeight: 16,
+                        ),
+                        child: Text(
+                          badgeCount > 9 ? '9+' : badgeCount.toString(),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 8,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                label,
+                style: GoogleFonts.inter(
+                  color: color,
+                  fontSize: 10,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                  letterSpacing: 0.5,
+                ),
+              ),
+              const SizedBox(height: 2),
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                height: 2,
+                width: isSelected ? 12 : 0,
+                color: Colors.black,
+              ),
+            ],
+          ),
+        ),
+      );
+    });
+  }
+
   NavigationDestination buildCustomDestination(
     BuildContext context,
     String icon,
@@ -356,7 +500,7 @@ class _HomeMenuState extends State<HomeMenu> {
               SvgPicture.asset(
                 color: Theme.of(context).primaryColor,
                 isSelected ? selectedIcon : icon,
-                height: (label == "'My Orders" && isSelected == true) ? 40 : 25,
+                height: (label == "My Orders" && isSelected == true) ? 40 : 25,
               ),
               Positioned(
                   right: 0,
@@ -373,7 +517,7 @@ class _HomeMenuState extends State<HomeMenu> {
                           child: Obx(
                             () => Text(
                               (user == null)
-                                  ? "${guestcartsize}"
+                                  ? "${guestcartsize.value}"
                                   : "${cartController.cartItems.length}",
                               style: const TextStyle(
                                 color: Colors.white,
@@ -430,6 +574,8 @@ class AppScreenController extends GetxController {
 
       case 'Gold and Jewellery 2':
         return Jewellery2HomeScreen();
+      case 'Accessories store':
+        return AccessoriesHomeScreen();
 
       default:
         return HomePage();
@@ -472,6 +618,8 @@ class AppScreenController extends GetxController {
         return 'food';
       case 'Electronics and tech accessories':
         return 'electronics';
+      case 'Accessories store':
+        return 'accessories';
       default:
         return 'all';
     }

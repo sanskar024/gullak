@@ -801,7 +801,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildStoreSettings() {
     return Obx(() {
       if (appController.selectedCategoryText.value == 'Jewellery and gold' ||
-          appController.selectedCategoryText.value == 'Gold and Jewellery 2') {
+          appController.selectedCategoryText.value == 'Gold and Jewellery 2' ||
+          appController.selectedCategoryText.value == 'Accessories store') {
         return Column(
           children: [
             const DividerLine(),

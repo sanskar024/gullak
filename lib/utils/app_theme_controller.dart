@@ -1,3 +1,4 @@
+import 'package:HSCustomerDemo/accessories/accessories_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -7,6 +8,7 @@ class AppThemeController extends GetxController {
   late ThemeData electronicsTheme;
   late ThemeData jewelleryTheme;
   late ThemeData goldJewellery2Theme;
+  late ThemeData accessoriesTheme;
 
   // Active theme for the whole app
   Rx<ThemeData> currentTheme = ThemeData.light().obs;
@@ -124,6 +126,8 @@ class AppThemeController extends GetxController {
       ),
     );
 
+    accessoriesTheme = AccessoriesTheme.theme;
+
     // default theme
     currentTheme.value = foodTheme;
   }
@@ -151,5 +155,10 @@ class AppThemeController extends GetxController {
   void applyGoldAndJewellery2() {
     currentTheme.value = goldJewellery2Theme;
     Get.changeTheme(goldJewellery2Theme);
+  }
+
+  void applyAccessories() {
+    currentTheme.value = accessoriesTheme;
+    Get.changeTheme(accessoriesTheme);
   }
 }
