@@ -128,7 +128,7 @@ class Jewellery2ProductListingScreen extends StatelessWidget {
             ? (product['title']['en'] ?? '')
             : (product['title'] ?? ''))
         .toString();
-    final price = "â‚¹${product['price'] ?? '0'}";
+    final price = "₹${product['price'] ?? '0'}";
     final imageUrl = product['img'] ?? '';
     final subtitle = product['desc'] ?? 'Jewellery';
 

@@ -66,7 +66,30 @@ class _HomeMenuState extends State<HomeMenu> {
             ? const SizedBox.shrink()
             : _buildModernBottomNav(context, controller, cartcontroller),
       ),
-      body: Obx(() => controller.currentScreen),
+      body: Obx(
+        () => AnimatedSwitcher(
+          duration: const Duration(milliseconds: 400),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          transitionBuilder: (Widget child, Animation<double> animation) {
+            return FadeTransition(
+              opacity: animation,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0.05, 0),
+                  end: Offset.zero,
+                ).animate(animation),
+                child: child,
+              ),
+            );
+          },
+          child: Container(
+            key: ValueKey(controller.selectedMenu.value),
+            color: Colors.white,
+            child: controller.currentScreen,
+          ),
+        ),
+      ),
     );
   }
 
@@ -302,7 +325,9 @@ class _HomeMenuState extends State<HomeMenu> {
   }) {
     return Obx(() {
       final isSelected = controller.selectedMenu.value == index;
-      final color = isSelected ? const Color(0xFF1A1A1A) : Colors.grey[400]!;
+      // Darker grey for unselected state to avoid "greyed out" look
+      final color =
+          isSelected ? const Color(0xFF1A1A1A) : const Color(0xFF757575);
 
       return GestureDetector(
         onTap: () {
@@ -313,16 +338,21 @@ class _HomeMenuState extends State<HomeMenu> {
           controller.selectedMenu.value = index;
         },
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
           padding: EdgeInsets.symmetric(
-            horizontal: isSelected ? 16 : 12,
-            vertical: 8,
+            horizontal: isSelected ? 18 : 12, // More padding for selected
+            vertical: 10,
           ),
           decoration: BoxDecoration(
             color: isSelected
-                ? const Color(0xFF1A1A1A).withOpacity(0.05)
+                ? const Color(
+                    0xFFF5F5F5) // Lighter background for better contrast
                 : Colors.transparent,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(24),
+            border: isSelected
+                ? Border.all(color: Colors.black.withOpacity(0.05))
+                : null,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -330,10 +360,19 @@ class _HomeMenuState extends State<HomeMenu> {
               Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  Icon(
-                    isSelected ? activeIcon : icon,
-                    color: color,
-                    size: 24,
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 1.0, end: isSelected ? 1.1 : 1.0),
+                    duration: const Duration(milliseconds: 300),
+                    builder: (context, scale, child) {
+                      return Transform.scale(
+                        scale: scale,
+                        child: Icon(
+                          isSelected ? activeIcon : icon,
+                          color: color,
+                          size: 24,
+                        ),
+                      );
+                    },
                   ),
                   if (badgeCount > 0)
                     Positioned(
@@ -370,6 +409,9 @@ class _HomeMenuState extends State<HomeMenu> {
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                   color: color,
                   fontFamily: 'Inter',
+                  letterSpacing: isSelected
+                      ? 0
+                      : 0.2, // Tighter letter spacing for selected
                 ),
                 child: Text(label),
               ),
@@ -390,7 +432,12 @@ class _HomeMenuState extends State<HomeMenu> {
   }) {
     return Obx(() {
       final isSelected = controller.selectedMenu.value == index;
-      final color = isSelected ? Colors.black : Colors.black.withOpacity(0.3);
+
+      // Darker unselected color to avoid "greyed out" look, but still secondary
+      final color = isSelected
+          ? Colors.black
+          : Colors.black
+              .withOpacity(0.55); // Increased from 0.3 for better visibility
 
       return GestureDetector(
         onTap: () {
@@ -400,38 +447,56 @@ class _HomeMenuState extends State<HomeMenu> {
           }
           controller.selectedMenu.value = index;
         },
-        child: Container(
-          color: Colors.transparent,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 400),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? Colors.black.withOpacity(0.04)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(20),
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  Icon(
-                    icon,
-                    color: color,
-                    size: 20,
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 1.0, end: isSelected ? 1.15 : 1.0),
+                    duration: const Duration(milliseconds: 350),
+                    curve: Curves.easeOutBack,
+                    builder: (context, scale, child) {
+                      return Transform.scale(
+                        scale: scale,
+                        child: Icon(
+                          icon,
+                          color: color,
+                          size: 19,
+                        ),
+                      );
+                    },
                   ),
                   if (badgeCount > 0)
                     Positioned(
-                      right: -10,
-                      top: -5,
+                      right: -8,
+                      top: -6,
                       child: Container(
-                        padding: const EdgeInsets.all(2),
+                        padding: const EdgeInsets.all(3),
                         decoration: const BoxDecoration(
-                          color: Color(0xFF967241), // Tan accent
+                          color: Color(0xFFC5A059), // Refined Gold/Tan
                           shape: BoxShape.circle,
                         ),
                         constraints: const BoxConstraints(
-                          minWidth: 16,
-                          minHeight: 16,
+                          minWidth: 14,
+                          minHeight: 14,
                         ),
                         child: Text(
                           badgeCount > 9 ? '9+' : badgeCount.toString(),
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 8,
+                            fontSize: 7,
                             fontWeight: FontWeight.bold,
                           ),
                           textAlign: TextAlign.center,
@@ -440,22 +505,17 @@ class _HomeMenuState extends State<HomeMenu> {
                     ),
                 ],
               ),
-              const SizedBox(height: 6),
-              Text(
-                label,
+              const SizedBox(height: 5),
+              AnimatedDefaultTextStyle(
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeInOut,
                 style: GoogleFonts.inter(
                   color: color,
                   fontSize: 10,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                  letterSpacing: 0.5,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  letterSpacing: 0.2,
                 ),
-              ),
-              const SizedBox(height: 2),
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 300),
-                height: 2,
-                width: isSelected ? 12 : 0,
-                color: Colors.black,
+                child: Text(label),
               ),
             ],
           ),

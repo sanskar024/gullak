@@ -136,40 +136,67 @@ class _Jewellery2HomeScreenState extends State<Jewellery2HomeScreen> {
                 // 1. Cinematic Carousel - Hero Banner Section
                 const CinematicCarousel(),
 
-                // 2. Feature Buttons
+                // 2. Feature Buttons - 1-2-1 Bento Grid Layout
                 Padding(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-                  child: GridView.count(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    crossAxisCount: 2,
-                    childAspectRatio: 2.8,
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    padding: EdgeInsets.zero,
+                      const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                  child: Column(
                     children: [
-                      FeatureButton(
-                        title: "SHOP JEWELLERY",
-                        icon: Ionicons.cart_outline,
-                        onTap: () =>
-                            Get.to(() => const Jewellery2CategoryScreen()),
+                      // Row 1: Shop Jewellery (Full Width)
+                      SizedBox(
+                        height: 72,
+                        width: double.infinity,
+                        child: FeatureButton(
+                          title: "Shop Jewellery",
+                          subtitle: "Explore our collections",
+                          icon: Ionicons.diamond_outline,
+                          onTap: () =>
+                              Get.to(() => const Jewellery2CategoryScreen()),
+                        ),
                       ),
-                      FeatureButton(
-                        title: "GOLD SIP",
-                        icon: Ionicons.trending_up, // More relevant icon
-                        onTap: () => Get.to(() => const GoldSipHomeScreen()),
+                      const SizedBox(height: 12),
+                      // Row 2: Gold SIP + Gold Schemes (2 items)
+                      Row(
+                        children: [
+                          Expanded(
+                            child: SizedBox(
+                              height: 72,
+                              child: FeatureButton(
+                                title: "Gold SIP",
+                                subtitle: "Invest monthly",
+                                icon: Ionicons.wallet_outline,
+                                onTap: () =>
+                                    Get.to(() => const GoldSipHomeScreen()),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: SizedBox(
+                              height: 72,
+                              child: FeatureButton(
+                                title: "Gold\nSchemes",
+                                subtitle: "Save & earn",
+                                icon: Ionicons.calendar_outline,
+                                onTap: () =>
+                                    Get.to(() => const GoldSchemesScreen()),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                      FeatureButton(
-                        title: "GOLD SCHEMES",
-                        icon: Ionicons.document_text_outline,
-                        onTap: () => Get.to(() => const GoldSchemesScreen()),
-                      ),
-                      FeatureButton(
-                        title: "DIGITAL GOLD",
-                        icon: Ionicons.phone_portrait_outline,
-                        onTap: () => Get.snackbar(
-                            "Navigation", "Navigating to Digital Gold"),
+                      const SizedBox(height: 12),
+                      // Row 3: Digital Gold (Full Width)
+                      SizedBox(
+                        height: 72,
+                        width: double.infinity,
+                        child: FeatureButton(
+                          title: "Digital Gold",
+                          subtitle: "Buy 24K pure gold online",
+                          icon: Ionicons.cube_outline,
+                          onTap: () => Get.snackbar(
+                              "Coming Soon", "Digital Gold launching soon!"),
+                        ),
                       ),
                     ],
                   ),
@@ -272,21 +299,22 @@ class _Jewellery2HomeScreenState extends State<Jewellery2HomeScreen> {
   }
 
   Widget _buildTabItem(String title, bool isActive) {
-    return Container(
-      margin: const EdgeInsets.only(right: 32),
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      margin: const EdgeInsets.only(right: 8),
       alignment: Alignment.center,
-      decoration: isActive
-          ? const BoxDecoration(
-              border: Border(bottom: BorderSide(color: Colors.black, width: 2)))
-          : null,
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      decoration: BoxDecoration(
+        color: isActive ? const Color(0xFF1A1A1A) : Colors.transparent,
+        borderRadius: BorderRadius.circular(20),
+      ),
       child: Text(
         title,
         style: GoogleFonts.inter(
-          fontSize: 12,
+          fontSize: 11,
           fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
-          color: isActive ? Colors.black : Colors.grey[400],
-          letterSpacing: 1.0,
+          color: isActive ? Colors.white : Colors.grey[600],
+          letterSpacing: 0.8,
         ),
       ),
     );
@@ -297,7 +325,7 @@ class _Jewellery2HomeScreenState extends State<Jewellery2HomeScreen> {
             ? (product['title']['en'] ?? '')
             : (product['title'] ?? ''))
         .toString();
-    final price = "â‚¹${product['price'] ?? '0'}";
+    final price = "₹${product['price'] ?? '0'}";
     final imageUrl = product['img'] ?? '';
     final subtitle = product['desc'] ?? 'Jewellery'; // Simplified subtitle
 

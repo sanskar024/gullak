@@ -2,12 +2,68 @@ import 'dart:async';
 import 'package:HSCustomerDemo/widgets/accessories_drawer.dart';
 import 'package:HSCustomerDemo/widgets/marquee_banner.dart';
 import 'package:HSCustomerDemo/controllers/store_name_controller.dart';
+import 'package:HSCustomerDemo/accessories/accessories_config.dart';
 import 'package:flutter/material.dart';
+import 'dart:ui';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-class AccessoriesProductDetailScreen extends StatelessWidget {
-  const AccessoriesProductDetailScreen({super.key});
+class AccessoriesProductDetailScreen extends StatefulWidget {
+  final Map<String, dynamic> product;
+  const AccessoriesProductDetailScreen({super.key, required this.product});
+
+  @override
+  State<AccessoriesProductDetailScreen> createState() =>
+      _AccessoriesProductDetailScreenState();
+}
+
+class _AccessoriesProductDetailScreenState
+    extends State<AccessoriesProductDetailScreen> {
+  late List<String> _allImages;
+  late PageController _pageController;
+  int _currentImageIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController();
+    _prepareImages();
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  void _prepareImages() {
+    final mainImage = widget.product['image'] as String;
+    _allImages = [mainImage];
+
+    // Check for "angle 2" images which typically have " (1)" in the filename
+    // Note: In a real app we'd have a list of images in the product data,
+    // but here we can heuristically find the second angle if it exists in our known assets.
+    final angle2 = mainImage.replaceFirst('.png', ' (1).png');
+    // We'll add it if it might exist. In this specific task, the user mentioned
+    // "multiple angles", and some files have (1).
+    // I will manually add known secondary angles for demo purposes since I can't check file existence at runtime easily in Flutter without a manifest.
+    if (mainImage.contains('DIVINE_HANUMAN_LOCKET_WITH_CHAIN') ||
+        mainImage.contains('Mahabali_Hanuman_Necklace') ||
+        mainImage.contains('Divine_OM_Locket_With_Chain') ||
+        mainImage.contains('Hanuman_With_Gada_Locket') ||
+        mainImage.contains('Divine_Murugan_Trishul') ||
+        mainImage.contains('Karungali_Jaap_Mala') ||
+        mainImage.contains('Original_Karungali_Malai') ||
+        mainImage.contains('Karungali_Damaru_Bracelet') ||
+        mainImage.contains('Karungali_Silver_Cap_Malai') ||
+        mainImage.contains('Karungali_Rudraksha_Bracelet') ||
+        mainImage.contains('Lord_Murugan_Blessing_Combo') ||
+        mainImage.contains('Silver_Plated_Rudraksha_Karungali') ||
+        mainImage.contains('Silver_Plated_Karungali_Mala_Bracelet_Combo') ||
+        mainImage.contains('Karungali_Malai_with_Silver_Murugan')) {
+      _allImages.add(angle2);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +72,6 @@ class AccessoriesProductDetailScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: _buildAppBar(),
-      drawer: const AccessoriesDrawer(),
       body: Stack(
         children: [
           SingleChildScrollView(
@@ -58,11 +113,10 @@ class AccessoriesProductDetailScreen extends StatelessWidget {
   PreferredSizeWidget _buildAppBar() {
     final storeNameController = Get.find<StoreNameController>();
     return AppBar(
-      leading: Builder(
-        builder: (context) => IconButton(
-          icon: const Icon(Icons.menu, color: Colors.black),
-          onPressed: () => Scaffold.of(context).openDrawer(),
-        ),
+      automaticallyImplyLeading: false,
+      leading: IconButton(
+        icon: const Icon(Icons.arrow_back, color: Colors.black),
+        onPressed: () => Get.back(),
       ),
       title: Obx(() => FittedBox(
             fit: BoxFit.scaleDown,
@@ -103,9 +157,18 @@ class AccessoriesProductDetailScreen extends StatelessWidget {
           children: [
             AspectRatio(
               aspectRatio: 1,
-              child: Image.network(
-                "https://picsum.photos/800/800?random=10",
-                fit: BoxFit.cover,
+              child: PageView.builder(
+                controller: _pageController,
+                itemCount: _allImages.length,
+                onPageChanged: (index) {
+                  setState(() => _currentImageIndex = index);
+                },
+                itemBuilder: (context, index) {
+                  return Image.asset(
+                    _allImages[index],
+                    fit: BoxFit.cover,
+                  );
+                },
               ),
             ),
             Positioned(
@@ -126,36 +189,46 @@ class AccessoriesProductDetailScreen extends StatelessWidget {
                   color: Colors.black.withOpacity(0.4),
                   borderRadius: BorderRadius.circular(4),
                 ),
-                child: const Text(
-                  "1 / 9",
-                  style: TextStyle(color: Colors.white, fontSize: 12),
+                child: Text(
+                  "${_currentImageIndex + 1} / ${_allImages.length}",
+                  style: const TextStyle(color: Colors.white, fontSize: 12),
                 ),
               ),
             ),
           ],
         ),
         const SizedBox(height: 10),
-        SizedBox(
-          height: 80,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            itemCount: 5,
-            itemBuilder: (context, index) {
-              return Container(
-                width: 80,
-                margin: const EdgeInsets.only(right: 10),
-                decoration: BoxDecoration(
-                  border: Border.all(
-                      color: index == 0 ? Colors.black : Colors.black12),
-                ),
-                child: Image.network(
-                    "https://picsum.photos/200/200?random=$index",
-                    fit: BoxFit.cover),
-              );
-            },
+        if (_allImages.length > 1)
+          SizedBox(
+            height: 80,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: _allImages.length,
+              itemBuilder: (context, index) {
+                return GestureDetector(
+                  onTap: () {
+                    _pageController.animateToPage(
+                      index,
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeInOut,
+                    );
+                  },
+                  child: Container(
+                    width: 80,
+                    margin: const EdgeInsets.only(right: 10),
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                          color: _currentImageIndex == index
+                              ? Colors.black
+                              : Colors.black12),
+                    ),
+                    child: Image.asset(_allImages[index], fit: BoxFit.cover),
+                  ),
+                );
+              },
+            ),
           ),
-        ),
       ],
     );
   }
@@ -167,12 +240,12 @@ class AccessoriesProductDetailScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            "Home  ♦  All Products  ♦  Divine OM Locket With Chain",
+            "Home  ♦  All Products  ♦  ${widget.product['name']}",
             style: GoogleFonts.inter(fontSize: 10, color: Colors.black45),
           ),
           const SizedBox(height: 16),
           Text(
-            "Divine OM Locket With Chain",
+            widget.product['name'],
             style: theme.textTheme.displayMedium,
           ),
           const SizedBox(height: 12),
@@ -190,7 +263,7 @@ class AccessoriesProductDetailScreen extends StatelessWidget {
           Row(
             children: [
               Text(
-                "Rs. 299.00",
+                "Rs. ${widget.product['salePrice']}.00",
                 style: GoogleFonts.inter(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
@@ -198,7 +271,7 @@ class AccessoriesProductDetailScreen extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               Text(
-                "Rs. 1,299.00",
+                "Rs. ${widget.product['regularPrice']}.00",
                 style: GoogleFonts.inter(
                     fontSize: 16,
                     color: Colors.black26,
@@ -208,9 +281,9 @@ class AccessoriesProductDetailScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 color: const Color(0xFFC8E6C9),
-                child: const Text("Save 77%",
-                    style:
-                        TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                child: Text("Save ${widget.product['discount']}%",
+                    style: const TextStyle(
+                        fontSize: 12, fontWeight: FontWeight.bold)),
               ),
             ],
           ),
@@ -420,20 +493,21 @@ class AccessoriesProductDetailScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 const Text("⏳ Limited Time Offer — Hurry Up! 🔥"),
                 const SizedBox(height: 8),
-                const Text("✨ Divine OM Locket With Chain ✨"),
+                Text("✨ ${widget.product['name']} ✨"),
                 const SizedBox(height: 20),
                 Text(
-                  "Embrace the essence of spirituality with our Divine OM Locket, a timeless piece crafted to resonate peace, positivity, and divine energy. This elegant locket is a blend of tradition and style, symbolizing the sacred sound of the universe, OM — the origin of creation, life, and ultimate harmony. Whether you're meditating, practicing yoga, or simply looking to carry a symbol of serenity close to your heart, this locket is designed to inspire inner calm and mindfulness.",
+                  "Embrace the essence of spirituality with our ${widget.product['name']}, a timeless piece crafted to resonate peace, positivity, and divine energy. This elegant locket is a blend of tradition and style, symbolizing the sacred sound of the universe — the origin of creation, life, and ultimate harmony. Whether you're meditating, practicing yoga, or simply looking to carry a symbol of serenity close to your heart, this design is inspired to inspire inner calm and mindfulness.",
                   style: GoogleFonts.inter(height: 1.6, color: Colors.black87),
                 ),
                 const SizedBox(height: 30),
-                Image.network("https://picsum.photos/800/800?random=11"),
+                Image.asset(
+                    _allImages.length > 1 ? _allImages[1] : _allImages[0]),
                 const SizedBox(height: 30),
                 _buildBulletPoint("Elegant and Comfortable Chain",
                     "Comes with a matching chain that's lightweight, hypoallergenic, and adjustable, providing comfort for everyday wear."),
                 const SizedBox(height: 10),
                 _buildBulletPoint("Gift of Peace",
-                    "Perfect for gifting on any occasion, the Divine OM Locket is more than a piece of jewelry—it's a heartfelt offering of peace, positivity, and protection."),
+                    "Perfect for gifting on any occasion, this ${widget.product['name']} is more than a piece of jewelry—it's a heartfelt offering of peace, positivity, and protection."),
               ],
             ),
           ),
@@ -582,7 +656,7 @@ class AccessoriesProductDetailScreen extends StatelessWidget {
         Stack(
           alignment: Alignment.center,
           children: [
-            Image.network("https://picsum.photos/800/600?random=20",
+            Image.asset("assets/images/accessories/image_1526x847_70.png",
                 width: double.infinity, height: 300, fit: BoxFit.cover),
             Container(
                 color: Colors.black.withOpacity(0.3),
@@ -747,6 +821,9 @@ class AccessoriesProductDetailScreen extends StatelessWidget {
   }
 
   Widget _buildYouMayAlsoLikeSection() {
+    // Get 4 random products or just the first 4 for now
+    final relatedProducts = AccessoriesConfig.allProducts.take(4).toList();
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 40),
       child: Column(
@@ -761,13 +838,13 @@ class AccessoriesProductDetailScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
-              childAspectRatio: 0.52, // Safely increased vertical room
+              childAspectRatio: 0.52,
               crossAxisSpacing: 12,
               mainAxisSpacing: 20,
             ),
-            itemCount: 4,
+            itemCount: relatedProducts.length,
             itemBuilder: (context, index) {
-              return _buildRelatedProductCard(index);
+              return _buildRelatedProductCard(relatedProducts[index]);
             },
           ),
         ],
@@ -775,87 +852,86 @@ class AccessoriesProductDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildRelatedProductCard(int index) {
-    final titles = [
-      "KARUNGALI DAMARU BRACELET - FLAT 90% FLASH SALE",
-      "DIVINE HANUMAN LOCKET WITH CHAIN",
-      "HANUMAN WITH GADA LOCKET WITH SILVER PLATED CHAIN",
-      "SILVER MAHADEV LOCKET WITH SNAKE CHAIN"
-    ];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Stack(
-          children: [
-            AspectRatio(
-              aspectRatio: 1,
-              child: Image.network(
-                  "https://picsum.photos/400/400?random=${index + 50}",
-                  fit: BoxFit.cover),
-            ),
-            Positioned(
-              top: 8,
-              left: 8,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                color: const Color(0xFFC8E6C9),
-                child: const Text("Save 80%",
-                    style:
-                        TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
+  Widget _buildRelatedProductCard(Map<String, dynamic> product) {
+    return GestureDetector(
+      onTap: () => Get.off(
+          () => AccessoriesProductDetailScreen(product: product),
+          preventDuplicates: false),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Stack(
+            children: [
+              AspectRatio(
+                aspectRatio: 1,
+                child: Image.asset(product['image'], fit: BoxFit.cover),
               ),
-            ),
-            Positioned(
-              bottom: 8,
-              right: 8,
-              child: Container(
-                color: Colors.white,
-                padding: const EdgeInsets.all(4),
-                child: const Icon(Icons.add, size: 20),
+              Positioned(
+                top: 8,
+                left: 8,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  color: const Color(0xFFC8E6C9),
+                  child: Text("Save ${product['discount']}%",
+                      style: const TextStyle(
+                          fontSize: 10, fontWeight: FontWeight.bold)),
+                ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Text("DAKSHIS",
-            style: GoogleFonts.inter(
-                fontSize: 10,
-                color: Colors.black54,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 1)),
-        const SizedBox(height: 6),
-        Text(titles[index],
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.inter(
-                fontSize: 12, fontWeight: FontWeight.bold, height: 1.4)),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Text("Rs. 299.00",
-                style: GoogleFonts.inter(
-                    fontSize: 13,
-                    color: Colors.red[700],
-                    fontWeight: FontWeight.bold)),
-            const SizedBox(width: 8),
-            Text("Rs. 1,999.00",
-                style: GoogleFonts.inter(
-                    fontSize: 11,
-                    color: Colors.black26,
-                    decoration: TextDecoration.lineThrough)),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            ...List.generate(5,
-                (_) => const Icon(Icons.star, color: Colors.orange, size: 12)),
-            const SizedBox(width: 4),
-            const Text("(12)",
-                style: TextStyle(fontSize: 10, color: Colors.black45)),
-          ],
-        ),
-      ],
+              Positioned(
+                bottom: 8,
+                right: 8,
+                child: Container(
+                  color: Colors.white,
+                  padding: const EdgeInsets.all(4),
+                  child: const Icon(Icons.add, size: 20),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text("DAKSHIS",
+              style: GoogleFonts.inter(
+                  fontSize: 10,
+                  color: Colors.black54,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1)),
+          const SizedBox(height: 6),
+          Text(product['name'],
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.inter(
+                  fontSize: 12, fontWeight: FontWeight.bold, height: 1.4)),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Text("Rs. ${product['salePrice']}.00",
+                  style: GoogleFonts.inter(
+                      fontSize: 13,
+                      color: Colors.red[700],
+                      fontWeight: FontWeight.bold)),
+              const SizedBox(width: 8),
+              Text("Rs. ${product['regularPrice']}.00",
+                  style: GoogleFonts.inter(
+                      fontSize: 11,
+                      color: Colors.black26,
+                      decoration: TextDecoration.lineThrough)),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              ...List.generate(
+                  5,
+                  (_) =>
+                      const Icon(Icons.star, color: Colors.orange, size: 12)),
+              const SizedBox(width: 4),
+              const Text("(12)",
+                  style: TextStyle(fontSize: 10, color: Colors.black45)),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -989,7 +1065,7 @@ class AccessoriesProductDetailScreen extends StatelessWidget {
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 10,
               offset: const Offset(0, -5))
         ],
@@ -1069,10 +1145,11 @@ class _BespokeTimerState extends State<BespokeTimer> {
       margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(color: Colors.black.withOpacity(0.1), width: 1),
+        border:
+            Border.all(color: Colors.black.withValues(alpha: 0.1), width: 1),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.02),
+            color: Colors.black.withValues(alpha: 0.02),
             blurRadius: 20,
             offset: const Offset(0, 10),
           )
@@ -1174,7 +1251,7 @@ class _BespokeTimerState extends State<BespokeTimer> {
         ":",
         style: TextStyle(
           fontSize: 24,
-          color: Colors.black.withOpacity(0.05),
+          color: Colors.black.withValues(alpha: 0.05),
           fontWeight: FontWeight.w200,
         ),
       ),

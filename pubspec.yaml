@@ -99,6 +99,7 @@ flutter:
     - assets/icons/search/
     - assets/images/
     - assets/images/home/
+    - assets/images/accessories/
     - assets/icons/recently_viewed/
     - assets/animations/
     - .env.dev
