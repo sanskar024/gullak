@@ -138,7 +138,7 @@ class _ProductInfoState extends State<ProductInfo> {
                 ),
               ),
               Text(
-                " â‚¹ 15,099",
+                " ₹ 15,099",
                 style: TextStyle(
                   fontSize: 14,
                   color: Color(0xff4D4D4D),
@@ -154,7 +154,7 @@ class _ProductInfoState extends State<ProductInfo> {
               Padding(
                 padding: EdgeInsets.only(left: 8.0),
                 child: Text(
-                  "EMI from â‚¹543. No Cost EMI availabe. ",
+                  "EMI from ₹543. No Cost EMI availabe. ",
                   style: TextStyle(
                     fontSize: 13,
                     color: Color(0xff4D4D4D),

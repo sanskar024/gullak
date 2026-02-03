@@ -256,7 +256,7 @@ class _ProductCard2State extends State<ProductCard2> {
                                     widget.product['strike_price'] >
                                         widget.product['price'])
                                   Text(
-                                    'â‚¹${widget.product['strike_price']}',
+                                    '₹${widget.product['strike_price']}',
                                     style: GoogleFonts.lexendDeca(
                                       fontSize: 12,
                                       color: Color(0xFF999999),
@@ -267,7 +267,7 @@ class _ProductCard2State extends State<ProductCard2> {
                                     widget.product['strike_price'] >
                                         widget.product['price'])
                                   const SizedBox(width: 4),
-                                Text('â‚¹${widget.product['price'] ?? ''}',
+                                Text('₹${widget.product['price'] ?? ''}',
                                     style: Theme.of(context)
                                         .textTheme
                                         .bodyMedium!
@@ -948,7 +948,7 @@ class _ProductCard2State extends State<ProductCard2> {
                   Row(
                     children: [
                       Text(
-                        "â‚¹ ${product['price'] ?? ''}",
+                        "₹ ${product['price'] ?? ''}",
                         style: TextStyle(
                           fontSize: widget.height * 0.018,
                         //  fontFamily: 'Gilroy',
@@ -960,7 +960,7 @@ class _ProductCard2State extends State<ProductCard2> {
                       if (product['strike_price'] != null &&
                           product['strike_price'] > product['price'])
                         Text(
-                          "â‚¹${product['strike_price']}",
+                          "₹${product['strike_price']}",
                           style: TextStyle(
                             fontSize: widget.height * 0.015,
                             color: Colors.grey,

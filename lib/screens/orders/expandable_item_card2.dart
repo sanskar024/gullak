@@ -218,7 +218,7 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                           ),
                           SizedBox(height: height * 0.005),
                           Text(
-                            'â‚¹${widget.order['total_price']}',
+                            '₹${widget.order['total_price']}',
                             style: TextStyle(
                               color: const Color.fromRGBO(25, 25, 25, 1),
                               fontFamily: 'Inter',
@@ -345,7 +345,7 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                                 Row(
                                   children: [
                                     Text(
-                                      "â‚¹${item['price'] * item['quantity']?? '189'}",
+                                      "₹${item['price'] * item['quantity']?? '189'}",
                                       style: TextStyle(
                                         fontSize: 10,
                                         fontWeight: FontWeight.bold,
@@ -353,7 +353,7 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                                     ),
                                     SizedBox(width:  10),
                                     /*Text(
-                                      "â‚¹${item['price'] * item['quantity'] + 200?? '189'}",
+                                      "₹${item['price'] * item['quantity'] + 200?? '189'}",
                                       style: TextStyle(
                                         fontSize: 10,
                                         color: Colors.grey,

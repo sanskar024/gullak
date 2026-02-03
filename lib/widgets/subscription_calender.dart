@@ -499,7 +499,7 @@ class _SubscriptionCalenderState extends State<SubscriptionCalender> {
                       ),
                       Spacer(),
                       Text(
-                        "â‚¹${productData?["price"] ?? 120}",
+                        "₹${productData?["price"] ?? 120}",
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,

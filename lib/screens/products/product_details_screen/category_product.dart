@@ -274,7 +274,7 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Get free delivery (save â‚¹200 )',
+                  'Get free delivery (save ₹200 )',
                   style: TextStyle(
                     fontSize: 12,
                     color: Color.fromRGBO(11, 144, 97, 1),
@@ -282,7 +282,7 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
                   ),
                 ),
                 Text(
-                  'Add item worth â‚¹200 more',
+                  'Add item worth ₹200 more',
                   style: TextStyle(
                     fontSize: 11,
                     color: Color.fromRGBO(76, 76, 76, 1),
@@ -533,7 +533,7 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
                                 Row(
                                   children: [
                                     Text(
-                                      "â‚¹${item['price'] ?? '0'}",
+                                      "₹${item['price'] ?? '0'}",
                                       style: TextStyle(
                                         fontSize: height * 0.016,
                                         fontWeight: FontWeight.bold,
@@ -543,7 +543,7 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
                                     item['strike_price'] != null &&
                                             item['strike_price'] > item['price']
                                         ? Text(
-                                            "â‚¹${((item['strike_price'] ?? 0) + 10)}",
+                                            "₹${((item['strike_price'] ?? 0) + 10)}",
                                             style: TextStyle(
                                               fontSize: height * 0.016,
                                               color:

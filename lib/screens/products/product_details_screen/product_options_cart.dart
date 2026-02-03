@@ -66,9 +66,9 @@ class _ProductOptionsCartState extends State<ProductOptionsCart> {
         /*AddToCartButtonSection(
                   height: MediaQuery.of(context).size.height,
                   width: MediaQuery.of(context).size.width,
-                  price: 'â‚¹${widget.product['price']}',
+                  price: '₹${widget.product['price']}',
                   mrp: (widget.product['strike_price']!=null) ?
-                  'â‚¹${widget.product['strike_price']}' : 'null',
+                  '₹${widget.product['strike_price']}' : 'null',
                   buttonText: 'Confirm Order',
                   onTap: () {
                     // Add to cart logic here
@@ -295,7 +295,7 @@ class _ProductOptionsCartState extends State<ProductOptionsCart> {
                 style: TextStyle(
                     fontSize: height * 0.016, fontWeight: FontWeight.w700)),
             SizedBox(height: height * 0.01),
-            Text('â‚¹${widget.product['price'] ?? ''}',
+            Text('₹${widget.product['price'] ?? ''}',
                 style: TextStyle(
                     fontSize: height * 0.022, fontWeight: FontWeight.bold)),
           ],

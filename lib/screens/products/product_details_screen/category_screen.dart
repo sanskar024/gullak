@@ -433,7 +433,7 @@ class DealCardWidget extends StatelessWidget {
     return Row(
       children: [
         Text(
-          "â‚¹${deal['originalPrice']}",
+          "₹${deal['originalPrice']}",
           style: TextStyle(
             decoration: TextDecoration.lineThrough,
             color: Colors.black,
@@ -442,7 +442,7 @@ class DealCardWidget extends StatelessWidget {
         ),
         SizedBox(width: screenSize.width * 0.02),
         Text(
-          "â‚¹${deal['discountPrice']}",
+          "₹${deal['discountPrice']}",
           style: TextStyle(
             color: Colors.grey.shade800,
             fontWeight: FontWeight.bold,

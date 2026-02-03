@@ -141,7 +141,7 @@ class ProductListItemWidget extends StatelessWidget {
                               ),
                               SizedBox(width: screenSize.width * 0.015),
                               Text(
-                                "â‚¹199",
+                                "₹199",
                                 style: TextStyle(
                                   fontSize: screenSize.width * 0.03,
                                   color: Colors.grey,

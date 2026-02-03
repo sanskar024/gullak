@@ -594,7 +594,7 @@ class SubscriptionCard2 extends StatelessWidget {
                                   children: [
                                     Text(
                                       textAlign: TextAlign.center,
-                                      "â‚¹$price",
+                                      "₹$price",
                                       style: GoogleFonts.ibmPlexSans(
                                           fontWeight: FontWeight.w500,
                                           fontSize: 17),
@@ -1011,7 +1011,7 @@ class SubscriptionCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'â‚¹${price}',
+                              '₹${price}',
                               style: GoogleFonts.inter(
                                 color: const Color(0xFF191919),
                                 fontSize: width * 0.040,
@@ -1029,7 +1029,7 @@ class SubscriptionCard extends StatelessWidget {
                                 ),
                                 SizedBox(width: width * 0.02),
                                 Text(
-                                  'â‚¹${int.tryParse(price) != null ? int.parse(price) + 10 : price}',
+                                  '₹${int.tryParse(price) != null ? int.parse(price) + 10 : price}',
                                   style: GoogleFonts.inter(
                                     color: const Color(0xFF666666),
                                     fontSize: width * 0.030,

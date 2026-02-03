@@ -1081,7 +1081,7 @@ class DeliverySummaryWidget extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Text(
-                      'â‚¹${productprice}',
+                      '₹${productprice}',
                       //  product['price'].toString(),
                       style: GoogleFonts.inter(
                         color: Colors.white,
@@ -1314,7 +1314,7 @@ class _SubscriptionProductState extends State<SubscriptionProduct> {
 
                   // Price
                   Text(
-                    'â‚¹${widget.productprice ?? ' '}/pack',
+                    '₹${widget.productprice ?? ' '}/pack',
                     style: TextStyle(
                       color: const Color.fromRGBO(25, 25, 25, 1),
                       fontFamily: 'Inter',
@@ -1341,7 +1341,7 @@ class _SubscriptionProductState extends State<SubscriptionProduct> {
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              'â‚¹${widget.productstrikedprice}',
+                              '₹${widget.productstrikedprice}',
                               style: TextStyle(
                                 color: const Color.fromRGBO(102, 102, 102, 1),
                                 fontFamily: 'Inter',

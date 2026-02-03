@@ -235,7 +235,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                     if (snapshot.connectionState ==
                                         ConnectionState.waiting) {
                                       return Text(
-                                        'â‚¹0',
+                                        '₹0',
                                         textAlign: TextAlign.center,
                                         style: GoogleFonts.inter(
                                           color: const Color(0xFF111111),
@@ -248,7 +248,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                     // Error state
                                     if (snapshot.hasError) {
                                       return Text(
-                                        'â‚¹0',
+                                        '₹0',
                                         textAlign: TextAlign.center,
                                         style: GoogleFonts.inter(
                                           color: const Color(0xFF111111),
@@ -275,7 +275,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                     }
 
                                     return Text(
-                                      'â‚¹${balance.toStringAsFixed(0)}',
+                                      '₹${balance.toStringAsFixed(0)}',
                                       style: GoogleFonts.nunitoSans(
                                         color: const Color(0xFF111111),
                                         fontSize: width * 0.03,
@@ -974,7 +974,7 @@ class _ProceedToBuySection2State extends State<ProceedToBuySection2> {
                           ),
                         ),
                         /* Text(
-                        'â‚¹${controller.totalwithDiscount}',
+                        '₹${controller.totalwithDiscount}',
                         style: TextStyle(
                           color: AppColors.mediumText,
                           decoration: TextDecoration.lineThrough,
@@ -985,7 +985,7 @@ class _ProceedToBuySection2State extends State<ProceedToBuySection2> {
                         Row(
                           children: [
                             Text(
-                              'â‚¹${controller.finaltotalPrice}',
+                              '₹${controller.finaltotalPrice}',
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,

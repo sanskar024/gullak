@@ -72,7 +72,7 @@ class SchemeConfirmationScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              "â‚¹ ${NumberFormat('#,##,###').format(scheme.monthlyAmount)}",
+              "₹ ${NumberFormat('#,##,###').format(scheme.monthlyAmount)}",
               style: GoogleFonts.playfairDisplay(
                 fontSize: 32,
                 fontWeight: FontWeight.bold,
@@ -229,7 +229,7 @@ class SchemeConfirmationScreen extends StatelessWidget {
                               style: GoogleFonts.inter(
                                   fontSize: 10, color: Colors.grey)),
                           Text(
-                            "â‚¹ ${NumberFormat('#,##,###').format(scheme.monthlyAmount)}", // Only 1st installment paid
+                            "₹ ${NumberFormat('#,##,###').format(scheme.monthlyAmount)}", // Only 1st installment paid
                             style: GoogleFonts.inter(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,

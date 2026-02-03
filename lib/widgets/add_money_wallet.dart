@@ -191,7 +191,7 @@ class _AddMoneyPopup2State extends State<AddMoneyPopup2> {
               child: Row(
                 children: [
                   Text(
-                    'â‚¹',
+                    '₹',
                     style: GoogleFonts.inter(
                       color: const Color(0xFF111111),
                       fontSize: width * 0.06,
@@ -263,13 +263,13 @@ class _AddMoneyPopup2State extends State<AddMoneyPopup2> {
                   final enteredAmount = double.tryParse(enteredText) ?? 0;
 
                   if (enteredAmount >= 500) {
-                    print("âœ… Entered Amount: â‚¹$enteredAmount");
+                    print("âœ… Entered Amount: ₹$enteredAmount");
                     topUpAmount = enteredAmount;
                     openCheckout(enteredAmount);
                   } else {
-                    snackBarMsg('Minimum amount is â‚¹500');
+                    snackBarMsg('Minimum amount is ₹500');
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Minimum amount is â‚¹500')),
+                      const SnackBar(content: Text('Minimum amount is ₹500')),
                     );
                   }
                 },

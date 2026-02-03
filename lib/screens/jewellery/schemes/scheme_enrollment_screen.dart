@@ -191,7 +191,7 @@ class _SchemeEnrollmentScreenState extends State<SchemeEnrollmentScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                "â‚¹ ${widget.monthlyAmount.toInt()}",
+                "₹ ${widget.monthlyAmount.toInt()}",
                 style: GoogleFonts.inter(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -218,7 +218,7 @@ class _SchemeEnrollmentScreenState extends State<SchemeEnrollmentScreen> {
         Padding(
           padding: const EdgeInsets.only(top: 8, left: 4),
           child: Text(
-            "Multiples of â‚¹1,000",
+            "Multiples of ₹1,000",
             style: GoogleFonts.inter(fontSize: 10, color: Colors.grey),
           ),
         ),
@@ -294,7 +294,7 @@ class _SchemeEnrollmentScreenState extends State<SchemeEnrollmentScreen> {
               const SizedBox(height: 20),
               _buildBenefitRow(
                   "Total You Pay",
-                  "â‚¹${(widget.planType == PlanType.lumpSum ? widget.monthlyAmount : widget.monthlyAmount * 11).toInt()}",
+                  "₹${(widget.planType == PlanType.lumpSum ? widget.monthlyAmount : widget.monthlyAmount * 11).toInt()}",
                   false),
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 12),
@@ -306,7 +306,7 @@ class _SchemeEnrollmentScreenState extends State<SchemeEnrollmentScreen> {
                       : "MATURITY BONUS",
                   widget.planType == PlanType.flexiWeight
                       ? "18% OFF"
-                      : "â‚¹${(widget.planType == PlanType.lumpSum ? widget.monthlyAmount * 0.08 : widget.monthlyAmount).toInt()}",
+                      : "₹${(widget.planType == PlanType.lumpSum ? widget.monthlyAmount * 0.08 : widget.monthlyAmount).toInt()}",
                   true),
             ],
           ),
@@ -439,7 +439,7 @@ class _SchemeEnrollmentScreenState extends State<SchemeEnrollmentScreen> {
                         widget.planType == PlanType.lumpSum
                             ? "Investment Amount"
                             : "Monthly Amount",
-                        "â‚¹${widget.monthlyAmount.toInt()}"),
+                        "₹${widget.monthlyAmount.toInt()}"),
                     const SizedBox(height: 16),
                     _buildReviewRow(
                         "Duration",
@@ -448,7 +448,7 @@ class _SchemeEnrollmentScreenState extends State<SchemeEnrollmentScreen> {
                             : "11 Months"),
                     const SizedBox(height: 16),
                     _buildReviewRow("Total Contribution",
-                        "â‚¹${(widget.planType == PlanType.lumpSum ? widget.monthlyAmount : widget.monthlyAmount * 11).toInt()}"),
+                        "₹${(widget.planType == PlanType.lumpSum ? widget.monthlyAmount : widget.monthlyAmount * 11).toInt()}"),
                     const SizedBox(height: 16),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -504,7 +504,7 @@ class _SchemeEnrollmentScreenState extends State<SchemeEnrollmentScreen> {
                           Text(
                             widget.planType == PlanType.flexiWeight
                                 ? "18% OFF"
-                                : "â‚¹${(widget.planType == PlanType.lumpSum ? widget.monthlyAmount * 0.08 : widget.monthlyAmount).toInt()}", // Bonus amount
+                                : "₹${(widget.planType == PlanType.lumpSum ? widget.monthlyAmount * 0.08 : widget.monthlyAmount).toInt()}", // Bonus amount
                             style: GoogleFonts.inter(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
@@ -817,10 +817,10 @@ class _SchemeEnrollmentScreenState extends State<SchemeEnrollmentScreen> {
                 children: [
                   Text(
                     currentStep == 3
-                        ? "Pay â‚¹${widget.monthlyAmount.toInt()}"
+                        ? "Pay ₹${widget.monthlyAmount.toInt()}"
                         : (currentStep == 2
                             ? "Confirm Details"
-                            : "Proceed to Pay â‚¹${widget.monthlyAmount.toInt()}"),
+                            : "Proceed to Pay ₹${widget.monthlyAmount.toInt()}"),
                     style: GoogleFonts.inter(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
