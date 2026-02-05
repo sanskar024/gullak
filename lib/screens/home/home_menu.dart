@@ -1,6 +1,7 @@
 import 'package:HSCustomerDemo/kalki/home_screen.dart';
 import 'package:HSCustomerDemo/screens/carts/cart_screen.dart';
 import 'package:HSCustomerDemo/screens/home/new_home_screen.dart';
+import 'package:HSCustomerDemo/screens/home/fashion_home_screen.dart';
 import 'package:HSCustomerDemo/screens/home/jewellery_home_screen.dart';
 import 'package:HSCustomerDemo/screens/home/jewellery2_home_screen.dart';
 import 'package:HSCustomerDemo/screens/orders/my_orders_screen.dart';
@@ -415,15 +416,16 @@ class AppScreenController extends GetxController {
   Widget get homeScreen {
     switch (selectedCategoryText.value) {
       case 'Fashion and apparel':
-        return HomePage(); // your existing home
+        return const FashionHome(); // Original Kalki static store
+
+      case 'Fashion and apparel-2':
+        return const FashionHomeScreen(); // Dynamic Fashion home screen
 
       case 'Food and beverages (specialty/food gifts)':
-        // return EggsHomeWidget(); // create this widget or replace
-        return AjioHomeScreen(); // TEMP: use HomePage until you create EggsHomeWidget
+        return AjioHomeScreen(); // Food and beverages home screen
 
       case 'Electronics and tech accessories':
-        // return ChickenHomeWidget(); // create this widget or replace
-        return FashionHome(); // TEMP
+        return HomePage(); // Electronics home screen (using HomePage for now)
 
       case 'Jewellery and gold':
         return JewelleryHomeScreen();

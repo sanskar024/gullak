@@ -800,102 +800,114 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildStoreSettings() {
     return Obx(() {
-      if (appController.selectedCategoryText.value == 'Jewellery and gold' ||
-          appController.selectedCategoryText.value == 'Gold and Jewellery 2') {
-        return Column(
-          children: [
-            const DividerLine(),
-            Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "Store Settings",
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+      // Get current category
+      final currentCategory = appController.selectedCategoryText.value;
+      final currentStoreName = storeNameController.getStoreName(currentCategory);
+      
+      return Column(
+        children: [
+          const DividerLine(),
+          Padding(
+            padding:
+                const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "Store Settings",
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                SizedBox(height: 10),
+                Container(
+                  padding: EdgeInsets.symmetric(vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.grey.shade300),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.05),
+                        blurRadius: 4,
+                        offset: Offset(0, 2),
+                      )
+                    ],
                   ),
-                  SizedBox(height: 10),
-                  Container(
-                    padding: EdgeInsets.symmetric(vertical: 4),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.grey.shade300),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
-                          blurRadius: 4,
-                          offset: Offset(0, 2),
-                        )
-                      ],
+                  child: ListTile(
+                    leading: Container(
+                      padding: EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color:
+                            Theme.of(context).primaryColor.withOpacity(0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(Icons.store,
+                          color: Theme.of(context).primaryColor),
                     ),
-                    child: ListTile(
-                      leading: Container(
-                        padding: EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color:
-                              Theme.of(context).primaryColor.withOpacity(0.1),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(Icons.store,
-                            color: Theme.of(context).primaryColor),
-                      ),
-                      title: Text(
-                        "Store Name",
-                        style: GoogleFonts.inter(
-                            fontSize: 16, fontWeight: FontWeight.w600),
-                      ),
-                      subtitle: Text(
-                        storeNameController.storeName.value,
-                        style: GoogleFonts.inter(color: Colors.grey[600]),
-                      ),
-                      trailing: Icon(Icons.edit, color: Colors.grey),
-                      onTap: () {
-                        _showEditStoreNameDialog();
-                      },
+                    title: Text(
+                      "Store Name",
+                      style: GoogleFonts.inter(
+                          fontSize: 16, fontWeight: FontWeight.w600),
                     ),
+                    subtitle: Text(
+                      currentStoreName,
+                      style: GoogleFonts.inter(color: Colors.grey[600]),
+                    ),
+                    trailing: Icon(Icons.edit, color: Colors.grey),
+                    onTap: () {
+                      _showEditStoreNameDialog();
+                    },
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        );
-      }
-      return SizedBox.shrink();
+          ),
+        ],
+      );
     });
   }
 
   void _showEditStoreNameDialog() {
+    final currentCategory = appController.selectedCategoryText.value;
     final TextEditingController _nameController = TextEditingController(
-      text: storeNameController.storeName.value,
+      text: storeNameController.getStoreName(currentCategory),
     );
 
     showDialog(
       context: context,
-      builder: (context) {
+      builder: (dialogContext) {
         return AlertDialog(
           title: Text("Change Store Name"),
-          content: TextField(
-            controller: _nameController,
-            decoration: InputDecoration(
-              labelText: "Store Name",
-              border: OutlineInputBorder(),
-              hintText: "Enter new store name (e.g. Tanishq)",
-            ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                "For: $currentCategory",
+                style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+              ),
+              SizedBox(height: 12),
+              TextField(
+                controller: _nameController,
+                decoration: InputDecoration(
+                  labelText: "Store Name",
+                  border: OutlineInputBorder(),
+                  hintText: "Enter new store name",
+                ),
+              ),
+            ],
           ),
           actions: [
             TextButton(
               onPressed: () {
-                Get.back();
+                Navigator.pop(dialogContext);
               },
               child: Text("Cancel"),
             ),
             ElevatedButton(
               onPressed: () {
                 if (_nameController.text.isNotEmpty) {
-                  storeNameController.updateStoreName(_nameController.text);
-                  Get.back();
+                  storeNameController.updateStoreName(currentCategory, _nameController.text);
+                  Navigator.pop(dialogContext);
                   Get.snackbar(
                     "Success",
                     "Store name updated to ${_nameController.text}",

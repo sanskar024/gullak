@@ -1,8 +1,10 @@
 import 'package:HSCustomerDemo/kalki/base_screen.dart';
 import 'package:HSCustomerDemo/kalki/cart/cart_screen.dart';
 import 'package:HSCustomerDemo/kalki/cart/widgets/top_text_widget.dart';
+import 'package:HSCustomerDemo/controllers/store_name_controller.dart';
 import 'package:HSCustomerDemo/utils/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 class FashionHome extends StatefulWidget {
@@ -15,6 +17,10 @@ class FashionHome extends StatefulWidget {
 class _FashionHome extends State<FashionHome> {
   int _pageIndex = 0;
   final List<Widget> _pages = [BaseScreen(), CartScreen()];
+  final storeNameController = Get.find<StoreNameController>();
+
+  // Category key for this home screen
+  static const String categoryKey = 'Fashion and apparel';
 
   bool _nextPage = true;
 
@@ -37,14 +43,19 @@ class _FashionHome extends State<FashionHome> {
                     color: Colors.black,
                   )),
             ),
-            title: const Column(
-              children: [
-                Text("K A L K I",
-                    style: TextStyle(fontSize: 26, color: Colors.black)),
-                Text("F A S H I O N",
-                    style: TextStyle(fontSize: 10, color: Colors.black)),
-              ],
-            ),
+            title: Obx(() {
+              // Get store name for this specific category
+              final storeName = storeNameController.getStoreName(categoryKey).toUpperCase();
+              final spacedName = storeName.split('').join(' ');
+              return Column(
+                children: [
+                  Text(spacedName,
+                      style: TextStyle(fontSize: 26, color: Colors.black)),
+                  Text("F A S H I O N",
+                      style: TextStyle(fontSize: 10, color: Colors.black)),
+                ],
+              );
+            }),
             actions: [
               IconButton(
                   onPressed: () {},
@@ -68,8 +79,6 @@ class _FashionHome extends State<FashionHome> {
           },
           currentIndex: _pageIndex,
           selectedItemColor: AppColors.primaryGreen,
-          // Keep label styles lightweight; color is handled by
-          // selectedItemColor/unselectedItemColor.
           selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
           unselectedItemColor: Colors.grey,
           unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
