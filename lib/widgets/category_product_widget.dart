@@ -2,23 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:HSCustomerDemo/screens/products/product_details_screen/product_details_screen.dart';
 
-
 class ProductListItemWidget extends StatelessWidget {
   final Size screenSize;
-   final product;
+  final product;
 
-  const ProductListItemWidget({
-    required this.screenSize,
-    required this.product
-
-  });
+  const ProductListItemWidget(
+      {required this.screenSize, required this.product});
 
   @override
   Widget build(BuildContext context) {
-
     return InkWell(
-      onTap: ()
-      {
+      onTap: () {
         Get.to(() => ProductDetailsScreen(), arguments: product);
       },
       child: Padding(
@@ -62,7 +56,7 @@ class ProductListItemWidget extends StatelessWidget {
                         child: Icon(Icons.error),
                       ),
                     )*/
-                    Image.network(
+                        Image.network(
                       product['img'],
                       height: screenSize.height * 0.23,
                       width: screenSize.width * 0.35,
@@ -74,9 +68,7 @@ class ProductListItemWidget extends StatelessWidget {
                         );
                       },
                     ),
-
                   ),
-
                   Expanded(
                     child: Padding(
                       padding: EdgeInsets.all(screenSize.width * 0.03),
@@ -84,7 +76,7 @@ class ProductListItemWidget extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            product['title']['ar']?? "",
+                            product['title']['ar'] ?? "",
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: screenSize.width * 0.038,
@@ -141,7 +133,7 @@ class ProductListItemWidget extends StatelessWidget {
                               ),
                               SizedBox(width: screenSize.width * 0.015),
                               Text(
-                                "â‚¹199",
+                                "₹199",
                                 style: TextStyle(
                                   fontSize: screenSize.width * 0.03,
                                   color: Colors.grey,

@@ -302,7 +302,7 @@ class JewellerySchemesDashboard extends StatelessWidget {
                           style: GoogleFonts.inter(
                               fontSize: 12, color: Colors.white70)),
                       const SizedBox(height: 8),
-                      Text("â‚¹0",
+                      Text("₹0",
                           style: GoogleFonts.inter(
                               fontSize: 22,
                               fontWeight: FontWeight.bold,
@@ -377,7 +377,7 @@ class JewellerySchemesDashboard extends StatelessWidget {
                 letterSpacing: 0.5),
           ),
           Text(
-            "22k: â‚¹5,450/g  |  24k: â‚¹5,950/g",
+            "22k: ₹5,450/g  |  24k: ₹5,950/g",
             style: GoogleFonts.inter(
                 fontSize: 13,
                 fontWeight: FontWeight.bold,

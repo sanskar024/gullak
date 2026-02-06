@@ -37,8 +37,8 @@ class _AddMoneyPopup2State extends State<AddMoneyPopup2> {
     final razorpayName = dotenv.env['ROZORPAY_NAME'];
     final razorpayDescription = dotenv.env['ROZORPAY_DESCRIPTION'];
     print(razorpayKey);
-     print(razorpayName);
-      print(razorpayDescription);
+    print(razorpayName);
+    print(razorpayDescription);
 
     var options = {
       'key': razorpayKey,
@@ -47,10 +47,10 @@ class _AddMoneyPopup2State extends State<AddMoneyPopup2> {
       'description': razorpayDescription,
     };
     try {
-    razorpay.open(options);
-  } catch (e) {
-    debugPrint(e.toString());
-  }
+      razorpay.open(options);
+    } catch (e) {
+      debugPrint(e.toString());
+    }
   }
 
   @override
@@ -191,7 +191,7 @@ class _AddMoneyPopup2State extends State<AddMoneyPopup2> {
               child: Row(
                 children: [
                   Text(
-                    'â‚¹',
+                    '₹',
                     style: GoogleFonts.inter(
                       color: const Color(0xFF111111),
                       fontSize: width * 0.06,
@@ -263,13 +263,13 @@ class _AddMoneyPopup2State extends State<AddMoneyPopup2> {
                   final enteredAmount = double.tryParse(enteredText) ?? 0;
 
                   if (enteredAmount >= 500) {
-                    print("âœ… Entered Amount: â‚¹$enteredAmount");
+                    print("âœ… Entered Amount: ₹$enteredAmount");
                     topUpAmount = enteredAmount;
                     openCheckout(enteredAmount);
                   } else {
-                    snackBarMsg('Minimum amount is â‚¹500');
+                    snackBarMsg('Minimum amount is ₹500');
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Minimum amount is â‚¹500')),
+                      const SnackBar(content: Text('Minimum amount is ₹500')),
                     );
                   }
                 },

@@ -5,16 +5,12 @@ import 'package:HSCustomerDemo/utils/app_colors.dart';
 import '../../controllers/cart_controller.dart';
 import '../../utils/snackbar.dart';
 
-
 class CouponsScreen extends StatefulWidget {
-
-
   @override
   State<CouponsScreen> createState() => _CouponsScreenState();
 }
 
 class _CouponsScreenState extends State<CouponsScreen> {
-
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
@@ -54,8 +50,8 @@ class CouponList extends StatelessWidget {
         SizedBox(height: screenHeight * 0.03),
         SectionTitle(title: 'Best coupons for you'),
         SizedBox(height: screenHeight * 0.015),
-      //  BestCouponCard(priceorpercent: 50,type: "price",code:'STE123'),
-        BestCouponCard(priceorpercent: 5,type: "percent",code:'HSWO123'),
+        //  BestCouponCard(priceorpercent: 50,type: "price",code:'STE123'),
+        BestCouponCard(priceorpercent: 5, type: "percent", code: 'HSWO123'),
         SizedBox(height: screenHeight * 0.03),
         SectionTitle(title: 'Bank offers'),
         SizedBox(height: screenHeight * 0.015),
@@ -125,13 +121,12 @@ class CouponInputSection extends StatelessWidget {
   }
 }
 
-
 class BankOffersList extends StatelessWidget {
   final List<Map<String, dynamic>> offers = [
     {
       'code': 'HSW0123',
-      'description': 'Upto â‚¹50 cashback',
-      'details': 'Valid on orders above â‚¹299 using HDFC Bank cards',
+      'description': 'Upto ₹50 cashback',
+      'details': 'Valid on orders above ₹299 using HDFC Bank cards',
     },
     {
       'code': 'SBI2023',
@@ -148,7 +143,7 @@ class BankOffersList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
-    
+
     return Column(
       children: offers.map((offer) => BankOfferCard(offer: offer)).toList(),
     );
@@ -228,7 +223,7 @@ class SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
-    
+
     return Text(
       title,
       style: TextStyle(
@@ -257,40 +252,34 @@ class CouponDetailText extends StatelessWidget {
           Icon(Icons.circle, size: screenWidth * 0.01, color: Colors.black),
           SizedBox(width: screenWidth * 0.02),
           Expanded(
-            child: Text(
-              text, 
-              style: TextStyle(fontSize: screenWidth * 0.032)
+            child: Text(text, style: TextStyle(fontSize: screenWidth * 0.032)),
           ),
-      ),],
-      
+        ],
       ),
     );
   }
 }
 
 class BestCouponCard extends StatefulWidget {
+  final int priceorpercent;
+  final String type;
+  final String code;
 
- final int priceorpercent;
- final String type;
- final String code;
-
-
- const BestCouponCard({required this.priceorpercent,required this.type,required this.code,Key? key}) : super (key: key);
+  const BestCouponCard(
+      {required this.priceorpercent,
+      required this.type,
+      required this.code,
+      Key? key})
+      : super(key: key);
 
   @override
   _BestCouponCardState createState() => _BestCouponCardState();
 }
 
 class _BestCouponCardState extends State<BestCouponCard> {
+  final controller = Get.find<CartController>();
 
-  final controller=Get.find<CartController>();
-
-
-
-
-  void _showOverlay(BuildContext context,int discount) {
-
-
+  void _showOverlay(BuildContext context, int discount) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
 
@@ -311,12 +300,11 @@ class _BestCouponCardState extends State<BestCouponCard> {
                   '${widget.code} Applied',
                   style: TextStyle(
                       fontSize: screenWidth * 0.04,
-                      fontWeight: FontWeight.w600
-                  ),
+                      fontWeight: FontWeight.w600),
                 ),
                 SizedBox(height: screenHeight * 0.01),
                 Text(
-                  'You saved â‚¹${discount}\nwith this promo code',
+                  'You saved ₹${discount}\nwith this promo code',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: screenWidth * 0.035,
@@ -327,7 +315,6 @@ class _BestCouponCardState extends State<BestCouponCard> {
                 GestureDetector(
                   onTap: () {
                     Navigator.pop(ctx);
-
                   },
                   child: Text(
                     'Got it, thanks',
@@ -346,14 +333,9 @@ class _BestCouponCardState extends State<BestCouponCard> {
     );
   }
 
-
-
-
   @override
   Widget build(BuildContext context) {
-
     int discount = ((5 / 100) * controller.totalPrice.value).round();
-
 
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
@@ -382,9 +364,9 @@ class _BestCouponCardState extends State<BestCouponCard> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        (widget.type=='price')?
-                        'Flat â‚¹${widget.priceorpercent} off':
-                       'Flat ${widget.priceorpercent}% off',
+                        (widget.type == 'price')
+                            ? 'Flat ₹${widget.priceorpercent} off'
+                            : 'Flat ${widget.priceorpercent}% off',
                         style: TextStyle(
                           fontSize: screenWidth * 0.04,
                           fontWeight: FontWeight.bold,
@@ -403,45 +385,38 @@ class _BestCouponCardState extends State<BestCouponCard> {
                 ),
                 ElevatedButton(
                   onPressed: controller.issecondCouponApplied.value
-                      ? ()
-                  {
-                   controller.issecondCouponApplied.value=false;
-                    controller.secondcouponvalue.value=0;
-                    controller.totalcouponvalue.value-=discount;
-                 //   controller.totalPrice.value=controller.totalPrice.value+discount;
-                    controller.finaltotalPrice.value=controller.finaltotalPrice.value+discount;
-                    setState(() {
-                      controller.issecondCouponApplied.value = false;
-                    });
-                  }
+                      ? () {
+                          controller.issecondCouponApplied.value = false;
+                          controller.secondcouponvalue.value = 0;
+                          controller.totalcouponvalue.value -= discount;
+                          //   controller.totalPrice.value=controller.totalPrice.value+discount;
+                          controller.finaltotalPrice.value =
+                              controller.finaltotalPrice.value + discount;
+                          setState(() {
+                            controller.issecondCouponApplied.value = false;
+                          });
+                        }
                       : () {
-
-
-                    if(controller.totalPrice.value<500)
-                    {
-                      snackBarMsg("Coupon Applicable for â‚¹500 or more orders");
-                    }
-                    else
-                    {
-                      _showOverlay(context,discount);
-                   //   snackBarMsg("Coupon Applied");
-                      controller.issecondCouponApplied.value=true;
-                      controller.secondcouponvalue.value=discount;
-                      controller.totalcouponvalue.value+=discount;
-                     // controller.totalPrice.value-=discount;
-                      controller.finaltotalPrice.value-=discount;
-                      setState(() {
-                        controller.issecondCouponApplied.value = true;
-                      });
-                    }
-
-
-
-
-
-                  },
+                          if (controller.totalPrice.value < 500) {
+                            snackBarMsg(
+                                "Coupon Applicable for ₹500 or more orders");
+                          } else {
+                            _showOverlay(context, discount);
+                            //   snackBarMsg("Coupon Applied");
+                            controller.issecondCouponApplied.value = true;
+                            controller.secondcouponvalue.value = discount;
+                            controller.totalcouponvalue.value += discount;
+                            // controller.totalPrice.value-=discount;
+                            controller.finaltotalPrice.value -= discount;
+                            setState(() {
+                              controller.issecondCouponApplied.value = true;
+                            });
+                          }
+                        },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: controller.issecondCouponApplied.value? Colors.grey : AppColors.primaryGreen,
+                    backgroundColor: controller.issecondCouponApplied.value
+                        ? Colors.grey
+                        : AppColors.primaryGreen,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(screenWidth * 0.025),
                     ),
@@ -464,11 +439,11 @@ class _BestCouponCardState extends State<BestCouponCard> {
             SizedBox(height: screenHeight * 0.01),
             Divider(),
             SizedBox(height: screenHeight * 0.015),
-            CouponDetailText('All orders above â‚¹499'),
+            CouponDetailText('All orders above ₹499'),
             CouponDetailText(
               'Select grocery categories Fruits, Vegetables, Dairy and Bakery',
             ),
-          //  CouponDetailText('First-time users only'),
+            //  CouponDetailText('First-time users only'),
             CouponDetailText(
               'Applicable on prepaid orders (UPI/ Debit/ Credit Card)',
             ),

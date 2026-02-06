@@ -86,9 +86,9 @@ class _WeeklyTwiceSubscriptionState extends State<WeeklyTwiceSubscription> {
           AddToCartButtonSection(
             height: MediaQuery.of(context).size.height,
             width: MediaQuery.of(context).size.width,
-            price: 'â‚¹${widget.product['price']}',
+            price: '₹${widget.product['price']}',
             mrp: (widget.product['strike_price'] != null)
-                ? 'â‚¹${widget.product['strike_price']}'
+                ? '₹${widget.product['strike_price']}'
                 : 'null',
             buttonText: 'Confirm Order',
             onTap: () {

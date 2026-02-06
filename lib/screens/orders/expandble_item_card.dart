@@ -106,7 +106,7 @@ class _ExpandableItemCardState extends State<ExpandableItemCard> {
                         : SizedBox.shrink(),
                     SizedBox(height: height * 0.005),
                     Text(
-                      'â‚¹ ${cartController.finaltotalPrice}',
+                      '₹ ${cartController.finaltotalPrice}',
                       style: TextStyle(
                         color: Color.fromRGBO(25, 25, 25, 1),
                         fontFamily: 'Inter',
@@ -186,7 +186,7 @@ class _ExpandableItemCardState extends State<ExpandableItemCard> {
                                 Row(
                                   children: [
                                     Text(
-                                      "â‚¹${item['price'] * item['count'] ?? '189'}",
+                                      "₹${item['price'] * item['count'] ?? '189'}",
                                       style: TextStyle(
                                         fontSize: 10,
                                         fontWeight: FontWeight.bold,
@@ -194,7 +194,7 @@ class _ExpandableItemCardState extends State<ExpandableItemCard> {
                                     ),
                                     /*   SizedBox(width:  10),
                                   Text(
-                                    "â‚¹${item['old_price'] ?? '199'}",
+                                    "₹${item['old_price'] ?? '199'}",
                                     style: TextStyle(
                                       fontSize: 10,
                                       color: Colors.grey,

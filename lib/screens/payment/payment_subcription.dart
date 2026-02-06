@@ -348,7 +348,7 @@ class SubscriptionItemCard extends StatelessWidget {
             child: Row(
               children: [
                 Text(
-                  'â‚¹120',
+                  '₹120',
                   style: TextStyle(
                     color: const Color.fromRGBO(25, 25, 25, 1),
                     fontSize: width * 0.03,
@@ -357,7 +357,7 @@ class SubscriptionItemCard extends StatelessWidget {
                 ),
                 SizedBox(width: width * 0.02),
                 Text(
-                  'â‚¹12,499',
+                  '₹12,499',
                   style: TextStyle(
                     color: const Color.fromRGBO(102, 102, 102, 1),
                     fontSize: width * 0.03,

@@ -226,7 +226,7 @@ class _PlanDetailsScreenState extends State<PlanDetailsScreen> {
                   ),
                 ),
                 Obx(() => Text(
-                      "â‚¹ ${selectedAmount.value.toStringAsFixed(0)}",
+                      "₹ ${selectedAmount.value.toStringAsFixed(0)}",
                       style: GoogleFonts.playfairDisplay(
                         color: maroon,
                         fontSize: 24,
@@ -262,10 +262,10 @@ class _PlanDetailsScreenState extends State<PlanDetailsScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text("â‚¹${(minAmount / 1000).toStringAsFixed(0)}K",
+                  Text("₹${(minAmount / 1000).toStringAsFixed(0)}K",
                       style:
                           GoogleFonts.inter(fontSize: 10, color: Colors.grey)),
-                  Text("â‚¹${(maxAmount / 1000).toStringAsFixed(0)}K",
+                  Text("₹${(maxAmount / 1000).toStringAsFixed(0)}K",
                       style:
                           GoogleFonts.inter(fontSize: 10, color: Colors.grey)),
                 ],
@@ -310,7 +310,7 @@ class _PlanDetailsScreenState extends State<PlanDetailsScreen> {
                           }
 
                           return Text(
-                            "â‚¹ ${totalPaid.toStringAsFixed(0)}",
+                            "₹ ${totalPaid.toStringAsFixed(0)}",
                             style: GoogleFonts.inter(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
@@ -348,7 +348,7 @@ class _PlanDetailsScreenState extends State<PlanDetailsScreen> {
                         Builder(builder: (context) {
                           if (widget.planType == PlanType.goldenHarvest) {
                             return Obx(() => Text(
-                                  "+ â‚¹ ${selectedAmount.value.toStringAsFixed(0)}",
+                                  "+ ₹ ${selectedAmount.value.toStringAsFixed(0)}",
                                   style: GoogleFonts.inter(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
@@ -430,7 +430,7 @@ class _PlanDetailsScreenState extends State<PlanDetailsScreen> {
                           maturity = selectedAmount.value * 1.08;
 
                         return Text(
-                          "â‚¹ ${maturity.toStringAsFixed(0)}",
+                          "₹ ${maturity.toStringAsFixed(0)}",
                           style: GoogleFonts.playfairDisplay(
                             color: const Color(0xFFD4AF37),
                             fontSize: 24,

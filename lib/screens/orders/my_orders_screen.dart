@@ -371,7 +371,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                       height: height * 0.005,
                     ),
                     Text(
-                      'â‚¹ 3,389',
+                      '₹ 3,389',
                       textAlign: TextAlign.left,
                       style: TextStyle(
                           color: Color.fromRGBO(25, 25, 25, 1),
@@ -600,7 +600,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                       ),
                       SizedBox(height: height * 0.005),
                       Text(
-                        'â‚¹${order['total_price']}',
+                        '₹${order['total_price']}',
                         textAlign: TextAlign.left,
                         style: TextStyle(
                           color: const Color.fromRGBO(25, 25, 25, 1),
@@ -883,7 +883,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                               ),
                               children: [
                                 TextSpan(
-                                  text: "â‚¹${order["total_price"]}",
+                                  text: "₹${order["total_price"]}",
                                   style: TextStyle(
                                       color: const Color.fromARGB(
                                           255, 56, 130, 59),
@@ -1071,7 +1071,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                                   children: [
                                     Text(
                                       textAlign: TextAlign.center,
-                                      "â‚¹${order["total_price"]}",
+                                      "₹${order["total_price"]}",
                                       style: GoogleFonts.ibmPlexSans(
                                           fontWeight: FontWeight.w500,
                                           fontSize: 17),

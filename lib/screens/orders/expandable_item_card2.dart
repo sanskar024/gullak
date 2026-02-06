@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:HSCustomerDemo/screens/orders/track_order_screen.dart';
 import 'package:HSCustomerDemo/utils/app_colors.dart';
@@ -9,18 +8,17 @@ class ExpandableItemCard2 extends StatefulWidget {
   final List<Map<String, dynamic>> products;
   final Map<String, dynamic> order;
 
-
-  const ExpandableItemCard2({Key? key, required this.products,required this.order}) : super(key: key);
-
+  const ExpandableItemCard2(
+      {Key? key, required this.products, required this.order})
+      : super(key: key);
 
   @override
   State<ExpandableItemCard2> createState() => _ExpandableItemCardState2();
 }
 
 class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
-  String formatted="";
+  String formatted = "";
   bool isExpanded = false;
-
 
   @override
   Widget build(BuildContext context) {
@@ -36,11 +34,13 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
     formatted = DateFormat("dd MMM, hh:mm a").format(dateTime);
 
     return InkWell(
-      onTap: ()
-      {
+      onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => TrackOrderScreen(order: widget.order,)),
+          MaterialPageRoute(
+              builder: (context) => TrackOrderScreen(
+                    order: widget.order,
+                  )),
         );
       },
       child: Padding(
@@ -59,44 +59,47 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                     children: [
                       Positioned(
                         left: 0,
-                        child:ClipOval(
-                          child: Container(
-                            width: size,
-                            height: size,
-                            color: const Color(0xFFF5F5F5),
-                            child: Image.network(
-                              widget.products[0]['img'],
-                              fit: BoxFit.contain, // âœ… Show full image inside the circle
-                              errorBuilder: (context, error, stackTrace) => const Icon(
-                                Icons.broken_image,
-                                color: Colors.grey,
-                              ),
-                            ),
-                          ),
-                        ),
-
-
-                      ),
-                      widget.products.length>1?
-                      Positioned(
-                        left: size * 0.3,
                         child: ClipOval(
                           child: Container(
                             width: size,
                             height: size,
                             color: const Color(0xFFF5F5F5),
                             child: Image.network(
-                              widget.products[1]['img'],
-                              fit: BoxFit.contain, // âœ… Show full image inside the circle
-                              errorBuilder: (context, error, stackTrace) => const Icon(
+                              widget.products[0]['img'],
+                              fit: BoxFit
+                                  .contain, // âœ… Show full image inside the circle
+                              errorBuilder: (context, error, stackTrace) =>
+                                  const Icon(
                                 Icons.broken_image,
                                 color: Colors.grey,
                               ),
                             ),
                           ),
                         ),
-
-                      ) : SizedBox.shrink(),
+                      ),
+                      widget.products.length > 1
+                          ? Positioned(
+                              left: size * 0.3,
+                              child: ClipOval(
+                                child: Container(
+                                  width: size,
+                                  height: size,
+                                  color: const Color(0xFFF5F5F5),
+                                  child: Image.network(
+                                    widget.products[1]['img'],
+                                    fit: BoxFit
+                                        .contain, // âœ… Show full image inside the circle
+                                    errorBuilder:
+                                        (context, error, stackTrace) =>
+                                            const Icon(
+                                      Icons.broken_image,
+                                      color: Colors.grey,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            )
+                          : SizedBox.shrink(),
                       Positioned(
                         left: size * 0.6,
                         child: Container(
@@ -126,7 +129,6 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                   ),
                 ),
 
-
                 Padding(
                   padding: const EdgeInsets.all(8),
                   child: FutureBuilder<DocumentSnapshot>(
@@ -139,18 +141,22 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                         return const CircularProgressIndicator();
                       }
 
-                      final orderData = snapshot.data!.data() as Map<String, dynamic>;
+                      final orderData =
+                          snapshot.data!.data() as Map<String, dynamic>;
                       final deliveryDates = orderData['delivery_dates'] ?? [];
 
                       String deliveryText = 'No delivery info';
 
                       for (var d in deliveryDates) {
                         if (d['delivery_date'] != null &&
-                            (d['delivery_time_start'] != null || d['delivery_time_end'] != null)) {
+                            (d['delivery_time_start'] != null ||
+                                d['delivery_time_end'] != null)) {
                           final deliveryDate =
-                          DateTime.fromMillisecondsSinceEpoch(d['delivery_date']);
+                              DateTime.fromMillisecondsSinceEpoch(
+                                  d['delivery_date']);
 
-                          final dayWithSuffix = getDayWithSuffix(deliveryDate.day);
+                          final dayWithSuffix =
+                              getDayWithSuffix(deliveryDate.day);
                           final month = DateFormat('MMM').format(deliveryDate);
 
                           // âœ… Handle start and end time
@@ -162,7 +168,8 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                             final parts = time.split(':');
                             final hour = int.parse(parts[0]);
                             final minute = int.parse(parts[1]);
-                            return DateFormat('h:mm a').format(DateTime(0, 0, 0, hour, minute));
+                            return DateFormat('h:mm a')
+                                .format(DateTime(0, 0, 0, hour, minute));
                           }
 
                           final startFormatted = formatTime(startTimeRaw);
@@ -170,7 +177,8 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
 
                           // âœ… Construct range properly
                           String timeRange = "";
-                          if (startFormatted.isNotEmpty && endFormatted.isNotEmpty) {
+                          if (startFormatted.isNotEmpty &&
+                              endFormatted.isNotEmpty) {
                             timeRange = "$startFormatted - $endFormatted";
                           } else if (startFormatted.isNotEmpty) {
                             timeRange = startFormatted;
@@ -218,7 +226,7 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                           ),
                           SizedBox(height: height * 0.005),
                           Text(
-                            'â‚¹${widget.order['total_price']}',
+                            '₹${widget.order['total_price']}',
                             style: TextStyle(
                               color: const Color.fromRGBO(25, 25, 25, 1),
                               fontFamily: 'Inter',
@@ -244,9 +252,6 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                   ),
                 ),
 
-
-
-
                 // Right arrow
                 Spacer(),
                 Padding(
@@ -269,7 +274,7 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
               ],
             ),
 
-           /* Padding(
+            /* Padding(
               padding: EdgeInsetsGeometry.only(left: 80),
               child: Row(
                 children: [
@@ -287,18 +292,18 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
               ),
             ),*/
 
-
             // The expandable list
             if (isExpanded)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 16),
+                padding:
+                    const EdgeInsets.symmetric(vertical: 12.0, horizontal: 16),
                 child: ListView.builder(
                   shrinkWrap: true,
                   physics: ScrollPhysics(),
                   padding: EdgeInsets.only(bottom: 0),
                   itemCount: widget.products.length,
                   itemBuilder: (context, index) {
-                    var item=widget.products[index];
+                    var item = widget.products[index];
                     print(item);
                     return Padding(
                         padding: const EdgeInsets.only(bottom: 6),
@@ -312,16 +317,19 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                                 color: const Color(0xFFF5F5F5),
                                 child: Image.network(
                                   item['img'],
-                                  fit: BoxFit.contain, // âœ… Show full image inside the circle
-                                  errorBuilder: (context, error, stackTrace) => const Icon(
+                                  fit: BoxFit
+                                      .contain, // âœ… Show full image inside the circle
+                                  errorBuilder: (context, error, stackTrace) =>
+                                      const Icon(
                                     Icons.broken_image,
                                     color: Colors.grey,
                                   ),
                                 ),
                               ),
                             ),
-
-                            SizedBox(width: 12,),
+                            SizedBox(
+                              width: 12,
+                            ),
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -340,20 +348,21 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                                   ),
                                   overflow: TextOverflow.visible,
                                 ),
-
-                                SizedBox(height: 6,),
+                                SizedBox(
+                                  height: 6,
+                                ),
                                 Row(
                                   children: [
                                     Text(
-                                      "â‚¹${item['price'] * item['quantity']?? '189'}",
+                                      "₹${item['price'] * item['quantity'] ?? '189'}",
                                       style: TextStyle(
                                         fontSize: 10,
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
-                                    SizedBox(width:  10),
+                                    SizedBox(width: 10),
                                     /*Text(
-                                      "â‚¹${item['price'] * item['quantity'] + 200?? '189'}",
+                                      "₹${item['price'] * item['quantity'] + 200?? '189'}",
                                       style: TextStyle(
                                         fontSize: 10,
                                         color: Colors.grey,
@@ -362,23 +371,23 @@ class _ExpandableItemCardState2 extends State<ExpandableItemCard2> {
                                     ),*/
                                   ],
                                 ),
-
                               ],
                             )
                           ],
-                        )
-                    );
+                        ));
                   },
                 ),
               ),
 
-            Divider(thickness: 0.5,),
-
+            Divider(
+              thickness: 0.5,
+            ),
           ],
         ),
       ),
     );
   }
+
   String getDayWithSuffix(int day) {
     if (day >= 11 && day <= 13) return '${day}th';
     switch (day % 10) {
