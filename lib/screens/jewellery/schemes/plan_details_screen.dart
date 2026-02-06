@@ -348,7 +348,7 @@ class _PlanDetailsScreenState extends State<PlanDetailsScreen> {
                         Builder(builder: (context) {
                           if (widget.planType == PlanType.goldenHarvest) {
                             return Obx(() => Text(
-                                  "+ ₹ ${selectedAmount.value.toStringAsFixed(0)}",
+                                  "₹ ${selectedAmount.value.toStringAsFixed(0)}",
                                   style: GoogleFonts.inter(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,

@@ -635,7 +635,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                     ),
                     Text(
                       'Pay ₹100 online as advance now, and\n the '
-                      'rest ₹10000 on delivery. Delivery \ncharge of ₹72 applicable ',
+                      'rest ₹10000 on delivery. Delivery \ncharge of₹72 applicable ',
                       textAlign: TextAlign.left,
                       style: TextStyle(
                           color: Color.fromRGBO(109, 109, 109, 1),

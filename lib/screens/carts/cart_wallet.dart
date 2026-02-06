@@ -275,7 +275,7 @@ class _WalletTileWidgetState extends State<WalletTileWidget> {
           ),
           SizedBox(width: width * 0.03),
 
-          // ðŸŸ© Texts: Store Wallet + ₹100.00
+          // ðŸŸ© Texts: Store Wallet ₹100.00
           Expanded(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
