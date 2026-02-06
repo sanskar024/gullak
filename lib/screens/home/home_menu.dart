@@ -30,7 +30,9 @@ import '../../controllers/product_details_cotroller.dart';
 import 'package:HSCustomerDemo/screens/products/product_details_screen/category_product.dart';
 import 'package:HSCustomerDemo/screens/jewellery/schemes/jewellery_schemes_dashboard.dart';
 import 'package:HSCustomerDemo/screens/gold_sip/gold_schemes_screen.dart';
+import 'package:HSCustomerDemo/screens/gold_sip/gold_schemes_screen.dart';
 import 'package:HSCustomerDemo/screens/home/accessories_home_screen.dart';
+import 'package:HSCustomerDemo/screens/gullak/gullak_home_screen.dart';
 
 var cartsize = 0.obs;
 var guestcartsize = 0.obs;
@@ -223,6 +225,40 @@ class _HomeMenuState extends State<HomeMenu> {
               ],
             ),
           ),
+        ),
+      );
+    }
+
+    // Gullak Bottom Nav
+    if (controller.selectedCategoryText.value == 'Gullak') {
+      return Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border(top: BorderSide(color: Colors.grey.withOpacity(0.2))),
+        ),
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            _buildGullakNavItem(
+              icon: Icons.home_filled,
+              label: "Home",
+              index: 0,
+              controller: controller,
+            ),
+            _buildGullakNavItem(
+              icon: Icons.savings, // Gullak icon placeholder
+              label: "Gullaks",
+              index: 1,
+              controller: controller,
+            ),
+            _buildGullakNavItem(
+              icon: Icons.pie_chart_outline,
+              label: "Dashboard",
+              index: 2,
+              controller: controller,
+            ),
+          ],
         ),
       );
     }
@@ -597,6 +633,39 @@ class _HomeMenuState extends State<HomeMenu> {
       ]),
     );
   }
+
+  Widget _buildGullakNavItem({
+    required IconData icon,
+    required String label,
+    required int index,
+    required AppScreenController controller,
+  }) {
+    return Obx(() {
+      final isSelected = controller.selectedMenu.value == index;
+      final color = isSelected ? const Color(0xFF1B4D3E) : Colors.grey;
+
+      return GestureDetector(
+        onTap: () {
+          controller.selectedMenu.value = index;
+        },
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: color, size: 28),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 10,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                color: color,
+              ),
+            ),
+          ],
+        ),
+      );
+    });
+  }
 }
 
 class AppScreenController extends GetxController {
@@ -637,6 +706,9 @@ class AppScreenController extends GetxController {
       case 'Accessories store':
         return AccessoriesHomeScreen();
 
+      case 'Gullak':
+        return const GullakHomeScreen();
+
       default:
         return HomePage();
     }
@@ -661,6 +733,10 @@ class AppScreenController extends GetxController {
       case 4:
         return cartScreen;
       default:
+        // Handle Gullak extra items logic if needed, currently reusing homescreen
+        if (selectedCategoryText.value == 'Gullak') {
+          return const GullakHomeScreen(); // Placeholder for tabs 2, 3 etc
+        }
         return homeScreen;
     }
   }
@@ -680,6 +756,8 @@ class AppScreenController extends GetxController {
         return 'electronics';
       case 'Accessories store':
         return 'accessories';
+      case 'Gullak':
+        return 'gullak';
       default:
         return 'all';
     }

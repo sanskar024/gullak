@@ -15,6 +15,7 @@ class AppDemoDropdown extends StatelessWidget {
     'Jewellery and gold',
     'Gold and Jewellery 2',
     'Accessories store',
+    'Gullak',
   ];
 
   final RxString selectedValue = 'Fashion and apparel'.obs;
@@ -32,6 +33,8 @@ class AppDemoDropdown extends StatelessWidget {
       themeController.applyGoldAndJewellery2();
     } else if (value == 'Accessories store') {
       themeController.applyAccessories();
+    } else if (value == 'Gullak') {
+      themeController.applyGullak();
     }
   }
 
@@ -44,6 +47,7 @@ class AppDemoDropdown extends StatelessWidget {
     'Jewellery and gold',
     'Gold and Jewellery 2',
     'Accessories store',
+    'Gullak',
   ];
 
   @override
@@ -62,6 +66,7 @@ class AppDemoDropdown extends StatelessWidget {
             child: DropdownButton<String>(
               isExpanded: true,
               elevation: 0,
+              menuMaxHeight: 300, // Limit height to avoid overflow
               borderRadius: BorderRadius.circular(10),
               value: appcontroller.selectedCategoryText.value.isEmpty
                   ? items.first
