@@ -9,6 +9,8 @@ import 'investment_options_screen.dart';
 import '../home/homepage.dart';
 import '../jewellery/schemes/jewellery_schemes_dashboard.dart';
 import '../home/jewellery2_category_screen.dart';
+import 'package:HSCustomerDemo/screens/gullak/silver_details_screen.dart';
+import 'coin_delivery/coin_delivery_landing_screen.dart';
 import 'package:ionicons/ionicons.dart';
 
 class GullakHomeScreen extends StatefulWidget {
@@ -569,15 +571,18 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                       childAspectRatio: 0.95,
                       children: [
                         _featureCard("Silver", "Start with ₹50/day",
-                            "assets/images/gullak/scoin.png",
-                            onTap: () {}),
+                            "assets/images/gullak/scoin.png", onTap: () {
+                          Get.to(() => SilverDetailsScreen());
+                        }),
                         _featureCard("Store", "Shop gold & silver products",
                             "assets/images/gullak/gift.png", onTap: () {
                           Get.to(() => const Jewellery2CategoryScreen());
                         }),
                         _featureCard("Coin delivery", "At your doorstep",
-                            "assets/images/gullak/cd.png",
-                            imageScale: 1.25, onTap: () {}),
+                            "assets/images/gullak/cd.png", imageScale: 1.25,
+                            onTap: () {
+                          Get.to(() => const CoinDeliveryLandingScreen());
+                        }),
                         _featureCard("Jewellery Schemes", "Now on Gullak",
                             "assets/images/gullak/chainshow.png",
                             imageScale: 0.95, onTap: () {

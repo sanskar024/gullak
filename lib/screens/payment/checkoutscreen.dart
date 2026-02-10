@@ -1211,11 +1211,15 @@ class _ProceedToBuySection2State extends State<ProceedToBuySection2> {
 
   void _openCheckout(int amount) {
     final razorpayKey = dotenv.env['ROZORPAY_KEY'];
-    final razorpayName = dotenv.env['ROZORPAY_NAME'];
-    final razorpayDescription = dotenv.env['ROZORPAY_DESCRIPTION'];
-    print(razorpayKey);
-    print(razorpayName);
-    print(razorpayDescription);
+    final razorpayName = dotenv.env['ROZORPAY_NAME'] ?? 'Hero Store';
+    final razorpayDescription = dotenv.env['ROZORPAY_DESCRIPTION'] ?? 'Payment';
+
+    if (razorpayKey == null || razorpayKey.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Payment configuration missing (Key).')),
+      );
+      return;
+    }
 
     var options = {
       'key': razorpayKey,
