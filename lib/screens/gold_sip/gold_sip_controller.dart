@@ -6,6 +6,8 @@ import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/services/gold_rate_service.dart';
+import '../../models/gold_rate.dart';
 
 class GoldSipController extends GetxController {
   // --- Live Rate Logic ---
@@ -16,13 +18,7 @@ class GoldSipController extends GetxController {
   var lastUpdatedTime = "".obs;
 
   Timer? _refreshTimer;
-
-  // API Config
-  static const String _apiUrl =
-      "https://goldpricez.com/api/rates/currency/inr/measure/gram";
-  static const String _apiKey = "0972e1b06fe84dad07a29f4823e3a3690972e1b0";
-  static const String _cacheKeyRate = "cached_gold_rate_24k";
-  static const String _cacheKeyTime = "cached_gold_rate_time";
+  final GoldRateService _goldRateService = GoldRateService();
 
   // --- Portfolio State ---
   var investedAmount = 15000.0.obs;
@@ -55,63 +51,19 @@ class GoldSipController extends GetxController {
   Future<void> fetchGoldRate() async {
     isRateLoading.value = true;
     try {
-      // 1. Check Cache first (valid for 5 minutes)
-      final prefs = await SharedPreferences.getInstance();
-      final lastTimeStr = prefs.getString(_cacheKeyTime);
-      final cachedRate = prefs.getDouble(_cacheKeyRate);
-
-      if (lastTimeStr != null && cachedRate != null) {
-        final lastTime = DateTime.parse(lastTimeStr);
-        final diff = DateTime.now().difference(lastTime);
-        if (diff.inMinutes < 5) {
-          // Use Cache
-          _updateRates(cachedRate);
-          isRateLoading.value = false;
-          print("✅ Using cached gold rate: $cachedRate");
-          return;
-        }
-      }
-
-      // 2. Fetch from API
-      print("🌐 Fetching live gold rate from API...");
-      final response = await http.get(
-        Uri.parse(_apiUrl),
-        headers: {"X-API-KEY": _apiKey, "Accept": "application/json"},
-      ).timeout(const Duration(seconds: 10));
-
-      if (response.statusCode == 200) {
-        // Handle double-encoded JSON if necessary, though report says it returns clean JSON usually
-        dynamic jsonResponse = json.decode(response.body);
-        if (jsonResponse is String) {
-          jsonResponse = json.decode(jsonResponse);
-        }
-
-        final double rate24k = (jsonResponse['gram_in_inr'] as num).toDouble();
-
-        // 3. Cache the new rate
-        await prefs.setDouble(_cacheKeyRate, rate24k);
-        await prefs.setString(_cacheKeyTime, DateTime.now().toIso8601String());
-
-        _updateRates(rate24k);
-        print("✅ Live gold rate fetched: $rate24k");
-      } else {
-        print("⚠️ API Error: ${response.statusCode}");
-        // Fallback to cache if available, else use default
-        if (cachedRate != null) _updateRates(cachedRate);
-      }
+      final rate = await _goldRateService.fetchCurrentRate();
+      _updateRates(rate);
     } catch (e) {
       print("❌ Error fetching gold rate: $e");
-      // Fallback
     } finally {
       isRateLoading.value = false;
     }
   }
 
-  void _updateRates(double rate24k) {
-    liveGoldRate.value = rate24k;
-    // 22K Calculation: (24K Price / 24) * 22
-    liveGoldRate22k.value = (rate24k / 24) * 22;
-    lastUpdatedTime.value = DateFormat('HH:mm').format(DateTime.now());
+  void _updateRates(GoldRate rate) {
+    liveGoldRate.value = rate.rate24k;
+    liveGoldRate22k.value = rate.rate22k;
+    lastUpdatedTime.value = DateFormat('HH:mm').format(rate.timestamp);
 
     // Update portfolio valuation based on live rate?
     // currentValuation.value = totalGoldGrams.value * liveGoldRate.value;

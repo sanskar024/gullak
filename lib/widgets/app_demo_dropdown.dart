@@ -18,7 +18,7 @@ class AppDemoDropdown extends StatelessWidget {
     'Gullak',
   ];
 
-  final RxString selectedValue = 'Fashion and apparel'.obs;
+  final RxString selectedValue = 'Gullak'.obs;
 
   void _applyTheme(String value) {
     if (value == 'Fashion and apparel') {

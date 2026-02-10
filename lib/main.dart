@@ -64,6 +64,8 @@ class App extends StatelessWidget {
 
     // NEW: theme controller
     final themeController = Get.put<AppThemeController>(AppThemeController());
+    // Apply Gullak theme by default on app startup
+    themeController.applyGullak();
 
     bool isLoggedIn = FirebaseAuth.instance.currentUser != null;
 

@@ -3,6 +3,13 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'dart:async';
+import 'package:intl/intl.dart';
+import '../gold_sip/gold_sip_controller.dart';
+import 'investment_options_screen.dart';
+import '../home/homepage.dart';
+import '../jewellery/schemes/jewellery_schemes_dashboard.dart';
+import '../home/jewellery2_category_screen.dart';
+import 'package:ionicons/ionicons.dart';
 
 class GullakHomeScreen extends StatefulWidget {
   const GullakHomeScreen({super.key});
@@ -14,6 +21,7 @@ class GullakHomeScreen extends StatefulWidget {
 class _GullakHomeScreenState extends State<GullakHomeScreen> {
   late ScrollController _scrollController;
   late Timer _timer;
+  final controller = Get.put(GoldSipController());
 
   @override
   void initState() {
@@ -51,28 +59,28 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
     const Color creamBg = Color(0xFFFFF8E1);
 
     return Scaffold(
-      backgroundColor: creamBg,
+      backgroundColor: yellowBg,
       appBar: AppBar(
-        backgroundColor: yellowBg,
+        backgroundColor:
+            Colors.transparent, // Transparent to show background image
         elevation: 0,
         leadingWidth: 70,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 16),
+        leading: Center(
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
                   height: 3,
-                  width: 24,
+                  width: 26,
                   color: const Color(0xFF2D2D2D),
-                  margin: const EdgeInsets.only(bottom: 5)),
+                  margin: const EdgeInsets.only(bottom: 6)),
               Container(
                   height: 3,
-                  width: 16,
+                  width: 26, // Longer middle line
                   color: const Color(0xFF2D2D2D),
-                  margin: const EdgeInsets.only(bottom: 5)),
-              Container(height: 3, width: 24, color: const Color(0xFF2D2D2D)),
+                  margin: const EdgeInsets.only(bottom: 6)),
+              Container(height: 3, width: 18, color: const Color(0xFF2D2D2D)),
             ],
           ),
         ),
@@ -86,23 +94,25 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.sensors, color: Colors.red, size: 16),
+              const Icon(Icons.sensors, color: Color(0xFFD32F2F), size: 16),
               const SizedBox(width: 8),
-              Text(
-                "15,797.04/gm",
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                  color: const Color(0xFF2D2D2D),
-                ),
-              ),
+              Obx(() => Text(
+                    "₹${NumberFormat("#,##0.00").format(controller.liveGoldRate.value)}/gm",
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                      color: const Color(0xFF2D2D2D),
+                    ),
+                  )),
             ],
           ),
         ),
         actions: [
-          _circleIcon(Icons.card_giftcard, Colors.purple),
+          _circleIcon(
+              Icons.card_giftcard, const Color(0xFF9C27B0)), // Gift Icon
           const SizedBox(width: 12),
-          _circleIcon(Icons.chat_bubble_outline, Colors.purple),
+          _circleIcon(
+              Icons.chat_bubble_outline, const Color(0xFF9C27B0)), // Chat Icon
           const SizedBox(width: 16),
         ],
       ),
@@ -117,17 +127,13 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                 Container(
                   height: 420,
                   width: double.infinity,
-                  color: yellowBg,
-                ),
-                Container(
-                  height: 380,
-                  width: double.infinity,
                   decoration: const BoxDecoration(
-                      color: Color(0x40FFFFFF),
-                      borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(200),
-                        topRight: Radius.circular(200),
-                      )),
+                    image: DecorationImage(
+                      image: AssetImage(
+                          'assets/images/gullak/gold_backdrop_gullak.png'),
+                      fit: BoxFit.cover,
+                    ),
+                  ),
                 ),
                 Positioned(
                   top: 40,
@@ -135,34 +141,29 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                   right: 0,
                   child: Column(
                     children: [
-                      Container(
-                        width: 50,
-                        height: 5,
-                        decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.05),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
+                      const SizedBox(height: 60), // Increased spacer from top
+
                       const SizedBox(height: 30),
                       Text(
                         "TOTAL SAVINGS",
                         style: GoogleFonts.plusJakartaSans(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.5,
-                          color: const Color(0xFF8D7B4B),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 2.0,
+                          color: const Color(0xFF795548), // Brownish Gold
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 4),
                       Text(
                         "₹501",
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 48,
                           fontWeight: FontWeight.w800,
                           color: const Color(0xFF1B4D3E),
+                          letterSpacing: -1.0,
                         ),
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 16),
                       Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 10),
@@ -206,18 +207,21 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                         ),
                       ),
                       const SizedBox(height: 24),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text("View details",
-                              style: GoogleFonts.plusJakartaSans(
-                                  color: const Color(0xFF1B4D3E),
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14)),
-                          const SizedBox(width: 4),
-                          const Icon(Icons.arrow_forward,
-                              size: 16, color: Color(0xFF1B4D3E)),
-                        ],
+                      GestureDetector(
+                        onTap: () => _showSummaryBottomSheet(context),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text("View details",
+                                style: GoogleFonts.plusJakartaSans(
+                                    color: const Color(0xFF1B4D3E),
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14)),
+                            const SizedBox(width: 4),
+                            const Icon(Icons.arrow_forward,
+                                size: 16, color: Color(0xFF1B4D3E)),
+                          ],
+                        ),
                       ),
                       const SizedBox(height: 30),
                       Padding(
@@ -226,7 +230,9 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                           children: [
                             Expanded(
                               child: ElevatedButton(
-                                onPressed: () {},
+                                onPressed: () {
+                                  Get.to(() => const InvestmentOptionsScreen());
+                                },
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: darkGreen,
                                   foregroundColor: Colors.white,
@@ -245,7 +251,8 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                             const SizedBox(width: 16),
                             Expanded(
                               child: ElevatedButton(
-                                onPressed: () {},
+                                onPressed: () =>
+                                    _showWithdrawBottomSheet(context),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: const Color(0xFFFFF8E5),
                                   foregroundColor: darkGreen,
@@ -258,6 +265,8 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                                 child: Text("Withdraw",
                                     style: GoogleFonts.plusJakartaSans(
                                         fontSize: 16,
+                                        color: const Color(
+                                            0xFF1B4D3E), // Dark Green Text
                                         fontWeight: FontWeight.bold)),
                               ),
                             ),
@@ -271,7 +280,13 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
             ),
 
             Container(
-              color: creamBg,
+              decoration: const BoxDecoration(
+                color: creamBg,
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(30),
+                  topRight: Radius.circular(30),
+                ),
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -551,12 +566,23 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                       crossAxisCount: 2,
                       crossAxisSpacing: 12,
                       mainAxisSpacing: 12,
-                      childAspectRatio: 0.85,
+                      childAspectRatio: 0.95,
                       children: [
-                        _emojiCard("Silver", "Start with ₹50/day", "💰"),
-                        _emojiCard("Gifting Store", "Use Gullak savings", "🎁"),
-                        _emojiCard("Coin delivery", "At your doorstep", "🚚"),
-                        _emojiCard("Jewellery Schemes", "Now on Gullak", "📿"),
+                        _featureCard("Silver", "Start with ₹50/day",
+                            "assets/images/gullak/scoin.png",
+                            onTap: () {}),
+                        _featureCard("Store", "Shop gold & silver products",
+                            "assets/images/gullak/gift.png", onTap: () {
+                          Get.to(() => const Jewellery2CategoryScreen());
+                        }),
+                        _featureCard("Coin delivery", "At your doorstep",
+                            "assets/images/gullak/cd.png",
+                            imageScale: 1.25, onTap: () {}),
+                        _featureCard("Jewellery Schemes", "Now on Gullak",
+                            "assets/images/gullak/chainshow.png",
+                            imageScale: 0.95, onTap: () {
+                          Get.to(() => const JewellerySchemesDashboard());
+                        }),
                       ],
                     ),
                   ),
@@ -1209,29 +1235,523 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
     );
   }
 
-  Widget _emojiCard(String title, String price, String emoji) {
-    return Container(
-      decoration: BoxDecoration(
+  void _showSummaryBottomSheet(BuildContext context) {
+    Get.bottomSheet(
+      Container(
+        decoration: const BoxDecoration(
+          color: Color(0xFFF5F5F5),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Drag handle
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 20),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[300],
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+
+              // Summary header
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text("Summary",
+                      style: GoogleFonts.plusJakartaSans(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFF2D2D2D))),
+                  Row(
+                    children: [
+                      Text("View Details",
+                          style: GoogleFonts.plusJakartaSans(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF1B8A6B))),
+                      const SizedBox(width: 4),
+                      const Icon(Icons.arrow_forward,
+                          size: 14, color: Color(0xFF1B8A6B)),
+                    ],
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 16),
+
+              // Summary Card
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEFF7F3),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Column(
+                  children: [
+                    // TOTAL row
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text("TOTAL",
+                                  style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      letterSpacing: 1.0,
+                                      color: Colors.grey[500])),
+                              const SizedBox(height: 6),
+                              Text("₹501",
+                                  style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 32,
+                                      fontWeight: FontWeight.w800,
+                                      color: const Color(0xFF2D2D2D))),
+                              const SizedBox(height: 4),
+                              RichText(
+                                text: TextSpan(children: [
+                                  TextSpan(
+                                      text: "into ",
+                                      style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 13,
+                                          color: Colors.grey[600])),
+                                  TextSpan(
+                                      text: "0g Gold",
+                                      style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
+                                          color: const Color(0xFF2D2D2D))),
+                                ]),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            // ABS toggle
+                            Row(
+                              children: [
+                                Container(
+                                  width: 36,
+                                  height: 20,
+                                  decoration: BoxDecoration(
+                                    color: Colors.grey[300],
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: Container(
+                                      width: 16,
+                                      height: 16,
+                                      margin: const EdgeInsets.only(left: 2),
+                                      decoration: const BoxDecoration(
+                                        color: Colors.white,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Text("ABS",
+                                    style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.grey[500])),
+                                const SizedBox(width: 4),
+                                Icon(Icons.info_outline,
+                                    size: 14, color: Colors.grey[400]),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            // 0% indicator
+                            Row(
+                              children: [
+                                Icon(Icons.trending_up,
+                                    size: 16, color: Colors.green[600]),
+                                const SizedBox(width: 4),
+                                Text("0%",
+                                    style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.green[600])),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // Divider
+                    Container(height: 1, color: Colors.grey.withOpacity(0.15)),
+
+                    const SizedBox(height: 16),
+
+                    // INVESTED | REWARDS row
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text("INVESTED",
+                                      style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                          letterSpacing: 0.5,
+                                          color: Colors.grey[500])),
+                                  const SizedBox(width: 4),
+                                  Icon(Icons.info_outline,
+                                      size: 12, color: Colors.grey[400]),
+                                ],
+                              ),
+                              const SizedBox(height: 6),
+                              Text("₹0",
+                                  style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w700,
+                                      color: const Color(0xFF2D2D2D))),
+                            ],
+                          ),
+                        ),
+                        Container(
+                            width: 1,
+                            height: 40,
+                            color: Colors.grey.withOpacity(0.2)),
+                        Expanded(
+                          child: Column(
+                            children: [
+                              Text("REWARDS",
+                                  style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      letterSpacing: 0.5,
+                                      color: Colors.grey[500])),
+                              const SizedBox(height: 6),
+                              Text("₹501",
+                                  style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w700,
+                                      color: const Color(0xFF2D2D2D))),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              // Gullak Cash banner
+              Container(
+                width: double.infinity,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF3C4),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text("👛 ", style: TextStyle(fontSize: 18)),
+                    Text("Gullak Cash: ",
+                        style: GoogleFonts.plusJakartaSans(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: const Color(0xFF2D2D2D))),
+                    Text("₹501",
+                        style: GoogleFonts.plusJakartaSans(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF2D2D2D))),
+                    const SizedBox(width: 8),
+                    Icon(Icons.lock_outline, size: 16, color: Colors.grey[600]),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 32),
+
+              // Reports section
+              Text("Reports",
+                  style: GoogleFonts.plusJakartaSans(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF2D2D2D))),
+
+              const SizedBox(height: 16),
+
+              // Capital Gains
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.grey.withOpacity(0.12)),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF0F0F0),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(Icons.pie_chart_outline,
+                          size: 20, color: Color(0xFF5D5D5D)),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Text("Capital Gains",
+                          style: GoogleFonts.plusJakartaSans(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF2D2D2D))),
+                    ),
+                    Icon(Icons.arrow_forward,
+                        size: 18, color: Colors.grey[400]),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              // Statements
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.grey.withOpacity(0.12)),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF0F0F0),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(Icons.description_outlined,
+                          size: 20, color: Color(0xFF5D5D5D)),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Text("Statements",
+                          style: GoogleFonts.plusJakartaSans(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF2D2D2D))),
+                    ),
+                    Icon(Icons.arrow_forward,
+                        size: 18, color: Colors.grey[400]),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+    );
+  }
+
+  void _showWithdrawBottomSheet(BuildContext context) {
+    Get.bottomSheet(
+      Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        padding: const EdgeInsets.fromLTRB(24, 8, 24, 40),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Drag handle
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 32),
+                decoration: BoxDecoration(
+                  color: Colors.grey[300],
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+
+            // Warning icon
+            Container(
+              width: 64,
+              height: 64,
+              decoration: const BoxDecoration(
+                color: Color(0xFFEF7B7B),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.priority_high_rounded,
+                  color: Colors.white, size: 32),
+            ),
+
+            const SizedBox(height: 28),
+
+            // Message
+            Text(
+              "You cannot withdraw Gullak Cash of\n\u20b9501.",
+              textAlign: TextAlign.center,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+                color: const Color(0xFF2D2D2D),
+                height: 1.4,
+              ),
+            ),
+
+            const SizedBox(height: 32),
+
+            // Got it button
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () => Get.back(),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF1B4D3E),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14)),
+                  elevation: 0,
+                ),
+                child: Text("Got it",
+                    style: GoogleFonts.plusJakartaSans(
+                        fontSize: 16, fontWeight: FontWeight.w600)),
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            // View T&Cs
+            GestureDetector(
+              onTap: () {},
+              child: Text("View T&Cs",
+                  style: GoogleFonts.plusJakartaSans(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFF1B8A6B))),
+            ),
+          ],
+        ),
+      ),
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+    );
+  }
+
+  Widget _featureCard(String title, String subtitle, String imagePath,
+      {VoidCallback? onTap, double imageScale = 1.1}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        decoration: BoxDecoration(
           color: const Color(0xFFFFF8E5),
-          borderRadius: BorderRadius.circular(16)),
-      padding: const EdgeInsets.all(12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-              child: Center(
-                  child: Text(emoji, style: const TextStyle(fontSize: 60)))),
-          const SizedBox(height: 8),
-          Text(title,
-              style: GoogleFonts.plusJakartaSans(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: const Color(0xFF2D2D2D))),
-          const SizedBox(height: 2),
-          Text(price,
-              style: GoogleFonts.plusJakartaSans(
-                  fontSize: 11, color: Colors.grey[600])),
-        ],
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.white.withOpacity(0.6), width: 1),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFFDAC0A3).withOpacity(0.5),
+              blurRadius: 12,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Image — zoomed slightly, with ground shadow beneath
+            Expanded(
+              child: ClipRRect(
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(16)),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      // Ground shadow — thin ellipse at the bottom
+                      Positioned(
+                        bottom: 2,
+                        child: Container(
+                          width: 60,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(50),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.08),
+                                blurRadius: 8,
+                                spreadRadius: 0,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      // Image
+                      Transform.scale(
+                        scale: imageScale,
+                        child: Image.asset(
+                          imagePath,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+            // Text — always at the bottom, same position for all cards
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.plusJakartaSans(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: const Color(0xFF2D2D2D))),
+                  const SizedBox(height: 3),
+                  Text(subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.plusJakartaSans(
+                          fontSize: 11,
+                          color: const Color(0xFF5D5D5D),
+                          fontWeight: FontWeight.w500)),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

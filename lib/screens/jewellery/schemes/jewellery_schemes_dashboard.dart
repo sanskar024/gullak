@@ -247,6 +247,21 @@ class JewellerySchemesDashboard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Back Button
+          GestureDetector(
+            onTap: () => Get.back(),
+            child: Container(
+              margin: const EdgeInsets.only(bottom: 24),
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.2),
+                shape: BoxShape.circle,
+              ),
+              child:
+                  const Icon(Icons.arrow_back, color: Colors.white, size: 20),
+            ),
+          ),
+
           // Total Wealth Section
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,

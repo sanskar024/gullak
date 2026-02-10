@@ -1963,6 +1963,62 @@ class _HomePageState extends State<HomePage> {
               },
             );
           }),
+
+          const SizedBox(height: 24),
+
+          // View All Products Button
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4.0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    height: 1,
+                    color: const Color(0xFF1B4D3E), // Dark Green
+                  ),
+                ),
+                const SizedBox(width: 16),
+                OutlinedButton(
+                  onPressed: () {
+                    // Navigate to product listing
+                    // For now, it can just print or navigate if a route exists
+                    print("View all products clicked");
+                    // Implement navigation if needed, e.g., homecontroller.fetchAllProducts()
+                  },
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: Color(0xFF1B4D3E)),
+                    shape: const StadiumBorder(),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 24, vertical: 12),
+                    backgroundColor: Colors.white,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        "View all products",
+                        style: GoogleFonts.lexendDeca(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: const Color(0xFF1B4D3E),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Icon(Icons.arrow_forward,
+                          size: 18, color: Color(0xFF1B4D3E)),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Container(
+                    height: 1,
+                    color: const Color(0xFF1B4D3E),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

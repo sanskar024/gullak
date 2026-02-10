@@ -675,7 +675,7 @@ class AppScreenController extends GetxController {
   RxInt passedIndex = 0.obs;
 
   // Category that decides which home widget to show
-  RxString selectedCategoryText = 'Fashion and apparel'.obs;
+  RxString selectedCategoryText = 'Gullak'.obs;
   RxString selCategoryKey = 'all'.obs;
 
   // Fixed screens
