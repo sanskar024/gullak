@@ -10,6 +10,7 @@ class AppDemoDropdown extends StatelessWidget {
 
   final List<String> _items = const [
     'Fashion and apparel',
+    'Fashion and apparel-2',
     'Food and beverages (specialty/food gifts)',
     'Electronics and tech accessories',
     'Jewellery and gold',
@@ -22,6 +23,8 @@ class AppDemoDropdown extends StatelessWidget {
 
   void _applyTheme(String value) {
     if (value == 'Fashion and apparel') {
+      themeController.applyFashion();
+    } else if (value == 'Fashion and apparel-2') {
       themeController.applyFashion();
     } else if (value == 'Food and beverages (specialty/food gifts)') {
       themeController.applyFood();
@@ -42,6 +45,7 @@ class AppDemoDropdown extends StatelessWidget {
 
   final List<String> items = const [
     'Fashion and apparel',
+    'Fashion and apparel-2',
     'Food and beverages (specialty/food gifts)',
     'Electronics and tech accessories',
     'Jewellery and gold',

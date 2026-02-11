@@ -20,6 +20,7 @@ import 'package:HSCustomerDemo/screens/home/home_menu.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'controllers/payment_controller.dart';
+import 'controllers/store_name_controller.dart';
 import 'package:HSCustomerDemo/constants.dart';
 import 'package:get_storage/get_storage.dart';
 
@@ -61,6 +62,7 @@ class App extends StatelessWidget {
     Get.put(HomePageController());
     Get.put(MyOrdersController());
     Get.put<PaymentController>(PaymentController());
+    Get.put(StoreNameController()); // Store name controller for editable store name
 
     // NEW: theme controller
     final themeController = Get.put<AppThemeController>(AppThemeController());
