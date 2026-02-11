@@ -1,3 +1,4 @@
+import 'package:HSCustomerDemo/accessories/accessories_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -7,6 +8,8 @@ class AppThemeController extends GetxController {
   late ThemeData electronicsTheme;
   late ThemeData jewelleryTheme;
   late ThemeData goldJewellery2Theme;
+  late ThemeData accessoriesTheme;
+  late ThemeData gullakTheme;
 
   // Active theme for the whole app
   Rx<ThemeData> currentTheme = ThemeData.light().obs;
@@ -124,6 +127,43 @@ class AppThemeController extends GetxController {
       ),
     );
 
+    accessoriesTheme = AccessoriesTheme.theme;
+
+    gullakTheme = ThemeData(
+      fontFamily:
+          'Plus Jakarta Sans', // Using Plus Jakarta Sans as seen in other screens
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: const Color(0xFF1B4D3E), // Dark Green
+        primary: const Color(0xFF1B4D3E),
+        secondary: const Color(0xFFD4AF37), // Gold
+        surface: const Color(0xFFFFF8E1), // Light Cream
+        background: const Color(0xFFFFF8E1),
+      ),
+      primaryColor: const Color(0xFF1B4D3E),
+      scaffoldBackgroundColor: const Color(0xFFFFF8E1),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Color(0xFFFFF8E1),
+        foregroundColor: Color(0xFF1B4D3E),
+        elevation: 0,
+        centerTitle: true,
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: const Color(0xFF1B4D3E),
+          foregroundColor: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+      textTheme: const TextTheme(
+        bodyMedium: TextStyle(color: Color(0xFF1B4D3E)),
+        titleLarge:
+            TextStyle(color: Color(0xFF1B4D3E), fontWeight: FontWeight.bold),
+      ),
+    );
+
     // default theme
     currentTheme.value = foodTheme;
   }
@@ -151,5 +191,15 @@ class AppThemeController extends GetxController {
   void applyGoldAndJewellery2() {
     currentTheme.value = goldJewellery2Theme;
     Get.changeTheme(goldJewellery2Theme);
+  }
+
+  void applyAccessories() {
+    currentTheme.value = accessoriesTheme;
+    Get.changeTheme(accessoriesTheme);
+  }
+
+  void applyGullak() {
+    currentTheme.value = gullakTheme;
+    Get.changeTheme(gullakTheme);
   }
 }

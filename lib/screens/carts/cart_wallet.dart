@@ -198,7 +198,7 @@ class ProductItemWidget extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                'â‚¹${productprice}/pack',
+                '₹${productprice}/pack',
                 style: GoogleFonts.inter(
                   color: const Color(0xFF191919),
                   fontSize: width * 0.037,
@@ -275,7 +275,7 @@ class _WalletTileWidgetState extends State<WalletTileWidget> {
           ),
           SizedBox(width: width * 0.03),
 
-          // ðŸŸ© Texts: Store Wallet + â‚¹100.00
+          // ðŸŸ© Texts: Store Wallet ₹100.00
           Expanded(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -303,7 +303,7 @@ class _WalletTileWidgetState extends State<WalletTileWidget> {
                         builder: (context, snapshot) {
                           if (!snapshot.hasData || !snapshot.data!.exists) {
                             return Text(
-                              'â‚¹0.00',
+                              '₹0.00',
                               style: GoogleFonts.nunitoSans(
                                 color: const Color(0xFF111111),
                                 fontSize: width * 0.04,
@@ -317,7 +317,7 @@ class _WalletTileWidgetState extends State<WalletTileWidget> {
                           final balance = (data?['balance'] ?? 0).toDouble();
 
                           return Text(
-                            'â‚¹${balance.toStringAsFixed(2)}',
+                            '₹${balance.toStringAsFixed(2)}',
                             style: GoogleFonts.nunitoSans(
                               color: const Color(0xFF111111),
                               fontSize: width * 0.04,
@@ -418,7 +418,7 @@ class SubscribeButtonWidget extends StatelessWidget {
   final RxInt productprice;
   final RxString startTime;
   final RxString endTime;
-   SubscribeButtonWidget(
+  SubscribeButtonWidget(
       {Key? key,
       required this.startdate,
       required this.time,
@@ -442,8 +442,8 @@ class SubscribeButtonWidget extends StatelessWidget {
       // First subscription
       return 'SUB1000000001';
     } else {
-      final lastId =
-          querySnapshot.docs.first.get('subscription_id'); // âœ… use field value
+      final lastId = querySnapshot.docs.first
+          .get('subscription_id'); // âœ… use field value
       final lastNum = int.tryParse(lastId.replaceAll('SUB', '')) ?? 1000000000;
       final nextNum = lastNum + 1;
       return 'SUB$nextNum';

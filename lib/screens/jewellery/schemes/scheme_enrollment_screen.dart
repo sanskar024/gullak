@@ -5,6 +5,8 @@ import 'package:HSCustomerDemo/screens/jewellery/schemes/plan_details_screen.dar
 import 'package:HSCustomerDemo/controllers/user_schemes_controller.dart';
 import 'package:HSCustomerDemo/screens/jewellery/schemes/scheme_confirmation_screen.dart';
 import 'dart:math';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:razorpay_flutter/razorpay_flutter.dart';
 
 class SchemeEnrollmentScreen extends StatefulWidget {
   final PlanType planType;
@@ -29,6 +31,124 @@ class _SchemeEnrollmentScreenState extends State<SchemeEnrollmentScreen> {
   final TextEditingController nomineeController = TextEditingController();
   final RxBool termsAccepted = false.obs;
   final RxString selectedPaymentMethod = "gpay".obs;
+
+  late Razorpay _razorpay;
+  bool _isProcessing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _razorpay = Razorpay();
+    _razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, _handlePaymentSuccess);
+    _razorpay.on(Razorpay.EVENT_PAYMENT_ERROR, _handlePaymentError);
+    _razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, _handleExternalWallet);
+  }
+
+  @override
+  void dispose() {
+    _razorpay.clear();
+    super.dispose();
+  }
+
+  void _openCheckout(double amount) {
+    setState(() {
+      _isProcessing = true;
+    });
+
+    final razorpayKey = dotenv.env['ROZORPAY_KEY'];
+    final razorpayName = dotenv.env['ROZORPAY_NAME'] ?? 'Hero Store';
+    final razorpayDescription =
+        dotenv.env['ROZORPAY_DESCRIPTION'] ?? 'Scheme Payment';
+
+    if (razorpayKey == null || razorpayKey.isEmpty) {
+      debugPrint('Error: ROZORPAY_KEY not found in .env');
+      setState(() {
+        _isProcessing = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Payment configuration missing (Key).')),
+      );
+      return;
+    }
+
+    var options = {
+      'key': razorpayKey,
+      'amount': (amount * 100).toInt(), // amount in paise
+      'name': razorpayName,
+      'description': razorpayDescription,
+      'prefill': {
+        'contact': '9123456789', // Ideally fetch from Auth or User profile
+        'email': 'user@example.com' // Ideally fetch from Auth or User profile
+      }
+    };
+
+    try {
+      _razorpay.open(options);
+    } catch (e) {
+      debugPrint('Error: $e');
+      setState(() {
+        _isProcessing = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Payment initialization failed: $e')),
+      );
+    }
+  }
+
+  void _handlePaymentSuccess(PaymentSuccessResponse response) {
+    // Handle Payment & Enrollment
+    // 1. Create Scheme Data
+    var rng = Random();
+    String schemeId = "GH-${rng.nextInt(9000) + 1000}";
+    String planName = widget.planType == PlanType.goldenHarvest
+        ? "Golden Harvest"
+        : widget.planType == PlanType.flexiWeight
+            ? "Flexi Weight"
+            : "Lump Sum";
+
+    var newScheme = EnrolledScheme(
+      id: schemeId,
+      planName: planName,
+      planType: planName,
+      monthlyAmount: widget.monthlyAmount,
+      startDate: DateTime.now(),
+      totalInstallments: widget.planType == PlanType.lumpSum
+          ? 1
+          : (widget.planType == PlanType.flexiWeight ? 11 : 10),
+      installmentsPaid: 1,
+    );
+
+    // 2. Add to Controller
+    final schemesController = Get.put(UserSchemesController());
+    schemesController.enrollScheme(newScheme);
+
+    if (mounted) {
+      setState(() {
+        _isProcessing = false;
+      });
+    }
+
+    // 3. Navigate to Success
+    Get.off(() => SchemeConfirmationScreen(scheme: newScheme));
+  }
+
+  void _handlePaymentError(PaymentFailureResponse response) {
+    setState(() {
+      _isProcessing = false;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Payment Failed: ${response.message}')),
+    );
+  }
+
+  void _handleExternalWallet(ExternalWalletResponse response) {
+    setState(() {
+      _isProcessing = false;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('External Wallet: ${response.walletName}')),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -191,7 +311,7 @@ class _SchemeEnrollmentScreenState extends State<SchemeEnrollmentScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                "â‚¹ ${widget.monthlyAmount.toInt()}",
+                "₹ ${widget.monthlyAmount.toInt()}",
                 style: GoogleFonts.inter(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -218,7 +338,7 @@ class _SchemeEnrollmentScreenState extends State<SchemeEnrollmentScreen> {
         Padding(
           padding: const EdgeInsets.only(top: 8, left: 4),
           child: Text(
-            "Multiples of â‚¹1,000",
+            "Multiples of ₹1,000",
             style: GoogleFonts.inter(fontSize: 10, color: Colors.grey),
           ),
         ),
@@ -294,7 +414,7 @@ class _SchemeEnrollmentScreenState extends State<SchemeEnrollmentScreen> {
               const SizedBox(height: 20),
               _buildBenefitRow(
                   "Total You Pay",
-                  "â‚¹${(widget.planType == PlanType.lumpSum ? widget.monthlyAmount : widget.monthlyAmount * 11).toInt()}",
+                  "₹${(widget.planType == PlanType.lumpSum ? widget.monthlyAmount : widget.monthlyAmount * 11).toInt()}",
                   false),
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 12),
@@ -306,7 +426,7 @@ class _SchemeEnrollmentScreenState extends State<SchemeEnrollmentScreen> {
                       : "MATURITY BONUS",
                   widget.planType == PlanType.flexiWeight
                       ? "18% OFF"
-                      : "â‚¹${(widget.planType == PlanType.lumpSum ? widget.monthlyAmount * 0.08 : widget.monthlyAmount).toInt()}",
+                      : "₹${(widget.planType == PlanType.lumpSum ? widget.monthlyAmount * 0.08 : widget.monthlyAmount).toInt()}",
                   true),
             ],
           ),
@@ -439,7 +559,7 @@ class _SchemeEnrollmentScreenState extends State<SchemeEnrollmentScreen> {
                         widget.planType == PlanType.lumpSum
                             ? "Investment Amount"
                             : "Monthly Amount",
-                        "â‚¹${widget.monthlyAmount.toInt()}"),
+                        "₹${widget.monthlyAmount.toInt()}"),
                     const SizedBox(height: 16),
                     _buildReviewRow(
                         "Duration",
@@ -448,7 +568,7 @@ class _SchemeEnrollmentScreenState extends State<SchemeEnrollmentScreen> {
                             : "11 Months"),
                     const SizedBox(height: 16),
                     _buildReviewRow("Total Contribution",
-                        "â‚¹${(widget.planType == PlanType.lumpSum ? widget.monthlyAmount : widget.monthlyAmount * 11).toInt()}"),
+                        "₹${(widget.planType == PlanType.lumpSum ? widget.monthlyAmount : widget.monthlyAmount * 11).toInt()}"),
                     const SizedBox(height: 16),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -504,7 +624,7 @@ class _SchemeEnrollmentScreenState extends State<SchemeEnrollmentScreen> {
                           Text(
                             widget.planType == PlanType.flexiWeight
                                 ? "18% OFF"
-                                : "â‚¹${(widget.planType == PlanType.lumpSum ? widget.monthlyAmount * 0.08 : widget.monthlyAmount).toInt()}", // Bonus amount
+                                : "₹${(widget.planType == PlanType.lumpSum ? widget.monthlyAmount * 0.08 : widget.monthlyAmount).toInt()}", // Bonus amount
                             style: GoogleFonts.inter(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
@@ -561,7 +681,7 @@ class _SchemeEnrollmentScreenState extends State<SchemeEnrollmentScreen> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            "â€¢ I understand the 11-month lock-in period.\nâ€¢ Premature closure will result in bonus deduction.",
+                            "• I understand the 11-month lock-in period.\n• Premature closure will result in bonus deduction.",
                             style: GoogleFonts.inter(
                                 fontSize: 11,
                                 color: Colors.grey[600],
@@ -775,34 +895,10 @@ class _SchemeEnrollmentScreenState extends State<SchemeEnrollmentScreen> {
                 if (currentStep < 3) {
                   setState(() => currentStep++);
                 } else {
-                  // Handle Payment & Enrollment
-                  // 1. Create Scheme Data
-                  var rng = Random();
-                  String schemeId = "GH-${rng.nextInt(9000) + 1000}";
-                  String planName = widget.planType == PlanType.goldenHarvest
-                      ? "Golden Harvest"
-                      : widget.planType == PlanType.flexiWeight
-                          ? "Flexi Weight"
-                          : "Lump Sum";
-
-                  var newScheme = EnrolledScheme(
-                    id: schemeId,
-                    planName: planName,
-                    planType: planName,
-                    monthlyAmount: widget.monthlyAmount,
-                    startDate: DateTime.now(),
-                    totalInstallments: widget.planType == PlanType.lumpSum
-                        ? 1
-                        : (widget.planType == PlanType.flexiWeight ? 11 : 10),
-                    installmentsPaid: 1,
-                  );
-
-                  // 2. Add to Controller
-                  final schemesController = Get.put(UserSchemesController());
-                  schemesController.enrollScheme(newScheme);
-
-                  // 3. Navigate to Success
-                  Get.off(() => SchemeConfirmationScreen(scheme: newScheme));
+                  // Pay
+                  if (!_isProcessing) {
+                    _openCheckout(widget.monthlyAmount);
+                  }
                 }
               },
               style: ElevatedButton.styleFrom(
@@ -817,10 +913,12 @@ class _SchemeEnrollmentScreenState extends State<SchemeEnrollmentScreen> {
                 children: [
                   Text(
                     currentStep == 3
-                        ? "Pay â‚¹${widget.monthlyAmount.toInt()}"
+                        ? (_isProcessing
+                            ? "Processing..."
+                            : "Pay ₹${widget.monthlyAmount.toInt()}")
                         : (currentStep == 2
                             ? "Confirm Details"
-                            : "Proceed to Pay â‚¹${widget.monthlyAmount.toInt()}"),
+                            : "Proceed to Pay ₹${widget.monthlyAmount.toInt()}"),
                     style: GoogleFonts.inter(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,

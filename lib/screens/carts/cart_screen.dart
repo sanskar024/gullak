@@ -403,7 +403,7 @@ class _CartScreenState extends State<CartScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Save â‚¹50 on  this order  ',
+                        'Save ₹50 on  this order  ',
                         textAlign: TextAlign.left,
                         style: TextStyle(
                             color: Color.fromRGBO(13, 13, 13, 1),
@@ -434,7 +434,7 @@ class _CartScreenState extends State<CartScreen> {
                       if (!controller.isfirstCoupnApplied.value) {
                         if (controller.totalPrice.value < 500) {
                           snackBarMsg(
-                              "Coupon Applicable for â‚¹500 or more orders");
+                              "Coupon Applicable for ₹500 or more orders");
                         } else {
                           controller.isfirstCoupnApplied.value = true;
                           controller.firstcouponvalue.value = 50;
@@ -613,7 +613,7 @@ class ProductCard extends StatelessWidget {
                 children: [
                   /*_DeliveryInfo(
                     info: 'Delivers on ',
-                  //  originalPrice: "â‚¹600",
+                  //  originalPrice: "₹600",
                     originalPrice: '',
                     productId: item['id'],
                   ),*/
@@ -712,7 +712,7 @@ class _PriceDisplay extends StatelessWidget {
     return Row(
       children: [
         Text(
-          (price == "0") ? "Free" : "â‚¹${price}",
+          (price == "0") ? "Free" : "₹${price}",
           style: AppTextStyles.price(context),
         ),
         const SizedBox(width: 8),
@@ -1107,7 +1107,7 @@ class _CouponSection extends StatelessWidget {
                         text: 'SAVE10',
                         style: TextStyle(color: AppColors.primaryGreen),
                       ),
-                      const TextSpan(text: ' & save â‚¹599'),
+                      const TextSpan(text: ' & save ₹599'),
                     ],
                   ),
                 ),
@@ -1239,7 +1239,7 @@ class PriceSummary extends StatelessWidget {
 
                             _buildPriceRow(
                               'Price (${controller.cartItems.length} items)',
-                              'â‚¹${controller.totalPrice}',
+                              '₹${controller.totalPrice}',
                               null,
                             ),
 
@@ -1277,7 +1277,7 @@ class PriceSummary extends StatelessWidget {
                             // âœ… Dynamic Shipping Fee from shipping_rules
                             _buildPriceRow(
                               'Shipping fee',
-                              isFree ? '' : 'â‚¹$shippingFee',
+                              isFree ? '' : '₹$shippingFee',
                               isFree ? 'Free' : null,
                               isUnderlined: false,
                             ),
@@ -1287,7 +1287,7 @@ class PriceSummary extends StatelessWidget {
                             const SizedBox(height: 12),
                             _buildPriceRow(
                               'TOTAL AMOUNT',
-                              'â‚¹${controller.finaltotalPrice}',
+                              '₹${controller.finaltotalPrice}',
                               null,
                               isTotal: true,
                             ),
@@ -1402,7 +1402,7 @@ class ProceedToBuySection extends StatelessWidget {
                         ),
                       ),
                       /* Text(
-                        'â‚¹${controller.totalwithDiscount}',
+                        '₹${controller.totalwithDiscount}',
                         style: TextStyle(
                           color: AppColors.mediumText,
                           decoration: TextDecoration.lineThrough,
@@ -1413,7 +1413,7 @@ class ProceedToBuySection extends StatelessWidget {
                       Row(
                         children: [
                           Text(
-                            'â‚¹${controller.finaltotalPrice}',
+                            '₹${controller.finaltotalPrice}',
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,

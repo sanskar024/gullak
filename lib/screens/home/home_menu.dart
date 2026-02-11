@@ -21,6 +21,9 @@ import 'package:HSCustomerDemo/screens/products/product_details_screen/product_d
 import 'package:HSCustomerDemo/screens/products/product_details_screen/product_details_screen.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:ionicons/ionicons.dart';
+import 'package:material_symbols_icons/material_symbols_icons.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:HSCustomerDemo/screens/profile/profile_screen.dart';
 import 'package:HSCustomerDemo/screens/profile/profile_screen2.dart';
 import 'package:HSCustomerDemo/utils/app_colors.dart';
@@ -28,6 +31,9 @@ import '../../controllers/product_details_cotroller.dart';
 import 'package:HSCustomerDemo/screens/products/product_details_screen/category_product.dart';
 import 'package:HSCustomerDemo/screens/jewellery/schemes/jewellery_schemes_dashboard.dart';
 import 'package:HSCustomerDemo/screens/gold_sip/gold_schemes_screen.dart';
+import 'package:HSCustomerDemo/screens/gold_sip/gold_schemes_screen.dart';
+import 'package:HSCustomerDemo/screens/home/accessories_home_screen.dart';
+import 'package:HSCustomerDemo/screens/gullak/gullak_home_screen.dart';
 
 var cartsize = 0.obs;
 var guestcartsize = 0.obs;
@@ -48,6 +54,7 @@ class _HomeMenuState extends State<HomeMenu> {
       await NotificationService.initializeNotification();
     });
   }
+
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -62,7 +69,30 @@ class _HomeMenuState extends State<HomeMenu> {
             ? const SizedBox.shrink()
             : _buildModernBottomNav(context, controller, cartcontroller),
       ),
-      body: Obx(() => controller.currentScreen),
+      body: Obx(
+        () => AnimatedSwitcher(
+          duration: const Duration(milliseconds: 400),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          transitionBuilder: (Widget child, Animation<double> animation) {
+            return FadeTransition(
+              opacity: animation,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0.05, 0),
+                  end: Offset.zero,
+                ).animate(animation),
+                child: child,
+              ),
+            );
+          },
+          child: Container(
+            key: ValueKey(controller.selectedMenu.value),
+            color: Colors.white,
+            child: controller.currentScreen,
+          ),
+        ),
+      ),
     );
   }
 
@@ -141,6 +171,95 @@ class _HomeMenuState extends State<HomeMenu> {
               ],
             ),
           ),
+        ),
+      );
+    }
+
+    // Ultra-modern design for Accessories Store
+    if (controller.selectedCategoryText.value == 'Accessories store') {
+      return Container(
+        decoration: BoxDecoration(
+          color: Colors
+              .white, // Changed from black to white for better integration
+          border: Border(
+              top: BorderSide(color: Colors.black.withOpacity(0.05), width: 1)),
+        ),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _buildAccessoriesNavItem(
+                  icon: FontAwesomeIcons.house,
+                  label: "Home",
+                  index: 0,
+                  controller: controller,
+                ),
+                _buildAccessoriesNavItem(
+                  icon: FontAwesomeIcons.receipt,
+                  label: "Orders",
+                  index: 1,
+                  controller: controller,
+                ),
+                _buildAccessoriesNavItem(
+                  icon: FontAwesomeIcons.bolt, // Symbolizing "Energized"
+                  label: "Energized",
+                  index: 2,
+                  controller: controller,
+                ),
+                _buildAccessoriesNavItem(
+                  icon: FontAwesomeIcons.user,
+                  label: "Profile",
+                  index: 3,
+                  controller: controller,
+                ),
+                _buildAccessoriesNavItem(
+                  icon: FontAwesomeIcons.bagShopping,
+                  label: "Cart",
+                  index: 4,
+                  controller: controller,
+                  badgeCount: user == null
+                      ? guestcartsize.value
+                      : cartController.cartItems.length,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    // Gullak Bottom Nav
+    if (controller.selectedCategoryText.value == 'Gullak') {
+      return Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border(top: BorderSide(color: Colors.grey.withOpacity(0.2))),
+        ),
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            _buildGullakNavItem(
+              icon: Icons.home_filled,
+              label: "Home",
+              index: 0,
+              controller: controller,
+            ),
+            _buildGullakNavItem(
+              icon: Icons.savings, // Gullak icon placeholder
+              label: "Gullaks",
+              index: 1,
+              controller: controller,
+            ),
+            _buildGullakNavItem(
+              icon: Icons.pie_chart_outline,
+              label: "Dashboard",
+              index: 2,
+              controller: controller,
+            ),
+          ],
         ),
       );
     }
@@ -243,7 +362,9 @@ class _HomeMenuState extends State<HomeMenu> {
   }) {
     return Obx(() {
       final isSelected = controller.selectedMenu.value == index;
-      final color = isSelected ? const Color(0xFF1A1A1A) : Colors.grey[400]!;
+      // Darker grey for unselected state to avoid "greyed out" look
+      final color =
+          isSelected ? const Color(0xFF1A1A1A) : const Color(0xFF757575);
 
       return GestureDetector(
         onTap: () {
@@ -254,16 +375,21 @@ class _HomeMenuState extends State<HomeMenu> {
           controller.selectedMenu.value = index;
         },
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
           padding: EdgeInsets.symmetric(
-            horizontal: isSelected ? 16 : 12,
-            vertical: 8,
+            horizontal: isSelected ? 18 : 12, // More padding for selected
+            vertical: 10,
           ),
           decoration: BoxDecoration(
             color: isSelected
-                ? const Color(0xFF1A1A1A).withOpacity(0.05)
+                ? const Color(
+                    0xFFF5F5F5) // Lighter background for better contrast
                 : Colors.transparent,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(24),
+            border: isSelected
+                ? Border.all(color: Colors.black.withOpacity(0.05))
+                : null,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -271,10 +397,19 @@ class _HomeMenuState extends State<HomeMenu> {
               Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  Icon(
-                    isSelected ? activeIcon : icon,
-                    color: color,
-                    size: 24,
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 1.0, end: isSelected ? 1.1 : 1.0),
+                    duration: const Duration(milliseconds: 300),
+                    builder: (context, scale, child) {
+                      return Transform.scale(
+                        scale: scale,
+                        child: Icon(
+                          isSelected ? activeIcon : icon,
+                          color: color,
+                          size: 24,
+                        ),
+                      );
+                    },
                   ),
                   if (badgeCount > 0)
                     Positioned(
@@ -311,6 +446,111 @@ class _HomeMenuState extends State<HomeMenu> {
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                   color: color,
                   fontFamily: 'Inter',
+                  letterSpacing: isSelected
+                      ? 0
+                      : 0.2, // Tighter letter spacing for selected
+                ),
+                child: Text(label),
+              ),
+            ],
+          ),
+        ),
+      );
+    });
+  }
+
+  // Ultra-modern Accessories Nav Item
+  Widget _buildAccessoriesNavItem({
+    required IconData icon,
+    required String label,
+    required int index,
+    required AppScreenController controller,
+    int badgeCount = 0,
+  }) {
+    return Obx(() {
+      final isSelected = controller.selectedMenu.value == index;
+
+      // Darker unselected color to avoid "greyed out" look, but still secondary
+      final color = isSelected
+          ? Colors.black
+          : Colors.black
+              .withOpacity(0.55); // Increased from 0.3 for better visibility
+
+      return GestureDetector(
+        onTap: () {
+          if (index == 0) {
+            Get.find<HomePageController>().searchText.value = '';
+            FocusManager.instance.primaryFocus?.unfocus();
+          }
+          controller.selectedMenu.value = index;
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 400),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? Colors.black.withOpacity(0.04)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 1.0, end: isSelected ? 1.15 : 1.0),
+                    duration: const Duration(milliseconds: 350),
+                    curve: Curves.easeOutBack,
+                    builder: (context, scale, child) {
+                      return Transform.scale(
+                        scale: scale,
+                        child: Icon(
+                          icon,
+                          color: color,
+                          size: 19,
+                        ),
+                      );
+                    },
+                  ),
+                  if (badgeCount > 0)
+                    Positioned(
+                      right: -8,
+                      top: -6,
+                      child: Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFC5A059), // Refined Gold/Tan
+                          shape: BoxShape.circle,
+                        ),
+                        constraints: const BoxConstraints(
+                          minWidth: 14,
+                          minHeight: 14,
+                        ),
+                        child: Text(
+                          badgeCount > 9 ? '9+' : badgeCount.toString(),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 7,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 5),
+              AnimatedDefaultTextStyle(
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeInOut,
+                style: GoogleFonts.inter(
+                  color: color,
+                  fontSize: 10,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  letterSpacing: 0.2,
                 ),
                 child: Text(label),
               ),
@@ -357,7 +597,7 @@ class _HomeMenuState extends State<HomeMenu> {
               SvgPicture.asset(
                 color: Theme.of(context).primaryColor,
                 isSelected ? selectedIcon : icon,
-                height: (label == "'My Orders" && isSelected == true) ? 40 : 25,
+                height: (label == "My Orders" && isSelected == true) ? 40 : 25,
               ),
               Positioned(
                   right: 0,
@@ -374,7 +614,7 @@ class _HomeMenuState extends State<HomeMenu> {
                           child: Obx(
                             () => Text(
                               (user == null)
-                                  ? "${guestcartsize}"
+                                  ? "${guestcartsize.value}"
                                   : "${cartController.cartItems.length}",
                               style: const TextStyle(
                                 color: Colors.white,
@@ -394,6 +634,39 @@ class _HomeMenuState extends State<HomeMenu> {
       ]),
     );
   }
+
+  Widget _buildGullakNavItem({
+    required IconData icon,
+    required String label,
+    required int index,
+    required AppScreenController controller,
+  }) {
+    return Obx(() {
+      final isSelected = controller.selectedMenu.value == index;
+      final color = isSelected ? const Color(0xFF1B4D3E) : Colors.grey;
+
+      return GestureDetector(
+        onTap: () {
+          controller.selectedMenu.value = index;
+        },
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: color, size: 28),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 10,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                color: color,
+              ),
+            ),
+          ],
+        ),
+      );
+    });
+  }
 }
 
 class AppScreenController extends GetxController {
@@ -403,7 +676,7 @@ class AppScreenController extends GetxController {
   RxInt passedIndex = 0.obs;
 
   // Category that decides which home widget to show
-  RxString selectedCategoryText = 'Fashion and apparel'.obs;
+  RxString selectedCategoryText = 'Gullak'.obs;
   RxString selCategoryKey = 'all'.obs;
 
   // Fixed screens
@@ -432,6 +705,11 @@ class AppScreenController extends GetxController {
 
       case 'Gold and Jewellery 2':
         return Jewellery2HomeScreen();
+      case 'Accessories store':
+        return AccessoriesHomeScreen();
+
+      case 'Gullak':
+        return const GullakHomeScreen();
 
       default:
         return HomePage();
@@ -457,6 +735,10 @@ class AppScreenController extends GetxController {
       case 4:
         return cartScreen;
       default:
+        // Handle Gullak extra items logic if needed, currently reusing homescreen
+        if (selectedCategoryText.value == 'Gullak') {
+          return const GullakHomeScreen(); // Placeholder for tabs 2, 3 etc
+        }
         return homeScreen;
     }
   }
@@ -474,6 +756,10 @@ class AppScreenController extends GetxController {
         return 'food';
       case 'Electronics and tech accessories':
         return 'electronics';
+      case 'Accessories store':
+        return 'accessories';
+      case 'Gullak':
+        return 'gullak';
       default:
         return 'all';
     }

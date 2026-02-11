@@ -831,6 +831,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         offset: Offset(0, 2),
                       )
                     ],
+      if (appController.selectedCategoryText.value == 'Jewellery and gold' ||
+          appController.selectedCategoryText.value == 'Gold and Jewellery 2' ||
+          appController.selectedCategoryText.value == 'Accessories store') {
+        return Column(
+          children: [
+            const DividerLine(),
+            Padding(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Store Settings",
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   child: ListTile(
                     leading: Container(

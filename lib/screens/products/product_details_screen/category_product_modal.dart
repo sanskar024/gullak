@@ -246,13 +246,13 @@ class _CategoryProductModalState extends State<CategoryProductModal> {
             child: _filterChip(Icons.swap_vert, null),
           ),
           const SizedBox(width: 8),
-          _textFilterChip("< â‚¹25,000", '<25000'),
+          _textFilterChip("< ₹25,000", '<25000'),
           const SizedBox(width: 8),
-          _textFilterChip("â‚¹25,000 - â‚¹50,000", '25000-50000'),
+          _textFilterChip("₹25,000 - ₹50,000", '25000-50000'),
           const SizedBox(width: 8),
-          _textFilterChip("â‚¹50,000 - â‚¹1,00,000", '50000-100000'),
+          _textFilterChip("₹50,000 - ₹1,00,000", '50000-100000'),
           const SizedBox(width: 8),
-          _textFilterChip("> â‚¹1,00,000", '>100000'),
+          _textFilterChip("> ₹1,00,000", '>100000'),
         ],
       ),
     );
@@ -492,7 +492,7 @@ class _CategoryProductModalState extends State<CategoryProductModal> {
                 Row(
                   children: [
                     Text(
-                      "â‚¹${product['price']}",
+                      "₹${product['price']}",
                       style: GoogleFonts.inter(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
@@ -502,7 +502,7 @@ class _CategoryProductModalState extends State<CategoryProductModal> {
                     const SizedBox(width: 6),
                     if (product['strike_price'] != null)
                       Text(
-                        "â‚¹${product['strike_price']}",
+                        "₹${product['strike_price']}",
                         style: GoogleFonts.inter(
                           fontSize: 12,
                           decoration: TextDecoration.lineThrough,
@@ -641,22 +641,22 @@ class _CategoryProductModalState extends State<CategoryProductModal> {
                   ),
                   const SizedBox(height: 20),
                   _buildFilterOption(
-                    'Under â‚¹25,000',
+                    'Under ₹25,000',
                     '<25000',
                     setModalState,
                   ),
                   _buildFilterOption(
-                    'â‚¹25,000 - â‚¹50,000',
+                    '₹25,000 - ₹50,000',
                     '25000-50000',
                     setModalState,
                   ),
                   _buildFilterOption(
-                    'â‚¹50,000 - â‚¹1,00,000',
+                    '₹50,000 - ₹1,00,000',
                     '50000-100000',
                     setModalState,
                   ),
                   _buildFilterOption(
-                    'Above â‚¹1,00,000',
+                    'Above ₹1,00,000',
                     '>100000',
                     setModalState,
                   ),

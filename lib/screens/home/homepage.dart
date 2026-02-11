@@ -895,7 +895,7 @@ class _HomePageState extends State<HomePage> {
                       Row(
                         children: [
                           Text(
-                            "â‚¹3189",
+                            "₹3189",
                             style: TextStyle(
                               fontSize: height * 0.017,
                               fontWeight: FontWeight.bold,
@@ -903,7 +903,7 @@ class _HomePageState extends State<HomePage> {
                           ),
                           SizedBox(width: width * 0.02),
                           Text(
-                            "â‚¹4199",
+                            "₹4199",
                             style: TextStyle(
                               fontSize: height * 0.014,
                               color: Colors.grey,
@@ -1085,7 +1085,7 @@ class _HomePageState extends State<HomePage> {
                       Row(
                         children: [
                           Text(
-                            "â‚¹3189",
+                            "₹3189",
                             style: TextStyle(
                               fontSize: height * 0.017,
                               fontWeight: FontWeight.bold,
@@ -1093,7 +1093,7 @@ class _HomePageState extends State<HomePage> {
                           ),
                           SizedBox(width: width * 0.02),
                           Text(
-                            "â‚¹4199",
+                            "₹4199",
                             style: TextStyle(
                               fontSize: height * 0.014,
                               color: Colors.grey,
@@ -1282,7 +1282,7 @@ class _HomePageState extends State<HomePage> {
                       Row(
                         children: [
                           Text(
-                            "â‚¹3189",
+                            "₹3189",
                             style: TextStyle(
                               fontSize: height * 0.017,
                               fontWeight: FontWeight.bold,
@@ -1290,7 +1290,7 @@ class _HomePageState extends State<HomePage> {
                           ),
                           SizedBox(width: width * 0.02),
                           Text(
-                            "â‚¹4199",
+                            "₹4199",
                             style: TextStyle(
                               fontSize: height * 0.014,
                               color: Colors.grey,
@@ -1472,7 +1472,7 @@ class _HomePageState extends State<HomePage> {
                       Row(
                         children: [
                           Text(
-                            "â‚¹3189",
+                            "₹3189",
                             style: TextStyle(
                               fontSize: height * 0.017,
                               fontWeight: FontWeight.bold,
@@ -1480,7 +1480,7 @@ class _HomePageState extends State<HomePage> {
                           ),
                           SizedBox(width: width * 0.02),
                           Text(
-                            "â‚¹4199",
+                            "₹4199",
                             style: TextStyle(
                               fontSize: height * 0.014,
                               color: Colors.grey,
@@ -1669,7 +1669,7 @@ class _HomePageState extends State<HomePage> {
                       Row(
                         children: [
                           Text(
-                            "â‚¹3189",
+                            "₹3189",
                             style: TextStyle(
                               fontSize: height * 0.017,
                               fontWeight: FontWeight.bold,
@@ -1677,7 +1677,7 @@ class _HomePageState extends State<HomePage> {
                           ),
                           SizedBox(width: width * 0.02),
                           Text(
-                            "â‚¹4199",
+                            "₹4199",
                             style: TextStyle(
                               fontSize: height * 0.014,
                               color: Colors.grey,
@@ -1859,7 +1859,7 @@ class _HomePageState extends State<HomePage> {
                       Row(
                         children: [
                           Text(
-                            "â‚¹3189",
+                            "₹3189",
                             style: TextStyle(
                               fontSize: height * 0.017,
                               fontWeight: FontWeight.bold,
@@ -1867,7 +1867,7 @@ class _HomePageState extends State<HomePage> {
                           ),
                           SizedBox(width: width * 0.02),
                           Text(
-                            "â‚¹4199",
+                            "₹4199",
                             style: TextStyle(
                               fontSize: height * 0.014,
                               color: Colors.grey,
@@ -1963,6 +1963,62 @@ class _HomePageState extends State<HomePage> {
               },
             );
           }),
+
+          const SizedBox(height: 24),
+
+          // View All Products Button
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4.0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    height: 1,
+                    color: const Color(0xFF1B4D3E), // Dark Green
+                  ),
+                ),
+                const SizedBox(width: 16),
+                OutlinedButton(
+                  onPressed: () {
+                    // Navigate to product listing
+                    // For now, it can just print or navigate if a route exists
+                    print("View all products clicked");
+                    // Implement navigation if needed, e.g., homecontroller.fetchAllProducts()
+                  },
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: Color(0xFF1B4D3E)),
+                    shape: const StadiumBorder(),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 24, vertical: 12),
+                    backgroundColor: Colors.white,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        "View all products",
+                        style: GoogleFonts.lexendDeca(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: const Color(0xFF1B4D3E),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Icon(Icons.arrow_forward,
+                          size: 18, color: Color(0xFF1B4D3E)),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Container(
+                    height: 1,
+                    color: const Color(0xFF1B4D3E),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -2343,7 +2399,7 @@ class _HomePageState extends State<HomePage> {
                           Row(
                             children: [
                               Text(
-                                "â‚¹ ${product['price'] ?? ''}",
+                                "₹ ${product['price'] ?? ''}",
                                 style: TextStyle(
                                   fontSize: height * 0.018,
                                   //  fontFamily: 'Gilroy',
@@ -2355,7 +2411,7 @@ class _HomePageState extends State<HomePage> {
                               if (product['strike_price'] != null &&
                                   product['strike_price'] > product['price'])
                                 Text(
-                                  "â‚¹${product['strike_price']}",
+                                  "₹${product['strike_price']}",
                                   style: TextStyle(
                                     fontSize: height * 0.015,
                                     color: Colors.grey,
@@ -2623,8 +2679,8 @@ class _HomePageState extends State<HomePage> {
         "img": "assets/images/home/frame4.png",
         "brand": "HAPPY CULTURES",
         "name": "great sleep awaits",
-        "currentPrice": "â‚¹189",
-        "originalPrice": "â‚¹199",
+        "currentPrice": "₹189",
+        "originalPrice": "₹199",
         "discount": "53% off",
         "purchaseCount": "20+ bought in past month",
         "rating": "4.3",
@@ -2633,8 +2689,8 @@ class _HomePageState extends State<HomePage> {
         "img": "assets/images/home/stove.png",
         "brand": "HAPPY CULTURES",
         "name": "great sleep awaits",
-        "currentPrice": "â‚¹189",
-        "originalPrice": "â‚¹199",
+        "currentPrice": "₹189",
+        "originalPrice": "₹199",
         "discount": "53% off",
         "purchaseCount": "20+ bought in past month",
         "rating": "4.3",
@@ -2643,8 +2699,8 @@ class _HomePageState extends State<HomePage> {
         "img": "assets/images/home/frame4.png",
         "brand": "HAPPY CULTURES",
         "name": "great sleep awaits",
-        "currentPrice": "â‚¹189",
-        "originalPrice": "â‚¹199",
+        "currentPrice": "₹189",
+        "originalPrice": "₹199",
         "discount": "53% off",
         "purchaseCount": "20+ bought in past month",
         "rating": "4.3",
@@ -2653,8 +2709,8 @@ class _HomePageState extends State<HomePage> {
         "img": "assets/images/home/stove.png",
         "brand": "HAPPY CULTURES",
         "name": "great sleep awaits",
-        "currentPrice": "â‚¹189",
-        "originalPrice": "â‚¹199",
+        "currentPrice": "₹189",
+        "originalPrice": "₹199",
         "discount": "53% off",
         "purchaseCount": "20+ bought in past month",
         "rating": "4.3",
@@ -3551,8 +3607,8 @@ class _HomePageState extends State<HomePage> {
                         'assets/images/home/pink2.png', // Background image
                     title: 'HAPPY CULTURES',
                     description: 'great sleep awaits',
-                    price: 'â‚¹189',
-                    originalPrice: 'â‚¹199',
+                    price: '₹189',
+                    originalPrice: '₹199',
                     discount: '5% off',
                   ),
                   SizedBox(width: 12), // Gap between cards
@@ -3563,8 +3619,8 @@ class _HomePageState extends State<HomePage> {
                         'assets/images/home/pink2.png', // Background image
                     title: 'HAPPY CULTURES',
                     description: 'great sleep awaits',
-                    price: 'â‚¹189',
-                    originalPrice: 'â‚¹199',
+                    price: '₹189',
+                    originalPrice: '₹199',
                     discount: '5% off',
                   ),
                   SizedBox(width: 12),
@@ -3575,8 +3631,8 @@ class _HomePageState extends State<HomePage> {
                         'assets/images/home/pink2.png', // Background image
                     title: 'HAPPY CULTURES',
                     description: 'great sleep awaits',
-                    price: 'â‚¹189',
-                    originalPrice: 'â‚¹199',
+                    price: '₹189',
+                    originalPrice: '₹199',
                     discount: '5% off',
                   ),
                 ],
@@ -3879,11 +3935,10 @@ class _HomePageState extends State<HomePage> {
                 SizedBox(height: 4),
                 Row(
                   children: [
-                    Text("â‚¹189",
-                        style: TextStyle(fontWeight: FontWeight.bold)),
+                    Text("₹189", style: TextStyle(fontWeight: FontWeight.bold)),
                     SizedBox(width: 4),
                     Text(
-                      "â‚¹199",
+                      "₹199",
                       style: TextStyle(
                         decoration: TextDecoration.lineThrough,
                         fontSize: 10,
@@ -3990,8 +4045,8 @@ class _HomePageState extends State<HomePage> {
                         'assets/images/home/blue.png', // Background image
                     title: 'HAPPY CULTURES',
                     description: 'great sleep awaits',
-                    price: 'â‚¹189',
-                    originalPrice: 'â‚¹199',
+                    price: '₹189',
+                    originalPrice: '₹199',
                     discount: '5% off',
                   ),
                   SizedBox(width: 12), // Gap between cards
@@ -4002,8 +4057,8 @@ class _HomePageState extends State<HomePage> {
                         'assets/images/home/blue2.png', // Background image
                     title: 'HAPPY CULTURES',
                     description: 'great sleep awaits',
-                    price: 'â‚¹189',
-                    originalPrice: 'â‚¹199',
+                    price: '₹189',
+                    originalPrice: '₹199',
                     discount: '5% off',
                   ),
                   SizedBox(width: 12),
@@ -4014,8 +4069,8 @@ class _HomePageState extends State<HomePage> {
                         'assets/images/home/blue.png', // Background image
                     title: 'HAPPY CULTURES',
                     description: 'great sleep awaits',
-                    price: 'â‚¹189',
-                    originalPrice: 'â‚¹199',
+                    price: '₹189',
+                    originalPrice: '₹199',
                     discount: '5% off',
                   ),
                 ],
@@ -4224,8 +4279,8 @@ class _HomePageState extends State<HomePage> {
                         'assets/images/home/blue.png', // Background image
                     title: 'HAPPY CULTURES',
                     description: 'great sleep awaits',
-                    price: 'â‚¹189',
-                    originalPrice: 'â‚¹199',
+                    price: '₹189',
+                    originalPrice: '₹199',
                     discount: '5% off',
                   ),
                   SizedBox(width: 12), // Gap between cards
@@ -4236,8 +4291,8 @@ class _HomePageState extends State<HomePage> {
                         'assets/images/home/blue2.png', // Background image
                     title: 'HAPPY CULTURES',
                     description: 'great sleep awaits',
-                    price: 'â‚¹189',
-                    originalPrice: 'â‚¹199',
+                    price: '₹189',
+                    originalPrice: '₹199',
                     discount: '5% off',
                   ),
                   SizedBox(width: 12),
@@ -4248,8 +4303,8 @@ class _HomePageState extends State<HomePage> {
                         'assets/images/home/blue.png', // Background image
                     title: 'HAPPY CULTURES',
                     description: 'great sleep awaits',
-                    price: 'â‚¹189',
-                    originalPrice: 'â‚¹199',
+                    price: '₹189',
+                    originalPrice: '₹199',
                     discount: '5% off',
                   ),
                 ],
@@ -4547,7 +4602,7 @@ class _HomePageState extends State<HomePage> {
                   Row(
                     children: [
                       Text(
-                        'â‚¹189',
+                        '₹189',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
@@ -4555,7 +4610,7 @@ class _HomePageState extends State<HomePage> {
                       ),
                       SizedBox(width: 4),
                       Text(
-                        'â‚¹399',
+                        '₹399',
                         style: TextStyle(
                           fontSize: 11,
                           color: Colors.grey,
@@ -4662,7 +4717,7 @@ class _HomePageState extends State<HomePage> {
                   Row(
                     children: [
                       Text(
-                        'â‚¹189',
+                        '₹189',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
@@ -4670,7 +4725,7 @@ class _HomePageState extends State<HomePage> {
                       ),
                       SizedBox(width: 4),
                       Text(
-                        'â‚¹399',
+                        '₹399',
                         style: TextStyle(
                           fontSize: 11,
                           color: Colors.grey,
@@ -5020,7 +5075,7 @@ class ProductCard extends StatelessWidget {
               Row(
                 children: [
                   Text(
-                    "â‚¹${product['price'] ?? ''}",
+                    "₹${product['price'] ?? ''}",
                     style: TextStyle(
                       fontSize: height * 0.017,
                       fontWeight: FontWeight.bold,
@@ -5029,7 +5084,7 @@ class ProductCard extends StatelessWidget {
                   SizedBox(width: width * 0.02),
                   product['strike_price'] != null
                       ? Text(
-                          "â‚¹${product['strike_price']}",
+                          "₹${product['strike_price']}",
                           style: TextStyle(
                             fontSize: height * 0.017,
                             color: Colors.grey,

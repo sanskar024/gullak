@@ -97,7 +97,7 @@ class PriceSummary2 extends StatelessWidget {
 
                             _buildPriceRow(
                               'Price (${controller.cartItems.length} items)',
-                              'â‚¹${controller.totalPrice}',
+                              '₹${controller.totalPrice}',
                               null,
                             ),
 
@@ -135,7 +135,7 @@ class PriceSummary2 extends StatelessWidget {
                             // âœ… Dynamic Shipping Fee from shipping_rules
                             _buildPriceRow(
                               'Shipping fee',
-                              isFree ? '' : 'â‚¹$shippingFee',
+                              isFree ? '' : '₹$shippingFee',
                               isFree ? 'Free' : null,
                               isUnderlined: false,
                             ),
@@ -145,7 +145,7 @@ class PriceSummary2 extends StatelessWidget {
                             const SizedBox(height: 12),
                             _buildPriceRow(
                               'TOTAL AMOUNT',
-                              'â‚¹${controller.finaltotalPrice}',
+                              '₹${controller.finaltotalPrice}',
                               null,
                               isTotal: true,
                             ),

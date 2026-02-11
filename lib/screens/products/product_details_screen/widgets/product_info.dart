@@ -8,26 +8,21 @@ class ProductInfo extends StatefulWidget {
   final dynamic item;
   const ProductInfo({required this.item, super.key});
 
-
-
   @override
   State<ProductInfo> createState() => _ProductInfoState();
 }
 
 class _ProductInfoState extends State<ProductInfo> {
+  final ProductDetailsCotroller cotroller = Get.find<ProductDetailsCotroller>();
 
-  final ProductDetailsCotroller cotroller=Get.find<ProductDetailsCotroller>();
-
-  int priceofitem=0;
+  int priceofitem = 0;
 
   @override
   void initState() {
     super.initState();
     // Initialize _images from the item if you need to display multiple images
-    priceofitem=(widget.item['price'])?? 500;
+    priceofitem = (widget.item['price']) ?? 500;
   }
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -43,9 +38,7 @@ class _ProductInfoState extends State<ProductInfo> {
           ),
           const SizedBox(height: 8),
           const Text(
-
-           "Cooking Performance Group OCB110I 10 Pan Half Size Electric Combi Oven with Manual Controls - 208/240V, 3 Phase"
-            ,
+            "Cooking Performance Group OCB110I 10 Pan Half Size Electric Combi Oven with Manual Controls - 208/240V, 3 Phase",
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w500,
@@ -104,7 +97,7 @@ class _ProductInfoState extends State<ProductInfo> {
           const SizedBox(height: 12),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
-            children:  [
+            children: [
               Padding(
                 padding: EdgeInsets.only(right: 12.0),
                 child: Text(
@@ -138,7 +131,7 @@ class _ProductInfoState extends State<ProductInfo> {
                 ),
               ),
               Text(
-                " â‚¹ 15,099",
+                " ₹ 15,099",
                 style: TextStyle(
                   fontSize: 14,
                   color: Color(0xff4D4D4D),
@@ -154,7 +147,7 @@ class _ProductInfoState extends State<ProductInfo> {
               Padding(
                 padding: EdgeInsets.only(left: 8.0),
                 child: Text(
-                  "EMI from â‚¹543. No Cost EMI availabe. ",
+                  "EMI from ₹543. No Cost EMI availabe. ",
                   style: TextStyle(
                     fontSize: 13,
                     color: Color(0xff4D4D4D),
@@ -184,9 +177,9 @@ class _ProductInfoState extends State<ProductInfo> {
           const SizedBox(height: 10),
           ElevatedButton(
             onPressed: () {
-               cotroller.addToCart(widget.item,context);
-               cartsize.value+=1;
-              cartitems.value=cartitems.value+1;
+              cotroller.addToCart(widget.item, context);
+              cartsize.value += 1;
+              cartitems.value = cartitems.value + 1;
               print(cartitems.value);
             },
             style: ElevatedButton.styleFrom(
@@ -203,10 +196,9 @@ class _ProductInfoState extends State<ProductInfo> {
                 Text(
                   "Add to Cart",
                   style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white
-                  ),
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white),
                 ),
                 SizedBox(width: 8),
                 Icon(

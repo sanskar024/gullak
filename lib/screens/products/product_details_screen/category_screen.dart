@@ -15,7 +15,7 @@ class CategoryScreen extends StatefulWidget {
 
 class _CategoryScreenState extends State<CategoryScreen> {
   final CategoryController _controller = CategoryController();
-  final HomePageController homePageController=Get.find<HomePageController>();
+  final HomePageController homePageController = Get.find<HomePageController>();
   int _currentIndex = 0;
   final PageController _bannerController = PageController();
   int _currentBannerPage = 0;
@@ -33,7 +33,8 @@ class _CategoryScreenState extends State<CategoryScreen> {
             _buildBannerCarousel(screenSize),
             _buildCategoryGrid(screenSize),
             const SectionSpacer(),
-            SectionHeader(title: "Deals on electronics", screenSize: screenSize),
+            SectionHeader(
+                title: "Deals on electronics", screenSize: screenSize),
             _buildDealsCarousel(screenSize),
             const SectionSpacer(),
             SectionHeader(title: "Our Top Brands", screenSize: screenSize),
@@ -45,29 +46,31 @@ class _CategoryScreenState extends State<CategoryScreen> {
           ],
         ),
       ),
-     // bottomNavigationBar: _buildBottomNavBar(screenSize.width),
+      // bottomNavigationBar: _buildBottomNavBar(screenSize.width),
     );
   }
 
   PreferredSizeWidget _buildAppBar(Size screenSize) {
-  return AppBar(
-    backgroundColor: Colors.white,
-    elevation: 0,
-    toolbarHeight: screenSize.height * 0.07,
-    leadingWidth: screenSize.width * 0.12,
-    leading: IconButton(
-      icon: Icon(Icons.arrow_back_outlined, color: Colors.black, size: screenSize.width * 0.06),
-      onPressed: () => Navigator.of(context).pop(),
-    ),
-    titleSpacing: 0,
-    title: AppSearchBar(screenSize: screenSize),
-  );
-}
-
+    return AppBar(
+      backgroundColor: Colors.white,
+      elevation: 0,
+      toolbarHeight: screenSize.height * 0.07,
+      leadingWidth: screenSize.width * 0.12,
+      leading: IconButton(
+        icon: Icon(Icons.arrow_back_outlined,
+            color: Colors.black, size: screenSize.width * 0.06),
+        onPressed: () => Navigator.of(context).pop(),
+      ),
+      titleSpacing: 0,
+      title: AppSearchBar(screenSize: screenSize),
+    );
+  }
 
   Widget _buildBannerCarousel(Size screenSize) {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: screenSize.height * 0.02, horizontal: screenSize.width * 0.04),
+      padding: EdgeInsets.symmetric(
+          vertical: screenSize.height * 0.02,
+          horizontal: screenSize.width * 0.04),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(screenSize.width * 0.04),
         child: Image.asset(
@@ -82,7 +85,9 @@ class _CategoryScreenState extends State<CategoryScreen> {
 
   Widget _buildCategoryGrid(Size screenSize) {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: screenSize.height * 0.01, horizontal: screenSize.width * 0.04),
+      padding: EdgeInsets.symmetric(
+          vertical: screenSize.height * 0.01,
+          horizontal: screenSize.width * 0.04),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: GridRowBuilder(
@@ -91,7 +96,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
           itemBuilder: (index) => CategoryGridItem(
             screenSize: screenSize,
             image: homePageController.categoryList[index].img,
-            title: homePageController.categoryList[index].title?? "",
+            title: homePageController.categoryList[index].title ?? "",
           ),
         ),
       ),
@@ -108,7 +113,8 @@ class _CategoryScreenState extends State<CategoryScreen> {
             height: screenSize.height * 0.41,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.symmetric(horizontal: screenSize.width * 0.02),
+              padding:
+                  EdgeInsets.symmetric(horizontal: screenSize.width * 0.02),
               itemCount: _controller.deals.length,
               itemBuilder: (context, index) => DealCardWidget(
                 screenSize: screenSize,
@@ -141,7 +147,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
 
   Widget _buildProductGrid(Size screenSize) {
     return Obx(
-      ()=>Column(
+      () => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildFilterRow(screenSize),
@@ -149,7 +155,9 @@ class _CategoryScreenState extends State<CategoryScreen> {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: homePageController.productList.length,
-            itemBuilder: (context, index) => ProductListItemWidget(screenSize: screenSize,product: homePageController.productList[index]),
+            itemBuilder: (context, index) => ProductListItemWidget(
+                screenSize: screenSize,
+                product: homePageController.productList[index]),
           ),
         ],
       ),
@@ -158,16 +166,22 @@ class _CategoryScreenState extends State<CategoryScreen> {
 
   Widget _buildFilterRow(Size screenSize) {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: screenSize.width * 0.03, vertical: screenSize.height * 0.015),
+      padding: EdgeInsets.symmetric(
+          horizontal: screenSize.width * 0.03,
+          vertical: screenSize.height * 0.015),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
           children: const [
-            CustomDropdown(label: "Department", items: ["Departments", "All", "Electronics", "Kitchen"]),
+            CustomDropdown(
+                label: "Department",
+                items: ["Departments", "All", "Electronics", "Kitchen"]),
             SizedBox(width: 8),
-            CustomDropdown(label: "Reviews", items: ["Reviews", "4â˜…", "3â˜…"]),
+            CustomDropdown(
+                label: "Reviews", items: ["Reviews", "4â˜…", "3â˜…"]),
             SizedBox(width: 8),
-            CustomDropdown(label: "Sort by", items: ["Sort by", "Popular", "Low", "High"]),
+            CustomDropdown(
+                label: "Sort by", items: ["Sort by", "Popular", "Low", "High"]),
           ],
         ),
       ),
@@ -185,7 +199,8 @@ class _CategoryScreenState extends State<CategoryScreen> {
       items: const [
         BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
         BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Order Again'),
-        BottomNavigationBarItem(icon: Icon(Icons.favorite_border), label: 'Categories'),
+        BottomNavigationBarItem(
+            icon: Icon(Icons.favorite_border), label: 'Categories'),
         BottomNavigationBarItem(icon: Icon(Icons.shopping_cart), label: 'Cart'),
       ],
       onTap: (index) => setState(() => _currentIndex = index),
@@ -211,7 +226,8 @@ class AppSearchBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(Icons.search, color: Colors.grey, size: screenSize.width * 0.055),
+          Icon(Icons.search,
+              color: Colors.grey, size: screenSize.width * 0.055),
           SizedBox(width: screenSize.width * 0.02),
           Expanded(
             child: TextField(
@@ -257,7 +273,9 @@ class GridRowBuilder extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: List.generate(crossAxisCount, (rowIndex) {
             final actualIndex = columnIndex * crossAxisCount + rowIndex;
-            return actualIndex >= itemCount ? const SizedBox.shrink() : itemBuilder(actualIndex);
+            return actualIndex >= itemCount
+                ? const SizedBox.shrink()
+                : itemBuilder(actualIndex);
           }),
         );
       }),
@@ -284,12 +302,9 @@ class CategoryGridItem extends StatelessWidget {
         width: screenSize.width * 0.22,
         child: Column(
           children: [
-
-
-
             ClipRRect(
               borderRadius: BorderRadius.circular(screenSize.width * 0.03),
-              child:/* CachedNetworkImage(
+              child: /* CachedNetworkImage(
         imageUrl: image,
         imageBuilder: (context, imageProvider) => Container(
           height: screenSize.width * 0.16,
@@ -314,7 +329,7 @@ class CategoryGridItem extends StatelessWidget {
         ),
       ),*/
 
-       Image.network(
+                  Image.network(
                 image,
                 width: screenSize.width * 0.16,
                 height: screenSize.width * 0.16,
@@ -323,9 +338,7 @@ class CategoryGridItem extends StatelessWidget {
             ),
             SizedBox(height: screenSize.height * 0.005),
             Text(
-              (title!.length > 6
-                  ? '${title!.substring(0, 6)}...'
-                  : title!),
+              (title!.length > 6 ? '${title!.substring(0, 6)}...' : title!),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: screenSize.width * 0.032,
@@ -415,11 +428,14 @@ class DealCardWidget extends StatelessWidget {
           style: TextStyle(fontSize: screenSize.width * 0.032),
         ),
         SizedBox(width: screenSize.width * 0.01),
-        ...List.generate(5, (i) => Icon(
-          Icons.star,
-          color: i < deal['rating'] ? Colors.amber : Colors.grey.shade300,
-          size: screenSize.width * 0.04,
-        )),
+        ...List.generate(
+            5,
+            (i) => Icon(
+                  Icons.star,
+                  color:
+                      i < deal['rating'] ? Colors.amber : Colors.grey.shade300,
+                  size: screenSize.width * 0.04,
+                )),
         SizedBox(width: screenSize.width * 0.01),
         Text(
           "4764",
@@ -433,7 +449,7 @@ class DealCardWidget extends StatelessWidget {
     return Row(
       children: [
         Text(
-          "â‚¹${deal['originalPrice']}",
+          "₹${deal['originalPrice']}",
           style: TextStyle(
             decoration: TextDecoration.lineThrough,
             color: Colors.black,
@@ -442,7 +458,7 @@ class DealCardWidget extends StatelessWidget {
         ),
         SizedBox(width: screenSize.width * 0.02),
         Text(
-          "â‚¹${deal['discountPrice']}",
+          "₹${deal['discountPrice']}",
           style: TextStyle(
             color: Colors.grey.shade800,
             fontWeight: FontWeight.bold,
@@ -577,22 +593,23 @@ class ViewAllProductsButton extends StatelessWidget {
         child: Row(
           children: [
             GestureDetector(
-  onTap: () {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => ProductListingScreen()), // Replace with your actual screen
-    );
-  },
-  child: Text(
-    "View All Products",
-    style: TextStyle(
-      color: Colors.green,
-      fontWeight: FontWeight.w500,
-      fontSize: screenSize.width * 0.052,
-    ),
-  ),
-),
-
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (context) =>
+                          ProductListingScreen()), // Replace with your actual screen
+                );
+              },
+              child: Text(
+                "View All Products",
+                style: TextStyle(
+                  color: Colors.green,
+                  fontWeight: FontWeight.w500,
+                  fontSize: screenSize.width * 0.052,
+                ),
+              ),
+            ),
             SizedBox(width: screenSize.width * 0.03),
             Icon(
               Icons.arrow_forward_ios_sharp,
