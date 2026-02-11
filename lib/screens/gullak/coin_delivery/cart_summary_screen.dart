@@ -99,25 +99,25 @@ class CartSummaryScreen extends StatelessWidget {
                   colors: [headerBg, headerLight],
                 ),
               ),
-              padding: const EdgeInsets.fromLTRB(24, 20, 24, 40),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
               child: Column(
                 children: [
                   Text(
                     "Your Cart Summary",
                     style: GoogleFonts.plusJakartaSans(
-                      fontSize: 22,
+                      fontSize: 18,
                       fontWeight: FontWeight.bold,
                       color: isGold ? Colors.black87 : Colors.white,
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 20),
                   // Stats Cards
                   Row(
                     children: [
                       Expanded(
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              vertical: 20, horizontal: 16),
+                              vertical: 16, horizontal: 14),
                           decoration: BoxDecoration(
                             color: cardHighlight,
                             borderRadius: BorderRadius.circular(16),
@@ -143,7 +143,7 @@ class CartSummaryScreen extends StatelessWidget {
                               Text(
                                 weightDisplay,
                                 style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 28,
+                                  fontSize: 22,
                                   fontWeight: FontWeight.bold,
                                   color: accentColor,
                                 ),
@@ -156,7 +156,7 @@ class CartSummaryScreen extends StatelessWidget {
                       Expanded(
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              vertical: 20, horizontal: 16),
+                              vertical: 16, horizontal: 14),
                           decoration: BoxDecoration(
                             color: cardHighlight,
                             borderRadius: BorderRadius.circular(16),
@@ -182,7 +182,7 @@ class CartSummaryScreen extends StatelessWidget {
                               Text(
                                 "$totalCoins",
                                 style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 28,
+                                  fontSize: 22,
                                   fontWeight: FontWeight.bold,
                                   color: accentColor,
                                 ),
@@ -281,7 +281,7 @@ class CartSummaryScreen extends StatelessWidget {
                               Text(
                                 "Net amount payable",
                                 style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 16,
+                                  fontSize: 14,
                                   fontWeight: FontWeight.bold,
                                   color: Colors.black87,
                                 ),
@@ -308,7 +308,7 @@ class CartSummaryScreen extends StatelessWidget {
                           Text(
                             "₹${netAmount.toStringAsFixed(2)}",
                             style: GoogleFonts.plusJakartaSans(
-                              fontSize: 22,
+                              fontSize: 18,
                               fontWeight: FontWeight.bold,
                               color: Colors.black87,
                             ),
@@ -327,7 +327,7 @@ class CartSummaryScreen extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               color: scaffoldBg,
               child: SizedBox(
-                height: 56,
+                height: 48,
                 child: ElevatedButton(
                   onPressed: () {
                     Get.to(() => const AddAddressScreen());
@@ -342,7 +342,7 @@ class CartSummaryScreen extends StatelessWidget {
                   child: Text(
                     "Proceed",
                     style: GoogleFonts.plusJakartaSans(
-                      fontSize: 16,
+                      fontSize: 14,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
                     ),
@@ -395,7 +395,7 @@ class CartSummaryScreen extends StatelessWidget {
       builder: (ctx) {
         // Build detailed item-wise breakdown
         return Container(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -414,7 +414,7 @@ class CartSummaryScreen extends StatelessWidget {
               Text(
                 "Price Breakdown",
                 style: GoogleFonts.plusJakartaSans(
-                  fontSize: 18,
+                  fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: Colors.black87,
                 ),
@@ -460,14 +460,14 @@ class CartSummaryScreen extends StatelessWidget {
                   Text(
                     "Total",
                     style: GoogleFonts.plusJakartaSans(
-                      fontSize: 16,
+                      fontSize: 14,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   Text(
                     "₹${controller.cartTotalValue.toStringAsFixed(2)}",
                     style: GoogleFonts.plusJakartaSans(
-                      fontSize: 16,
+                      fontSize: 14,
                       fontWeight: FontWeight.bold,
                       color: accentColor,
                     ),

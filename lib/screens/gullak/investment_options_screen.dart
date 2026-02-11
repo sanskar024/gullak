@@ -176,7 +176,7 @@ class InvestmentOptionsScreen extends StatelessWidget {
                                     color: darkText,
                                   ),
                                 ),
-                                const SizedBox(height: 8),
+                                const SizedBox(height: 6),
                                 Text(
                                   "Plans start from",
                                   style: GoogleFonts.plusJakartaSans(
@@ -189,7 +189,7 @@ class InvestmentOptionsScreen extends StatelessWidget {
                                 Text(
                                   "₹2000/month",
                                   style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 16,
+                                    fontSize: 14,
                                     fontWeight: FontWeight.bold,
                                     color: darkText,
                                   ),
@@ -277,7 +277,7 @@ class InvestmentOptionsScreen extends StatelessWidget {
                     Text(
                       "Historical returns on Gold & Silver",
                       style: GoogleFonts.plusJakartaSans(
-                        fontSize: 14,
+                        fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: const Color(0xFF1B4D3E),
                       ),

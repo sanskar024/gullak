@@ -80,7 +80,7 @@ class CoinSelectionScreen extends StatelessWidget {
           children: [
             // Hero Image Area
             Container(
-              height: 280,
+              height: 240,
               width: double.infinity,
               decoration: BoxDecoration(
                 color: isGold
@@ -101,8 +101,8 @@ class CoinSelectionScreen extends StatelessWidget {
                 decoration: const BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(30),
-                    topRight: Radius.circular(30),
+                    topLeft: Radius.circular(24),
+                    topRight: Radius.circular(24),
                   ),
                 ),
                 child: Column(
@@ -139,9 +139,9 @@ class CoinSelectionScreen extends StatelessWidget {
                     Expanded(
                       child: ListView.separated(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 20, vertical: 8),
+                            horizontal: 16, vertical: 6),
                         itemCount: weights.length,
-                        separatorBuilder: (_, __) => const Divider(height: 30),
+                        separatorBuilder: (_, __) => const Divider(height: 20),
                         itemBuilder: (context, index) {
                           double w = weights[index];
                           String weightStr = w < 1.0
@@ -160,7 +160,7 @@ class CoinSelectionScreen extends StatelessWidget {
                                   Text(
                                     weightStr,
                                     style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 18,
+                                      fontSize: 15,
                                       fontWeight: FontWeight.bold,
                                       color: const Color(0xFF2D2D2D),
                                     ),
@@ -191,7 +191,7 @@ class CoinSelectionScreen extends StatelessWidget {
                                           borderRadius:
                                               BorderRadius.circular(8)),
                                       padding: const EdgeInsets.symmetric(
-                                          horizontal: 24, vertical: 8),
+                                          horizontal: 20, vertical: 6),
                                     ),
                                     child: Text(
                                       "ADD",

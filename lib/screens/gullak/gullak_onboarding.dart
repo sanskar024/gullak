@@ -57,7 +57,7 @@ class _GullakOnboardingScreenState extends State<GullakOnboardingScreen> {
           // Indicators (Do not show on Login page)
           if (_currentPage < 3)
             Positioned(
-              bottom: 120,
+              bottom: 100,
               left: 0,
               right: 0,
               child: Row(
@@ -85,7 +85,7 @@ class _GullakOnboardingScreenState extends State<GullakOnboardingScreen> {
               left: 20,
               right: 20,
               child: SizedBox(
-                height: 55,
+                height: 48,
                 child: ElevatedButton(
                   onPressed: () {
                     _pageController.animateToPage(
@@ -135,7 +135,7 @@ class GullakOnboardingPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       color: color,
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 60),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 48),
       child: Column(
         children: [
           Row(
@@ -148,19 +148,19 @@ class GullakOnboardingPage extends StatelessWidget {
               Text(
                 "Gullak",
                 style: GoogleFonts.plusJakartaSans(
-                  fontSize: 20,
+                  fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: const Color(0xFF333333),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 40),
+          const SizedBox(height: 32),
           Text(
             title,
             textAlign: TextAlign.center,
             style: GoogleFonts.plusJakartaSans(
-              fontSize: 28,
+              fontSize: 24,
               fontWeight: FontWeight.w800,
               color: const Color(0xFF333333),
               height: 1.2,
@@ -169,14 +169,14 @@ class GullakOnboardingPage extends StatelessWidget {
           const Spacer(),
           // Illustration Placeholder
           Container(
-            height: 300,
+            height: 240,
             width: double.infinity,
             decoration: BoxDecoration(
               color: Colors.white.withOpacity(0.5),
               shape: BoxShape.circle,
             ),
             child: Icon(Icons.image,
-                size: 100, color: Colors.grey.withOpacity(0.5)),
+                size: 80, color: Colors.grey.withOpacity(0.5)),
           ),
           const Spacer(flex: 2),
         ],
@@ -206,7 +206,7 @@ class _GullakLoginPageState extends State<GullakLoginPage> {
       backgroundColor: const Color(0xFFFFF8E1),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -214,8 +214,8 @@ class _GullakLoginPageState extends State<GullakLoginPage> {
               Container(
                 alignment: Alignment.centerLeft,
                 child: Container(
-                  height: 60,
-                  width: 60,
+                  height: 48,
+                  width: 48,
                   decoration: const BoxDecoration(
                     color: Color(0xFFFFCC00), // Yellow circle
                     shape: BoxShape.circle,
@@ -224,7 +224,7 @@ class _GullakLoginPageState extends State<GullakLoginPage> {
                     child: Text(
                       "g",
                       style: TextStyle(
-                          fontSize: 40,
+                          fontSize: 30,
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
                           fontFamily: 'serif'),
@@ -232,12 +232,12 @@ class _GullakLoginPageState extends State<GullakLoginPage> {
                   ),
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
 
               Text(
                 "Welcome to\nGullak",
                 style: GoogleFonts.plusJakartaSans(
-                  fontSize: 32,
+                  fontSize: 26,
                   fontWeight: FontWeight.w800,
                   color: const Color(0xFF4A4A4A),
                   height: 1.1,
@@ -246,17 +246,17 @@ class _GullakLoginPageState extends State<GullakLoginPage> {
               Text(
                 "Let's start saving together",
                 style: GoogleFonts.plusJakartaSans(
-                  fontSize: 16,
+                  fontSize: 14,
                   color: const Color(0xFF6D6D6D),
                 ),
               ),
-              const SizedBox(height: 48),
+              const SizedBox(height: 40),
 
               if (_isPhoneLogin) ...[
                 Text(
                   "What's your\nphone number?",
                   style: GoogleFonts.plusJakartaSans(
-                    fontSize: 24,
+                    fontSize: 20,
                     fontWeight: FontWeight.w700,
                     color: const Color(0xFF333333),
                   ),
@@ -270,13 +270,13 @@ class _GullakLoginPageState extends State<GullakLoginPage> {
                   child: TextField(
                     controller: _phoneController,
                     keyboardType: TextInputType.phone,
-                    style: const TextStyle(fontSize: 18),
+                    style: const TextStyle(fontSize: 16),
                     decoration: InputDecoration(
                       prefixIcon: const Padding(
                         padding: EdgeInsets.all(12.0),
                         child: Text("+91",
                             style:
-                                TextStyle(fontSize: 18, color: Colors.black)),
+                                TextStyle(fontSize: 16, color: Colors.black)),
                       ),
                       prefixIconConstraints:
                           const BoxConstraints(minWidth: 0, minHeight: 0),
@@ -293,7 +293,7 @@ class _GullakLoginPageState extends State<GullakLoginPage> {
                 Text(
                   "Enter your\ncredentials",
                   style: GoogleFonts.plusJakartaSans(
-                    fontSize: 24,
+                    fontSize: 20,
                     fontWeight: FontWeight.w700,
                     color: const Color(0xFF333333),
                   ),
@@ -307,7 +307,7 @@ class _GullakLoginPageState extends State<GullakLoginPage> {
                   child: TextField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
-                    style: const TextStyle(fontSize: 16),
+                    style: const TextStyle(fontSize: 14),
                     decoration: InputDecoration(
                       hintText: "Email",
                       border: OutlineInputBorder(
@@ -327,7 +327,7 @@ class _GullakLoginPageState extends State<GullakLoginPage> {
                   child: TextField(
                     controller: _passwordController,
                     obscureText: true,
-                    style: const TextStyle(fontSize: 16),
+                    style: const TextStyle(fontSize: 14),
                     decoration: InputDecoration(
                       hintText: "Password",
                       border: OutlineInputBorder(
@@ -340,10 +340,10 @@ class _GullakLoginPageState extends State<GullakLoginPage> {
                 ),
               ],
 
-              const SizedBox(height: 32),
+              const SizedBox(height: 28),
 
               SizedBox(
-                height: 55,
+                height: 48,
                 child: ElevatedButton(
                   onPressed: () {
                     if (_isPhoneLogin) {
@@ -388,7 +388,7 @@ class _GullakLoginPageState extends State<GullakLoginPage> {
 
               // Google Sign In
               SizedBox(
-                height: 55,
+                height: 48,
                 child: OutlinedButton(
                   onPressed: () {
                     // Implement Google Sign In logic or call controller

@@ -85,7 +85,7 @@ class _IdentityVerificationScreenState
                   Text(
                     "Your PAN Number",
                     style: GoogleFonts.plusJakartaSans(
-                      fontSize: 24,
+                      fontSize: 18, // Changed from 24 to 18
                       fontWeight: FontWeight.bold,
                       color: const Color(0xFF2D2D2D),
                     ),
@@ -177,7 +177,7 @@ class _IdentityVerificationScreenState
                 // Next Button
                 SizedBox(
                   width: double.infinity,
-                  height: 56,
+                  height: 48,
                   child: Obx(() => ElevatedButton(
                         onPressed: _isPanValid.value
                             ? () {

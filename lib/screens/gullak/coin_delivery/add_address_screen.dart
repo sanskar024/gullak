@@ -106,9 +106,9 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
         ),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16),
         child: Container(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(20),
@@ -131,14 +131,14 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                   Text(
                     "Add New Address",
                     style: GoogleFonts.plusJakartaSans(
-                      fontSize: 16,
+                      fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: const Color(0xFF2D2D2D),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
 
               // Pincode
               Text(
@@ -169,7 +169,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                           borderSide: BorderSide.none,
                         ),
                         contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 14),
+                            horizontal: 14, vertical: 12),
                       ),
                     ),
                   ),
@@ -178,7 +178,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                     onTap: _isVerifying ? null : _verifyPincode,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 20, vertical: 14),
+                          horizontal: 16, vertical: 12),
                       decoration: BoxDecoration(
                         color: _isPincodeVerified
                             ? Colors.green[50]
@@ -209,7 +209,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
 
               // Expandable Address Fields (shown after pincode verification)
               if (_isPincodeVerified) ...[
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
                 _buildTextField("Address Line 1", "House/Flat No, Building",
                     _addressLine1Controller),
                 const SizedBox(height: 14),
@@ -229,12 +229,12 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                 ),
               ],
 
-              const SizedBox(height: 28),
+              const SizedBox(height: 24),
 
               // Confirm Button
               SizedBox(
                 width: double.infinity,
-                height: 52,
+                height: 48,
                 child: ElevatedButton(
                   onPressed: _isPincodeVerified ? _confirmAddress : null,
                   style: ElevatedButton.styleFrom(
@@ -248,7 +248,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                   child: Text(
                     "Confirm Address",
                     style: GoogleFonts.plusJakartaSans(
-                      fontSize: 15,
+                      fontSize: 14,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
                     ),
@@ -288,7 +288,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
               borderSide: BorderSide.none,
             ),
             contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           ),
         ),
       ],

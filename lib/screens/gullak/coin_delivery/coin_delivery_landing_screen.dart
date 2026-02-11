@@ -32,7 +32,7 @@ class CoinDeliveryLandingScreen extends StatelessWidget {
                 children: [
                   Padding(
                     padding: const EdgeInsets.only(
-                        left: 24.0, right: 24.0, top: 12.0, bottom: 40.0),
+                        left: 20.0, right: 20.0, top: 10.0, bottom: 32.0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -42,18 +42,18 @@ class CoinDeliveryLandingScreen extends StatelessWidget {
                           child:
                               const Icon(Icons.arrow_back, color: Colors.white),
                         ),
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 20),
 
                         // Title
                         Text(
                           "Deliver Coin",
                           style: GoogleFonts.plusJakartaSans(
-                            fontSize: 32,
+                            fontSize: 26,
                             fontWeight: FontWeight.bold,
                             color: Colors.white,
                           ),
                         ),
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 20),
 
                         // Features List
                         _buildFeatureRow(Icons.verified_user_outlined,
@@ -67,7 +67,7 @@ class CoinDeliveryLandingScreen extends StatelessWidget {
 
                         // Minimum height spacer to ensure background covers enough area
                         // and pushes bottom content down
-                        const SizedBox(height: 180),
+                        const SizedBox(height: 140),
                       ],
                     ),
                   ),
@@ -83,7 +83,7 @@ class CoinDeliveryLandingScreen extends StatelessWidget {
               decoration: const BoxDecoration(
                 color: Colors.white,
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
               child: SingleChildScrollView(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -91,12 +91,12 @@ class CoinDeliveryLandingScreen extends StatelessWidget {
                     Text(
                       "What would you like to get delivered?",
                       style: GoogleFonts.plusJakartaSans(
-                        fontSize: 16,
+                        fontSize: 14,
                         fontWeight: FontWeight.bold,
                         color: Colors.black87,
                       ),
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 20),
 
                     // Gold Option
                     _buildOptionCard(
@@ -164,8 +164,8 @@ class CoinDeliveryLandingScreen extends StatelessWidget {
         child: Row(
           children: [
             Container(
-              width: 60,
-              height: 60,
+              width: 50,
+              height: 50,
               margin: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: bgColor,
@@ -178,7 +178,7 @@ class CoinDeliveryLandingScreen extends StatelessWidget {
             Text(
               title,
               style: GoogleFonts.plusJakartaSans(
-                fontSize: 18,
+                fontSize: 15,
                 fontWeight: FontWeight.bold,
                 color: const Color(0xFF2D2D2D),
               ),

@@ -60,7 +60,7 @@ class DigitalGoldDetailsScreen extends StatelessWidget {
                 Text(
                   "Projected returns in 5 years",
                   style: GoogleFonts.plusJakartaSans(
-                    fontSize: 16,
+                    fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: Colors.grey[800],
                   ),
@@ -71,7 +71,7 @@ class DigitalGoldDetailsScreen extends StatelessWidget {
                 Obx(() => Text(
                       "₹${controller.formattedReturns}",
                       style: GoogleFonts.plusJakartaSans(
-                        fontSize: 42,
+                        fontSize: 32,
                         fontWeight: FontWeight.w800,
                         color: darkGreen,
                       ),
@@ -134,12 +134,12 @@ class DigitalGoldDetailsScreen extends StatelessWidget {
             decoration: const BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(30),
-                topRight: Radius.circular(30),
+                topLeft: Radius.circular(24),
+                topRight: Radius.circular(24),
               ),
               // No Shadow
             ),
-            padding: const EdgeInsets.fromLTRB(24, 30, 24, 24),
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -171,7 +171,7 @@ class DigitalGoldDetailsScreen extends StatelessWidget {
                       )),
                 ),
 
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
                 // Frequency Buttons (SIP) OR Weight Pills (One Time)
                 Obx(() {
                   if (controller.investmentType.value == 'One Time') {
@@ -197,8 +197,8 @@ class DigitalGoldDetailsScreen extends StatelessWidget {
                 // Add spacing only if SIP is selected to avoid huge gaps?
                 // Or keep it consistent. Let's add conditional spacing.
                 Obx(() => controller.investmentType.value == 'SIP'
-                    ? const SizedBox(height: 30)
-                    : const SizedBox(height: 30)),
+                    ? const SizedBox(height: 24)
+                    : const SizedBox(height: 24)),
                 // Amount Slider Section (SIP) or Weight Display (One Time)
                 Obx(() {
                   if (controller.investmentType.value == 'One Time') {
@@ -214,16 +214,16 @@ class DigitalGoldDetailsScreen extends StatelessWidget {
                                 controller.oneTimeWeight.value -= 0.5;
                               }
                             }),
-                            const SizedBox(width: 20),
+                            const SizedBox(width: 16),
                             Text(
                               "${controller.oneTimeWeight.value.toStringAsFixed(1).replaceAll(RegExp(r'\.0$'), '')}gm",
                               style: GoogleFonts.plusJakartaSans(
-                                fontSize: 40,
+                                fontSize: 30,
                                 fontWeight: FontWeight.w800,
                                 color: const Color(0xFF2D2D2D),
                               ),
                             ),
-                            const SizedBox(width: 20),
+                            const SizedBox(width: 16),
                             _buildCircleBtn(Icons.add, () {
                               controller.oneTimeWeight.value += 0.5;
                             }),
@@ -251,16 +251,16 @@ class DigitalGoldDetailsScreen extends StatelessWidget {
                             controller.amount.value -= 50;
                           }
                         }),
-                        const SizedBox(width: 20),
+                        const SizedBox(width: 16),
                         Text(
                           "₹${controller.amount.value.round()}",
                           style: GoogleFonts.plusJakartaSans(
-                            fontSize: 40,
+                            fontSize: 30,
                             fontWeight: FontWeight.w800,
                             color: const Color(0xFF2D2D2D),
                           ),
                         ),
-                        const SizedBox(width: 20),
+                        const SizedBox(width: 16),
                         _buildCircleBtn(Icons.add, () {
                           controller.amount.value += 50;
                         }),
@@ -291,7 +291,7 @@ class DigitalGoldDetailsScreen extends StatelessWidget {
                       overlayColor: darkGreen.withOpacity(0.2),
                       trackHeight: 6,
                       thumbShape:
-                          const RoundSliderThumbShape(enabledThumbRadius: 10),
+                          const RoundSliderThumbShape(enabledThumbRadius: 8),
                     ),
                     child: Slider(
                       value: val,
@@ -309,7 +309,7 @@ class DigitalGoldDetailsScreen extends StatelessWidget {
                   );
                 }),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
 
                 // Annual Step Up Option
                 Obx(() {
@@ -317,7 +317,7 @@ class DigitalGoldDetailsScreen extends StatelessWidget {
                     return const SizedBox.shrink();
                   }
                   return Container(
-                    margin: const EdgeInsets.only(bottom: 24),
+                    margin: const EdgeInsets.only(bottom: 20),
                     padding: const EdgeInsets.symmetric(
                         horizontal: 16, vertical: 12),
                     decoration: BoxDecoration(
@@ -384,7 +384,7 @@ class DigitalGoldDetailsScreen extends StatelessWidget {
                 // Proceed Button
                 SizedBox(
                   width: double.infinity,
-                  height: 56,
+                  height: 48,
                   child: ElevatedButton(
                     onPressed: () {
                       final bool isSIP =
@@ -422,7 +422,7 @@ class DigitalGoldDetailsScreen extends StatelessWidget {
                     child: Text(
                       "Proceed",
                       style: GoogleFonts.plusJakartaSans(
-                        fontSize: 18,
+                        fontSize: 15,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -444,7 +444,7 @@ class DigitalGoldDetailsScreen extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
         decoration: BoxDecoration(
           color: isSelected ? const Color(0xFF1B4D3E) : Colors.transparent,
           borderRadius: BorderRadius.circular(24),
@@ -521,13 +521,13 @@ class DigitalGoldDetailsScreen extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
       child: Container(
-        width: 40,
-        height: 40,
+        width: 36,
+        height: 36,
         decoration: BoxDecoration(
           color: const Color(0xFFEFF5F1), // Very light green/grey
           shape: BoxShape.circle,
         ),
-        child: Icon(icon, color: Colors.black, size: 20),
+        child: Icon(icon, color: Colors.black, size: 18),
       ),
     );
   }

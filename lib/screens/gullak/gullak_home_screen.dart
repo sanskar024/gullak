@@ -66,29 +66,30 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
         backgroundColor:
             Colors.transparent, // Transparent to show background image
         elevation: 0,
-        leadingWidth: 70,
+        toolbarHeight: 48,
+        leadingWidth: 56,
         leading: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                  height: 3,
-                  width: 26,
+                  height: 2.5,
+                  width: 22,
                   color: const Color(0xFF2D2D2D),
-                  margin: const EdgeInsets.only(bottom: 6)),
+                  margin: const EdgeInsets.only(bottom: 5)),
               Container(
-                  height: 3,
-                  width: 26, // Longer middle line
+                  height: 2.5,
+                  width: 22,
                   color: const Color(0xFF2D2D2D),
-                  margin: const EdgeInsets.only(bottom: 6)),
-              Container(height: 3, width: 18, color: const Color(0xFF2D2D2D)),
+                  margin: const EdgeInsets.only(bottom: 5)),
+              Container(height: 2.5, width: 15, color: const Color(0xFF2D2D2D)),
             ],
           ),
         ),
         centerTitle: true,
         title: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
             color: const Color(0xFFFFF1C1),
             borderRadius: BorderRadius.circular(30),
@@ -96,12 +97,12 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.sensors, color: Color(0xFFD32F2F), size: 16),
-              const SizedBox(width: 8),
+              const Icon(Icons.sensors, color: Color(0xFFD32F2F), size: 14),
+              const SizedBox(width: 6),
               Obx(() => Text(
                     "₹${NumberFormat("#,##0.00").format(controller.liveGoldRate.value)}/gm",
                     style: GoogleFonts.plusJakartaSans(
-                      fontSize: 13,
+                      fontSize: 11,
                       fontWeight: FontWeight.bold,
                       color: const Color(0xFF2D2D2D),
                     ),
@@ -112,10 +113,10 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
         actions: [
           _circleIcon(
               Icons.card_giftcard, const Color(0xFF9C27B0)), // Gift Icon
-          const SizedBox(width: 12),
+          const SizedBox(width: 8),
           _circleIcon(
               Icons.chat_bubble_outline, const Color(0xFF9C27B0)), // Chat Icon
-          const SizedBox(width: 16),
+          const SizedBox(width: 12),
         ],
       ),
       body: SingleChildScrollView(
@@ -127,7 +128,7 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
               alignment: Alignment.bottomCenter,
               children: [
                 Container(
-                  height: 420,
+                  height: 340,
                   width: double.infinity,
                   decoration: const BoxDecoration(
                     image: DecorationImage(
@@ -138,37 +139,36 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                   ),
                 ),
                 Positioned(
-                  top: 40,
+                  top: 20,
                   left: 0,
                   right: 0,
                   child: Column(
                     children: [
-                      const SizedBox(height: 60), // Increased spacer from top
-
                       const SizedBox(height: 30),
+                      const SizedBox(height: 16),
                       Text(
                         "TOTAL SAVINGS",
                         style: GoogleFonts.plusJakartaSans(
-                          fontSize: 12,
+                          fontSize: 10,
                           fontWeight: FontWeight.w600,
                           letterSpacing: 2.0,
                           color: const Color(0xFF795548), // Brownish Gold
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 2),
                       Text(
                         "₹501",
                         style: GoogleFonts.plusJakartaSans(
-                          fontSize: 48,
+                          fontSize: 36,
                           fontWeight: FontWeight.w800,
                           color: const Color(0xFF1B4D3E),
                           letterSpacing: -1.0,
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 10),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 10),
+                            horizontal: 12, vertical: 7),
                         decoration: BoxDecoration(
                           color: const Color(0xFFFFF8E1),
                           borderRadius: BorderRadius.circular(30),
@@ -185,8 +185,8 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             const Icon(Icons.confirmation_number,
-                                color: Colors.amber, size: 20),
-                            const SizedBox(width: 8),
+                                color: Colors.amber, size: 16),
+                            const SizedBox(width: 6),
                             RichText(
                                 text: TextSpan(children: [
                               TextSpan(
@@ -194,21 +194,21 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                                   style: GoogleFonts.plusJakartaSans(
                                       fontWeight: FontWeight.bold,
                                       color: Colors.black,
-                                      fontSize: 15)),
+                                      fontSize: 12)),
                               TextSpan(
                                   text: "Gullak Cash",
                                   style: GoogleFonts.plusJakartaSans(
                                       fontWeight: FontWeight.w400,
                                       color: Colors.black,
-                                      fontSize: 15)),
+                                      fontSize: 12)),
                             ])),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: 6),
                             const Icon(Icons.lock_outline,
-                                size: 16, color: Colors.grey),
+                                size: 14, color: Colors.grey),
                           ],
                         ),
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 16),
                       GestureDetector(
                         onTap: () => _showSummaryBottomSheet(context),
                         child: Row(
@@ -218,16 +218,16 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                                 style: GoogleFonts.plusJakartaSans(
                                     color: const Color(0xFF1B4D3E),
                                     fontWeight: FontWeight.bold,
-                                    fontSize: 14)),
-                            const SizedBox(width: 4),
+                                    fontSize: 12)),
+                            const SizedBox(width: 3),
                             const Icon(Icons.arrow_forward,
-                                size: 16, color: Color(0xFF1B4D3E)),
+                                size: 14, color: Color(0xFF1B4D3E)),
                           ],
                         ),
                       ),
-                      const SizedBox(height: 30),
+                      const SizedBox(height: 18),
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
                         child: Row(
                           children: [
                             Expanded(
@@ -239,18 +239,18 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                                   backgroundColor: darkGreen,
                                   foregroundColor: Colors.white,
                                   padding:
-                                      const EdgeInsets.symmetric(vertical: 16),
+                                      const EdgeInsets.symmetric(vertical: 12),
                                   shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(12)),
                                   elevation: 0,
                                 ),
                                 child: Text("Invest more",
                                     style: GoogleFonts.plusJakartaSans(
-                                        fontSize: 16,
+                                        fontSize: 14,
                                         fontWeight: FontWeight.bold)),
                               ),
                             ),
-                            const SizedBox(width: 16),
+                            const SizedBox(width: 12),
                             Expanded(
                               child: ElevatedButton(
                                 onPressed: () =>
@@ -259,14 +259,14 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                                   backgroundColor: const Color(0xFFFFF8E5),
                                   foregroundColor: darkGreen,
                                   padding:
-                                      const EdgeInsets.symmetric(vertical: 16),
+                                      const EdgeInsets.symmetric(vertical: 12),
                                   shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(12)),
                                   elevation: 0,
                                 ),
                                 child: Text("Withdraw",
                                     style: GoogleFonts.plusJakartaSans(
-                                        fontSize: 16,
+                                        fontSize: 14,
                                         color: const Color(
                                             0xFF1B4D3E), // Dark Green Text
                                         fontWeight: FontWeight.bold)),
@@ -292,20 +292,20 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 30),
+                  const SizedBox(height: 20),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Text("Invest Now, Don't Wait",
                         style: GoogleFonts.plusJakartaSans(
-                            fontSize: 18,
+                            fontSize: 15,
                             fontWeight: FontWeight.bold,
                             color: Colors.grey[600])),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                   Container(
                     margin: const EdgeInsets.symmetric(horizontal: 16),
                     width: double.infinity,
-                    height: 190,
+                    height: 160,
                     decoration: BoxDecoration(
                       color: const Color(0xFF144535),
                       borderRadius: BorderRadius.circular(20),
@@ -315,7 +315,7 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                         Positioned.fill(
                             child: CustomPaint(painter: GridPainter())),
                         Padding(
-                          padding: const EdgeInsets.all(24),
+                          padding: const EdgeInsets.all(16),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -327,16 +327,16 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                                     borderRadius: BorderRadius.circular(4)),
                                 child: Text("GOLD ON A BULL RUN",
                                     style: GoogleFonts.plusJakartaSans(
-                                        fontSize: 10,
+                                        fontSize: 9,
                                         fontWeight: FontWeight.bold,
                                         letterSpacing: 1,
                                         color: const Color(0xFF8D7B4B))),
                               ),
-                              const SizedBox(height: 12),
+                              const SizedBox(height: 8),
                               RichText(
                                   text: TextSpan(
                                       style: GoogleFonts.plusJakartaSans(
-                                          fontSize: 20, height: 1.2),
+                                          fontSize: 16, height: 1.2),
                                       children: const [
                                     TextSpan(
                                         text: "Gold Prices are ",
@@ -352,7 +352,7 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                               const SizedBox(height: 4),
                               Text("Don't miss out!",
                                   style: GoogleFonts.plusJakartaSans(
-                                      color: Colors.white70, fontSize: 14)),
+                                      color: Colors.white70, fontSize: 12)),
                               const Spacer(),
                               ElevatedButton(
                                 onPressed: () {},
@@ -360,17 +360,18 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                                   backgroundColor: const Color(0xFFFFF1C1),
                                   foregroundColor: Colors.black,
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 0),
-                                  minimumSize: const Size(0, 36),
+                                      horizontal: 10, vertical: 0),
+                                  minimumSize: const Size(0, 32),
                                   shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(8)),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: const [
-                                    Text("Invest Now"),
+                                    Text("Invest Now",
+                                        style: TextStyle(fontSize: 12)),
                                     SizedBox(width: 4),
-                                    Icon(Icons.arrow_forward, size: 14),
+                                    Icon(Icons.arrow_forward, size: 12),
                                   ],
                                 ),
                               ),
@@ -381,27 +382,27 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                           right: -10,
                           bottom: 20,
                           child: Icon(Icons.trending_up,
-                              size: 120, color: Colors.white.withOpacity(0.1)),
+                              size: 90, color: Colors.white.withOpacity(0.1)),
                         ),
                         const Positioned(
                           right: 20,
                           bottom: 20,
-                          child: Text("🪙", style: TextStyle(fontSize: 50)),
+                          child: Text("🪙", style: TextStyle(fontSize: 36)),
                         ),
                       ],
                     ),
                   ),
 
-                  const SizedBox(height: 30),
+                  const SizedBox(height: 20),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Text("Trending",
                         style: GoogleFonts.plusJakartaSans(
-                            fontSize: 18,
+                            fontSize: 15,
                             fontWeight: FontWeight.bold,
                             color: Colors.grey[600])),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                   Container(
                     margin: const EdgeInsets.symmetric(horizontal: 16),
                     decoration: BoxDecoration(
@@ -413,23 +414,23 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                         Expanded(
                           flex: 6,
                           child: Padding(
-                            padding: const EdgeInsets.all(24),
+                            padding: const EdgeInsets.all(16),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text("Invest everyday",
                                     style: GoogleFonts.plusJakartaSans(
-                                        fontSize: 18,
+                                        fontSize: 15,
                                         fontWeight: FontWeight.bold,
                                         color: const Color(0xFF2D2D2D))),
-                                const SizedBox(height: 8),
+                                const SizedBox(height: 6),
                                 Text(
                                     "Take care of your savings daily to get good returns",
                                     style: GoogleFonts.plusJakartaSans(
-                                        fontSize: 13,
+                                        fontSize: 11,
                                         color: Colors.grey[700],
                                         height: 1.4)),
-                                const SizedBox(height: 20),
+                                const SizedBox(height: 14),
                                 ElevatedButton(
                                   onPressed: () {},
                                   style: ElevatedButton.styleFrom(
@@ -438,15 +439,16 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                                     shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(8)),
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 16, vertical: 0),
-                                    minimumSize: const Size(0, 40),
+                                        horizontal: 12, vertical: 0),
+                                    minimumSize: const Size(0, 34),
                                   ),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: const [
-                                      Text("Start SIP"),
+                                      Text("Start SIP",
+                                          style: TextStyle(fontSize: 12)),
                                       SizedBox(width: 4),
-                                      Icon(Icons.arrow_forward, size: 14),
+                                      Icon(Icons.arrow_forward, size: 12),
                                     ],
                                   ),
                                 )
@@ -457,7 +459,7 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                         Expanded(
                           flex: 4,
                           child: SizedBox(
-                            height: 160,
+                            height: 130,
                             child: Stack(
                               alignment: Alignment.bottomRight,
                               children: [
@@ -466,7 +468,7 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                                   bottom: 0,
                                   top: 0,
                                   child: Container(
-                                      width: 120,
+                                      width: 100,
                                       decoration: BoxDecoration(
                                           color: const Color(0xFFFFCC80)
                                               .withOpacity(0.4),
@@ -485,12 +487,12 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                                     crossAxisAlignment: CrossAxisAlignment.end,
                                     children: const [
                                       Text("🚿",
-                                          style: TextStyle(fontSize: 40)),
+                                          style: TextStyle(fontSize: 30)),
                                       SizedBox(height: 5),
                                       Padding(
                                         padding: EdgeInsets.only(right: 30.0),
                                         child: Text("🪴",
-                                            style: TextStyle(fontSize: 40)),
+                                            style: TextStyle(fontSize: 30)),
                                       ),
                                     ],
                                   ),
@@ -503,31 +505,31 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                     ),
                   ),
 
-                  const SizedBox(height: 30),
+                  const SizedBox(height: 20),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text("DISCOVER",
                             style: GoogleFonts.plusJakartaSans(
-                                fontSize: 11,
+                                fontSize: 9,
                                 fontWeight: FontWeight.bold,
                                 letterSpacing: 2,
                                 color: Colors.grey[500])),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: 2),
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             Text("g",
                                 style: GoogleFonts.libreBaskerville(
-                                    fontSize: 32,
+                                    fontSize: 24,
                                     fontWeight: FontWeight.bold,
                                     color: Colors.amber[700])),
                             const SizedBox(width: 4),
                             Text("Gullak",
                                 style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 26,
+                                    fontSize: 20,
                                     fontWeight: FontWeight.w800,
                                     color: const Color(0xFF2D2D2D))),
                             const SizedBox(width: 8),
@@ -558,7 +560,7 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 14),
 
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -566,9 +568,9 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       crossAxisCount: 2,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                      childAspectRatio: 0.95,
+                      crossAxisSpacing: 10,
+                      mainAxisSpacing: 10,
+                      childAspectRatio: 1.0,
                       children: [
                         _featureCard("Silver", "Start with ₹50/day",
                             "assets/images/gullak/scoin.png", onTap: () {
@@ -591,13 +593,13 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 16),
                   Center(
                     child: OutlinedButton(
                       onPressed: () {},
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 32, vertical: 16),
+                            horizontal: 24, vertical: 12),
                         side: const BorderSide(color: darkGreen),
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(30)),
@@ -610,28 +612,28 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                               style: GoogleFonts.plusJakartaSans(
                                   color: darkGreen,
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 16)),
-                          const SizedBox(width: 8),
+                                  fontSize: 13)),
+                          const SizedBox(width: 6),
                           const Icon(Icons.arrow_forward,
-                              size: 20, color: darkGreen),
+                              size: 16, color: darkGreen),
                         ],
                       ),
                     ),
                   ),
 
                   // PARTNERS CAROUSEL (Refined High Fidelity)
-                  const SizedBox(height: 30),
+                  const SizedBox(height: 20),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Text("Our trusted partners",
                         style: GoogleFonts.plusJakartaSans(
-                            fontSize: 20,
+                            fontSize: 16,
                             fontWeight: FontWeight.bold,
                             color: Colors.grey[600])),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                   SizedBox(
-                    height: 80,
+                    height: 65,
                     child: ListView.builder(
                       controller: _scrollController,
                       scrollDirection: Axis.horizontal,
@@ -654,18 +656,18 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                   ),
 
                   // GULLAK GOLD IQ
-                  const SizedBox(height: 40),
+                  const SizedBox(height: 24),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Text("Gullak Gold IQ",
                         style: GoogleFonts.plusJakartaSans(
-                            fontSize: 20,
+                            fontSize: 16,
                             fontWeight: FontWeight.bold,
                             color: Colors.grey[600])),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                   SizedBox(
-                    height: 320,
+                    height: 260,
                     child: ListView(
                       scrollDirection: Axis.horizontal,
                       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -679,7 +681,7 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 8),
                   Align(
                     alignment: Alignment.center,
                     child: TextButton(
@@ -700,16 +702,16 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                   ),
 
                   // SPOTLIGHT (Refined with CNBC/NPCI)
-                  const SizedBox(height: 30),
+                  const SizedBox(height: 20),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Text("Gullak Spotlight",
                         style: GoogleFonts.plusJakartaSans(
-                            fontSize: 20,
+                            fontSize: 16,
                             fontWeight: FontWeight.bold,
                             color: Colors.grey[600])),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                   Container(
                     margin: const EdgeInsets.symmetric(horizontal: 16),
                     width: double.infinity,
@@ -726,14 +728,14 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                     child: Column(
                       children: [
                         SizedBox(
-                          height: 180,
+                          height: 150,
                           child: Stack(
                             children: [
                               Positioned(
                                 right: 0,
                                 top: 0,
                                 bottom: 0,
-                                width: 150,
+                                width: 120,
                                 child: Container(
                                   decoration: BoxDecoration(
                                     color: const Color(0xFFFFD54F),
@@ -754,7 +756,7 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                                 ),
                               ),
                               Padding(
-                                padding: const EdgeInsets.all(20),
+                                padding: const EdgeInsets.all(14),
                                 child: Row(
                                   children: [
                                     Expanded(
@@ -768,20 +770,20 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                                           Row(
                                             children: [
                                               Icon(Icons.filter_vintage,
-                                                  color: Colors.blue, size: 24),
+                                                  color: Colors.blue, size: 18),
                                               SizedBox(width: 4),
                                               Text("CNBC",
                                                   style: GoogleFonts.roboto(
                                                       fontWeight:
                                                           FontWeight.w900,
                                                       color: Colors.grey[800],
-                                                      fontSize: 16)),
+                                                      fontSize: 13)),
                                             ],
                                           ),
                                           const SizedBox(height: 12),
                                           Text("NPCI",
                                               style: GoogleFonts.exo2(
-                                                  fontSize: 36,
+                                                  fontSize: 24,
                                                   fontWeight: FontWeight.w900,
                                                   color: Color(0xFF1A237E),
                                                   fontStyle: FontStyle.italic)),
@@ -804,19 +806,19 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                                       ),
                                     ),
                                     Container(
-                                      padding: EdgeInsets.all(8),
+                                      padding: EdgeInsets.all(6),
                                       decoration: BoxDecoration(
                                           color: Colors.black,
                                           shape: BoxShape.circle),
                                       child: Icon(Icons.arrow_outward,
-                                          color: Colors.white, size: 20),
+                                          color: Colors.white, size: 16),
                                     ),
                                     Expanded(
                                       flex: 2,
                                       child: Center(
                                         child: Container(
-                                          height: 90,
-                                          width: 90,
+                                          height: 65,
+                                          width: 65,
                                           decoration: BoxDecoration(
                                               color: const Color(0xFFFFF8E1),
                                               shape: BoxShape.circle),
@@ -824,7 +826,7 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                                               child: Text("g",
                                                   style: GoogleFonts
                                                       .libreBaskerville(
-                                                          fontSize: 50,
+                                                          fontSize: 36,
                                                           fontWeight:
                                                               FontWeight.bold,
                                                           color: const Color(
@@ -840,7 +842,7 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                         ),
                         Container(
                           width: double.infinity,
-                          padding: const EdgeInsets.all(12),
+                          padding: const EdgeInsets.all(10),
                           decoration: const BoxDecoration(
                             color: Color(0xFFFFB74D),
                             borderRadius: BorderRadius.only(
@@ -850,7 +852,7 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                           child: Text("LATEST NEWS",
                               textAlign: TextAlign.center,
                               style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 12,
+                                  fontSize: 10,
                                   fontWeight: FontWeight.w800,
                                   letterSpacing: 3,
                                   color: const Color(0xFF3E2723))),
@@ -864,28 +866,28 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                     child: Text("India's first 1-Click investing feature",
                         style: GoogleFonts.plusJakartaSans(
                             fontWeight: FontWeight.bold,
-                            fontSize: 16,
+                            fontSize: 13,
                             color: const Color(0xFF2D2D2D))),
                   ),
 
-                  const SizedBox(height: 40),
+                  const SizedBox(height: 24),
                   Container(
                     color: const Color(0xFF144535),
                     width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 40),
+                    padding: const EdgeInsets.symmetric(vertical: 28),
                     child: Column(
                       children: [
-                        Icon(Icons.shield, color: Color(0xFFC5A059), size: 50),
-                        const SizedBox(height: 16),
+                        Icon(Icons.shield, color: Color(0xFFC5A059), size: 36),
+                        const SizedBox(height: 10),
                         Text("How is your Gold & Silver\nprotected?",
                             textAlign: TextAlign.center,
                             style: GoogleFonts.plusJakartaSans(
-                                fontSize: 22,
+                                fontSize: 18,
                                 fontWeight: FontWeight.bold,
                                 color: creamBg)),
-                        const SizedBox(height: 30),
+                        const SizedBox(height: 20),
                         SizedBox(
-                          height: 160,
+                          height: 140,
                           child: ListView(
                             scrollDirection: Axis.horizontal,
                             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -905,16 +907,16 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                             ],
                           ),
                         ),
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 16),
                         Text("Know More",
                             style: GoogleFonts.plusJakartaSans(
                                 color: creamBg,
                                 fontSize: 14,
                                 decoration: TextDecoration.underline)),
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 16),
                         Divider(
                             color: Colors.white24, indent: 40, endIndent: 40),
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 16),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
@@ -931,20 +933,20 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                   ),
 
                   // SUPPORT (Revised to match reference)
-                  const SizedBox(height: 30),
+                  const SizedBox(height: 20),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Text("Support",
                         style: GoogleFonts.plusJakartaSans(
-                            fontSize: 20,
+                            fontSize: 16,
                             fontWeight: FontWeight.bold,
                             color: Colors.grey[600])),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 10),
                   Container(
                     margin: const EdgeInsets.symmetric(horizontal: 16),
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 20, vertical: 24),
+                        horizontal: 16, vertical: 16),
                     decoration: BoxDecoration(
                         color: const Color(0xFFFFF8E5), // Light cream
                         borderRadius: BorderRadius.circular(16)),
@@ -954,11 +956,11 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                         Row(
                           children: [
                             const Icon(Icons.headset_mic,
-                                size: 24, color: Color(0xFF1B4D3E)),
-                            const SizedBox(width: 12),
+                                size: 20, color: Color(0xFF1B4D3E)),
+                            const SizedBox(width: 10),
                             Text("Need Help?",
                                 style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 16,
+                                    fontSize: 14,
                                     fontWeight: FontWeight.bold,
                                     color: const Color(0xFF2D2D2D))),
                           ],
@@ -971,12 +973,12 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(8)),
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 12),
+                                horizontal: 12, vertical: 10),
                           ),
                           child: Row(children: const [
-                            Text("Contact us"),
-                            SizedBox(width: 8),
-                            Icon(Icons.arrow_forward, size: 16),
+                            Text("Contact us", style: TextStyle(fontSize: 12)),
+                            SizedBox(width: 6),
+                            Icon(Icons.arrow_forward, size: 14),
                           ]),
                         ),
                       ],
@@ -984,33 +986,33 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                   ),
 
                   // WHITE SECURITY SECTION (New Reference)
-                  const SizedBox(height: 40),
+                  const SizedBox(height: 24),
                   Container(
                     color: Colors.white, // Explicit white background
                     width: double.infinity,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        const SizedBox(height: 30),
+                        const SizedBox(height: 20),
                         Text("Your money\nis 100% secured!",
                             textAlign: TextAlign.center,
                             style: GoogleFonts.plusJakartaSans(
-                                fontSize: 28,
+                                fontSize: 22,
                                 fontWeight: FontWeight.bold,
                                 color: Colors.grey[600],
                                 height: 1.2)),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 10),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 40),
                           child: Text(
                               "Your asset is stored in secured vaults at Augmont and available to withdraw anytime",
                               textAlign: TextAlign.center,
                               style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 14,
+                                  fontSize: 12,
                                   color: Colors.grey[600],
                                   height: 1.5)),
                         ),
-                        const SizedBox(height: 30),
+                        const SizedBox(height: 20),
                         // 3 Column Security Logos
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -1093,7 +1095,7 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                             ],
                           ),
                         ),
-                        const SizedBox(height: 40),
+                        const SizedBox(height: 24),
 
                         // PARTNERS GRID (As per image)
                         Padding(
@@ -1130,7 +1132,7 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                           ),
                         ),
 
-                        const SizedBox(height: 40),
+                        const SizedBox(height: 24),
                         Text("Finterscale Technology Pvt Ltd.",
                             style: GoogleFonts.plusJakartaSans(
                                 fontWeight: FontWeight.bold,
@@ -1146,9 +1148,9 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                         ),
 
                         // Footer Graphic (Safe)
-                        const SizedBox(height: 30),
+                        const SizedBox(height: 20),
                         SizedBox(
-                          height: 150,
+                          height: 120,
                           width: double.infinity,
                           child: Stack(
                             alignment: Alignment.bottomCenter,
@@ -1167,8 +1169,8 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                                   bottom: 0,
                                   left: 30, // As per image
                                   child: Container(
-                                    width: 120,
-                                    height: 120,
+                                    width: 100,
+                                    height: 100,
                                     decoration: BoxDecoration(
                                       color: Colors.amber[200],
                                       border: Border.all(
@@ -1221,7 +1223,7 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                     ),
                   ),
 
-                  const SizedBox(height: 80),
+                  const SizedBox(height: 40),
                 ],
               ),
             ),
@@ -1233,10 +1235,10 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
 
   Widget _circleIcon(IconData icon, Color color) {
     return Container(
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsets.all(6),
       decoration:
           const BoxDecoration(color: Color(0xFFFFF1C1), shape: BoxShape.circle),
-      child: Icon(icon, color: color, size: 20),
+      child: Icon(icon, color: color, size: 16),
     );
   }
 
@@ -1676,13 +1678,13 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
       child: Container(
         decoration: BoxDecoration(
           color: const Color(0xFFFFF8E5),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(color: Colors.white.withOpacity(0.6), width: 1),
           boxShadow: [
             BoxShadow(
               color: const Color(0xFFDAC0A3).withOpacity(0.5),
-              blurRadius: 12,
-              offset: const Offset(0, 6),
+              blurRadius: 8,
+              offset: const Offset(0, 4),
             ),
           ],
         ),
@@ -1693,9 +1695,9 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
             Expanded(
               child: ClipRRect(
                 borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(16)),
+                    const BorderRadius.vertical(top: Radius.circular(14)),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+                  padding: const EdgeInsets.fromLTRB(8, 6, 8, 2),
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
@@ -1733,7 +1735,7 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
 
             // Text — always at the bottom, same position for all cards
             Padding(
-              padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+              padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -1741,15 +1743,15 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.plusJakartaSans(
-                          fontSize: 15,
+                          fontSize: 13,
                           fontWeight: FontWeight.w800,
                           color: const Color(0xFF2D2D2D))),
-                  const SizedBox(height: 3),
+                  const SizedBox(height: 2),
                   Text(subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.plusJakartaSans(
-                          fontSize: 11,
+                          fontSize: 10,
                           color: const Color(0xFF5D5D5D),
                           fontWeight: FontWeight.w500)),
                 ],
@@ -1773,7 +1775,7 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
           children: [
             Text("tbz",
                 style: GoogleFonts.playfairDisplay(
-                    fontSize: 24,
+                    fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: Colors.black,
                     height: 1)),
@@ -1788,12 +1790,12 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
           children: [
             Text("T",
                 style: GoogleFonts.cinzel(
-                    fontSize: 20,
+                    fontSize: 16,
                     color: Color(0xFFC6A664),
                     fontWeight: FontWeight.bold)),
             Text("TANISHQ",
                 style: GoogleFonts.cinzel(
-                    fontSize: 14, color: Color(0xFFC6A664), letterSpacing: 1)),
+                    fontSize: 11, color: Color(0xFFC6A664), letterSpacing: 1)),
           ],
         );
         break;
@@ -1806,11 +1808,11 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
               children: [
                 Text("JOS",
                     style: GoogleFonts.lato(
-                        fontSize: 12, fontWeight: FontWeight.bold)),
+                        fontSize: 10, fontWeight: FontWeight.bold)),
                 Icon(Icons.filter_vintage, size: 10, color: Colors.amber),
                 Text("ALUKKAS",
                     style: GoogleFonts.lato(
-                        fontSize: 12, fontWeight: FontWeight.bold)),
+                        fontSize: 10, fontWeight: FontWeight.bold)),
               ],
             ),
           ],
@@ -1819,7 +1821,7 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
       case "Mia":
         content = Text("Mia",
             style: GoogleFonts.sacramento(
-                fontSize: 28,
+                fontSize: 22,
                 color: Colors.black,
                 fontWeight: FontWeight.bold));
         break;
@@ -1830,7 +1832,7 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
             Icon(Icons.diamond_outlined, size: 14),
             Text("Reliance Jewels",
                 style: GoogleFonts.playfairDisplay(
-                    fontSize: 10,
+                    fontSize: 8,
                     color: Colors.black,
                     fontWeight: FontWeight.bold),
                 textAlign: TextAlign.center),
@@ -1843,11 +1845,11 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
           children: [
             Text("BHIMA",
                 style: GoogleFonts.roboto(
-                    fontSize: 18,
+                    fontSize: 14,
                     color: Colors.red[800],
                     fontWeight: FontWeight.w900,
                     letterSpacing: 1)),
-            Container(height: 2, width: 40, color: Colors.amber),
+            Container(height: 2, width: 30, color: Colors.amber),
           ],
         );
         break;
@@ -1858,7 +1860,7 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
           children: [
             Text("KALYAN",
                 style: GoogleFonts.lato(
-                    fontSize: 16,
+                    fontSize: 12,
                     color: Colors.red[800],
                     fontWeight: FontWeight.bold)),
             Text("JEWELLERS",
@@ -1873,7 +1875,7 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
             Icon(Icons.favorite, size: 14, color: Colors.amber),
             Text("Joyalukkas",
                 style: GoogleFonts.lato(
-                    fontSize: 12,
+                    fontSize: 10,
                     color: Colors.black,
                     fontWeight: FontWeight.bold)),
             Text("World's favourite jeweller",
@@ -1887,7 +1889,7 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
           children: [
             Text("GRT",
                 style: GoogleFonts.playfairDisplay(
-                    fontSize: 16,
+                    fontSize: 13,
                     color: Colors.red[900],
                     fontWeight: FontWeight.bold)),
             Text("JEWELLERS",
@@ -1901,7 +1903,7 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
           children: [
             Text("GIVA",
                 style: GoogleFonts.playfairDisplay(
-                    fontSize: 18, color: Colors.black, letterSpacing: 1)),
+                    fontSize: 14, color: Colors.black, letterSpacing: 1)),
             Transform.rotate(
                 angle: 0.7,
                 child: Container(
@@ -1913,10 +1915,10 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
         content = Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.filter_vintage_outlined, color: Colors.purple, size: 16),
+            Icon(Icons.filter_vintage_outlined, color: Colors.purple, size: 12),
             Text("CARATLANE",
                 style: GoogleFonts.lato(
-                    fontSize: 10,
+                    fontSize: 8,
                     color: Colors.purple[900],
                     letterSpacing: 1,
                     fontWeight: FontWeight.bold)),
@@ -1926,15 +1928,15 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
       default:
         content = Text(name,
             style: GoogleFonts.plusJakartaSans(
-                fontSize: 12, fontWeight: FontWeight.bold));
+                fontSize: 10, fontWeight: FontWeight.bold));
     }
 
     return Container(
-      width: 120,
-      margin: const EdgeInsets.only(right: 12),
+      width: 100,
+      margin: const EdgeInsets.only(right: 10),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(color: borderColor),
       ),
       alignment: Alignment.center,
@@ -1944,8 +1946,8 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
 
   Widget _iqCardUpdated(String title, Widget graphic, Color bgColor) {
     return Container(
-      width: 250,
-      margin: const EdgeInsets.only(right: 16),
+      width: 210,
+      margin: const EdgeInsets.only(right: 12),
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(20),
@@ -1961,31 +1963,31 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
               left: 0,
               right: 0,
               child: Container(
-                height: 100,
-                padding: const EdgeInsets.all(20),
+                height: 80,
+                padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF3D2A7).withOpacity(0.4),
                   borderRadius: const BorderRadius.only(
-                      bottomLeft: Radius.circular(20),
-                      bottomRight: Radius.circular(20)),
+                      bottomLeft: Radius.circular(18),
+                      bottomRight: Radius.circular(18)),
                 ),
                 child: Text(
                   title,
                   style: GoogleFonts.plusJakartaSans(
-                      fontSize: 18,
+                      fontSize: 14,
                       fontWeight: FontWeight.w800,
                       color: const Color(0xFF3E2723),
                       height: 1.2),
                 ),
               )),
           Positioned(
-            top: 16,
-            right: 16,
+            top: 10,
+            right: 10,
             child: CircleAvatar(
               backgroundColor: Colors.black.withOpacity(0.1),
-              radius: 16,
+              radius: 12,
               child: const Icon(Icons.play_arrow_rounded,
-                  color: Colors.white, size: 24),
+                  color: Colors.white, size: 18),
             ),
           ),
         ],
@@ -2052,15 +2054,15 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
 
   Widget _securityCardDetail(String title, String desc, IconData icon) {
     return Container(
-      width: 200,
-      margin: const EdgeInsets.only(right: 16),
-      padding: const EdgeInsets.all(16),
+      width: 150,
+      margin: const EdgeInsets.only(right: 10),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
             colors: [Color(0xFFFFF8E1), Color(0xFFFFECB3)],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2068,17 +2070,17 @@ class _GullakHomeScreenState extends State<GullakHomeScreen> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icon, size: 40, color: Colors.amber[700]),
+              Icon(icon, size: 26, color: Colors.amber[700]),
             ],
           ),
           const Spacer(),
           Text(title,
               style: GoogleFonts.plusJakartaSans(
-                  fontWeight: FontWeight.bold, fontSize: 14)),
-          const SizedBox(height: 4),
+                  fontWeight: FontWeight.bold, fontSize: 12)),
+          const SizedBox(height: 3),
           Text(desc,
               style: GoogleFonts.plusJakartaSans(
-                  fontSize: 10, color: Colors.grey[800]),
+                  fontSize: 9, color: Colors.grey[800]),
               maxLines: 2),
         ],
       ),

@@ -66,11 +66,11 @@ class EditStepUpScreen extends StatelessWidget {
       ),
       body: Column(
         children: [
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
           Text(
             "Step-up SIP Calculator",
             style: GoogleFonts.plusJakartaSans(
-              fontSize: 20,
+              fontSize: 17,
               fontWeight: FontWeight.bold,
               color: const Color(0xFF2D2D2D),
             ),
@@ -99,7 +99,7 @@ class EditStepUpScreen extends StatelessWidget {
 
                   // Calculate heights relative to the max value (stepUpVal)
                   // Base comparison
-                  double maxHeight = 200.0;
+                  double maxHeight = 170.0;
                   // If stepUpVal is 0 (shouldn't be), safe divide
                   double normalHeight =
                       (normalVal / (stepUpVal == 0 ? 1 : stepUpVal)) *
@@ -122,7 +122,7 @@ class EditStepUpScreen extends StatelessWidget {
                   );
                 }),
 
-                const SizedBox(width: 40),
+                const SizedBox(width: 32),
 
                 // Step-Up SIP Bar
                 Obx(() {
@@ -135,7 +135,7 @@ class EditStepUpScreen extends StatelessWidget {
                   double maxVal = stepUpVal > normalVal ? stepUpVal : normalVal;
                   if (maxVal == 0) maxVal = 1;
                   double h2 = (stepUpVal / maxVal) *
-                      200.0; // 200 is reference max height
+                      170.0; // 200 is reference max height
 
                   return _buildBar(
                     label:
@@ -176,7 +176,7 @@ class EditStepUpScreen extends StatelessWidget {
           // Controls Section
           Container(
             color: Colors.white,
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -187,7 +187,7 @@ class EditStepUpScreen extends StatelessWidget {
                     color: Colors.grey[600],
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
 
                 // + - Controls
                 Row(
@@ -198,16 +198,16 @@ class EditStepUpScreen extends StatelessWidget {
                         controller.stepUpPercentage.value -= 5; // Step by 5%
                       }
                     }),
-                    const SizedBox(width: 30),
+                    const SizedBox(width: 24),
                     Obx(() => Text(
                           "${controller.stepUpPercentage.value.toInt()}%",
                           style: GoogleFonts.plusJakartaSans(
-                            fontSize: 40,
+                            fontSize: 32,
                             fontWeight: FontWeight.w800,
                             color: const Color(0xFF2D2D2D),
                           ),
                         )),
-                    const SizedBox(width: 30),
+                    const SizedBox(width: 24),
                     _buildCircleBtn(Icons.add, () {
                       // Max limit? standard seems to be 10, 20, 30. Let's cap at 50%
                       if (controller.stepUpPercentage.value < 50) {
@@ -228,7 +228,7 @@ class EditStepUpScreen extends StatelessWidget {
                         overlayColor: darkGreen.withOpacity(0.2),
                         trackHeight: 6,
                         thumbShape:
-                            const RoundSliderThumbShape(enabledThumbRadius: 10),
+                            const RoundSliderThumbShape(enabledThumbRadius: 8),
                       ),
                       child: Slider(
                         value: controller.stepUpPercentage.value.toDouble(),
@@ -241,7 +241,7 @@ class EditStepUpScreen extends StatelessWidget {
                       ),
                     )),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
 
                 // Info Banner
                 Container(
@@ -268,12 +268,12 @@ class EditStepUpScreen extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
 
                 // Confirm Button
                 SizedBox(
                   width: double.infinity,
-                  height: 56,
+                  height: 48,
                   child: ElevatedButton(
                     onPressed: () {
                       controller.isStepUpEnabled.value =
@@ -293,7 +293,7 @@ class EditStepUpScreen extends StatelessWidget {
                     child: Text(
                       "Confirm",
                       style: GoogleFonts.plusJakartaSans(
-                        fontSize: 18,
+                        fontSize: 15,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -333,7 +333,7 @@ class EditStepUpScreen extends StatelessWidget {
         Text(
           value,
           style: GoogleFonts.plusJakartaSans(
-            fontSize: 22, // Bigger
+            fontSize: 18, // Bigger
             color: isGradient
                 ? const Color(0xFFD644C8)
                 : const Color(0xFF2D2D2D), // Pinkish text if gradient
@@ -342,7 +342,7 @@ class EditStepUpScreen extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Container(
-          width: 100, // Fixed bar width
+          width: 80, // Fixed bar width
           height: height > 0 ? height : 10,
           decoration: BoxDecoration(
             color: isGradient ? null : color,
@@ -376,7 +376,7 @@ class EditStepUpScreen extends StatelessWidget {
           color: Colors.grey[200],
           shape: BoxShape.circle,
         ),
-        child: Icon(icon, size: 24, color: Colors.black87),
+        child: Icon(icon, size: 20, color: Colors.black87),
       ),
     );
   }

@@ -46,23 +46,23 @@ class SilverDetailsScreen extends StatelessWidget {
             child: SingleChildScrollView(
               child: Column(
                 children: [
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 20),
 
                   Text(
                     "Projected 5 year returns",
                     style: GoogleFonts.plusJakartaSans(
-                      fontSize: 16,
+                      fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: Colors.grey[800],
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
 
                   // Gold/Yellow Card
                   Container(
                     margin: const EdgeInsets.symmetric(horizontal: 24),
                     padding: const EdgeInsets.symmetric(
-                        vertical: 24, horizontal: 20),
+                        vertical: 20, horizontal: 16),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
                         colors: [Color(0xFFFFF5C3), Color(0xFFE8C872)],
@@ -78,7 +78,7 @@ class SilverDetailsScreen extends StatelessWidget {
                             Text(
                               "${controller.projectedReturnsWeight.value.toStringAsFixed(2)} gm",
                               style: GoogleFonts.plusJakartaSans(
-                                fontSize: 32,
+                                fontSize: 26,
                                 fontWeight: FontWeight.bold,
                                 color: const Color(0xFF2D2D2D),
                               ),
@@ -100,7 +100,7 @@ class SilverDetailsScreen extends StatelessWidget {
                             Text(
                               "₹ ${controller.formattedTotalAmount}",
                               style: GoogleFonts.plusJakartaSans(
-                                fontSize: 32,
+                                fontSize: 26,
                                 fontWeight: FontWeight.bold,
                                 color: const Color(0xFF2D2D2D),
                               ),
@@ -119,7 +119,7 @@ class SilverDetailsScreen extends StatelessWidget {
                     }),
                   ),
 
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 16),
 
                   // Performance Button
                   Container(
@@ -150,11 +150,11 @@ class SilverDetailsScreen extends StatelessWidget {
                     ),
                   ),
 
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 16),
 
                   // Silver Image
                   SizedBox(
-                    height: 150,
+                    height: 120,
                     child: Image.asset(
                       "assets/images/gullak/silverCoin.png",
                       fit: BoxFit.contain,
@@ -168,12 +168,12 @@ class SilverDetailsScreen extends StatelessWidget {
           // Bottom Controls Container
           Container(
             padding:
-                const EdgeInsets.only(top: 24, left: 24, right: 24, bottom: 32),
+                const EdgeInsets.only(top: 20, left: 20, right: 20, bottom: 24),
             decoration: const BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(30),
-                topRight: Radius.circular(30),
+                topLeft: Radius.circular(24),
+                topRight: Radius.circular(24),
               ),
             ),
             child: Column(
@@ -195,7 +195,7 @@ class SilverDetailsScreen extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
 
                 // SIP Specific Controls: Frequency, Date
                 Obx(() {
@@ -248,7 +248,7 @@ class SilverDetailsScreen extends StatelessWidget {
                   }
                 }),
 
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
 
                 // Amount / Weight Input
                 Obx(() {
@@ -265,18 +265,18 @@ class SilverDetailsScreen extends StatelessWidget {
                             controller.oneTimeWeight.value -= 100;
                         }
                       }),
-                      const SizedBox(width: 20),
+                      const SizedBox(width: 16),
                       Text(
                         isSIP
                             ? "₹ ${controller.formattedSipAmount}"
                             : "${controller.formattedOneTimeWeight} gm",
                         style: GoogleFonts.plusJakartaSans(
-                          fontSize: 32,
+                          fontSize: 26,
                           fontWeight: FontWeight.bold,
                           color: const Color(0xFF2D2D2D),
                         ),
                       ),
-                      const SizedBox(width: 20),
+                      const SizedBox(width: 16),
                       _buildCircleBtn(Icons.add, () {
                         if (isSIP) {
                           controller.sipAmount.value += 500;
@@ -307,7 +307,7 @@ class SilverDetailsScreen extends StatelessWidget {
                       thumbColor: darkGreen,
                       trackHeight: 4,
                       thumbShape:
-                          const RoundSliderThumbShape(enabledThumbRadius: 10),
+                          const RoundSliderThumbShape(enabledThumbRadius: 8),
                     ),
                     child: Slider(
                       value: val,
@@ -325,12 +325,12 @@ class SilverDetailsScreen extends StatelessWidget {
                   );
                 }),
 
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
 
                 // Action Button
                 SizedBox(
                   width: double.infinity,
-                  height: 56,
+                  height: 48,
                   child: ElevatedButton(
                     onPressed: () {
                       if (controller.investmentType.value == 'SIP') {
@@ -365,7 +365,7 @@ class SilverDetailsScreen extends StatelessWidget {
                               ? "Review Plan"
                               : "View Summary",
                           style: GoogleFonts.plusJakartaSans(
-                            fontSize: 16,
+                            fontSize: 14,
                             fontWeight: FontWeight.bold,
                             color: Colors.white,
                           ),
@@ -387,7 +387,7 @@ class SilverDetailsScreen extends StatelessWidget {
       return GestureDetector(
         onTap: () => controller.investmentType.value = type,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
           decoration: BoxDecoration(
             color: isSelected ? const Color(0xFF1B4D3E) : Colors.transparent,
             borderRadius: BorderRadius.circular(20),
@@ -411,7 +411,7 @@ class SilverDetailsScreen extends StatelessWidget {
       return GestureDetector(
         onTap: () => controller.sipFrequency.value = label,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
             color: Colors.white,
             border: Border.all(
@@ -442,7 +442,7 @@ class SilverDetailsScreen extends StatelessWidget {
           color: Colors.grey[200],
           shape: BoxShape.circle,
         ),
-        child: Icon(icon, size: 24, color: Colors.black87),
+        child: Icon(icon, size: 20, color: Colors.black87),
       ),
     );
   }
@@ -557,7 +557,7 @@ class SilverDetailsScreen extends StatelessWidget {
       isScrollControlled: true,
       builder: (context) {
         return Padding(
-          padding: const EdgeInsets.all(24.0),
+          padding: const EdgeInsets.all(20.0),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -565,7 +565,7 @@ class SilverDetailsScreen extends StatelessWidget {
               Text(
                 "Almost there!",
                 style: GoogleFonts.plusJakartaSans(
-                  fontSize: 20,
+                  fontSize: 17,
                   fontWeight: FontWeight.bold,
                   color: const Color(0xFF2D2D2D),
                 ),
@@ -578,7 +578,7 @@ class SilverDetailsScreen extends StatelessWidget {
                   color: Colors.grey[600],
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
 
               // Item 1: Metal
               _buildReviewItem(
@@ -608,7 +608,7 @@ class SilverDetailsScreen extends StatelessWidget {
                 isUpiLogo: true, // Special handling/placeholder if needed
               ),
 
-              const SizedBox(height: 30),
+              const SizedBox(height: 24),
 
               // Pause Info
               Center(
@@ -626,7 +626,7 @@ class SilverDetailsScreen extends StatelessWidget {
               // Setup Autopay Button
               SizedBox(
                 width: double.infinity,
-                height: 56,
+                height: 48,
                 child: ElevatedButton(
                   onPressed: () {
                     Navigator.pop(context); // Close modal
@@ -654,7 +654,7 @@ class SilverDetailsScreen extends StatelessWidget {
                   child: Text(
                     "Setup Autopay",
                     style: GoogleFonts.plusJakartaSans(
-                      fontSize: 16,
+                      fontSize: 14,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
                     ),
@@ -687,7 +687,7 @@ class SilverDetailsScreen extends StatelessWidget {
               color: color.withOpacity(0.1),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, color: color, size: 24),
+            child: Icon(icon, color: color, size: 20),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -697,7 +697,7 @@ class SilverDetailsScreen extends StatelessWidget {
                 Text(
                   title,
                   style: GoogleFonts.plusJakartaSans(
-                    fontSize: 16,
+                    fontSize: 14,
                     fontWeight: FontWeight.bold,
                     color: const Color(0xFF2D2D2D),
                   ),

@@ -298,7 +298,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 Text(
                   "₹ ${widget.amount.toStringAsFixed(0)}",
                   style: GoogleFonts.plusJakartaSans(
-                    fontSize: 40,
+                    fontSize: 30,
                     fontWeight: FontWeight.bold,
                     color: textDark,
                   ),
@@ -445,7 +445,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     padding: const EdgeInsets.all(16),
                     child: SizedBox(
                       width: double.infinity,
-                      height: 56,
+                      height: 48,
                       child: ElevatedButton(
                         onPressed: _isProcessing ? null : _openCheckout,
                         style: ElevatedButton.styleFrom(

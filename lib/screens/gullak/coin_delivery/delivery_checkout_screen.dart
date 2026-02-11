@@ -244,7 +244,7 @@ class _DeliveryCheckoutScreenState extends State<DeliveryCheckoutScreen> {
       body: Stack(
         children: [
           SingleChildScrollView(
-            padding: const EdgeInsets.only(bottom: 160),
+            padding: const EdgeInsets.only(bottom: 140),
             child: Column(
               children: [
                 const SizedBox(height: 20),
@@ -261,7 +261,7 @@ class _DeliveryCheckoutScreenState extends State<DeliveryCheckoutScreen> {
                 Text(
                   "₹${totalAmount.toStringAsFixed(2)}",
                   style: GoogleFonts.plusJakartaSans(
-                    fontSize: 36,
+                    fontSize: 28,
                     fontWeight: FontWeight.bold,
                     color: const Color(0xFF2D2D2D),
                   ),
@@ -316,7 +316,7 @@ class _DeliveryCheckoutScreenState extends State<DeliveryCheckoutScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 30),
+                const SizedBox(height: 24),
 
                 // Delivery Card
                 Container(
@@ -336,7 +336,7 @@ class _DeliveryCheckoutScreenState extends State<DeliveryCheckoutScreen> {
                   child: Column(
                     children: [
                       Padding(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.all(14),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -347,7 +347,7 @@ class _DeliveryCheckoutScreenState extends State<DeliveryCheckoutScreen> {
                                   Text(
                                     "Delivering to $userName",
                                     style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 16,
+                                      fontSize: 14,
                                       fontWeight: FontWeight.bold,
                                       color: const Color(0xFF2D2D2D),
                                     ),
@@ -428,7 +428,7 @@ class _DeliveryCheckoutScreenState extends State<DeliveryCheckoutScreen> {
                 // Pay via UPI Section
                 Container(
                   margin: const EdgeInsets.symmetric(horizontal: 16),
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(16),
@@ -447,12 +447,12 @@ class _DeliveryCheckoutScreenState extends State<DeliveryCheckoutScreen> {
                       Text(
                         "Pay via UPI",
                         style: GoogleFonts.plusJakartaSans(
-                          fontSize: 16,
+                          fontSize: 14,
                           fontWeight: FontWeight.bold,
                           color: const Color(0xFF2D2D2D),
                         ),
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 16),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -514,7 +514,7 @@ class _DeliveryCheckoutScreenState extends State<DeliveryCheckoutScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                     child: SizedBox(
                       width: double.infinity,
-                      height: 56,
+                      height: 48,
                       child: ElevatedButton(
                         onPressed: _isProcessing ? null : _openCheckout,
                         style: ElevatedButton.styleFrom(
@@ -532,7 +532,7 @@ class _DeliveryCheckoutScreenState extends State<DeliveryCheckoutScreen> {
                             : Text(
                                 "Proceed",
                                 style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 16,
+                                  fontSize: 14,
                                   fontWeight: FontWeight.bold,
                                   color: Colors.white,
                                 ),
@@ -553,8 +553,8 @@ class _DeliveryCheckoutScreenState extends State<DeliveryCheckoutScreen> {
     return Column(
       children: [
         Container(
-          width: 50,
-          height: 50,
+          width: 44,
+          height: 44,
           decoration: BoxDecoration(
             color: Colors.white,
             shape: BoxShape.circle,
@@ -645,7 +645,7 @@ class _DeliveryCheckoutScreenState extends State<DeliveryCheckoutScreen> {
       ),
       builder: (ctx) {
         return Container(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -664,7 +664,7 @@ class _DeliveryCheckoutScreenState extends State<DeliveryCheckoutScreen> {
               Text(
                 "Price Breakdown",
                 style: GoogleFonts.plusJakartaSans(
-                  fontSize: 18,
+                  fontSize: 16,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -683,21 +683,21 @@ class _DeliveryCheckoutScreenState extends State<DeliveryCheckoutScreen> {
                   Text(
                     "Total",
                     style: GoogleFonts.plusJakartaSans(
-                      fontSize: 16,
+                      fontSize: 14,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   Text(
                     "₹${controller.cartTotalValue.toStringAsFixed(2)}",
                     style: GoogleFonts.plusJakartaSans(
-                      fontSize: 16,
+                      fontSize: 14,
                       fontWeight: FontWeight.bold,
                       color: accentColor,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
             ],
           ),
         );
