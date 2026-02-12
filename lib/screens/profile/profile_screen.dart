@@ -159,103 +159,117 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        titleSpacing: 2,
-        title: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Text(
-            ' Profile',
-            style: GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.w500),
-          ),
-        ),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1.0), // height of the divider
-          child: Divider(
-            color: Colors.black.withOpacity(0.2),
-            thickness: 0.7,
-          ),
-        ),
-      ),
-      backgroundColor: Colors.white,
-      body: (user == null)
-          ? _buildProfileLoginPrompt(context)
-          : SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const DividerLine(),
-                  _buildProfileHeader(),
-                  const DividerLine(),
-                  _buildAddressSection(),
-                  AppDemoDropdown(),
-                  _buildStoreSettings(),
-                  const DividerLine(),
-                  _buildOrdersSection(),
-                  /*   const DividerLine(),
-            _buildSectionTitle('Account Settings'),
-            _buildAccountSettings(),
-            const DividerLine(),
-            _buildSectionTitle('Preference'),
-            _buildPreferences(),
-            const DividerLine(),
-            _buildSectionTitle('My Activity'),
-            _buildMyActivity(),
-            const DividerLine(),
-            _buildSectionTitle('Feedback and Information'),
-            _buildFeedbackSection(),*/
-                  const DividerLine(),
-                  ListTile(
-                    leading: Container(
-                      height: 50,
-                      width: 40,
-                      child: Lottie.asset(
-                        'assets/animations/whatsapp-icon.json',
-                      ),
-                    ),
-                    title: Text("Customer Support",
-                        style: GoogleFonts.inter(
-                            fontSize: 15, fontWeight: FontWeight.w600)),
-                    subtitle: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text("Phone: +91 8431043893"),
-                        Text("Email: cluckandegg@gmail.com"),
-                        // Text("Phone: +91 8121855577"),
-                        // Text("Email: ellemarfoods@gmail.com"),
-                      ],
-                    ),
-                    onTap: () async {
-                      openWhatsApp(
-                          "918431043893", // customer support number
-                          "Hello, I need help regarding my order." // initial message
-                          );
-                    },
+    return Obx(() {
+      final isGullak = appController.selectedCategoryText.value == 'Gullak';
+      final bgColor = isGullak ? const Color(0xFFF9F9F9) : Colors.white;
+      final appBarColor = isGullak ? const Color(0xFFF9F9F9) : Colors.white;
+      final titleColor = isGullak ? const Color(0xFF1B4D3E) : Colors.black;
+
+      return Scaffold(
+        appBar: isGullak
+            ? null
+            : AppBar(
+                backgroundColor: appBarColor,
+                elevation: 0,
+                titleSpacing: 2,
+                title: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Text(
+                    'Profile',
+                    style: GoogleFonts.inter(
+                        fontSize: 18, fontWeight: FontWeight.w500),
                   ),
-                  const DividerLine(),
-                  SizedBox(
-                    height: 10,
+                ),
+                bottom: PreferredSize(
+                  preferredSize:
+                      const Size.fromHeight(1.0), // height of the divider
+                  child: Divider(
+                    color: Colors.black.withOpacity(0.2),
+                    thickness: 0.7,
                   ),
-                  _buildLogoutButton(),
-                  SizedBox(
-                    height: 10,
-                  ),
-                  Center(child: AppVersionWidget()),
-                  SizedBox(
-                    height: 100,
-                  )
-                ],
+                ),
               ),
-            ),
+        backgroundColor: bgColor,
+        body: (user == null)
+            ? _buildProfileLoginPrompt(context)
+            : SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const DividerLine(),
+                    _buildProfileHeader(),
+                    const DividerLine(),
+                    _buildAddressSection(),
+                    const DividerLine(),
+                    AppDemoDropdown(),
+                    _buildStoreSettings(),
+                    const DividerLine(),
+                    _buildOrdersSection(),
+                    const DividerLine(),
+                    ListTile(
+                      leading: Container(
+                        height: 50,
+                        width: 40,
+                        child: Lottie.asset(
+                          'assets/animations/whatsapp-icon.json',
+                        ),
+                      ),
+                      title: Text("Customer Support",
+                          style: GoogleFonts.inter(
+                              fontSize: 15, fontWeight: FontWeight.w600)),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text("Phone: +91 8431043893"),
+                          Text("Email: cluckandegg@gmail.com"),
+                        ],
+                      ),
+                      onTap: () async {
+                        openWhatsApp(
+                            "918431043893", // customer support number
+                            "Hello, I need help regarding my order." // initial message
+                            );
+                      },
+                    ),
+                    const DividerLine(),
+                    const SizedBox(height: 10),
+                    _buildLogoutButton(),
+                    const SizedBox(height: 10),
+                    Center(child: AppVersionWidget()),
+                    const SizedBox(height: 100),
+                  ],
+                ),
+              ),
+      );
+    });
+  }
+
+  Widget _buildPremiumSection({required bool isGullak, required Widget child}) {
+    if (!isGullak) return child;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: child,
     );
   }
 
   Widget _buildAddressSection() {
     final uid = FirebaseAuth.instance.currentUser!.uid;
+    final isGullak = appController.selectedCategoryText.value == 'Gullak';
 
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -265,7 +279,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
             children: [
               Text(
                 "Your Address",
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                style: isGullak
+                    ? GoogleFonts.plusJakartaSans(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: const Color(0xFF1B4D3E))
+                    : const TextStyle(
+                        fontSize: 18, fontWeight: FontWeight.bold),
               ),
 
               // SHOW ALL ADDRESSES BUTTON
@@ -273,7 +293,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 onPressed: () {
                   _showAllAddressesDialog(uid);
                 },
-                child: Text("Show All"),
+                child: const Text("Show All"),
               ),
             ],
           ),
@@ -533,35 +553,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildProfileHeader() {
     final user = FirebaseAuth.instance.currentUser;
+    final isGullak = appController.selectedCategoryText.value == 'Gullak';
 
-    // If not logged in, show fallback UI
-    if (user == null) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
-        child: Row(
-          children: [
-            CircleAvatar(
-              radius: 25,
-              backgroundColor: Colors.grey,
-              child: SvgPicture.asset("assets/icons/avator.svg",
-                  height: 45, width: 45),
-            ),
-            const SizedBox(width: 16),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Guest',
-                    style: GoogleFonts.inter(
-                        fontSize: 18, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 4),
-                Text('Not signed in',
-                    style: GoogleFonts.inter(color: Colors.grey)),
-              ],
-            ),
-          ],
-        ),
-      );
-    }
+    // If not logged in, show fallback UI handled by build method logic,
+    // but this method is only called when user != null
+    if (user == null) return const SizedBox.shrink();
 
     // Real-time listener for the user's document
     return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
@@ -572,45 +568,92 @@ class _ProfileScreenState extends State<ProfileScreen> {
       builder: (context, snapshot) {
         // while loading
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
+          return const Padding(
+            padding: EdgeInsets.symmetric(vertical: 40, horizontal: 20),
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        final data = snapshot.data?.data() ?? <String, dynamic>{};
+        final name = (data['name'] ?? data['fullName'] ?? '').toString().trim();
+        final email = (data['email'] ?? user.email ?? '').toString().trim();
+        final mobile =
+            (data['mobile'] ?? data['phone'] ?? '').toString().trim();
+
+        final displayName = name.isNotEmpty ? name : 'Your name';
+        final displayEmail = email.isNotEmpty ? email : 'Email not added';
+        final displayMobile = mobile.isNotEmpty ? mobile : 'Mobile not added';
+
+        if (isGullak) {
+          return Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(24, 60, 24, 20),
             child: Row(
               children: [
-                CircleAvatar(
-                  radius: 25,
-                  backgroundColor: Colors.grey,
-                  child: SvgPicture.asset("assets/icons/avator.svg",
-                      height: 45, width: 45),
+                Container(
+                  padding: const EdgeInsets.all(3),
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF1B4D3E),
+                    shape: BoxShape.circle,
+                  ),
+                  child: CircleAvatar(
+                    radius: 35,
+                    backgroundColor: Colors.white,
+                    child: SvgPicture.asset("assets/icons/avator.svg",
+                        height: 55, width: 55),
+                  ),
                 ),
-                const SizedBox(width: 16),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Loading...',
-                        style: GoogleFonts.inter(
-                            fontSize: 18, fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 4),
-                    Text('', style: GoogleFonts.inter(color: Colors.grey)),
-                  ],
+                const SizedBox(width: 20),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        displayName,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFF1B4D3E),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        displayMobile,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 14,
+                          color: const Color(0xFF1B4D3E).withOpacity(0.7),
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  onPressed: () {
+                    showDialog(
+                      context: context,
+                      builder: (context) => ProfileEditPopup(
+                        profile: "assets/icons/avator.svg",
+                        name: displayName,
+                        email: displayEmail,
+                        phone: displayMobile,
+                      ),
+                    );
+                  },
+                  icon:
+                      const Icon(Icons.edit_outlined, color: Color(0xFF1B4D3E)),
+                  style: IconButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    side: BorderSide(
+                        color: const Color(0xFF1B4D3E).withOpacity(0.1)),
+                  ),
                 ),
               ],
             ),
           );
         }
 
-        // If doc doesn't exist or no data, show defaults
-        final data = snapshot.data?.data() ?? <String, dynamic>{};
-
-        final name = (data['name'] ?? data['fullName'] ?? '').toString().trim();
-        final email = (data['email'] ?? user.email ?? '').toString().trim();
-        final mobile =
-            (data['mobile'] ?? data['phone'] ?? '').toString().trim();
-
-        // friendly fallbacks when keys are missing or empty
-        final displayName = name.isNotEmpty ? name : 'Your name';
-        final displayEmail = email.isNotEmpty ? email : 'Email not added';
-        final displayMobile = mobile.isNotEmpty ? mobile : 'Mobile not added';
-
+        // Standard Theme Header
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
           child: Row(
@@ -619,7 +662,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
               CircleAvatar(
                 radius: 25,
                 backgroundColor: Colors.grey,
-                // ignoring profile pic as requested
                 child: SvgPicture.asset("assets/icons/avator.svg",
                     height: 45, width: 45),
               ),
@@ -639,7 +681,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       style: GoogleFonts.inter(color: Colors.grey)),
                 ],
               ),
-              Spacer(),
+              const Spacer(),
               InkWell(
                   onTap: () {
                     showDialog(
@@ -654,7 +696,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       },
                     );
                   },
-                  child: Icon(Icons.edit, size: 20))
+                  child: const Icon(Icons.edit, size: 20))
             ],
           ),
         );
@@ -664,22 +706,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildOrdersSection() {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      child: SizedBox(
-        height: 120,
-        child: GridView.count(
-          shrinkWrap: true,
-          physics: NeverScrollableScrollPhysics(),
-          crossAxisCount: 2,
-          childAspectRatio: 3,
-          children: [
-            _buildGridItem("orders", 'Orders'),
-            _buildGridItem("subscription", 'Subscription'),
-            _buildGridItem("wallet", 'Wallet'),
-            // _buildGridItem("discount", 'Order Again'),
-            // _buildGridItem("help", 'Help center'),
-          ],
-        ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      child: GridView.count(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        crossAxisCount: 2,
+        childAspectRatio: 3,
+        children: [
+          _buildGridItem("orders", 'Orders'),
+          _buildGridItem("subscription", 'Subscription'),
+          _buildGridItem("wallet", 'Wallet'),
+        ],
       ),
     );
   }
@@ -802,82 +839,73 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Obx(() {
       // Get current category
       final currentCategory = appController.selectedCategoryText.value;
-      final currentStoreName = storeNameController.getStoreName(currentCategory);
-      
-      return Column(
-        children: [
-          const DividerLine(),
-          Padding(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  "Store Settings",
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-                SizedBox(height: 10),
-                Container(
-                  padding: EdgeInsets.symmetric(vertical: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.grey.shade300),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.05),
-                        blurRadius: 4,
-                        offset: Offset(0, 2),
-                      )
-                    ],
-      if (appController.selectedCategoryText.value == 'Jewellery and gold' ||
-          appController.selectedCategoryText.value == 'Gold and Jewellery 2' ||
-          appController.selectedCategoryText.value == 'Accessories store') {
+      final currentStoreName =
+          storeNameController.getStoreName(currentCategory);
+      final isGullak = currentCategory == 'Gullak';
+
+      if (currentCategory == 'Jewellery and gold' ||
+          currentCategory == 'Gold and Jewellery 2' ||
+          currentCategory == 'Accessories store') {
         return Column(
           children: [
-            const DividerLine(),
+            if (!isGullak) const DividerLine(),
             Padding(
               padding:
-                  const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                  const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     "Store Settings",
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    style: isGullak
+                        ? GoogleFonts.plusJakartaSans(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: const Color(0xFF1B4D3E))
+                        : const TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold),
                   ),
-                  child: ListTile(
-                    leading: Container(
-                      padding: EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color:
-                            Theme.of(context).primaryColor.withOpacity(0.1),
-                        shape: BoxShape.circle,
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.grey.shade300),
+                    ),
+                    child: ListTile(
+                      leading: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color:
+                              Theme.of(context).primaryColor.withOpacity(0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(Icons.store,
+                            color: Theme.of(context).primaryColor),
                       ),
-                      child: Icon(Icons.store,
-                          color: Theme.of(context).primaryColor),
+                      title: Text(
+                        "Store Name",
+                        style: GoogleFonts.inter(
+                            fontSize: 16, fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: Text(
+                        currentStoreName,
+                        style: GoogleFonts.inter(color: Colors.grey[600]),
+                      ),
+                      trailing: const Icon(Icons.edit, color: Colors.grey),
+                      onTap: () {
+                        _showEditStoreNameDialog();
+                      },
                     ),
-                    title: Text(
-                      "Store Name",
-                      style: GoogleFonts.inter(
-                          fontSize: 16, fontWeight: FontWeight.w600),
-                    ),
-                    subtitle: Text(
-                      currentStoreName,
-                      style: GoogleFonts.inter(color: Colors.grey[600]),
-                    ),
-                    trailing: Icon(Icons.edit, color: Colors.grey),
-                    onTap: () {
-                      _showEditStoreNameDialog();
-                    },
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
-      );
+          ],
+        );
+      }
+      return const SizedBox.shrink();
     });
   }
 
@@ -921,7 +949,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ElevatedButton(
               onPressed: () {
                 if (_nameController.text.isNotEmpty) {
-                  storeNameController.updateStoreName(currentCategory, _nameController.text);
+                  storeNameController.updateStoreName(
+                      currentCategory, _nameController.text);
                   Navigator.pop(dialogContext);
                   Get.snackbar(
                     "Success",
@@ -944,8 +973,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildLogoutButton() {
+    final isGullak = appController.selectedCategoryText.value == 'Gullak';
+    final primaryColor =
+        isGullak ? const Color(0xFF1B4D3E) : Theme.of(context).primaryColor;
+
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: OutlinedButton.icon(
         onPressed: () {
           // Logout action
@@ -953,25 +986,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Get.offAll(() => LoginScreen3());
         },
         icon: Icon(
-          Icons.logout,
-          color: Theme.of(context).primaryColor,
-          size: 25,
+          Icons.logout_rounded,
+          color: primaryColor,
+          size: 20,
         ),
         label: Text(
           'Log out',
-          style: GoogleFonts.inter(
-            color: Theme.of(context).primaryColor /* Primary */,
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-          ),
+          style: isGullak
+              ? GoogleFonts.plusJakartaSans(
+                  color: primaryColor,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                )
+              : GoogleFonts.inter(
+                  color: primaryColor /* Primary */,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                ),
         ),
         style: OutlinedButton.styleFrom(
-          minimumSize: Size(double.infinity, 50),
-          side: BorderSide(color: Theme.of(context).primaryColor),
+          minimumSize: const Size(double.infinity, 56),
+          side: BorderSide(
+              color: isGullak ? primaryColor.withOpacity(0.2) : primaryColor),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(16),
           ),
-          backgroundColor: Colors.transparent,
+          backgroundColor: isGullak ? Colors.white : Colors.transparent,
         ),
       ),
     );
@@ -993,15 +1033,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildGridItem(String path, String text) {
     return Container(
-      margin: EdgeInsets.symmetric(vertical: 4, horizontal: 3),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF6F6F6),
-        // borderRadius: BorderRadius.circular(8),
+      margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+      decoration: const BoxDecoration(
+        color: Color(0xFFF6F6F6),
       ),
       child: Center(
         child: ListTile(
+          dense: true,
           leading: SvgPicture.asset(
             "assets/icons/$path.svg",
+            height: 20,
+            width: 20,
             colorFilter: (path == "wallet")
                 ? null
                 : ColorFilter.mode(

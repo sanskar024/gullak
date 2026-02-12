@@ -77,15 +77,19 @@ class _FashionHomeScreenState extends State<FashionHomeScreen> {
                   )),
             ),
             title: Obx(() {
-              // Get store name for this specific category
-              final storeName = storeNameController.getStoreName(categoryKey).toUpperCase();
+              // Get store name for the current active filter
+              final currentKey = appController.currentThemeFilter;
+              final storeName =
+                  storeNameController.getStoreName(currentKey).toUpperCase();
               final spacedName = storeName.split('').join(' ');
               return Column(
                 children: [
                   Text(spacedName,
-                      style: const TextStyle(fontSize: 26, color: Colors.black)),
-                  const Text("F A S H I O N",
-                      style: TextStyle(fontSize: 10, color: Colors.black)),
+                      style:
+                          const TextStyle(fontSize: 26, color: Colors.black)),
+                  Text(currentKey.toUpperCase(),
+                      style:
+                          const TextStyle(fontSize: 10, color: Colors.black)),
                 ],
               );
             }),
@@ -127,208 +131,239 @@ class _FashionHomeScreenState extends State<FashionHomeScreen> {
           ),
         ),
         body: StreamBuilder<List<Map<String, dynamic>>>(
-        stream: homeController.getAllProductsStream(),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator(color: Colors.black));
-          }
+          stream: homeController.getAllProductsStream(),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(
+                  child: CircularProgressIndicator(color: Colors.black));
+            }
 
-          if (snapshot.hasError) {
-            return const Center(child: Text("Error loading products"));
-          }
+            if (snapshot.hasError) {
+              return const Center(child: Text("Error loading products"));
+            }
 
-          final allProducts = snapshot.data ?? [];
+            final allProducts = snapshot.data ?? [];
 
-          // 1. Filter for Fashion Theme (from database)
-          final fashionProducts = allProducts.where((p) {
-            final theme = (p['theme'] ?? '').toString().toLowerCase();
-            final storeType = (p['store_type'] ?? '').toString().toLowerCase();
-            
-            // Check both theme and store_type fields
-            return theme.contains('fashion') || 
-                   theme.contains('apparel') || 
-                   theme.contains('clothing') ||
-                   storeType.contains('fashion') ||
-                   storeType.contains('apparel');
-          }).toList();
+            // 1. Filter for Selected Theme/Source
+            final activeFilter = appController.currentThemeFilter.toLowerCase();
+            final productsByTheme = allProducts.where((p) {
+              if (activeFilter == 'all' || activeFilter.isEmpty) return true;
 
-          // 2. Client-side Category Filtering
-          final filteredProducts = fashionProducts.where((product) {
-            // Search filter
-            if (_searchText.isNotEmpty) {
+              final theme = (p['theme'] ?? '').toString().toLowerCase();
+              final storeType =
+                  (p['store_type'] ?? '').toString().toLowerCase();
+              final category = (p['category'] ?? '').toString().toLowerCase();
+              final categoryId =
+                  (p['category_id'] ?? '').toString().toLowerCase();
+              final title = (p['title'] is Map
+                      ? (p['title']['en'] ?? '')
+                      : (p['title'] ?? ''))
+                  .toString()
+                  .toLowerCase();
+
+              // 1. Primary Match: Match by specific metadata tags if they exist
+              bool hasTags = theme.isNotEmpty ||
+                  storeType.isNotEmpty ||
+                  category.isNotEmpty ||
+                  categoryId.isNotEmpty;
+
+              if (hasTags) {
+                return (theme.isNotEmpty &&
+                        (theme.contains(activeFilter) ||
+                            activeFilter.contains(theme))) ||
+                    (storeType.isNotEmpty &&
+                        (storeType.contains(activeFilter) ||
+                            activeFilter.contains(storeType))) ||
+                    (category.isNotEmpty &&
+                        (category.contains(activeFilter) ||
+                            activeFilter.contains(category))) ||
+                    (categoryId.isNotEmpty &&
+                        (categoryId.contains(activeFilter) ||
+                            activeFilter.contains(categoryId)));
+              }
+
+              // 2. Fallback Match: Only match by title if the product has no rich metadata tags
+              return title.contains(activeFilter);
+            }).toList();
+
+            // 2. Client-side Category Filtering
+            final filteredProducts = productsByTheme.where((product) {
+              // Search filter
+              if (_searchText.isNotEmpty) {
+                final title = (product['title'] is Map
+                        ? (product['title']['en'] ?? '')
+                        : (product['title'] ?? ''))
+                    .toString()
+                    .toLowerCase();
+                final desc = (product['desc'] ?? '').toString().toLowerCase();
+                if (!title.contains(_searchText.toLowerCase()) &&
+                    !desc.contains(_searchText.toLowerCase())) {
+                  return false;
+                }
+              }
+
+              // Category filter
+              if (_selectedCategory == "ALL") return true;
+
               final title = (product['title'] is Map
                       ? (product['title']['en'] ?? '')
                       : (product['title'] ?? ''))
                   .toString()
                   .toLowerCase();
-              final desc = (product['desc'] ?? '').toString().toLowerCase();
-              if (!title.contains(_searchText.toLowerCase()) &&
-                  !desc.contains(_searchText.toLowerCase())) {
-                return false;
-              }
-            }
+              final category =
+                  (product['category'] ?? '').toString().toLowerCase();
 
-            // Category filter
-            if (_selectedCategory == "ALL") return true;
+              return title.contains(_selectedCategory.toLowerCase()) ||
+                  category.contains(_selectedCategory.toLowerCase());
+            }).toList();
 
-            final title = (product['title'] is Map
-                    ? (product['title']['en'] ?? '')
-                    : (product['title'] ?? ''))
-                .toString()
-                .toLowerCase();
-            final category = (product['category'] ?? '').toString().toLowerCase();
+            return SingleChildScrollView(
+              controller: _scrollController,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // 1. Hero Carousel
+                  const FashionCarousel(),
 
-            return title.contains(_selectedCategory.toLowerCase()) ||
-                category.contains(_selectedCategory.toLowerCase());
-          }).toList();
-
-          return SingleChildScrollView(
-            controller: _scrollController,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // 1. Hero Carousel
-                const FashionCarousel(),
-
-                // 2. Categories Tab
-                Container(
-                  height: 50,
-                  margin: const EdgeInsets.only(top: 24, bottom: 16),
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.only(left: 16),
-                    children: [
-                      "ALL",
-                      "MEN",
-                      "WOMEN",
-                      "KIDS",
-                      "ACCESSORIES",
-                      "SALE"
-                    ].map((category) {
-                      return GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            _selectedCategory = category;
-                          });
-                        },
-                        child: _buildCategoryTab(
-                            category, _selectedCategory == category),
-                      );
-                    }).toList(),
-                  ),
-                ),
-
-                // 3. Product Count & Filter
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        "PRODUCTS (${filteredProducts.length})",
-                        style: GoogleFonts.inter(
-                          fontSize: 13,
-                          letterSpacing: 1.5,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black87,
-                        ),
-                      ),
-                      Row(
-                        children: [
-                          GestureDetector(
-                            onTap: () => _showFilterSheet(),
-                            child: Row(
-                              children: [
-                                const Icon(Ionicons.filter_outline, size: 18),
-                                const SizedBox(width: 4),
-                                Text(
-                                  "Filter",
-                                  style: GoogleFonts.inter(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          GestureDetector(
-                            onTap: () {},
-                            child: Row(
-                              children: [
-                                const Icon(Ionicons.swap_vertical_outline,
-                                    size: 18),
-                                const SizedBox(width: 4),
-                                Text(
-                                  "Sort",
-                                  style: GoogleFonts.inter(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-
-                // 4. Product Grid
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: filteredProducts.isEmpty
-                      ? Container(
-                          height: 200,
-                          alignment: Alignment.center,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Ionicons.shirt_outline,
-                                  size: 48, color: Colors.grey[400]),
-                              const SizedBox(height: 12),
-                              Text(
-                                "No products found",
-                                style: GoogleFonts.inter(
-                                  color: Colors.grey[600],
-                                  fontSize: 14,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                "Add products with theme 'fashion' in admin panel",
-                                style: GoogleFonts.inter(
-                                  color: Colors.grey[400],
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                        )
-                      : GridView.builder(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          gridDelegate:
-                              const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            childAspectRatio: 0.55,
-                            crossAxisSpacing: 12,
-                            mainAxisSpacing: 16,
-                          ),
-                          itemCount: filteredProducts.length,
-                          itemBuilder: (context, index) {
-                            return _buildProductCard(filteredProducts[index]);
+                  // 2. Categories Tab
+                  Container(
+                    height: 50,
+                    margin: const EdgeInsets.only(top: 24, bottom: 16),
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.only(left: 16),
+                      children: [
+                        "ALL",
+                        "MEN",
+                        "WOMEN",
+                        "KIDS",
+                        "ACCESSORIES",
+                        "SALE"
+                      ].map((category) {
+                        return GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              _selectedCategory = category;
+                            });
                           },
+                          child: _buildCategoryTab(
+                              category, _selectedCategory == category),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+
+                  // 3. Product Count & Filter
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 12),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          "PRODUCTS (${filteredProducts.length})",
+                          style: GoogleFonts.inter(
+                            fontSize: 13,
+                            letterSpacing: 1.5,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black87,
+                          ),
                         ),
-                ),
-                const SizedBox(height: 80),
-              ],
-            ),
-          );
-        },
-      ),
+                        Row(
+                          children: [
+                            GestureDetector(
+                              onTap: () => _showFilterSheet(),
+                              child: Row(
+                                children: [
+                                  const Icon(Ionicons.filter_outline, size: 18),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    "Filter",
+                                    style: GoogleFonts.inter(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            GestureDetector(
+                              onTap: () {},
+                              child: Row(
+                                children: [
+                                  const Icon(Ionicons.swap_vertical_outline,
+                                      size: 18),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    "Sort",
+                                    style: GoogleFonts.inter(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // 4. Product Grid
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: filteredProducts.isEmpty
+                        ? Container(
+                            height: 200,
+                            alignment: Alignment.center,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Ionicons.shirt_outline,
+                                    size: 48, color: Colors.grey[400]),
+                                const SizedBox(height: 12),
+                                Text(
+                                  "No products found",
+                                  style: GoogleFonts.inter(
+                                    color: Colors.grey[600],
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  "Add products with theme 'fashion' in admin panel",
+                                  style: GoogleFonts.inter(
+                                    color: Colors.grey[400],
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        : GridView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            gridDelegate:
+                                const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              childAspectRatio: 0.55,
+                              crossAxisSpacing: 12,
+                              mainAxisSpacing: 16,
+                            ),
+                            itemCount: filteredProducts.length,
+                            itemBuilder: (context, index) {
+                              return _buildProductCard(filteredProducts[index]);
+                            },
+                          ),
+                  ),
+                  const SizedBox(height: 80),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -362,15 +397,21 @@ class _FashionHomeScreenState extends State<FashionHomeScreen> {
             ? (product['title']['en'] ?? '')
             : (product['title'] ?? ''))
         .toString();
-    
+
     // Check multiple price field names
-    var price = product['price'] ?? product['selling_price'] ?? product['total_price'] ?? 0;
-    var mrp = product['mrp'] ?? product['strike_price'] ?? product['original_price'] ?? price;
-    
+    var price = product['price'] ??
+        product['selling_price'] ??
+        product['total_price'] ??
+        0;
+    var mrp = product['mrp'] ??
+        product['strike_price'] ??
+        product['original_price'] ??
+        price;
+
     // Convert to numeric if string
     if (price is String) price = double.tryParse(price) ?? 0;
     if (mrp is String) mrp = double.tryParse(mrp) ?? price;
-    
+
     final imageUrl = product['img'] ?? '';
     final discount = mrp > price ? (((mrp - price) / mrp) * 100).round() : 0;
 

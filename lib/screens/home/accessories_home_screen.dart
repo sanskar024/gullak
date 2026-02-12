@@ -1,49 +1,101 @@
-import 'package:HSCustomerDemo/screens/products/accessories_product_detail_screen.dart';
-import 'package:HSCustomerDemo/widgets/marquee_banner.dart';
-import 'package:HSCustomerDemo/controllers/store_name_controller.dart';
-import 'package:HSCustomerDemo/accessories/accessories_config.dart';
+import '../products/accessories_product_detail_screen.dart';
+import '../../widgets/marquee_banner.dart';
+import '../../controllers/store_name_controller.dart';
+import '../../controllers/homepage_controller.dart';
+import 'home_menu.dart';
+import '../../accessories/accessories_config.dart';
 import 'package:flutter/material.dart';
 import 'dart:ui';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class AccessoriesHomeScreen extends StatelessWidget {
   const AccessoriesHomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: _buildAppBar(),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            _buildTopAnnouncement(),
-            _buildHeroSection(),
-            _buildSectionHeader("NEW YEAR PICKS", "UNDER ₹300",
-                showViewAll: true),
-            _buildUnder300ProductGrid(),
-            _buildSacredRudrakshaBanner(),
-            _buildDivineCategoriesSection(),
-            _buildSectionHeader("", "Divine Collection", showViewAll: true),
-            _buildDivineCollectionGrid(),
-            _buildFreeRudrakshaBanner(),
-            _buildSpiritualUniverseSection(),
-            _buildPowerOfRudrakshaBanner(),
-            _buildTestimonialSection(),
-            _buildInstagramSection(),
-            _buildFooterFeatures(),
-            _buildBottomFooter(),
-            const SizedBox(height: 40),
-          ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {},
-        backgroundColor: Colors.white,
-        mini: true,
-        child: const Icon(Icons.arrow_upward, color: Colors.black),
-      ),
+    final homeController = Get.find<HomePageController>();
+    final appController = Get.find<AppScreenController>();
+
+    return StreamBuilder<List<Map<String, dynamic>>>(
+      stream: homeController.getAllProductsStream(),
+      builder: (context, snapshot) {
+        final allProducts = snapshot.data ?? [];
+        final activeFilter = appController.currentThemeFilter.toLowerCase();
+
+        final filteredProducts = allProducts.where((p) {
+          if (activeFilter == 'all' || activeFilter.isEmpty) return true;
+
+          final theme = (p['theme'] ?? '').toString().toLowerCase();
+          final storeType = (p['store_type'] ?? '').toString().toLowerCase();
+          final category = (p['category'] ?? '').toString().toLowerCase();
+          final categoryId = (p['category_id'] ?? '').toString().toLowerCase();
+          final title = (p['title'] is Map
+                  ? (p['title']['en'] ?? '')
+                  : (p['title'] ?? ''))
+              .toString()
+              .toLowerCase();
+
+          // 1. Primary Match: Match by specific metadata tags if they exist
+          bool hasTags = theme.isNotEmpty ||
+              storeType.isNotEmpty ||
+              category.isNotEmpty ||
+              categoryId.isNotEmpty;
+
+          if (hasTags) {
+            return (theme.isNotEmpty &&
+                    (theme.contains(activeFilter) ||
+                        activeFilter.contains(theme))) ||
+                (storeType.isNotEmpty &&
+                    (storeType.contains(activeFilter) ||
+                        activeFilter.contains(storeType))) ||
+                (category.isNotEmpty &&
+                    (category.contains(activeFilter) ||
+                        activeFilter.contains(category))) ||
+                (categoryId.isNotEmpty &&
+                    (categoryId.contains(activeFilter) ||
+                        activeFilter.contains(categoryId)));
+          }
+
+          // 2. Fallback Match: Only match by title if the product has no rich metadata tags
+          return title.contains(activeFilter);
+        }).toList();
+
+        return Scaffold(
+          backgroundColor: Colors.white,
+          appBar: _buildAppBar(),
+          body: SingleChildScrollView(
+            child: Column(
+              children: [
+                _buildTopAnnouncement(),
+                _buildHeroSection(),
+                _buildSectionHeader("NEW YEAR PICKS", "UNDER ₹300",
+                    showViewAll: true),
+                _buildProductGrid(filteredProducts.take(4).toList()),
+                _buildSacredRudrakshaBanner(),
+                _buildDivineCategoriesSection(),
+                _buildSectionHeader("", "Divine Collection", showViewAll: true),
+                _buildProductGrid(filteredProducts.skip(4).toList()),
+                _buildFreeRudrakshaBanner(),
+                _buildSpiritualUniverseSection(),
+                _buildPowerOfRudrakshaBanner(),
+                _buildTestimonialSection(),
+                _buildInstagramSection(),
+                _buildFooterFeatures(),
+                _buildBottomFooter(),
+                const SizedBox(height: 40),
+              ],
+            ),
+          ),
+          floatingActionButton: FloatingActionButton(
+            onPressed: () {},
+            backgroundColor: Colors.white,
+            mini: true,
+            child: const Icon(Icons.arrow_upward, color: Colors.black),
+          ),
+        );
+      },
     );
   }
 
@@ -245,7 +297,18 @@ class AccessoriesHomeScreen extends StatelessWidget {
     },
   ];
 
-  Widget _buildUnder300ProductGrid() {
+  Widget _buildProductGrid(List<Map<String, dynamic>> products) {
+    if (products.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(40.0),
+          child: Text(
+            "No products found for this category",
+            style: GoogleFonts.inter(color: Colors.grey),
+          ),
+        ),
+      );
+    }
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -256,33 +319,30 @@ class AccessoriesHomeScreen extends StatelessWidget {
         crossAxisSpacing: 12,
         mainAxisSpacing: 20,
       ),
-      itemCount: AccessoriesConfig.under300Products.length,
+      itemCount: products.length,
       itemBuilder: (context, index) {
-        return _buildProductCardNew(AccessoriesConfig.under300Products[index]);
-      },
-    );
-  }
-
-  Widget _buildDivineCollectionGrid() {
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        childAspectRatio: 0.58,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 20,
-      ),
-      itemCount: AccessoriesConfig.divineCollectionProducts.length,
-      itemBuilder: (context, index) {
-        return _buildProductCardNew(
-            AccessoriesConfig.divineCollectionProducts[index]);
+        return _buildProductCardNew(products[index]);
       },
     );
   }
 
   Widget _buildProductCardNew(Map<String, dynamic> product) {
+    // Robust field mapping
+    final String title = product['title'] is Map
+        ? (product['title']['en'] ?? product['title']['hi'] ?? 'No Name')
+        : (product['title'] ?? product['name'] ?? 'No Name');
+
+    final String imageUrl = product['img'] ?? product['image'] ?? '';
+    final double salePrice = double.tryParse(
+            (product['sale_price'] ?? product['salePrice'] ?? 0).toString()) ??
+        0;
+    final double regularPrice = double.tryParse(
+            (product['regular_price'] ?? product['regularPrice'] ?? 0)
+                .toString()) ??
+        0;
+    final int discount =
+        int.tryParse((product['discount'] ?? 0).toString()) ?? 0;
+
     return GestureDetector(
       onTap: () =>
           Get.to(() => AccessoriesProductDetailScreen(product: product)),
@@ -294,36 +354,52 @@ class AccessoriesHomeScreen extends StatelessWidget {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.zero,
-                  child: Image.asset(
-                    product['image'],
-                    width: double.infinity,
-                    height: double.infinity,
-                    fit: BoxFit.cover,
-                  ),
+                  child: imageUrl.startsWith('http')
+                      ? CachedNetworkImage(
+                          imageUrl: imageUrl,
+                          width: double.infinity,
+                          height: double.infinity,
+                          fit: BoxFit.cover,
+                          placeholder: (context, url) =>
+                              Container(color: Colors.grey[100]),
+                          errorWidget: (context, url, error) =>
+                              const Icon(Icons.image_not_supported),
+                        )
+                      : Image.asset(
+                          imageUrl.isNotEmpty
+                              ? imageUrl
+                              : 'assets/app_logo/app_logo.png',
+                          width: double.infinity,
+                          height: double.infinity,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) =>
+                              const Icon(Icons.image_not_supported),
+                        ),
                 ),
-                Positioned(
-                  top: 8,
-                  left: 8,
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                    color: Colors.black.withValues(alpha: 0.8),
-                    child: Text(
-                      "Save ${product['discount']}%",
-                      style: const TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                if (discount > 0)
+                  Positioned(
+                    top: 8,
+                    left: 8,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 3),
+                      color: Colors.black.withValues(alpha: 0.8),
+                      child: Text(
+                        "Save $discount%",
+                        style: const TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ),
-                ),
                 Positioned(
                   bottom: 8,
                   right: 8,
                   child: GestureDetector(
                     onTap: () {
-                      Get.snackbar("Added", "${product['name']} added to cart",
+                      Get.snackbar("Added", "$title added to cart",
                           snackPosition: SnackPosition.BOTTOM,
                           backgroundColor: Colors.white,
                           colorText: Colors.black);
@@ -360,7 +436,7 @@ class AccessoriesHomeScreen extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            product['name'],
+            title,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600),
@@ -368,23 +444,26 @@ class AccessoriesHomeScreen extends StatelessWidget {
           const SizedBox(height: 6),
           Row(
             children: [
-              Text(
-                "Rs. ${product['salePrice']}.00",
-                style: GoogleFonts.inter(
-                  fontSize: 13,
-                  color: Colors.black,
-                  fontWeight: FontWeight.bold,
+              if (salePrice > 0)
+                Text(
+                  "Rs. ${salePrice.toInt()}.00",
+                  style: GoogleFonts.inter(
+                    fontSize: 13,
+                    color: Colors.black,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                "Rs. ${product['regularPrice']}.00",
-                style: GoogleFonts.inter(
-                  fontSize: 11,
-                  color: Colors.black38,
-                  decoration: TextDecoration.lineThrough,
+              if (regularPrice > salePrice) ...[
+                const SizedBox(width: 8),
+                Text(
+                  "Rs. ${regularPrice.toInt()}.00",
+                  style: GoogleFonts.inter(
+                    fontSize: 11,
+                    color: Colors.black38,
+                    decoration: TextDecoration.lineThrough,
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ],

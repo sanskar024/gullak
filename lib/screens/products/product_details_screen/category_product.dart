@@ -107,7 +107,7 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
             children: [
               // Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,),
               // Hide category list if we are in a specific theme (like Jewellery)
-              if (appcontroller.currentTheme == 'all')
+              if (appcontroller.currentTheme.value == 'all')
                 _buildmainthings(context, height, width),
               //   Divider(color: Colors.black.withOpacity(0.2),thickness: 0.7,),
               _buildProducts(context, height, width),
@@ -342,12 +342,12 @@ class _CategoryProductScreenState extends State<CategoryProductScreen> {
           // ),),
           // SizedBox(height: height*0.015,),
           StreamBuilder<List<Map<String, dynamic>>>(
-            stream: appcontroller.currentTheme == 'all'
+            stream: appcontroller.currentTheme.value == 'all'
                 ? homecontroller
                     .fetchProductsByCategory(appcontroller.selCategoryKey.value)
                 : homecontroller.fetchProductsByCategoryAndTheme(
                     appcontroller.selCategoryKey.value,
-                    appcontroller.currentTheme),
+                    appcontroller.currentTheme.value),
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return Center(child: CircularProgressIndicator());

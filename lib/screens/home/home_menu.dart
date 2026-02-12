@@ -87,7 +87,8 @@ class _HomeMenuState extends State<HomeMenu> {
             );
           },
           child: Container(
-            key: ValueKey(controller.selectedMenu.value),
+            key: ValueKey(
+                '${controller.selectedMenu.value}_${controller.selectedTheme.value}_${controller.selectedProductSource.value}'),
             color: Colors.white,
             child: controller.currentScreen,
           ),
@@ -257,6 +258,12 @@ class _HomeMenuState extends State<HomeMenu> {
               icon: Icons.pie_chart_outline,
               label: "Dashboard",
               index: 2,
+              controller: controller,
+            ),
+            _buildGullakNavItem(
+              icon: Icons.person_outline,
+              label: "Profile",
+              index: 3,
               controller: controller,
             ),
           ],
@@ -675,8 +682,15 @@ class AppScreenController extends GetxController {
   final Rx<int> selectedMenu = 0.obs;
   RxInt passedIndex = 0.obs;
 
-  // Category that decides which home widget to show
-  RxString selectedCategoryText = 'Gullak'.obs;
+  // 1st Dropdown: Select Theme (UI Layout)
+  RxString selectedTheme = 'Gullak'.obs;
+
+  // 2nd Dropdown: Product List (Data Source)
+  RxString selectedProductSource = 'Gullak'.obs;
+
+  // For compatibility with existing code that uses selectedCategoryText
+  RxString get selectedCategoryText => selectedProductSource;
+
   RxString selCategoryKey = 'all'.obs;
 
   // Fixed screens
@@ -685,33 +699,33 @@ class AppScreenController extends GetxController {
   final profileScreen = ProfileScreen();
   final cartScreen = CartScreen();
 
-  // ONLY home screen changes based on selectedCategoryText
+  // Mapping the 5 requested main themes to UI layouts
   Widget get homeScreen {
-    switch (selectedCategoryText.value) {
-      case 'Fashion and apparel':
-        return const FashionHome(); // Original Kalki static store
+    switch (selectedTheme.value) {
+      case 'Jewellery':
+        return Jewellery2HomeScreen(); // Premium black/gold layout
 
-      case 'Fashion and apparel-2':
-        return const FashionHomeScreen(); // Dynamic Fashion home screen
+      case 'Fashion & Apparel':
+        return const FashionHomeScreen(); // Modern fashion layout
 
-      case 'Food and beverages (specialty/food gifts)':
-        return AjioHomeScreen(); // Food and beverages home screen
+      case 'Beauty & Cosmetics':
+        return const FashionHomeScreen(); // Now dynamic
 
-      case 'Electronics and tech accessories':
-        return HomePage(); // Electronics home screen (using HomePage for now)
+      case 'Food & Beverage':
+        return const AjioHomeScreen(); // Specialized layout from new_home_screen.dart
 
-      case 'Jewellery and gold':
-        return JewelleryHomeScreen();
-
-      case 'Gold and Jewellery 2':
-        return Jewellery2HomeScreen();
-      case 'Accessories store':
-        return AccessoriesHomeScreen();
+      case 'Health & Wellness':
+        return const FashionHomeScreen(); // Now dynamic
 
       case 'Gullak':
-        return const GullakHomeScreen();
+        return const GullakHomeScreen(); // Specialized Gullak layout
 
       default:
+        // Also support selection via old keys if needed
+        if (selectedTheme.value == 'Jewellery and gold')
+          return JewelleryHomeScreen();
+        if (selectedTheme.value == 'Accessories store')
+          return AccessoriesHomeScreen();
         return HomePage();
     }
   }
@@ -720,14 +734,14 @@ class AppScreenController extends GetxController {
   Widget get currentScreen {
     switch (selectedMenu.value) {
       case 0:
-        return homeScreen; // dynamic home
+        return homeScreen; // dynamic home based on selectedTheme
       case 1:
         return ordersScreen;
       case 2:
-        if (selectedCategoryText.value == 'Jewellery and gold') {
+        // Content for index 2 can also depend on theme or source
+        if (selectedTheme.value == 'Jewellery' ||
+            selectedProductSource.value.contains('Jewellery')) {
           return const JewellerySchemesDashboard();
-        } else if (selectedCategoryText.value == 'Gold and Jewellery 2') {
-          return const GoldSchemesScreen();
         }
         return subscriptionsScreen;
       case 3:
@@ -735,33 +749,31 @@ class AppScreenController extends GetxController {
       case 4:
         return cartScreen;
       default:
-        // Handle Gullak extra items logic if needed, currently reusing homescreen
-        if (selectedCategoryText.value == 'Gullak') {
-          return const GullakHomeScreen(); // Placeholder for tabs 2, 3 etc
-        }
         return homeScreen;
     }
   }
 
-  // Get current theme keyword for filtering
-  String get currentTheme {
-    switch (selectedCategoryText.value) {
-      case 'Jewellery and gold':
-        return 'jewellery';
-      case 'Gold and Jewellery 2':
-        return 'jewellery'; // Reuse jewellery data for now
-      case 'Fashion and apparel':
-        return 'fashion';
-      case 'Food and beverages (specialty/food gifts)':
-        return 'food';
-      case 'Electronics and tech accessories':
-        return 'electronics';
-      case 'Accessories store':
-        return 'accessories';
-      case 'Gullak':
-        return 'gullak';
-      default:
-        return 'all';
-    }
+  // Get current theme keyword for filtering database queries
+  String get currentThemeFilter {
+    String source = selectedProductSource.value.toLowerCase();
+
+    // Mapping for known database themes to simple keywords
+    if (source.contains('fashion')) return 'fashion';
+    if (source.contains('food') || source.contains('beverage')) return 'food';
+    if (source.contains('electronics') || source.contains('tech'))
+      return 'electronics';
+    if (source.contains('jewellery and gold')) return 'jewellery';
+    if (source.contains('gold and jewellery 2')) return 'jewellery';
+    if (source.contains('jewellery')) return 'jewellery';
+    if (source.contains('accessories')) return 'accessories';
+    if (source.contains('beauty') || source.contains('cosmetic'))
+      return 'beauty';
+    if (source.contains('health') || source.contains('july')) return 'health';
+    if (source.contains('gullak')) return 'gullak';
+
+    return source; // Return the raw source if it's something specific we haven't mapped
   }
+
+  // Compatibility getter
+  RxString get currentTheme => RxString(currentThemeFilter);
 }

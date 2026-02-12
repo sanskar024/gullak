@@ -4,14 +4,32 @@ import 'package:get_storage/get_storage.dart';
 
 class StoreNameController extends GetxController {
   final _box = GetStorage();
-  
+
   // Default store names for each category
   final Map<String, String> _defaultNames = {
     'Fashion and apparel': 'KALKI',
+    'fashion': 'KALKI',
     'Food and beverages (specialty/food gifts)': 'Tasty Bites',
+    'food': 'Tasty Bites',
+    'beverage': 'Tasty Bites',
     'Electronics and tech accessories': 'Tech Hub',
+    'electronics': 'Tech Hub',
+    'tech': 'Tech Hub',
     'Jewellery and gold': 'Tanishq',
+    'jewellery': 'Tanishq',
     'Gold and Jewellery 2': 'Kalyan',
+    'Accessories store': 'Accessories Hub',
+    'accessories': 'Accessories Hub',
+    'Jewellery': 'Tanishq',
+    'Fashion & Apparel': 'KALKI',
+    'Beauty & Cosmetics': 'Nykaa',
+    'beauty': 'Nykaa',
+    'cosmetics': 'Nykaa',
+    'Food & Beverage': 'Tasty Bites',
+    'Health & Wellness': 'Life in July',
+    'health': 'Life in July',
+    'Gullak': 'Gullak',
+    'gullak': 'Gullak',
   };
 
   // Observable map to store names per category
@@ -28,7 +46,7 @@ class StoreNameController extends GetxController {
     if (_box.hasData('storeName')) {
       _box.remove('storeName');
     }
-    
+
     // Load stored names or use defaults for each category
     for (var category in _defaultNames.keys) {
       final storageKey = _getStorageKey(category);

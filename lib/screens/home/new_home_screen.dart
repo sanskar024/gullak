@@ -1,41 +1,95 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import '../../controllers/homepage_controller.dart';
+import 'home_menu.dart';
+import '../products/product_details_screen/product_details_screen.dart';
 
 class AjioHomeScreen extends StatelessWidget {
   const AjioHomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 5,
-      child: const Scaffold(
-        backgroundColor: Colors.white,
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AjioHeader(),
-              CategoryTabBar(),
-              SizedBox(
-                height: 120,
-                child: TabBarView(
-                  physics: NeverScrollableScrollPhysics(),
-                  children: [
-                    PromoStrip(tabIndex: 0),
-                    PromoStrip(tabIndex: 1),
-                    PromoStrip(tabIndex: 2),
-                    PromoStrip(tabIndex: 3),
-                    PromoStrip(tabIndex: 4),
-                  ],
-                ),
+    final homeController = Get.find<HomePageController>();
+    final appController = Get.find<AppScreenController>();
+
+    return StreamBuilder<List<Map<String, dynamic>>>(
+      stream: homeController.getAllProductsStream(),
+      builder: (context, snapshot) {
+        final allProducts = snapshot.data ?? [];
+        final activeFilter = appController.currentThemeFilter.toLowerCase();
+
+        final filteredProducts = allProducts.where((p) {
+          if (activeFilter == 'all' || activeFilter.isEmpty) return true;
+
+          final theme = (p['theme'] ?? '').toString().toLowerCase();
+          final storeType = (p['store_type'] ?? '').toString().toLowerCase();
+          final category = (p['category'] ?? '').toString().toLowerCase();
+          final categoryId = (p['category_id'] ?? '').toString().toLowerCase();
+          final title = (p['title'] is Map
+                  ? (p['title']['en'] ?? '')
+                  : (p['title'] ?? ''))
+              .toString()
+              .toLowerCase();
+
+          // 1. Primary Match: Match by specific metadata tags if they exist
+          bool hasTags = theme.isNotEmpty ||
+              storeType.isNotEmpty ||
+              category.isNotEmpty ||
+              categoryId.isNotEmpty;
+
+          if (hasTags) {
+            return (theme.isNotEmpty &&
+                    (theme.contains(activeFilter) ||
+                        activeFilter.contains(theme))) ||
+                (storeType.isNotEmpty &&
+                    (storeType.contains(activeFilter) ||
+                        activeFilter.contains(storeType))) ||
+                (category.isNotEmpty &&
+                    (category.contains(activeFilter) ||
+                        activeFilter.contains(category))) ||
+                (categoryId.isNotEmpty &&
+                    (categoryId.contains(activeFilter) ||
+                        activeFilter.contains(categoryId)));
+          }
+
+          // 2. Fallback Match: Only match by title if the product has no rich metadata tags
+          return title.contains(activeFilter);
+        }).toList();
+
+        return DefaultTabController(
+          length: 5,
+          child: Scaffold(
+            backgroundColor: Colors.white,
+            body: SafeArea(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const AjioHeader(),
+                  const CategoryTabBar(),
+                  const SizedBox(
+                    height: 120,
+                    child: TabBarView(
+                      physics: NeverScrollableScrollPhysics(),
+                      children: [
+                        PromoStrip(tabIndex: 0),
+                        PromoStrip(tabIndex: 1),
+                        PromoStrip(tabIndex: 2),
+                        PromoStrip(tabIndex: 3),
+                        PromoStrip(tabIndex: 4),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: ClothingSection(products: filteredProducts),
+                  ),
+                ],
               ),
-              Expanded(
-                child: ClothingSection(), // carousel + clothing list
-              ),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -361,19 +415,20 @@ class PromoTile extends StatelessWidget {
 // --------------- CLOTHING SECTION (carousel + vertical list) ---------------
 
 class ClothingSection extends StatelessWidget {
-  const ClothingSection({super.key});
+  final List<Map<String, dynamic>> products;
+  const ClothingSection({super.key, required this.products});
 
   @override
   Widget build(BuildContext context) {
     return ListView(
       padding: EdgeInsets.zero,
-      children: const [
+      children: [
         SizedBox(
           height: 250,
-          child: MainCarousel(),
+          child: MainCarousel(products: products.take(5).toList()),
         ),
-        SizedBox(height: 8),
-        ClothingList(),
+        const SizedBox(height: 8),
+        ClothingList(products: products),
       ],
     );
   }
@@ -413,16 +468,99 @@ const _clothingItems = [
 ];
 
 class ClothingList extends StatelessWidget {
-  const ClothingList({super.key});
+  final List<Map<String, dynamic>> products;
+  const ClothingList({super.key, required this.products});
 
   @override
   Widget build(BuildContext context) {
+    // If no dynamic products, fallback to static ones for demo
+    if (products.isEmpty) {
+      return Column(
+        children: _clothingItems.map((item) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(0),
+              child: Container(
+                height: 140,
+                color: Colors.black,
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: 6,
+                      child: Image.network(
+                        item.imageUrl,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                    Expanded(
+                      flex: 4,
+                      child: Container(
+                        color: Colors.black,
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              item.title,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              item.subtitle,
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 12,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(20),
+                                color: Colors.white,
+                              ),
+                              child: const Text(
+                                'Shop Now',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }).toList(),
+      );
+    }
+
     return Column(
-      children: _clothingItems.map((item) {
+      children: products.map((product) {
+        final String title = product['title'] is Map
+            ? (product['title']['en'] ?? 'No Name')
+            : (product['title'] ?? 'No Name');
+        final String imageUrl = product['img'] ?? '';
+        final double price =
+            double.tryParse((product['sale_price'] ?? 0).toString()) ?? 0;
+
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(0),
+          child: GestureDetector(
+            onTap: () =>
+                Get.to(() => ProductDetailsScreen(), arguments: product),
             child: Container(
               height: 140,
               color: Colors.black,
@@ -430,51 +568,42 @@ class ClothingList extends StatelessWidget {
                 children: [
                   Expanded(
                     flex: 6,
-                    child: Image.network(
-                      item.imageUrl,
-                      fit: BoxFit.cover,
-                    ),
+                    child: imageUrl.startsWith('http')
+                        ? CachedNetworkImage(
+                            imageUrl: imageUrl,
+                            fit: BoxFit.cover,
+                            errorWidget: (context, url, error) =>
+                                const Icon(Icons.error, color: Colors.white),
+                          )
+                        : Image.asset(
+                            imageUrl.isNotEmpty
+                                ? imageUrl
+                                : 'assets/app_logo/app_logo.png',
+                            fit: BoxFit.cover,
+                          ),
                   ),
                   Expanded(
                     flex: 4,
                     child: Container(
-                      color: Colors.black,
                       padding: const EdgeInsets.all(12),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            item.title,
+                            title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 4),
                           Text(
-                            item.subtitle,
+                            "₹${price.toInt()}",
                             style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 12,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(20),
-                              color: Colors.white,
-                            ),
-                            child: const Text(
-                              'Shop Now',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
+                                color: Colors.white70, fontSize: 14),
                           ),
                         ],
                       ),
@@ -493,7 +622,8 @@ class ClothingList extends StatelessWidget {
 // --------------- MAIN BIG CAROUSEL (auto-play) ---------------
 
 class MainCarousel extends StatefulWidget {
-  const MainCarousel({super.key});
+  final List<Map<String, dynamic>> products;
+  const MainCarousel({super.key, required this.products});
 
   @override
   State<MainCarousel> createState() => _MainCarouselState();
@@ -504,11 +634,19 @@ class _MainCarouselState extends State<MainCarousel> {
   int _current = 0;
   Timer? _timer;
 
-  final _images = const [
-    'https://images.pexels.com/photos/6311653/pexels-photo-6311653.jpeg?auto=compress&w=900',
-    'https://images.pexels.com/photos/7671164/pexels-photo-7671164.jpeg?auto=compress&w=900',
-    'https://images.pexels.com/photos/7671163/pexels-photo-7671163.jpeg?auto=compress&w=900',
-  ];
+  List<String> get _images {
+    if (widget.products.isEmpty) {
+      return const [
+        'https://images.pexels.com/photos/6311653/pexels-photo-6311653.jpeg?auto=compress&w=900',
+        'https://images.pexels.com/photos/7671164/pexels-photo-7671164.jpeg?auto=compress&w=900',
+        'https://images.pexels.com/photos/7671163/pexels-photo-7671163.jpeg?auto=compress&w=900',
+      ];
+    }
+    return widget.products
+        .map((p) => (p['img'] ?? '').toString())
+        .where((img) => img.isNotEmpty)
+        .toList();
+  }
 
   @override
   void initState() {

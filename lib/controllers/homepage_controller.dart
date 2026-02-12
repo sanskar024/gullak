@@ -465,15 +465,25 @@ class HomePageController extends GetxController {
     return FirebaseFirestore.instance
         .collection('T_products')
         .where('category_id', isEqualTo: categoryId)
-        .where('theme', isEqualTo: theme)
         .snapshots()
         .map((snapshot) {
-      print('ðŸ“¦ Found ${snapshot.docs.length} products');
-      final products = snapshot.docs.map((doc) => doc.data()).toList();
-      if (products.isNotEmpty) {
-        print('âœ… First product: ${products[0]['title']}');
-      }
-      return products;
+      final allProducts = snapshot.docs.map((doc) => doc.data()).toList();
+
+      if (theme.toLowerCase() == 'all') return allProducts;
+
+      // Robust local filtering
+      final filtered = allProducts.where((p) {
+        final pTheme = (p['theme'] ?? '').toString().toLowerCase();
+        final pStoreType = (p['store_type'] ?? '').toString().toLowerCase();
+        final target = theme.toLowerCase();
+
+        return pTheme.contains(target) ||
+            target.contains(pTheme) ||
+            pStoreType.contains(target) ||
+            target.contains(pStoreType);
+      }).toList();
+
+      return filtered;
     });
   }
 

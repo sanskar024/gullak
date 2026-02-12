@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:HSCustomerDemo/controllers/store_name_controller.dart';
 import 'package:HSCustomerDemo/controllers/homepage_controller.dart';
+import 'package:HSCustomerDemo/screens/home/home_menu.dart';
 import 'package:HSCustomerDemo/screens/home/jewellery2_product_details.dart';
 import 'package:HSCustomerDemo/screens/home/jewellery2_category_screen.dart';
 import 'package:HSCustomerDemo/screens/gold_sip/gold_sip_home_screen.dart';
@@ -22,8 +23,8 @@ class Jewellery2HomeScreen extends StatefulWidget {
 
 class _Jewellery2HomeScreenState extends State<Jewellery2HomeScreen> {
   final storeNameController = Get.put(StoreNameController());
-  final homeController =
-      Get.put(HomePageController()); // Inject HomePageController
+  final homeController = Get.put(HomePageController());
+  final appController = Get.find<AppScreenController>();
   final Color _primaryBlack = const Color(0xFF1A1A1A);
 
   // Scroll Controller to maintain scroll position
@@ -110,14 +111,49 @@ class _Jewellery2HomeScreenState extends State<Jewellery2HomeScreen> {
 
           final allProducts = snapshot.data ?? [];
 
-          // 1. Filter for Jewellery Theme (Database Level simulation)
-          final jewelleryProducts = allProducts.where((p) {
+          // 1. Filter for Selected Theme/Source
+          final activeFilter = appController.currentThemeFilter.toLowerCase();
+          final productsByTheme = allProducts.where((p) {
+            if (activeFilter == 'all' || activeFilter.isEmpty) return true;
+
             final theme = (p['theme'] ?? '').toString().toLowerCase();
-            return theme == 'jewellery';
+            final storeType = (p['store_type'] ?? '').toString().toLowerCase();
+            final category = (p['category'] ?? '').toString().toLowerCase();
+            final categoryId =
+                (p['category_id'] ?? '').toString().toLowerCase();
+            final title = (p['title'] is Map
+                    ? (p['title']['en'] ?? '')
+                    : (p['title'] ?? ''))
+                .toString()
+                .toLowerCase();
+
+            // 1. Primary Match: Match by specific metadata tags if they exist
+            bool hasTags = theme.isNotEmpty ||
+                storeType.isNotEmpty ||
+                category.isNotEmpty ||
+                categoryId.isNotEmpty;
+
+            if (hasTags) {
+              return (theme.isNotEmpty &&
+                      (theme.contains(activeFilter) ||
+                          activeFilter.contains(theme))) ||
+                  (storeType.isNotEmpty &&
+                      (storeType.contains(activeFilter) ||
+                          activeFilter.contains(storeType))) ||
+                  (category.isNotEmpty &&
+                      (category.contains(activeFilter) ||
+                          activeFilter.contains(category))) ||
+                  (categoryId.isNotEmpty &&
+                      (categoryId.contains(activeFilter) ||
+                          activeFilter.contains(categoryId)));
+            }
+
+            // 2. Fallback Match: Only match by title if the product has no rich metadata tags
+            return title.contains(activeFilter);
           }).toList();
 
           // 2. Client-side Category Filtering
-          final filteredProducts = jewelleryProducts.where((product) {
+          final filteredProducts = productsByTheme.where((product) {
             if (_selectedCategory == "ALL") return true;
 
             final title = (product['title'] is Map
