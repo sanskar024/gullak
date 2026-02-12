@@ -706,13 +706,15 @@ class AppScreenController extends GetxController {
         return Jewellery2HomeScreen(); // Premium black/gold layout
 
       case 'Fashion & Apparel':
-        return const FashionHomeScreen(); // Modern fashion layout
+        return const AjioHomeScreen();
+        // return const FashionHomeScreen(); // Modern fashion layout
 
       case 'Beauty & Cosmetics':
         return const FashionHomeScreen(); // Now dynamic
 
       case 'Food & Beverage':
-        return const AjioHomeScreen(); // Specialized layout from new_home_screen.dart
+        return const  HomePage();
+        // return const AjioHomeScreen(); // Specialized layout from new_home_screen.dart
 
       case 'Health & Wellness':
         return const FashionHomeScreen(); // Now dynamic
