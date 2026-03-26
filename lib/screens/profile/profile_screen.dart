@@ -843,9 +843,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           storeNameController.getStoreName(currentCategory);
       final isGullak = currentCategory == 'Gullak';
 
-      if (currentCategory == 'Jewellery and gold' ||
-          currentCategory == 'Gold and Jewellery 2' ||
-          currentCategory == 'Accessories store') {
+      {
         return Column(
           children: [
             if (!isGullak) const DividerLine(),
@@ -952,13 +950,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   storeNameController.updateStoreName(
                       currentCategory, _nameController.text);
                   Navigator.pop(dialogContext);
-                  Get.snackbar(
-                    "Success",
-                    "Store name updated to ${_nameController.text}",
-                    snackPosition: SnackPosition.BOTTOM,
-                    backgroundColor: Theme.of(context).primaryColor,
-                    colorText: Colors.white,
-                  );
+                 ScaffoldMessenger.of(context).showSnackBar(
+  SnackBar(
+    content: Text("Store name updated"),
+  ),
+);
                 }
               },
               style: ElevatedButton.styleFrom(
