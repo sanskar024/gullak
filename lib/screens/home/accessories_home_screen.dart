@@ -244,19 +244,15 @@ class AccessoriesHomeScreen extends StatelessWidget {
     final storeNameController = Get.find<StoreNameController>();
     return AppBar(
       automaticallyImplyLeading: false,
-      title: Obx(() => FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              storeNameController.storeName.value,
-              style: GoogleFonts.bodoniModa(
-                fontSize: 34,
-                fontWeight: FontWeight.bold,
-                color: Colors.black,
-                letterSpacing: 1,
-              ),
-              maxLines: 1,
-            ),
-          )),
+    title: Obx(() => Text(
+  Get.find<StoreNameController>().storeName.value.toUpperCase(),
+  style: GoogleFonts.cinzel(
+    fontSize: 22,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 2.0,
+    color: Colors.black87,
+  ),
+)),
       centerTitle: true,
       actions: const [
         Icon(Icons.search, color: Colors.black),

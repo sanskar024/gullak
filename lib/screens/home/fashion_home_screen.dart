@@ -76,23 +76,15 @@ class _FashionHomeScreenState extends State<FashionHomeScreen> {
                     color: Colors.black,
                   )),
             ),
-            title: Obx(() {
-              // Get store name for the current active filter
-              final currentKey = appController.currentThemeFilter;
-              final storeName =
-                  storeNameController.getStoreName(currentKey).toUpperCase();
-              final spacedName = storeName.split('').join(' ');
-              return Column(
-                children: [
-                  Text(spacedName,
-                      style:
-                          const TextStyle(fontSize: 26, color: Colors.black)),
-                  Text(currentKey.toUpperCase(),
-                      style:
-                          const TextStyle(fontSize: 10, color: Colors.black)),
-                ],
-              );
-            }),
+            title: Obx(() => Text(
+  Get.find<StoreNameController>().storeName.value.toUpperCase(),
+  style: GoogleFonts.cinzel(
+    fontSize: 22,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 2.0,
+    color: Colors.black,
+  ),
+)),
             actions: [
               IconButton(
                   onPressed: () => _showSearchSheet(),

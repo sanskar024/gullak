@@ -5,7 +5,6 @@ import 'package:get_storage/get_storage.dart';
 class StoreNameController extends GetxController {
   final _box = GetStorage();
 
-  // Default store names for each category
   final Map<String, String> _defaultNames = {
     'Fashion and apparel': 'KALKI',
     'fashion': 'KALKI',
@@ -32,74 +31,88 @@ class StoreNameController extends GetxController {
     'gullak': 'Gullak',
   };
 
-  // Observable map to store names per category
   final RxMap<String, String> storeNames = <String, String>{}.obs;
+
+  // ✅ SINGLE reactive variable (important)
+  final RxString _currentStoreName = 'Store'.obs;
 
   @override
   void onInit() {
     super.onInit();
     _loadStoreNames();
+
+    // 🔥 Listen to category changes
+    try {
+      final appController = Get.find<AppScreenController>();
+
+      ever(appController.selectedCategoryText, (category) {
+        _updateCurrentStoreName(category);
+      });
+
+      // initial set
+      _updateCurrentStoreName(appController.selectedCategoryText.value);
+    } catch (_) {}
   }
 
   void _loadStoreNames() {
-    // Clear legacy single storeName key if exists
     if (_box.hasData('storeName')) {
       _box.remove('storeName');
     }
 
-    // Load stored names or use defaults for each category
     for (var category in _defaultNames.keys) {
       final storageKey = _getStorageKey(category);
       final storedName = _box.read(storageKey);
-      if (storedName != null && storedName is String) {
-        storeNames[category] = storedName;
-      } else {
-        storeNames[category] = _defaultNames[category]!;
-      }
+
+      storeNames[category] =
+          (storedName != null && storedName is String)
+              ? storedName
+              : _defaultNames[category]!;
     }
   }
 
-  // Create a safe storage key from category name
   String _getStorageKey(String category) {
     return 'store_name_${category.replaceAll(RegExp(r'[^a-zA-Z0-9]'), '_')}';
   }
 
-  // Get store name for a specific category
   String getStoreName(String category) {
-    final name = storeNames[category];
-    if (name != null) {
-      return name;
-    }
-    return _defaultNames[category] ?? 'Store';
+    return storeNames[category] ?? _defaultNames[category] ?? 'Store';
   }
 
-  // Update store name for a specific category
   void updateStoreName(String category, String newName) {
     storeNames[category] = newName;
+
     final storageKey = _getStorageKey(category);
     _box.write(storageKey, newName);
-    storeNames.refresh();
-  }
 
-  // BACKWARD COMPATIBLE: Returns store name for currently selected category
-  RxString get storeName {
+    // 🔥 update current if same category
     try {
       final appController = Get.find<AppScreenController>();
-      final currentCategory = appController.selectedCategoryText.value;
-      return getStoreName(currentCategory).obs;
-    } catch (e) {
-      // Fallback if AppScreenController is not available
-      return 'Store'.obs;
-    }
+      if (appController.selectedCategoryText.value == category) {
+        _currentStoreName.value = newName;
+      }
+    } catch (_) {}
   }
 
-  // Reset all store names to defaults
+  // ✅ SAME FUNCTION NAME (fixed internally)
+  RxString get storeName {
+    return _currentStoreName;
+  }
+
+  void _updateCurrentStoreName(String category) {
+    _currentStoreName.value = getStoreName(category);
+  }
+
   void resetToDefaults() {
     for (var category in _defaultNames.keys) {
       storeNames[category] = _defaultNames[category]!;
       final storageKey = _getStorageKey(category);
       _box.remove(storageKey);
     }
-    storeNames.refresh();
+
+    // update current also
+    try {
+      final appController = Get.find<AppScreenController>();
+      _updateCurrentStoreName(appController.selectedCategoryText.value);
+    } catch (_) {}
   }
 }
