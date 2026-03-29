@@ -1,6 +1,6 @@
 import 'package:HSCustomerDemo/kalki/home_screen.dart';
 import 'package:HSCustomerDemo/screens/home/home_page2.dart';
-import 'package:HSCustomerDemo/screens/home/new_home_screen.dart';
+
 import 'package:HSCustomerDemo/screens/login/signup_screen_email.dart';
 import 'package:HSCustomerDemo/screens/payment/checkoutscreen.dart';
 import 'package:HSCustomerDemo/services/notification_services.dart';

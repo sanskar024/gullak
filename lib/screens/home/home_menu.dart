@@ -1,8 +1,5 @@
 import 'package:HSCustomerDemo/kalki/home_screen.dart';
 import 'package:HSCustomerDemo/screens/carts/cart_screen.dart';
-import 'package:HSCustomerDemo/screens/home/new_home_screen.dart';
-import 'package:HSCustomerDemo/screens/home/fashion_home_screen.dart';
-import 'package:HSCustomerDemo/screens/home/jewellery_home_screen.dart';
 import 'package:HSCustomerDemo/screens/home/jewellery2_home_screen.dart';
 import 'package:HSCustomerDemo/screens/orders/my_orders_screen.dart';
 import 'package:HSCustomerDemo/screens/subscription/mysubscriptions.dart';
@@ -32,7 +29,6 @@ import 'package:HSCustomerDemo/screens/products/product_details_screen/category_
 import 'package:HSCustomerDemo/screens/jewellery/schemes/jewellery_schemes_dashboard.dart';
 import 'package:HSCustomerDemo/screens/gold_sip/gold_schemes_screen.dart';
 import 'package:HSCustomerDemo/screens/gold_sip/gold_schemes_screen.dart';
-import 'package:HSCustomerDemo/screens/home/accessories_home_screen.dart';
 import 'package:HSCustomerDemo/screens/gullak/gullak_home_screen.dart';
 
 var cartsize = 0.obs;
@@ -177,59 +173,7 @@ class _HomeMenuState extends State<HomeMenu> {
     }
 
     // Ultra-modern design for Accessories Store
-    if (controller.selectedCategoryText.value == 'Accessories store') {
-      return Container(
-        decoration: BoxDecoration(
-          color: Colors
-              .white, // Changed from black to white for better integration
-          border: Border(
-              top: BorderSide(color: Colors.black.withOpacity(0.05), width: 1)),
-        ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _buildAccessoriesNavItem(
-                  icon: FontAwesomeIcons.house,
-                  label: "Home",
-                  index: 0,
-                  controller: controller,
-                ),
-                _buildAccessoriesNavItem(
-                  icon: FontAwesomeIcons.receipt,
-                  label: "Orders",
-                  index: 1,
-                  controller: controller,
-                ),
-                _buildAccessoriesNavItem(
-                  icon: FontAwesomeIcons.bolt, // Symbolizing "Energized"
-                  label: "Energized",
-                  index: 2,
-                  controller: controller,
-                ),
-                _buildAccessoriesNavItem(
-                  icon: FontAwesomeIcons.user,
-                  label: "Profile",
-                  index: 3,
-                  controller: controller,
-                ),
-                _buildAccessoriesNavItem(
-                  icon: FontAwesomeIcons.bagShopping,
-                  label: "Cart",
-                  index: 4,
-                  controller: controller,
-                  badgeCount: user == null
-                      ? guestcartsize.value
-                      : cartController.cartItems.length,
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
+   
 
     // Gullak Bottom Nav
     if (controller.selectedCategoryText.value == 'Gullak') {
@@ -704,30 +648,12 @@ class AppScreenController extends GetxController {
     switch (selectedTheme.value) {
       case 'Jewellery':
         return Jewellery2HomeScreen(); // Premium black/gold layout
-
-      case 'Fashion & Apparel':
-        return const AjioHomeScreen();
-        // return const FashionHomeScreen(); // Modern fashion layout
-
-      case 'Beauty & Cosmetics':
-        return const FashionHomeScreen(); // Now dynamic
-
-      case 'Food & Beverage':
-        return const  HomePage();
-        // return const AjioHomeScreen(); // Specialized layout from new_home_screen.dart
-
-      case 'Health & Wellness':
-        return const FashionHomeScreen(); // Now dynamic
-
       case 'Gullak':
         return const GullakHomeScreen(); // Specialized Gullak layout
 
       default:
         // Also support selection via old keys if needed
-        if (selectedTheme.value == 'Jewellery and gold')
-          return JewelleryHomeScreen();
-        if (selectedTheme.value == 'Accessories store')
-          return AccessoriesHomeScreen();
+      
         return HomePage();
     }
   }

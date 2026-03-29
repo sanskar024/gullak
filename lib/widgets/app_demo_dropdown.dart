@@ -13,10 +13,7 @@ class AppDemoDropdown extends StatelessWidget {
   // 1st Dropdown: Theme List (Architectural UI)
   final List<String> _themes = const [
     'Jewellery',
-    'Fashion & Apparel',
-    'Beauty & Cosmetics',
-    'Food & Beverage',
-    'Health & Wellness',
+   
     'Gullak',
   ];
 
@@ -25,28 +22,16 @@ class AppDemoDropdown extends StatelessWidget {
     'Jewellery 1',
     'Jewellery 2',
     'Gullak',
-    'Fashion and apparel',
-    'Food and beverages',
-    'Electronics',
-    'Accessories store',
-    'Beauty & Cosmetics data',
-    'Life in July (Health)',
+   
   ];
 
   void _applyTheme(String value) {
-    if (value == 'Fashion & Apparel') {
-      themeController.applyFashion();
-    } else if (value == 'Food & Beverage') {
-      themeController.applyFood();
-    } else if (value == 'Jewellery') {
+   
+     if (value == 'Jewellery') {
       themeController.applyGoldAndJewellery2();
     } else if (value == 'Gullak') {
       themeController.applyGullak();
-    } else if (value == 'Beauty & Cosmetics') {
-      themeController.applyFashion();
-    } else if (value == 'Health & Wellness') {
-      themeController.applyElectronics();
-    }
+    } 
   }
 
   @override

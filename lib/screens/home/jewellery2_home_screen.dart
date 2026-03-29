@@ -33,10 +33,10 @@ class _Jewellery2HomeScreenState extends State<Jewellery2HomeScreen> {
   final ScrollController _scrollController = ScrollController();
 
   // Products State
-  String _selectedCategory = "ALL";
+String _selectedCategory = "ALL";
 
   @override
-  void initState() {
+void initState() {
     super.initState();
     SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
@@ -605,7 +605,7 @@ class _CinematicCarouselState extends State<CinematicCarousel> {
     _startAutoScroll();
   }
 
-  void _startAutoScroll() {
+void _startAutoScroll() {
     _autoScrollTimer?.cancel();
     _autoScrollTimer = Timer.periodic(const Duration(seconds: 4), (timer) {
       if (!_isUserInteracting && mounted) {
